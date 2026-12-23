@@ -50,11 +50,12 @@ export type Lateral =
   | { readonly boundary: string; readonly offset: number }
   | { readonly lane: string; readonly side: 'left' | 'center' | 'right'; readonly offset: number };
 
-/** A width in metres: one number, or values at Positions from the Section's start to its end, straight between. */
-export type CourseWidth = number | readonly { readonly at: CoursePosition; readonly width: number }[];
-
-/** A lateral in metres (positive right), along a Section as a width is: one number, or values at Positions. */
-export type CourseLateralLine = number | readonly { readonly at: CoursePosition; readonly lateral: number }[];
+/** Metres along a Section: one number, or values `Name` at Positions from its start to its end, straight between. */
+export type CourseValueLine<Name extends string> =
+  number | readonly ({ readonly at: CoursePosition } & Readonly<Record<Name, number>>)[];
+export type CourseWidth = CourseValueLine<'width'>;
+/** Positive right of the centreline. */
+export type CourseLateralLine = CourseValueLine<'lateral'>;
 
 /** One element of a Section's cross-section, left to right: a lane, or a median between two lanes. */
 export type LaneDocument =
@@ -396,47 +397,35 @@ function boundary(value: unknown, path: string): BoundaryDocument {
   });
 }
 
-/** A width: zero or more, and positive somewhere; a list of values that are all the same is one number. */
-function width(value: unknown, path: string): CourseWidth {
-  const range = { min: 0, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
-  if (typeof value === 'number') {
-    const w = readNumber(value, path, range);
-    if (w === 0) throw new AdmissionError('invalid_value', path, 'A width that is always zero is not written');
-    return w;
-  }
-  const knots = readArray(
-    value,
-    path,
-    (item, at) => {
-      const knot = readRecord(item, at, ['at', 'width']);
-      return Object.freeze({ at: position(knot.at, `${at}/at`), width: readNumber(knot.width, `${at}/width`, range) });
-    },
-    { min: 2, max: COURSE_DOCUMENT_LIMITS.knots },
-  );
-  if (knots.every((knot) => knot.width === knots[0]!.width))
-    throw new AdmissionError('invalid_value', path, 'A width with one value throughout is written as that number');
-  return knots;
-}
-
-/** A lateral along a Section: a list of values that are all the same is one number. */
-function lateralLine(value: unknown, path: string): CourseLateralLine {
-  const range = { min: -COURSE_DOCUMENT_LIMITS.lateralMeters, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
+/** Values `name` along a Section, no less than `min`: a list of values that are all the same is one number. */
+function valueLine<Name extends 'width' | 'lateral'>(
+  value: unknown,
+  path: string,
+  name: Name,
+  min: number,
+): CourseValueLine<Name> {
+  const range = { min, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
   if (typeof value === 'number') return readNumber(value, path, range);
   const knots = readArray(
     value,
     path,
     (item, at) => {
-      const knot = readRecord(item, at, ['at', 'lateral']);
-      return Object.freeze({
-        at: position(knot.at, `${at}/at`),
-        lateral: readNumber(knot.lateral, `${at}/lateral`, range),
-      });
+      const knot = readRecord(item, at, ['at', name]);
+      const values = { [name]: readNumber(knot[name], `${at}/${name}`, range) } as Record<Name, number>;
+      return Object.freeze({ at: position(knot.at, `${at}/at`), ...values });
     },
     { min: 2, max: COURSE_DOCUMENT_LIMITS.knots },
   );
-  if (knots.every((knot) => knot.lateral === knots[0]!.lateral))
-    throw new AdmissionError('invalid_value', path, 'A lateral with one value throughout is written as that number');
+  if (knots.every((knot) => knot[name] === knots[0]![name]))
+    throw new AdmissionError('invalid_value', path, `A ${name} with one value throughout is written as that number`);
   return knots;
+}
+
+/** A width: zero or more, and positive somewhere. */
+function width(value: unknown, path: string): CourseWidth {
+  const line = valueLine(value, path, 'width', 0);
+  if (line === 0) throw new AdmissionError('invalid_value', path, 'A width that is always zero is not written');
+  return line;
 }
 
 function lanes(value: unknown, path: string): SectionDocument['lanes'] {
@@ -816,7 +805,12 @@ function section(value: unknown, path: string): SectionDocument {
     ),
     lanes: lanes(v.lanes, `${path}/lanes`),
     centerLane: readString(v.centerLane, `${path}/centerLane`, ID),
-    centerLateral: lateralLine(v.centerLateral, `${path}/centerLateral`),
+    centerLateral: valueLine(
+      v.centerLateral,
+      `${path}/centerLateral`,
+      'lateral',
+      -COURSE_DOCUMENT_LIMITS.lateralMeters,
+    ),
     boundaries: readIdentified(v.boundaries, `${path}/boundaries`, boundary, {
       max: COURSE_DOCUMENT_LIMITS.boundaries,
     }),

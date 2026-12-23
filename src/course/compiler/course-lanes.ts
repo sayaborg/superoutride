@@ -1,55 +1,47 @@
 import { stripEdgeAt, stripSlabAt } from '../strip-slabs.js';
 import type { StripMaterial } from '../strip-material.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course-boundaries.js';
-import type { CourseLateralLine, CourseWidth, CoursePosition, SectionDocument } from '../course-document.js';
+import type { CoursePosition, CourseValueLine, SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import type { CompiledLane, CompiledLanes } from '../course-lanes.js';
 
-type Knot = { s: number; value: number };
-
-/**
- * A width's or a lateral's knots: one value at the Section's ends, or the authored values, from its start to its end.
- */
-function lineKnots(
-  line: number | readonly { readonly at: CoursePosition; readonly value: number }[],
-  name: 'width' | 'lateral',
+/** A line of values `name` along a Section of `length` metres: its knots, one number's at the Section's ends. */
+function valueLine<Name extends 'width' | 'lateral'>(
+  line: CourseValueLine<Name>,
+  name: Name,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   length: number,
   path: string,
-): Knot[] {
-  if (typeof line === 'number')
-    return [
-      { s: 0, value: line },
-      { s: length, value: line },
-    ];
-  const knots = line.map((knot, i) => ({ s: resolve(knot.at, `${path}/${i}/at`).s, value: knot.value }));
+) {
+  const knots =
+    typeof line === 'number'
+      ? [0, length].map((s) => ({ s, value: line }))
+      : line.map((knot, i) => ({ s: resolve(knot.at, `${path}/${i}/at`).s, value: knot[name] }));
   requireCourse(
     knots[0]!.s === 0 && knots.at(-1)!.s === length,
     path,
     `A ${name}'s values run from the Section's start to its end`,
     'invalid_lane',
   );
-  const stations = name === 'width' ? 'Width stations' : 'Lateral stations';
   for (let i = 1; i < knots.length; i++)
-    requireCourse(knots[i]!.s > knots[i - 1]!.s, `${path}/${i}/at`, `${stations} strictly increase`, 'invalid_lane');
-  return knots;
-}
-
-const widthLine = (width: CourseWidth) =>
-  typeof width === 'number' ? width : width.map(({ at, width: value }) => ({ at, value }));
-const lateralLine = (lateral: CourseLateralLine) =>
-  typeof lateral === 'number' ? lateral : lateral.map(({ at, lateral: value }) => ({ at, value }));
-
-function valueAt(knots: readonly Knot[], s: number): number {
-  let i = 1;
-  while (i < knots.length - 1 && knots[i]!.s < s) i++;
-  const a = knots[i - 1]!,
-    b = knots[i]!;
-  if (s === a.s) return a.value;
-  if (s === b.s) return b.value;
-  return a.value + (b.value - a.value) * ((s - a.s) / (b.s - a.s));
+    requireCourse(
+      knots[i]!.s > knots[i - 1]!.s,
+      `${path}/${i}/at`,
+      `The stations of a ${name}'s values strictly increase`,
+      'invalid_lane',
+    );
+  /** The line's values at `stations`, which ascend within the Section. */
+  const valuesAt = (stations: readonly number[]) => {
+    let i = 1;
+    return stations.map((s) => {
+      while (knots[i]!.s < s) i++;
+      const [a, b] = [knots[i - 1]!, knots[i]!];
+      return s === a.s ? a.value : s === b.s ? b.value : a.value + (b.value - a.value) * ((s - a.s) / (b.s - a.s));
+    });
+  };
+  return { knots, valuesAt };
 }
 
 const line = (id: string, stations: readonly number[], values: readonly number[]): CompiledBoundary =>
@@ -71,10 +63,10 @@ export function compileCourseLanes(
 ): CompiledLanes {
   const elements = section.lanes.map((element, i) => ({
     element,
-    knots: lineKnots(widthLine(element.width), 'width', resolve, length, `${path}/${i}/width`),
+    ...valueLine(element.width, 'width', resolve, length, `${path}/${i}/width`),
   }));
-  const lateral = lineKnots(
-    lateralLine(section.centerLateral),
+  const lateral = valueLine(
+    section.centerLateral,
     'lateral',
     resolve,
     length,
@@ -90,7 +82,10 @@ export function compileCourseLanes(
     'invalid_lane',
   );
   const stations = [
-    ...new Set([...elements.flatMap(({ knots }) => knots.map((knot) => knot.s)), ...lateral.map((knot) => knot.s)]),
+    ...new Set([
+      ...elements.flatMap(({ knots }) => knots.map((knot) => knot.s)),
+      ...lateral.knots.map((knot) => knot.s),
+    ]),
   ].sort((a, b) => a - b);
   requireCourse(
     stations.length * elements.length * 4 <= COURSE_DOCUMENT_LIMITS.boundaryVertices,
@@ -99,11 +94,11 @@ export function compileCourseLanes(
     'resource_limit',
   );
   // Each element's width, left edge and right edge at each station, laid outward from the centre lane.
-  const widths = elements.map(({ knots }) => stations.map((s) => valueAt(knots, s)));
+  const widths = elements.map(({ valuesAt }) => valuesAt(stations));
+  const centres = lateral.valuesAt(stations);
   const lefts = elements.map(() => new Array<number>(stations.length));
   const rights = elements.map(() => new Array<number>(stations.length));
-  stations.forEach((s, k) => {
-    const centre = valueAt(lateral, s);
+  centres.forEach((centre, k) => {
     lefts[center]![k] = centre - widths[center]![k]! / 2;
     rights[center]![k] = centre + widths[center]![k]! / 2;
     for (let i = center + 1; i < elements.length; i++) {

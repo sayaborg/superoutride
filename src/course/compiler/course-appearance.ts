@@ -64,21 +64,6 @@ export function compileCourseEnvironments(
   lines: CourseLines,
   pairs: readonly StripColorPairExtent[],
 ): CourseAppearance['environments'] {
-  const ordered = (positions: readonly CompiledCoursePosition[], start: number, end: number, at: string) => {
-    requireCourse(
-      positions.length > 0 && positions[0]!.s === start,
-      at,
-      'Environment knots must begin at their declared domain start',
-      'invalid_appearance',
-    );
-    for (let i = 0; i < positions.length; i += 1)
-      requireCourse(
-        positions[i]!.s < end && (i === 0 || positions[i]!.s > positions[i - 1]!.s),
-        `${at}/${i}/at`,
-        'Environment knots must strictly increase inside the domain',
-        'invalid_appearance',
-      );
-  };
   const environments: CourseAppearance['environments'][number][] = [];
   expandCourseElements(
     section.environments,
@@ -125,6 +110,13 @@ export function compileCourseEnvironments(
       // A window is its face's opening, read once for each face: the face stands across the road, which no lying
       // picture does, and colored texels close its opening left, right and above.
       const position = shiftedCoursePosition(resolve, offset, length)(environment.at, `${at}/at`);
+      const last = environments.at(-1);
+      requireCourse(
+        last ? position.s > last.at.s && position.s < length : position.s === 0,
+        `${at}/at`,
+        "A Section's environments begin at its start and strictly increase short of its end",
+        'invalid_appearance',
+      );
       const w = environment.window;
       let window: CourseAppearance['environments'][number]['window'] = null;
       if (w) {
@@ -153,12 +145,6 @@ export function compileCourseEnvironments(
         }),
       );
     },
-  );
-  ordered(
-    environments.map((e) => e.at),
-    0,
-    length,
-    `${path}/environments`,
   );
   // A color pair is the old and the new colors of the change in force where it lies: within one environment's interval.
   for (const pair of pairs) {
