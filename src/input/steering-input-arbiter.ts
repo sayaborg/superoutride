@@ -1,7 +1,8 @@
 import { clampSteering } from '../vehicle/driving-input.js';
 import type { InputOwner } from './input-owner.js';
 
-interface ActiveSteeringOwner {
+/** The steering's owner and its value. */
+export interface ActiveSteering {
   readonly owner: InputOwner;
   readonly value: number;
 }
@@ -12,7 +13,7 @@ interface ActiveSteeringOwner {
  * owner. Owners publish any finite value, clamped to [-1,+1].
  */
 export class SteeringInputArbiter {
-  private active: ActiveSteeringOwner | null = null;
+  private active: ActiveSteering | null = null;
 
   set(owner: InputOwner, value: number): void {
     this.active = { owner, value: clampSteering(value) };
@@ -22,12 +23,9 @@ export class SteeringInputArbiter {
     if (this.active?.owner === owner) this.active = null;
   }
 
-  sample(): number {
-    return this.active?.value ?? 0;
-  }
-
-  activeOwner(): InputOwner | null {
-    return this.active?.owner ?? null;
+  /** The owner and its value; null without one. */
+  sample(): ActiveSteering | null {
+    return this.active;
   }
 
   reset(): void {

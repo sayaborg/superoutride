@@ -77,8 +77,9 @@ export const HUD_DURATIONS = Object.freeze({
   message: 10,
 });
 const CAUSE_NAMES: Readonly<Record<GameOverCause, string>> = { TIME: 'TIME UP', RANK: 'RANK OUT' };
-/** The style of each SLOW DOWN stage that shows. */
-const SLOW_DOWN_STYLES: Readonly<Record<Exclude<SlowDownStage, 0>, OrnateStyle>> = {
+/** The style of each SLOW DOWN stage; stage 0 shows nothing. */
+const SLOW_DOWN_STYLES: Readonly<Record<SlowDownStage, OrnateStyle | null>> = {
+  0: null,
   1: 'YELLOW',
   2: 'ORANGE',
   3: 'RED',
@@ -245,12 +246,11 @@ const writePicture = (text: TextLayer, place: Place, picture: HudPicture, angle:
 const tirePalette = ({ load, slidingFraction }: CompetitorObservation['tires']['front']) =>
   load > 0 ? tireGaugePalette(tireGaugeStep(slidingFraction)) : TEXT_PALETTES.TIRES_AIR;
 
-const extended = ({ clock }: RaceFacts) => {
-  const extension = clock.lastExtension;
-  return (
-    extension !== null && extension.ms > 0 && clock.elapsedSeconds <= extension.atSeconds + HUD_DURATIONS.extension
-  );
-};
+/** The extension just awarded, while its display lasts; else null. */
+const freshExtension = ({ clock: { lastExtension, elapsedSeconds } }: RaceFacts) =>
+  lastExtension && lastExtension.ms > 0 && elapsedSeconds <= lastExtension.atSeconds + HUD_DURATIONS.extension
+    ? lastExtension
+    : null;
 /** A distance in whole metres, signed: `+40M` ahead, `-200M` behind, `0M` level. */
 const formatGap = (metres: number) => {
   const rounded = Math.round(metres);
@@ -260,85 +260,82 @@ const beforeGo = ({ outcome }: RaceFacts) => outcome.status === 'WAITING' || out
 const ended = ({ outcome }: RaceFacts) => outcome.status === 'GOAL' || outcome.status === 'GAME_OVER';
 
 /**
- * One HUD element: when it shows, decided from run rules and race facts, and what it writes. A passing notice in
- * the middle rows is not drawn while a menu is over the frame.
+ * One HUD element: it writes what it shows, and nothing while the run's rules and the race's facts give it nothing to
+ * show. A passing notice in the middle rows is not drawn while a menu is over the frame.
  */
 interface HudElement {
   readonly middle?: true;
-  when(facts: HudFacts): boolean;
-  write(facts: HudFacts, text: TextLayer): void;
+  draw(facts: HudFacts, text: TextLayer): void;
 }
 
 /**
- * The product HUD's elements and their conditions ([product](../../docs/product.md#9-hud)). Each element reads one
- * observation; this table alone decides which elements show.
+ * The product HUD's elements ([product](../../docs/product.md#9-hud)). Each reads one observation, and this table alone
+ * decides which show.
  */
 const HUD_ELEMENTS: readonly HudElement[] = [
   {
     // While the camera is held at its yaw limit, an arrow at the screen's edge on the side the road goes on: a body
     // turned right beyond the limit leaves the road to its left.
     middle: true,
-    when: ({ camera }) => camera.heldAtLimit !== 0,
-    write({ camera }, text) {
+    draw({ camera }, text) {
       if (camera.heldAtLimit > 0) writeArrow(text, 'roadLeft', 'LEFT');
-      else writeArrow(text, 'roadRight', 'RIGHT');
+      if (camera.heldAtLimit < 0) writeArrow(text, 'roadRight', 'RIGHT');
     },
   },
   {
     // Seconds remaining, rounded up, in the ornate large font: WHITE, RED under ten seconds and SUNSET (the yellow) for
     // two seconds after an extension.
-    when: ({ race }) => race.clock.deadlineSeconds !== null,
-    write({ race }, text) {
-      const { clock } = race;
-      const remaining = Math.max(0, clock.deadlineSeconds! - clock.elapsedSeconds);
+    draw({ race }, text) {
+      const { deadlineSeconds, elapsedSeconds } = race.clock;
+      if (deadlineSeconds === null) return;
+      const remaining = Math.max(0, deadlineSeconds - elapsedSeconds);
       write(text, 'timeLabel', 'TIME', large('WHITE'));
       writeRight(
         text,
         'timeValue',
         String(Math.ceil(remaining)),
-        large(extended(race) ? 'SUNSET' : remaining < 10 ? 'RED' : 'WHITE'),
+        large(freshExtension(race) ? 'SUNSET' : remaining < 10 ? 'RED' : 'WHITE'),
       );
     },
   },
   {
     // Race time.
-    when: () => true,
-    write: ({ race }, text) => write(text, 'elapsed', formatRaceTime(race.clock.elapsedSeconds), large('SUNSET')),
+    draw: ({ race }, text) => write(text, 'elapsed', formatRaceTime(race.clock.elapsedSeconds), large('SUNSET')),
   },
   {
-    when: ({ race }) => shownStanding(race) !== null,
-    write({ race }, text) {
-      const standing = shownStanding(race)!;
+    draw({ race }, text) {
+      const standing = shownStanding(race);
+      if (!standing) return;
       write(text, 'positionLabel', 'POS', large('SUNSET'));
       write(text, 'positionValue', `${standing.rank}/${standing.count}`, large('SUNSET'));
     },
   },
   {
-    when: ({ race }) => race.courseType !== 'CIRCUIT',
-    write({ race }, text) {
+    draw({ race }, text) {
+      if (race.courseType === 'CIRCUIT') return;
       write(text, 'stageLabel', 'STAGE', large('SUNSET'));
       writeRight(text, 'stageValue', String(race.stage), large('SUNSET'));
     },
   },
   {
     // The lap and its time; a finished lap's time holds, in SUNSET (the yellow) as the lap's own time is.
-    when: ({ race }) => race.courseType === 'CIRCUIT',
-    write({ race }, text) {
-      const { player, clock, lap, lapCount } = race;
+    draw({ race }, text) {
+      if (race.courseType !== 'CIRCUIT') return;
+      const { clock, lap, lapCount } = race,
+        { lapStartSeconds, lastLapSeconds } = race.player.tally;
       write(text, 'lapLabel', lapCount === null ? `LAP ${lap}` : `LAP ${lap}/${lapCount}`, small('SUNSET'));
-      const lapStart = player.tally.lapStartSeconds ?? 0;
-      const held = player.tally.lastLapSeconds !== null && clock.elapsedSeconds - lapStart < HUD_DURATIONS.lapHold;
+      const lapSeconds = clock.elapsedSeconds - (lapStartSeconds ?? 0);
       write(
         text,
         'lapTime',
-        formatRaceTime(held ? player.tally.lastLapSeconds! : clock.elapsedSeconds - lapStart),
+        formatRaceTime(lastLapSeconds !== null && lapSeconds < HUD_DURATIONS.lapHold ? lastLapSeconds : lapSeconds),
         small('SUNSET'),
       );
     },
   },
   {
-    when: ({ race }) => race.courseType === 'CIRCUIT',
-    write({ race }, text) {
+    draw({ race }, text) {
+      if (race.courseType !== 'CIRCUIT') return;
       write(text, 'bestLabel', 'BEST', small('WHITE'));
       const best = race.player.tally.bestLapSeconds;
       write(text, 'bestTime', best === null ? `-'--"---` : formatRaceTime(best), small('WHITE'));
@@ -346,25 +343,28 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     // Until the run ends: an ended run has no next gate to pass.
-    when: ({ race }) => !ended(race) && race.nextRankLimit !== null,
-    write: ({ race }, text) => write(text, 'pass', `PASS ${race.nextRankLimit}`, small('WHITE')),
+    draw({ race }, text) {
+      if (!ended(race) && race.nextRankLimit !== null)
+        write(text, 'pass', `PASS ${race.nextRankLimit}`, small('WHITE'));
+    },
   },
   {
     // The side of the next parting, from the gate before it to where the roads part: the road arrow at the top.
-    when: ({ race }) => race.nextParting !== null,
-    write: ({ race }, text) => writeArrow(text, 'parting', race.nextParting === 'left' ? 'LEFT' : 'RIGHT'),
+    draw({ race }, text) {
+      if (race.nextParting !== null) writeArrow(text, 'parting', race.nextParting === 'left' ? 'LEFT' : 'RIGHT');
+    },
   },
   {
     // The distance to the opponent (K, 2026-12-07) under POS's value, which STAGE leaves no room beside: `+` while it
     // is ahead, `-` behind; from READY, a CHASE rival's before it appears, where it would be, under no POS.
-    when: ({ race }) => (race.opponent?.gap ?? race.approachGap) !== null,
-    write: ({ race }, text) =>
-      write(text, 'positionGap', formatGap(race.opponent?.gap ?? race.approachGap!), small('WHITE')),
+    draw({ race }, text) {
+      const gap = race.opponent?.gap ?? race.approachGap;
+      if (gap !== null) write(text, 'positionGap', formatGap(gap), small('WHITE'));
+    },
   },
   {
     // The speed in km/h, right-aligned segment digits; a missing leading digit is unlit.
-    when: () => true,
-    write({ player }, text) {
+    draw({ player }, text) {
       const speed = String(Math.min(10 ** SPEED_DIGITS - 1, Math.round(player.speed * 3.6))),
         [column, row] = HUD_LAYOUT.speed;
       for (let i = 0; i < SPEED_DIGITS; i++) {
@@ -376,8 +376,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     // The gear by its name, yellow briefly after a shift and red while the handbrake opens the clutch.
-    when: () => true,
-    write({ race, run, player: { powertrain, control } }, text) {
+    draw({ race, run, player: { powertrain, control } }, text) {
       const shifted =
         powertrain.shiftSeconds !== null && race.simulationSeconds - powertrain.shiftSeconds < HUD_DURATIONS.shift;
       const [column, row] = HUD_LAYOUT.gear;
@@ -392,16 +391,14 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     // The front road wheel's actual angle, as the vehicle's steering picture turns with it.
-    when: () => true,
-    write({ player, run }, text) {
+    draw({ player, run }, text) {
       writePicture(text, 'steeringPicture', run.steeringPicture, player.frontSteerAngle * STEERING_RATIOS[player.form]);
     },
   },
   {
     // The tire gauge in the vehicle's form, each axle's tires in its own palette; the middle row holds only lines,
     // which every palette draws alike.
-    when: () => true,
-    write({ player: { form, tires } }, text) {
+    draw({ player: { form, tires } }, text) {
       const [column, row] = HUD_LAYOUT.tires;
       const front = tirePalette(tires.front),
         rear = tirePalette(tires.rear);
@@ -418,8 +415,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     // The steering actuator from the centre toward its side, white.
-    when: () => true,
-    write({ player: { control } }, text) {
+    draw({ player: { control } }, text) {
       const half = METER_PIXELS / 2;
       writeCentredMeter(
         text,
@@ -432,16 +428,14 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     // The throttle actuator, green, and in red its part beyond the effective opening the protections leave.
-    when: () => true,
-    write({ player: { control, powertrain } }, text) {
+    draw({ player: { control, powertrain } }, text) {
       const effective = Math.min(control.throttle, powertrain.effectiveOpening);
       writeMeter(text, 'throttleBar', meterPixel(effective), meterPixel(control.throttle), TEXT_PALETTES.GREEN);
     },
   },
   {
     // The brake actuator, yellow, and in red its part the protections take from the station they take most from.
-    when: () => true,
-    write({ player: { control } }, text) {
+    draw({ player: { control } }, text) {
       const applied = control.brake * Math.min(control.frontBrakeApplied, control.rearBrakeApplied);
       writeMeter(text, 'brakeBar', meterPixel(applied), meterPixel(control.brake), TEXT_PALETTES.YELLOW);
     },
@@ -449,8 +443,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   {
     // The tachometer to 110 % of redline: a bar is lit once the engine reaches its speed; green, yellow for the bars just
     // before the redline and red from it, and wholly red while the limiter cuts fuel.
-    when: () => true,
-    write({ player: { powertrain }, run }, text) {
+    draw({ player: { powertrain }, run }, text) {
       const [column, row] = HUD_LAYOUT.tachometer;
       const lit = tachometerLitBars(powertrain.engineRpm, run.redlineRpm);
       // A tile holds at most two colors, its pattern splitting its bars where they meet.
@@ -466,11 +459,10 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   {
     // Three signal lamps: red, one more each second of READY, then all green for a second after GO.
     middle: true,
-    when: ({ race }) =>
-      beforeGo(race) || (race.outcome.status === 'RUNNING' && race.clock.elapsedSeconds < HUD_DURATIONS.go),
-    write({ race }, text) {
-      const go = !beforeGo(race),
+    draw({ race }, text) {
+      const go = race.outcome.status === 'RUNNING' && race.clock.elapsedSeconds < HUD_DURATIONS.go,
         lit = race.countdown.signalLamps;
+      if (!go && !beforeGo(race)) return;
       (['lamp1', 'lamp2', 'lamp3'] as const).forEach((place, i) => {
         writeLamp(
           text,
@@ -482,32 +474,35 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     middle: true,
-    when: ({ race }) => beforeGo(race),
-    write({ run }, text) {
+    draw({ race, run }, text) {
+      if (!beforeGo(race)) return;
       write(text, 'courseName', run.courseName, small('WHITE'));
       write(text, 'rules', run.rules, small('WHITE'));
     },
   },
   {
     middle: true,
-    when: ({ race, recordMs }) => beforeGo(race) && recordMs !== null,
-    write: ({ recordMs }, text) => write(text, 'record', `RECORD ${formatMilliseconds(recordMs!)}`, small('WHITE')),
+    draw({ race, recordMs }, text) {
+      if (beforeGo(race) && recordMs !== null)
+        write(text, 'record', `RECORD ${formatMilliseconds(recordMs)}`, small('WHITE'));
+    },
   },
   {
     // The difference from the record run at the latest compared crossing: green when faster, red otherwise.
     middle: true,
-    when: ({ race, split }) => split !== null && race.clock.elapsedSeconds - split.atSeconds < HUD_DURATIONS.split,
-    write({ split }, text) {
-      const { differenceMs } = split!;
+    draw({ race, split }, text) {
+      if (!split || race.clock.elapsedSeconds - split.atSeconds >= HUD_DURATIONS.split) return;
+      const { differenceMs } = split;
       write(text, 'split', formatTimeDifference(differenceMs), small(differenceMs < 0 ? 'GREEN' : 'RED'));
     },
   },
   {
     // The extension just awarded, in seconds and tenths.
     middle: true,
-    when: ({ race }) => extended(race),
-    write({ race }, text) {
-      const tenths = Math.round(race.clock.lastExtension!.ms / 100);
+    draw({ race }, text) {
+      const extension = freshExtension(race);
+      if (!extension) return;
+      const tenths = Math.round(extension.ms / 100);
       write(text, 'extend', `EXTEND +${Math.floor(tenths / 10)}"${tenths % 10}`, small('SUNSET'));
     },
   },
@@ -515,36 +510,36 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     // SLOW DOWN while the race shows a stage and SETTINGS allow, in the stage's color; the red stage blinks by fixed
     // steps.
     middle: true,
-    when: ({ race, run }) =>
-      run.slowDown &&
-      race.slowDown > 0 &&
-      (race.slowDown < 3 || Math.floor(Math.round(race.simulationSeconds / SIM_DT) / SLOW_DOWN.blinkSteps) % 2 === 0),
-    write: ({ race }, text) =>
-      write(text, 'slowDown', 'SLOW DOWN', large(SLOW_DOWN_STYLES[race.slowDown as Exclude<SlowDownStage, 0>])),
+    draw({ race, run }, text) {
+      const style = SLOW_DOWN_STYLES[race.slowDown],
+        blinkedOff =
+          race.slowDown === 3 &&
+          Math.floor(Math.round(race.simulationSeconds / SIM_DT) / SLOW_DOWN.blinkSteps) % 2 !== 0;
+      if (run.slowDown && style && !blinkedOff) write(text, 'slowDown', 'SLOW DOWN', large(style));
+    },
   },
   {
     // A rival's message (K, 2026-12-07), centred on two rows READY's course name and session leave while the race runs:
     // its speaker in capitals with a colon, SUNSET, over its line as written, WHITE.
     middle: true,
-    when: ({ message }) => message !== null,
-    write({ message }, text) {
-      write(text, 'messageSpeaker', `${message!.speaker.toUpperCase()}:`, small('SUNSET'));
-      write(text, 'messageText', message!.text, small('WHITE'));
+    draw({ message }, text) {
+      if (!message) return;
+      write(text, 'messageSpeaker', `${message.speaker.toUpperCase()}:`, small('SUNSET'));
+      write(text, 'messageText', message.text, small('WHITE'));
     },
   },
   {
     // From the ending until RESULT: GOAL, or GAME OVER and its cause.
     middle: true,
-    when: ({ race }) => ended(race),
-    write({ race: { outcome } }, text) {
-      const goal = outcome.status === 'GOAL';
-      write(text, 'outcome', goal ? 'GOAL' : 'GAME OVER', large(goal ? 'SUNSET' : 'RED'));
-      if (!goal) write(text, 'cause', CAUSE_NAMES[outcome.cause!], large('RED'));
+    draw({ race: { outcome } }, text) {
+      if (outcome.status === 'GOAL') write(text, 'outcome', 'GOAL', large('SUNSET'));
+      if (outcome.status === 'GAME_OVER') write(text, 'outcome', 'GAME OVER', large('RED'));
+      if (outcome.cause) write(text, 'cause', CAUSE_NAMES[outcome.cause], large('RED'));
     },
   },
 ];
 
-/** Write every HUD element whose condition holds; with `menu`, the middle rows' notices are left out. */
+/** Write every HUD element; with `menu`, the middle rows' notices are left out. */
 export function writeHud(facts: HudFacts, text: TextLayer, menu: boolean): void {
-  for (const element of HUD_ELEMENTS) if (!(menu && element.middle) && element.when(facts)) element.write(facts, text);
+  for (const element of HUD_ELEMENTS) if (!(menu && element.middle)) element.draw(facts, text);
 }

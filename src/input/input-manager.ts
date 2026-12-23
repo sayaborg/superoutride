@@ -69,14 +69,15 @@ export class InputManager {
    */
   sample(): Readonly<DrivingInput> {
     this.gamepadInput.poll();
-    const pedals = this.pedals.sample();
+    const steering = this.steering.sample(),
+      pedal = this.pedals.sample();
     this.last = Object.freeze({
-      steering: this.steering.sample(),
-      throttle: pedals.throttle,
-      brake: pedals.brake,
+      steering: steering?.value ?? 0,
+      throttle: pedal?.pedal === 'throttle' ? pedal.request : false,
+      brake: pedal?.pedal === 'brake' ? pedal.request : false,
       handbrake: this.handbrake.size > 0,
-      steeringApplyMethod: this.steering.activeOwner()?.applyMethod ?? 'RATE_LIMITED',
-      pedalApplyMethod: this.pedals.activeOwner()?.applyMethod ?? 'RATE_LIMITED',
+      steeringApplyMethod: steering?.owner.applyMethod ?? 'RATE_LIMITED',
+      pedalApplyMethod: pedal?.owner.applyMethod ?? 'RATE_LIMITED',
     });
     return this.last;
   }
