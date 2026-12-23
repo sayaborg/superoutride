@@ -929,25 +929,16 @@ test('a finished rival stops on its runout before the end of the road', async ()
   assert.equal(rival.actor.recovery.recoveries, 0);
 });
 
-test('a recovery whose backtrack lies behind the resident Route places the vehicle where the Route holds it', async () => {
-  // The field stands far enough into Sector 2 that the resident Route lets Sector 1 go, and does not take it back. A
-  // rival then stands 3 m into Sector 2, in the live window behind the player, and falls: 8 m behind it lies behind
-  // the resident Route's start.
-  const { race, scene } = await run({ rivals: 1 });
+test("a recovery whose backtrack lies before a linear course's beginning places the vehicle whole on its road", async () => {
+  // A rival falls 3 m into the road: 8 m behind it lies nothing.
+  const { race, scene } = await run({ rivals: 1, on: lineCourse });
   const rival = race.rivals[0];
-  place(scene, race.player.body, sector2(scene, 366), lane('a'));
-  place(scene, rival.body, sector2(scene, 367), lane('b'));
-  race.advance(braked);
-  const start = scene.runtime.route.start;
-  assert.equal(start, sector2(scene, 0));
-  place(scene, race.player.body, sector2(scene, 60), lane('a'));
-  place(scene, rival.body, sector2(scene, 3), lane('b'));
-  race.advance(braked);
-  assert.equal(scene.runtime.route.start, start);
-  place(scene, rival.body, sector2(scene, 3), lane('b'), { drop: RECOVERY_POLICY.fallDepth + 1 });
+  const { start } = scene.runtime.route;
+  place(scene, race.player.body, start + 60, lane('a'));
+  place(scene, rival.body, start + 3, lane('b'), { drop: RECOVERY_POLICY.fallDepth + 1 });
   race.advance(braked);
   assert.equal(rival.actor.recovery.lastReason, 'fallen');
-  // Placed no earlier than its reach after the resident start, its centre lies in the coordinate domain.
+  // Placed no earlier than its reach after the beginning, its centre lies in the coordinate domain.
   const { course } = rival.actor.vehicle;
   assert.ok(course.s >= start + rival.actor.model.compiledVehicle.reach - 1e-9, `placed at ${course.s - start} m`);
   assert.ok(course.inDomain);
