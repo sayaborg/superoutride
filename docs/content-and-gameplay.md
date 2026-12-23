@@ -2515,7 +2515,7 @@ that every run can use: the fewer of its grids' slots in use, 1 to 16 (`courseGr
 course's build identity, against which records are kept, its map and its figures. Every other value comes from
 the course document and its compilation. The map ([course map](../src/course/course-map.ts)) is the route's centreline,
 its centre lane's centre, from the entry, one lap on a circuit, north up by the course's bearing, sampled every
-4 m: `{centreline, start: {point, direction}, checkpoints, lengthMeters}`, points as `[east, north]` in metres from the
+4 m, at its corners and at its gates, so that each checkpoint is a point of it: `{centreline, start: {point, direction}, checkpoints, lengthMeters}`, points as `[east, north]` in metres from the
 entry Section's origin, the start line's point and the road's unit direction there, the checkpoint gates on the route
 and the route's length. The index cuts the centreline to samples of it that pass within a thousandth of
 its extent, the larger of its spans east and north, of them all (Douglas–Peucker), a fraction of a pixel at any size a

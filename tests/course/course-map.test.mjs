@@ -9,8 +9,9 @@ import { ringDocument, withCourses } from './ring-course.mjs';
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 
-// The map of a linear course of the ring's Sections as 200 m straights, each writing its centre lane at its own lateral.
-async function map(laterals) {
+// The map of a linear course of the ring's Sections as 200 m straights, each writing its centre lane at its own
+// lateral, the second's checkpoint `gate` metres on.
+async function map(laterals, gate = 200) {
   const straight = ringDocument((document) => {
     document.kind = 'LINEAR';
     document.maxLaps = 1;
@@ -19,6 +20,7 @@ async function map(laterals) {
       section.centerLateral = laterals[k];
     });
     document.sections.at(-1).exit = null;
+    Object.assign(document.sections[1].gates[0], { at: { joint: 's1', offset: gate } });
   });
   return createCourseMap(await loadDeliveredCourse(withCourses(content, { straight }), 'straight', materials));
 }
@@ -41,5 +43,22 @@ test('a map is of the road, wherever its Sections write their lateral 0', async 
     assert.deepEqual(rest, { direction: expected.direction, lengthMeters: expected.lengthMeters });
     assert.equal(points.length, expected.points.length);
     points.forEach((value, i) => assert.ok(Math.abs(value - expected.points[i]) < 1e-9, `${laterals}: number ${i}`));
+  }
+});
+
+test('every checkpoint is a point of the centreline, wherever its road turns aside and its Sections divide', async () => {
+  // The second straight's road goes 100 m aside about its checkpoint, between two even samples.
+  for (const gate of [42, 101.3]) {
+    const line = [
+      [{ joint: 's1', offset: 0 }, 0],
+      [{ joint: 's1', offset: gate - 1 }, 0],
+      [{ joint: 's1', offset: gate }, 100],
+      [{ joint: 's1', offset: gate + 1 }, 0],
+      [{ joint: 'end', offset: 0 }, 0],
+    ].map(([at, lateral]) => ({ at, lateral }));
+    const { centreline, checkpoints } = await map([0, line, 0], gate);
+    assert.equal(checkpoints.length, 2);
+    for (const point of checkpoints) assert.ok(centreline.includes(point), `the gate at ${gate} m`);
+    assert.ok(Math.abs(checkpoints[1].east - 100) < 1e-9);
   }
 });
