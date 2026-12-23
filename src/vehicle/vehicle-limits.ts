@@ -14,6 +14,8 @@ const STEADY_SPEED_ITERATIONS = 40;
 const STEADY_SPEED_SAMPLES = 256;
 /** Bisection steps of a longitudinal limit, whose axle loads move with the force itself. */
 const LOAD_TRANSFER_ITERATIONS = 12;
+/** The part of its largest force by which a longitudinal limit tries whether a little more would be better taken. */
+const LOAD_TRANSFER_STEP = 1e-6;
 
 /**
  * A vehicle's limits as a point mass on two axles, per unit mass (m/s²), the one model a planned driver plans with.
@@ -162,32 +164,44 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
       friction(tires.front.grip, n - longitudinal * frontTransfer),
       friction(tires.rear.grip, n + longitudinal * rearTransfer),
     );
-  // A longitudinal force within the axles' circles whose own load transfer bounds it: the largest `force` at or below
-  // `bound(force)`, by bisection from `most`.
-  const transferred = (most: number, bound: (force: number) => number) => {
+  /*
+   * The largest longitudinal force up to `most` within what the axles take of it, `bound(force)`, whose loads it moves
+   * itself: by bisection, 0 where none is. What they take of a force beyond it is concave in the force, so the forces
+   * they take are one range. That begins at 0, unless `loaded(0)`, what the axle the force loads leaves of its circle,
+   * is nothing: the lateral then overloads that axle until enough load has come to it, and a force not taken lies below
+   * the range where the axle is overloaded yet or a little more force would be better taken.
+   */
+  const transferred = (most: number, loaded: (force: number) => number, bound: (force: number) => number) => {
     if (bound(most) >= most) return most;
+    const above = loaded(0) < 0;
+    const spare = (force: number) => bound(force) - force;
     let low = 0,
-      high = most;
+      high = most,
+      taken = 0;
     for (let i = 0; i < LOAD_TRANSFER_ITERATIONS; i++) {
       const force = (low + high) / 2;
-      if (bound(force) >= force) low = force;
+      if (spare(force) >= 0) taken = low = force;
+      else if (above && (loaded(force) < 0 || spare(force + most * LOAD_TRANSFER_STEP) > spare(force))) low = force;
       else high = force;
     }
-    return low;
+    return taken;
   };
   // The force whose load transfer lifts the axle it unloads by `transfer` off the ground.
   const lifting = (n: number, transfer: number) => Math.max(0, n) / transfer;
   const driveLimit = (v: number, utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
-    return transferred(Math.min(drive(v), utilization * lifting(n, frontTransfer)), (force) =>
+    return transferred(
+      Math.min(drive(v), utilization * lifting(n, frontTransfer)),
+      (force) => rear(n, force, scale, lateral),
       // An undriven axle bounds no drive, but leaves none where it cannot carry its lateral.
-      Math.min(front(n, force, scale, lateral) / frontDrive, rear(n, force, scale, lateral) / rearDrive),
+      (force) => Math.min(front(n, force, scale, lateral) / frontDrive, rear(n, force, scale, lateral) / rearDrive),
     );
   };
   const brakeLimit = (utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
     return transferred(
       utilization * Math.min(frontBrake + rearBrake, lifting(n, rearTransfer)),
+      (force) => front(n, -force, scale, lateral),
       (force) =>
         Math.min(utilization * frontBrake, front(n, -force, scale, lateral)) +
         Math.min(utilization * rearBrake, rear(n, -force, scale, lateral)),

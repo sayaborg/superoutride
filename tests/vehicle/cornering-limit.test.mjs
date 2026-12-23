@@ -164,3 +164,68 @@ test('an all-wheel drive is bounded by the forces its axles take, whatever radii
       assert.ok(Math.abs(force - alike) < 1e-3 * alike, `${split} at ${front} and ${rear} m: ${force}, not ${alike}`);
     }
 });
+
+// An axle the lateral overloads at rest carries it once the force along the road has moved load enough to it, so the
+// forces an axle pair takes may begin above 0. Each axle a metre from the centre of mass, and a load transfer of 0.04 of
+// an axle's static load to the m/s².
+test('the longitudinal limits are the largest force the axles take, also where they take none smaller', async () => {
+  const TRANSFER = 0.04,
+    rigid = TRANSFER * VEHICLE_GRAVITY,
+    frequency = 2;
+  const { model } = await changed({
+    frontAxle: 1,
+    rearAxle: 1,
+    frontRideFrequency: frequency,
+    rearRideFrequency: frequency,
+    desiredCgHeight: rigid / (1 + (rigid * VEHICLE_GRAVITY) / (2 * Math.PI * frequency) ** 2),
+    frontDriveTorqueFraction: 1,
+  });
+  // The axle `loaded` m/s² of force loads and the one it unloads, each of a friction circle of `grip`: what each leaves
+  // of half the vehicle's force under `lateral`, null where it cannot carry that.
+  const leaves = (grip, load, lateral) => {
+    const radius = grip * VEHICLE_GRAVITY * load;
+    return radius > lateral ? Math.sqrt(radius ** 2 - lateral ** 2) / 2 : null;
+  };
+  const above = { drive: 0, brake: 0 };
+  let none = 0;
+  for (const [front, rear] of [
+    [1.25, 0.75],
+    [0.75, 1.25],
+    [1, 1],
+  ]) {
+    const { tires } = model;
+    const limits = createVehicleLimits({
+      ...model,
+      tireLoadSensitivity: 0,
+      tires: { front: { ...tires.front, grip: front }, rear: { ...tires.rear, grip: rear } },
+    });
+    const brakes = [model.compiledVehicle.frontStation, model.compiledVehicle.rearStation].map(
+      ({ maxBrakeTorque, rollingRadius }) => maxBrakeTorque / rollingRadius / model.compiledVehicle.mass,
+    );
+    const drives = (force, lateral) => {
+      const own = leaves(front, 1 - TRANSFER * force, lateral);
+      return own !== null && own >= force && leaves(rear, 1 + TRANSFER * force, lateral) !== null;
+    };
+    const stops = (force, lateral) => {
+      const axles = [leaves(front, 1 + TRANSFER * force, lateral), leaves(rear, 1 - TRANSFER * force, lateral)];
+      return !axles.includes(null) && Math.min(brakes[0], axles[0]) + Math.min(brakes[1], axles[1]) >= force;
+    };
+    for (let lateral = 0; lateral < 12; lateral += 0.1)
+      for (const [kind, most, takes, limit] of [
+        ['drive', limits.drive(10), drives, limits.driveLimit(10, 1, 1, 1, lateral)],
+        ['brake', limits.brake, stops, limits.brakeLimit(1, 1, 1, lateral)],
+      ]) {
+        const forces = Array.from({ length: 5001 }, (_, k) => (most * k) / 5000).filter((f) => takes(f, lateral));
+        // A range narrower than the bisection's step may be missed.
+        if (forces.length > 0 && forces.length < 5) continue;
+        const largest = forces.at(-1) ?? 0;
+        assert.ok(
+          Math.abs(limit - largest) <= most / 2000,
+          `${kind}, grips ${front} and ${rear}, lateral ${lateral.toFixed(1)}: ${limit}, not ${largest}`,
+        );
+        if (forces.length === 0) none++;
+        else if (forces[0] > 0) above[kind]++;
+      }
+  }
+  assert.ok(above.drive > 1 && above.brake > 1 && none > 1, JSON.stringify({ above, none }));
+});
