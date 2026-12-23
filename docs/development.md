@@ -19,6 +19,7 @@ series](authoring.md) says which command follows which.
 | `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
 | `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
 | `npm run pictures -- <ID>`    | Generate a vehicle's sprite set from its recipe                         |
+| `npm run check:models`        | Check that every model a recipe names is still kept; CI does not run it |
 | `npm run vehicle-validation`  | Measure catalog vehicles on a flat straight; alters no vehicle data     |
 | `npm run hud-tiles`           | Draw the HUD part tiles and pictures into the text tiles                |
 | `npm run skies`               | Draw the course skies that have sources into course images              |
@@ -511,6 +512,11 @@ one ([Image assets](image-assets.md#vehicle-picture-generator)), so the command 
 follows the vehicle's ID. It also writes a check
 sheet, `dist/pictures/<set>.png`: every full-size picture over its shadow, eight directions a row, which nothing reads.
 The build admits the saved set and generates nothing.
+
+The recipes are the one list of the models. `npm run check:models` reads them all and checks that each model can still be
+had: its branch is at `origin` and holds the recipe's commit, and the file there has the recipe's SHA-256 (git, network).
+It prints a line of JSON a vehicle and fails naming each model that is
+lost and why. Run it before a branch is deleted and after a model is changed.
 
 ### HUD tiles command
 

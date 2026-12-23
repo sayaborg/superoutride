@@ -500,7 +500,7 @@ the recipe, which the build checks.
 
 - **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](development.md#pictures-command)),
   from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose
-  branch is an original and is never deleted; or shapes the recipe holds ([Shape solids](#shape-solids)).
+  branch is an original and is never deleted (`npm run check:models` checks that all are there); or shapes the recipe holds ([Shape solids](#shape-solids)).
 - **A set without a recipe** is an original itself: nothing in the repository makes it again, so it is not removed or
   written over until a recipe's set takes its place. They are five. `golf-gti-16v` was drawn from
   four drawings of the car, kept in [`docs/golf-gti-16v/`](golf-gti-16v/) (`front.png`, `side.png`, `rear.png` and
