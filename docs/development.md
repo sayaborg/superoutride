@@ -340,7 +340,7 @@ one flat board that does not bend:
 - **Sky.** The sky lies on a sphere at infinity, by the game's mapping: a direction of yaw ψ shows image x
   `f · (ψ − yawOrigin) + centerX` (`backgroundYawX`), repeating at the image's width, and of elevation e image row
   `imageHorizonY − f · tan e`, edge rows repeating, at the camera definition's focal length `f`. The sky is the game's
-  at the point of interest, as the game's is the one at the point its camera follows (`createRouteSkies`): ψ continued
+  at the point of interest, as the game's is the one at the point its camera follows (`createRoadSky`): ψ continued
   from the road's heading there within half a turn, each map at its own yaw origin, and within a change the frame's
   lines, as 240, by the game's ranks and share ([Image assets](image-assets.md#background-transitions)).
 

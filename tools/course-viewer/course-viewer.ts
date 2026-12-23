@@ -8,8 +8,7 @@ import { readCourseDocumentBytes, type CourseDocument } from '../../src/course/c
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../../src/view/display-scale.js';
-import { backgroundYawX } from '../../src/view/tile-background.js';
-import { createRouteSkies } from '../../src/view/route-sky.js';
+import { backgroundYawX, type SkyBackground } from '../../src/view/tile-background.js';
 import { newLineCount } from '../../src/view/line-thinning.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { expandRgb555Pixels } from '../../src/image/rgb555.js';
@@ -890,13 +889,10 @@ function showFocus({ layout, focus }: Loaded) {
 
 /**
  * The sky at the focus, as the game's is the one at the point its camera follows: the game's own sky along the Route
- * (`createRouteSkies`), its maps by their yaw origins and, within a change, the share of lines already the new map's.
+ * (`createRoadSky`), its maps by their yaw origins and, within a change, the share of lines already the new map's.
  */
-const readSkies = createRouteSkies();
 function skyOf(layout: CourseLayout, held: GpuHoldings, focus: Focus, before: Sky | null): Sky {
-  const route = layout.route;
-  const skies = readSkies({ occurrences: route, start: route[0]!.start, at: (s) => routeOccurrenceAt(route, s) });
-  const sky = skies.skyAt(focus.routeS);
+  const sky = layout.sky.skyAt(focus.routeS);
   const backgrounds = sky.from ? [sky.to, sky.from] : [sky.to];
   const of = backgrounds.map((background) => ('color' in background ? background.color : background.image));
   // The pictures stay while the maps are the same.
@@ -905,7 +901,7 @@ function skyOf(layout: CourseLayout, held: GpuHoldings, focus: Focus, before: Sk
       ? before.maps.map((map) => map.picture)
       : held.renew('sky', (part) => backgrounds.map((background) => gpu.skyFrom(part, skyImage(background))));
   return {
-    road: skies.skyYawAt(focus.routeS, sectionHeading(focus.placed, focus.s)),
+    road: layout.sky.skyYawAt(focus.routeS, sectionHeading(focus.placed, focus.s)),
     maps: backgrounds.map((background, i) => ({
       of: of[i]!,
       picture: pictures[i]!,
@@ -921,7 +917,7 @@ function skyOf(layout: CourseLayout, held: GpuHoldings, focus: Focus, before: Sk
 }
 
 /** A sky's pixels as the game presents them: RGB555 painted row by row, expanded to RGBA; one color is one pixel. */
-function skyImage(background: ReturnType<ReturnType<typeof readSkies>['skyAt']>['to']): SkyImage {
+function skyImage(background: SkyBackground): SkyImage {
   let pixels: Uint16Array, width: number, height: number;
   if ('color' in background) [pixels, width, height] = [Uint16Array.of(background.color), 1, 1];
   else {

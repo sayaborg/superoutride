@@ -5,13 +5,13 @@ import { transformPlanarPoint } from '../core/planar-transform.js';
 import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
 import { createCourseRenderResources } from './course-render-resources.js';
-import { createRouteSkies } from './route-sky.js';
+import { createRoadSky } from './route-sky.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { CourseWindow } from './background-transition.js';
 
 /**
  * The ground along a Route's occurrences as the game samples it: each occurrence's Section ground on the route ruler,
- * its color pairs mixed by `shareAt`, the share of the change of sky at a route station (`createRouteSkies`).
+ * its color pairs mixed by `shareAt`, the share of the change of sky at a route station (`createRoadSky`).
  */
 export function createRouteGroundSampler(occurrences: readonly RouteOccurrence[], shareAt: (s: number) => number) {
   return createStripGroundSampler(
@@ -62,14 +62,13 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     }
     return readers;
   };
-  const readSkies = createRouteSkies();
+  const sky = createRoadSky(route.lap);
   let indexed: CourseRoute['occurrences'] | null = null;
   let snapshot: ReturnType<typeof build>;
   function build() {
     const occurrences = route.occurrences;
     const mapped = occurrences.map((occurrence) => ({ occurrence, native: sectionReaders(occurrence.section) }));
-    const skies = readSkies(route);
-    const sampler = createRouteGroundSampler(occurrences, skies.shareAt);
+    const sampler = createRouteGroundSampler(occurrences, sky.shareAt);
     const ground: StripGroundReader = {
       sampleSpan(pixels, offset, count, s, laterals, depth, stats, shade) {
         // Outside the Route there is no ground: the row keeps the Painter image beneath it.
@@ -94,22 +93,23 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
       });
     });
     // The windows of the environments on the Route, each picture at its knot in its occurrence.
-    const windows: CourseWindow[] = skies.environments.flatMap((environment) => {
-      const { occurrence } = environment;
-      const picture = sectionReaders(occurrence.section).windows[environment.index];
-      if (!picture) return [];
-      const place = {
-        ...placeInWorld(occurrence, picture),
-        sRender: routePosition(occurrence, picture.sRender, 0).s,
-      };
-      return [
-        Object.freeze({
-          picture: Object.freeze({ ...picture, ...place, shadow: null }),
-          beyond: environment.background,
-          before: environment.before,
-        }),
-      ];
-    });
+    const windows: CourseWindow[] = mapped.flatMap(({ occurrence, native }) =>
+      sky.environmentsOf(occurrence.section).flatMap(({ background, before }, index) => {
+        const picture = native.windows[index];
+        if (!picture) return [];
+        const place = {
+          ...placeInWorld(occurrence, picture),
+          sRender: routePosition(occurrence, picture.sRender, 0).s,
+        };
+        return [
+          Object.freeze({
+            picture: Object.freeze({ ...picture, ...place, shadow: null }),
+            beyond: background,
+            before,
+          }),
+        ];
+      }),
+    );
     return Object.freeze({
       ground,
       windows: Object.freeze(windows),
@@ -122,10 +122,9 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
       piecePictures(section: CompiledSection, index: number) {
         return sectionReaders(section).sprites[index]!.pieces!;
       },
-      /** The sky along the Route ([`createRouteSkies`](./route-sky.ts)): its yaw, the sky and the environment at a station. */
-      skyYawAt: skies.skyYawAt,
-      skyAt: skies.skyAt,
-      environmentAt: skies.environmentAt,
+      /** The sky along the road ([`createRoadSky`](./route-sky.ts)): its yaw and the sky at a station. */
+      skyYawAt: sky.skyYawAt,
+      skyAt: sky.skyAt,
     });
   }
   return Object.freeze({

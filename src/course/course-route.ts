@@ -55,6 +55,8 @@ export interface CourseRoute {
   at(s: number): RouteOccurrence | null;
   /** The held occurrence of that number; null when it is not held. */
   numbered(ordinal: number): RouteOccurrence | null;
+  /** The whole road, whatever stretch of it is held. */
+  readonly lap: CourseLap;
   /** The station of the place at `s` on the lap where it lies nearest station `to`; `s` itself on a linear course. */
   nearest(s: number, to: number): number;
 }
@@ -180,6 +182,9 @@ export function layCourseLap(entry: CompiledSection) {
   });
 }
 
+/** A course's road laid as one lap (`layCourseLap`). */
+export type CourseLap = ReturnType<typeof layCourseLap>;
+
 /**
  * The Route of a course from its first Section `entry`. Where the start's Section `start` is not the entry (a circuit's
  * last), the road begins with it on the lap before, its stations negative; the entry stays at 0 in the world's frame.
@@ -217,6 +222,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
     },
     at: (s: number) => occurrenceAt(occurrences, s),
     numbered,
+    lap,
     nearest: lap.nearest,
   });
   return Object.freeze({

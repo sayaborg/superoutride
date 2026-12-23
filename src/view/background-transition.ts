@@ -1,4 +1,3 @@
-import type { RouteOccurrence } from '../course/course-route.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { PseudoCamera } from './projection.js';
 import type { SoftwareSurface } from './software-surface.js';
@@ -11,19 +10,6 @@ import {
 } from './tile-background.js';
 import { lineThinningRanks, newLineCount } from './line-thinning.js';
 import { pixelCentre } from './display-scale.js';
-
-/** An environment interval on the route ruler: its background, where its knot lies and how long its change runs. */
-export interface RouteEnvironment {
-  readonly occurrence: RouteOccurrence;
-  readonly index: number;
-  /** The route station of the interval's knot. */
-  readonly start: number;
-  readonly background: SkyBackground;
-  /** The background in force before its knot along the Route; its own where none is. */
-  readonly before: SkyBackground;
-  /** Metres from the knot over which its background replaces the one before it; 0 at once. */
-  readonly transition: number;
-}
 
 /**
  * A window on a ruler ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): its picture at its environment's knot,

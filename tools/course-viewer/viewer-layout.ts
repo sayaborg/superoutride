@@ -1,8 +1,9 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledSection } from '../../src/course/compiler/course-graph.js';
-import { courseMapRoute, sectionPosition, type RouteOccurrence } from '../../src/course/course-route.js';
+import { courseMapRoute, layCourseLap, sectionPosition, type RouteOccurrence } from '../../src/course/course-route.js';
 import { transformPlanarPoint, type PlanarTransform } from '../../src/core/planar-transform.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
+import { createRoadSky, type RoadSky } from '../../src/view/route-sky.js';
 import { materialOuterEdges } from '../../src/course/course-coordinate-domain.js';
 
 /**
@@ -33,6 +34,8 @@ export interface CourseLayout {
   readonly sections: readonly PlacedSection[];
   /** The Route's occurrences on the route ruler. */
   readonly route: readonly RouteOccurrence[];
+  /** The game's own sky along the road. */
+  readonly sky: RoadSky;
   /** The world point every vertex is stored relative to, near the course's middle, for float precision. */
   readonly origin: { readonly x: number; readonly z: number };
   readonly bounds: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
@@ -74,6 +77,7 @@ export function layOutCourse(course: CompiledCourse): CourseLayout {
     course,
     sections: Object.freeze(sections),
     route,
+    sky: createRoadSky(layCourseLap(course.sections[0])),
     origin: Object.freeze({ x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 }),
     bounds: Object.freeze({ minX, maxX, minZ, maxZ }),
   });
