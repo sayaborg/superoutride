@@ -8,8 +8,13 @@ test('LOADING draws its whole frame every frame, so a canvas that took another s
   const text = { clear() {}, write: (_column, _row, line) => shown.push(line), draw() {} };
   const picture = { draw: () => shown.push('picture') };
   let canvas = null;
-  const { screen, progress } = createLoadingScreen(frame, text, () => (canvas = shown), picture);
-  progress(0.5);
+  const { screen } = createLoadingScreen(
+    frame,
+    text,
+    () => (canvas = shown),
+    picture,
+    () => 0.5,
+  );
   screen.render();
   const before = canvas;
   // The display takes another size, which clears its canvas; the progress stands still.

@@ -33,15 +33,15 @@ const LOADING_ROW = 29;
 /**
  * LOADING, the screen the page's startup stands on: the picture of the controls, and over it `LOADING <n>%` centred in
  * YELLOW on the bottom row, which the picture leaves free, nothing else and no blinking. The percentage is
- * the share of the startup's bytes read, whole and never falling. Commands do nothing; it thins away to the next screen.
+ * `share`, the part of the startup's bytes read (0 to 1), whole. Commands do nothing; it thins away to the next screen.
  */
 export function createLoadingScreen(
   frame: SoftwareSurface,
   text: TextLayer,
   present: () => void,
   picture: TilePicture,
+  share: () => number,
 ) {
-  let percent = 0;
   // Resolved once a frame showing 100% has been drawn, so the page leaves LOADING only from it.
   let complete = () => {};
   const completed = new Promise<void>((resolve) => (complete = resolve));
@@ -51,6 +51,7 @@ export function createLoadingScreen(
     tick() {},
     command() {},
     render() {
+      const percent = Math.floor(share() * 100);
       frame.clear(0);
       picture.draw(frame, 0, 0);
       text.clear();
@@ -62,10 +63,6 @@ export function createLoadingScreen(
   };
   return Object.freeze({
     screen,
-    /** The share of the startup's bytes read, 0 to 1. */
-    progress(share: number) {
-      percent = Math.max(percent, Math.floor(share * 100));
-    },
     /** Resolves once LOADING has drawn 100%. */
     completed,
   });
