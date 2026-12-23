@@ -1,6 +1,6 @@
-import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
+import { courseBoundaryAt, type CompiledBoundary } from '../../src/course/course-boundaries.js';
 import { LineBuilder, MeshBuilder } from './viewer-gl.js';
-import { sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
+import { limitReach, sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
 import { courseLimits, framePoint, stationFrame, type StationFrame } from './viewer-surfaces.js';
 
 /**
@@ -30,22 +30,31 @@ const WHITE = [255, 255, 255, 255];
 
 const frame = (): StationFrame => ({ x: 0, z: 0, nx: 0, nz: 0, y: 0 });
 
-/** The polyline of a lateral line `lateralAt` over `[a, b]`, on the road, at the stations a curve needs. */
+/** The polyline of a lateral line `lateralAt` on the road, through the stations of its Section (`sectionStations`) given. */
 function roadLine(
   layout: CourseLayout,
   placed: PlacedSection,
-  a: number,
-  b: number,
+  stations: readonly number[],
   lateralAt: (s: number) => number,
-  extra: Iterable<number>,
   up = 0,
 ): number[] {
   const out: number[] = [];
   const f = frame();
-  const stations = sectionStations(placed.section, a, b, Math.abs(lateralAt((a + b) / 2)) + 1, extra);
   for (const s of stations) framePoint(stationFrame(layout, placed, s, f), lateralAt(s), up, out);
   return out;
 }
+
+/** The stations a Section's `lines` are drawn at: every one of their vertices among them. */
+function lineStations(placed: PlacedSection, lines: readonly CompiledBoundary[]): number[] {
+  const vertices = lines.flatMap((line) => line.vertices);
+  return sectionStations(
+    placed.section,
+    vertices.reduce((reach, { l }) => Math.max(reach, Math.abs(l)), 0),
+    vertices.map(({ at }) => at.s),
+  );
+}
+
+const within = (stations: readonly number[], a: number, b: number) => stations.filter((s) => s >= a && s <= b);
 
 /** A line across the road at station `s`, between laterals `left` and `right`. */
 function across(layout: CourseLayout, placed: PlacedSection, s: number, left: number, right: number, up = 0): number[] {
@@ -63,7 +72,7 @@ export function buildCentreline(layout: CourseLayout): LineLayer {
   for (const placed of layout.sections) {
     const length = placed.section.coordinates.domain.end;
     lines.polyline(
-      roadLine(layout, placed, 0, length, () => 0, []),
+      roadLine(layout, placed, sectionStations(placed.section, 0), () => 0),
       [255, 255, 0, 255],
     );
     const first = Math.ceil(placed.routeStart / DISTANCE_STEP_METERS) * DISTANCE_STEP_METERS;
@@ -81,37 +90,40 @@ export function buildCentreline(layout: CourseLayout): LineLayer {
 export function buildLanes(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),
     labels: Label[] = [];
-  for (const placed of layout.sections)
-    for (const element of placed.section.lanes.elements) {
-      if (element.kind !== 'lane') continue;
-      const lane = element.lane;
-      const vertices = lane.left.vertices.map((v) => v.at.s);
-      // Only where the lane is wider than zero.
-      const length = placed.section.coordinates.domain.end;
-      const widths = lane.width.vertices;
-      for (let i = 0; i + 1 < widths.length; i++) {
-        const a = widths[i]!,
-          b = widths[i + 1]!;
-        if (a.l <= 0 && b.l <= 0) continue;
-        const from = a.at.s,
-          to = Math.min(b.at.s, length);
-        for (const [line, color] of [
-          [lane.left, [255, 255, 255, 255]],
-          [lane.right, [255, 255, 255, 255]],
-          [lane.center, [120, 200, 255, 255]],
-        ] as const)
+  for (const placed of layout.sections) {
+    const lanes = placed.section.lanes.elements.flatMap((element) => (element.kind === 'lane' ? [element.lane] : []));
+    const stations = lineStations(
+      placed,
+      lanes.flatMap((lane) => [lane.left, lane.right]),
+    );
+    const middle = placed.section.coordinates.domain.end / 2;
+    for (const lane of lanes) {
+      // The runs of stations between which the lane is wider than zero.
+      const wide = stations.map((s) => courseBoundaryAt(lane.width, s) > 0);
+      const runs: number[][] = [];
+      let run: number[] | null = null;
+      for (let i = 1; i < stations.length; i++) {
+        if (!wide[i - 1] && !wide[i]) run = null;
+        else if (run) run.push(stations[i]!);
+        else runs.push((run = [stations[i - 1]!, stations[i]!]));
+      }
+      for (const [line, color] of [
+        [lane.left, WHITE],
+        [lane.right, WHITE],
+        [lane.center, [120, 200, 255, 255]],
+      ] as const)
+        for (const stretch of runs)
           lines.polyline(
-            roadLine(layout, placed, from, to, (s) => courseBoundaryAt(line, s), vertices),
+            roadLine(layout, placed, stretch, (s) => courseBoundaryAt(line, s)),
             color,
           );
-      }
-      const mid = length / 2;
       labels.push({
-        at: roadLine(layout, placed, mid, mid, (s) => courseBoundaryAt(lane.center, s), []).slice(0, 3),
+        at: roadLine(layout, placed, [middle], (s) => courseBoundaryAt(lane.center, s)),
         text: lane.id,
         color: '#8cf',
       });
     }
+  }
   return { lines, labels };
 }
 
@@ -119,23 +131,15 @@ export function buildLanes(layout: CourseLayout): LineLayer {
 export function buildBoundaries(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),
     labels: Label[] = [];
-  for (const placed of layout.sections)
+  for (const placed of layout.sections) {
+    const stations = lineStations(placed, placed.section.boundaries);
     for (const boundary of placed.section.boundaries) {
-      const vertices = boundary.vertices;
-      const a = vertices[0]!.at.s,
-        b = vertices.at(-1)!.at.s;
-      const p = roadLine(
-        layout,
-        placed,
-        a,
-        b,
-        (s) => courseBoundaryAt(boundary, s),
-        vertices.map((v) => v.at.s),
-        0.02,
-      );
+      const own = within(stations, boundary.vertices[0]!.at.s, boundary.vertices.at(-1)!.at.s);
+      const p = roadLine(layout, placed, own, (s) => courseBoundaryAt(boundary, s), 0.02);
       lines.polyline(p, [255, 140, 0, 255]);
       labels.push({ at: p.slice(0, 3), text: boundary.id, color: '#f90' });
     }
+  }
   return { lines, labels };
 }
 
@@ -143,12 +147,13 @@ export function buildBoundaries(layout: CourseLayout): LineLayer {
 export function buildPlan(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),
     labels: Label[] = [];
-  for (const placed of layout.sections)
+  for (const placed of layout.sections) {
+    const stations = sectionStations(placed.section, 0);
     for (const segment of placed.section.segments) {
       const { curvature } = segment;
       const color = !curvature ? [230, 230, 230, 255] : curvature > 0 ? [255, 90, 90, 255] : [90, 160, 255, 255];
       lines.polyline(
-        roadLine(layout, placed, segment.sStart, segment.sEnd, () => 0, [], 0.03),
+        roadLine(layout, placed, within(stations, segment.sStart, segment.sEnd), () => 0, 0.03),
         color,
       );
       const joint = across(layout, placed, segment.sStart, -3, 3, 0.03);
@@ -163,6 +168,7 @@ export function buildPlan(layout: CourseLayout): LineLayer {
         });
       }
     }
+  }
   return { lines, labels };
 }
 
@@ -197,8 +203,7 @@ export function buildProfile(layout: CourseLayout): LineLayer {
     sample = { y: 0, dYdS: 0 };
   for (const placed of layout.sections) {
     const section = placed.section;
-    const length = section.coordinates.domain.end;
-    const stations = sectionStations(section, 0, length, 1);
+    const stations = sectionStations(section, 0);
     let previous: number[] | null = null;
     for (let i = 0; i < stations.length; i++) {
       const point: number[] = [];
@@ -228,38 +233,24 @@ export function buildProfile(layout: CourseLayout): LineLayer {
   return { lines, labels };
 }
 
-/** A translucent curtain along a lateral line over the whole Section, `CURTAIN_METERS` high. */
-function curtain(
-  mesh: MeshBuilder,
-  layout: CourseLayout,
-  placed: PlacedSection,
-  lateralAt: (s: number) => number,
-  color: number[],
-) {
-  const f0 = frame(),
-    f1 = frame();
-  const { start, end } = placed.section.coordinates.domain;
-  const stations = sectionStations(placed.section, start, end, Math.abs(lateralAt((start + end) / 2)) + 1);
-  for (let i = 0; i + 1 < stations.length; i++) {
-    const s0 = stations[i]!,
-      s1 = stations[i + 1]!;
-    stationFrame(layout, placed, s0, f0);
-    stationFrame(layout, placed, s1, f1);
-    const p: number[] = [];
-    framePoint(f0, lateralAt(s0), 0, p);
-    framePoint(f0, lateralAt(s0), CURTAIN_METERS, p);
-    framePoint(f1, lateralAt(s1), 0, p);
-    framePoint(f1, lateralAt(s1), CURTAIN_METERS, p);
-    mesh.quad(p, color, undefined, [f0.y, f0.y, f1.y, f1.y]);
-  }
-}
-
-/** The closed course limits as curtains. */
+/** The closed course limits as translucent curtains, `CURTAIN_METERS` high, through every station where a limit changes. */
 export function buildLimitCurtains(layout: CourseLayout): MeshBuilder {
   const mesh = new MeshBuilder();
-  for (const placed of layout.sections)
-    for (const line of placed.section.barriers)
-      curtain(mesh, layout, placed, (s) => line.lateralAt(s), [255, 60, 60, 90]);
+  const f = frame();
+  for (const placed of layout.sections) {
+    const stations = sectionStations(placed.section, limitReach(placed), placed.limits.changes);
+    for (const line of placed.section.barriers) {
+      let last: { points: number[]; ground: number } | null = null;
+      for (const s of stations) {
+        stationFrame(layout, placed, s, f);
+        const points: number[] = [];
+        for (const up of [0, CURTAIN_METERS]) framePoint(f, line.lateralAt(s), up, points);
+        if (last)
+          mesh.quad([...last.points, ...points], [255, 60, 60, 90], undefined, [last.ground, last.ground, f.y, f.y]);
+        last = { points, ground: f.y };
+      }
+    }
+  }
   return mesh;
 }
 

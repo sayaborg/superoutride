@@ -1,4 +1,4 @@
-import { sectionStations, type CourseLayout } from './viewer-layout.js';
+import { limitReach, sectionStations, type CourseLayout } from './viewer-layout.js';
 import { stationFrame, type StationFrame } from './viewer-surfaces.js';
 import { leastExtent, type MapGrid, type RibbonSides } from './map-terrain.js';
 
@@ -19,13 +19,7 @@ export function mapRibbons(layout: CourseLayout): MapRibbon[] {
   const frame: StationFrame = { x: 0, z: 0, nx: 0, nz: 0, y: 0 };
   const edges = { left: 0, right: 0 };
   return layout.sections.map((placed) => {
-    const length = placed.section.coordinates.domain.end;
-    let reach = 0;
-    for (const s of placed.limits.stations) {
-      placed.limits.at(s, edges);
-      reach = Math.max(reach, -edges.left, edges.right);
-    }
-    const stations = sectionStations(placed.section, 0, length, reach, placed.limits.stations);
+    const stations = sectionStations(placed.section, limitReach(placed), placed.limits.stations);
     const ribbon = new Float64Array(stations.length * RIBBON_STRIDE);
     stations.forEach((s, i) => {
       stationFrame(layout, placed, s, frame);

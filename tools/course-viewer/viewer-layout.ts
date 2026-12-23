@@ -119,21 +119,24 @@ export function routeLength(route: readonly RouteOccurrence[]): number {
 
 export { sectionPosition };
 
+/** The farthest a placed Section's course limits lie from its centreline: they are straight between their changes. */
+export function limitReach({ limits }: PlacedSection): number {
+  const edges = { left: 0, right: 0 };
+  return limits.changes.reduce((reach, s) => {
+    limits.at(s, edges);
+    return Math.max(reach, Math.abs(edges.left), Math.abs(edges.right));
+  }, 0);
+}
+
 /**
- * The stations a placed Section's surfaces are cut at over `[a, b]`: `extra` stations, the plan's joints, the profile's
- * PVIs and vertical curves' ends, and between them as many as keep every point within `reach` metres of the centreline
+ * The stations a Section is drawn at, ascending: its ends, `extra` stations, the plan's joints, the profile's PVIs and vertical curves' ends, and between them as many as keep every point within `reach` metres of the centreline
  * within `CURVE_TOLERANCE_METERS` of its curve: an arc's chord sagitta at radius `R + reach`, and a vertical curve's
  * `|Δg| h² / 8L`.
  */
-export function sectionStations(
-  section: CompiledSection,
-  a: number,
-  b: number,
-  reach: number,
-  extra: Iterable<number> = [],
-): number[] {
+export function sectionStations(section: CompiledSection, reach: number, extra: Iterable<number> = []): number[] {
   const knots = section.height.knots;
-  const base = new Set<number>([a, b]);
+  const { start, end } = section.coordinates.domain;
+  const base = new Set<number>([start, end]);
   for (const segment of section.segments) base.add(segment.sStart);
   for (const knot of knots) {
     base.add(knot.s);
@@ -143,9 +146,10 @@ export function sectionStations(
     }
   }
   for (const s of extra) base.add(s);
-  const sorted = [...base].filter((s) => s >= a && s <= b).sort((x, y) => x - y);
+  const sorted = [...base].filter((s) => s >= start && s <= end).sort((x, y) => x - y);
   const out: number[] = [];
   const metric = { curvature: 0, offsetMetric: 1 };
+  let k = 0;
   for (let i = 0; i + 1 < sorted.length; i++) {
     const s0 = sorted[i]!,
       s1 = sorted[i + 1]!;
@@ -157,9 +161,10 @@ export function sectionStations(
       const radius = 1 / kappa;
       step = radius * Math.sqrt((8 * CURVE_TOLERANCE_METERS) / (radius + reach));
     }
-    const knot = verticalCurveAt(knots, middle);
-    if (knot) {
-      const k = knots.indexOf(knot);
+    // The vertical curves lie in order along s, none over the next.
+    while (k < knots.length && knots[k]!.s + knots[k]!.curveLength / 2 <= middle) k++;
+    const knot = knots[k];
+    if (knot && middle > knot.s - knot.curveLength / 2) {
       const before = (knot.y - knots[k - 1]!.y) / (knot.s - knots[k - 1]!.s),
         after = (knots[k + 1]!.y - knot.y) / (knots[k + 1]!.s - knot.s);
       const change = Math.abs(after - before);
@@ -170,10 +175,4 @@ export function sectionStations(
   }
   out.push(sorted.at(-1)!);
   return out;
-}
-
-function verticalCurveAt(knots: CompiledSection['height']['knots'], s: number) {
-  for (const knot of knots)
-    if (knot.curveLength > 0 && s > knot.s - knot.curveLength / 2 && s < knot.s + knot.curveLength / 2) return knot;
-  return null;
 }

@@ -5,7 +5,13 @@ import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { LineBuilder, MeshBuilder } from './viewer-gl.js';
 import { createPlanClearance, sampleClearance } from '../../src/course/plan-clearance.js';
-import { routeOccurrenceAt, sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
+import {
+  limitReach,
+  routeOccurrenceAt,
+  sectionStations,
+  type CourseLayout,
+  type PlacedSection,
+} from './viewer-layout.js';
 import { routePosition } from '../../src/course/course-route.js';
 import { createRouteSkies } from '../../src/view/route-sky.js';
 import { createRouteGroundSampler } from '../../src/view/course-route-visual-readers.js';
@@ -226,17 +232,6 @@ export function courseLimits(placed: PlacedSection, a: number, b: number) {
   return { left: [at.left, to.left], right: [at.right, to.right] };
 }
 
-/** The farthest any drawn ground reaches from a Section's centreline. */
-function drawnReach(placed: PlacedSection, width: number): number {
-  let reach = 0;
-  const edges = { left: 0, right: 0 };
-  for (const s of placed.limits.stations) {
-    placed.limits.at(s, edges);
-    reach = Math.max(reach, Math.abs(edges.left), Math.abs(edges.right));
-  }
-  return reach + width;
-}
-
 /** Stations of the sorted `stations` strictly within `(a, b)`. */
 function between(stations: readonly number[], a: number, b: number, out: number[]): void {
   let lo = 0,
@@ -430,7 +425,6 @@ export function buildGround(
   for (const placed of layout.sections) {
     const section = placed.section;
     const slabs = materials ? materialSlabs(placed, materials) : colorSlabs(section.appearance.color);
-    const length = section.coordinates.domain.end;
     const clearance = sectionClearance(placed, width);
     for (const samples of [clearance.left, clearance.right])
       for (let i = 0; i + 1 < samples.length; i++) {
@@ -443,7 +437,7 @@ export function buildGround(
         lines.segment(points.slice(0, 3), points.slice(3), [255, 255, 255, 255]);
       }
     // The surface is straight between these stations; slab ends and clearance samples between them lie on its pieces.
-    const stations = sectionStations(section, 0, length, drawnReach(placed, width));
+    const stations = sectionStations(section, limitReach(placed) + width);
     const cuts = [
       ...new Set([
         ...slabs.map((slab) => slab.start),
