@@ -354,6 +354,9 @@ test('a second road that meets P again by a jump keeps its own arcs over its par
   const at = road.pose(5000);
   assert.ok(Math.hypot(at.x - (2000 + 5000 * Math.sin(0.6)), at.y - 5000 * (1 - Math.cos(0.6))) < 1e-6);
   assert.equal(road.lateralAt(6000), 0);
+  // Abreast of P short of the jump its arc has yet to come so far along P: it is taken where the arc goes on to.
+  const turned = Math.asin(3900 / 5000);
+  assert.ok(Math.abs(road.lateralAt(5900) + 5000 * (1 - Math.cos(turned))) < 1e-6);
 });
 
 test("a jump spread over an arc and a straight turns alike however the straight's records are cut", () => {
