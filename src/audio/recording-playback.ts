@@ -27,17 +27,14 @@ export interface RecordingPlayback {
   stop(): void;
   /** Fade out linearly over `seconds`, by default the music fade (`musicFadeSeconds`), and end. */
   fadeOut(seconds?: number): void;
-  /** The position in seconds within the recording. */
-  position(): number;
 }
 
 /**
- * Play `buffer` into `destination` at `volume` (0–1), once or looped.
- * Each playback has its own source and gain, so playbacks of one recording overlap. A loop runs sample-accurately
- * between its points (the source's own loop). A playback starts at full volume, or rises over `fadeInSeconds`
- * when given; one continuing from a pause fades in over `fadeSeconds`, and pause and stop fade out with the
- * silence fade, the source stopping once it is silent. A playback sounds one source at a time: playing again
- * before a paused source has stopped starts when it stops.
+ * Play `buffer` into `destination` at `volume` (0–1), once or looped. Playbacks of one recording overlap. A loop runs
+ * sample-accurately between its points (the source's own loop). A playback starts at full volume, or rises over
+ * `fadeInSeconds` when given; one continuing from a pause fades in over `fadeSeconds`, and pause and stop fade out with
+ * the silence fade, the source stopping once it is silent. Each play is one source with its own gain, connected until
+ * that source ends: whatever ends or starts beside it does not touch it.
  */
 export function createRecordingPlayback(
   context: BaseAudioContext,
@@ -46,77 +43,59 @@ export function createRecordingPlayback(
   control: () => ControlSettings,
   { volume = 1, loop = null, fadeInSeconds = 0 }: PlaybackOptions = {},
 ): RecordingPlayback {
-  const gain = context.createGain();
-  gain.gain.value = 0;
-  gain.connect(destination);
-  let source: AudioBufferSourceNode | null = null;
-  // While playing: the context time the source starts and the position it starts from. A released source sounds
-  // until `releasedUntil`.
-  let startedAt = 0,
-    offset = 0,
-    releasedUntil = 0,
-    ended = false;
-  const position = (): number => {
-    if (!source) return offset;
+  // The latest play's source and gain until it has ended, and whether it is playing rather than fading out.
+  let sounding: { readonly source: AudioBufferSourceNode; readonly gain: GainNode; readonly startedAt: number } | null =
+    null;
+  let playing = false,
+    ended = false,
+    offset = 0;
+  const position = (startedAt: number): number => {
     const elapsed = offset + Math.max(0, context.currentTime - startedAt);
     if (loop && elapsed >= loop.end) return loop.start + ((elapsed - loop.start) % (loop.end - loop.start));
     return Math.min(elapsed, buffer.duration);
   };
-  // Stop the source at `at`; the position stays where the release began.
-  const release = (at: number): void => {
-    const playing = source;
-    if (!playing) return;
-    offset = position();
-    source = null;
-    releasedUntil = Math.max(releasedUntil, at);
-    playing.stop(at);
+  // Fade the latest source to silence and stop it there; the position stays where the fade began.
+  const release = (seconds: number): void => {
+    if (!sounding) return;
+    const { source, gain, startedAt } = sounding;
+    if (playing) offset = position(startedAt);
+    playing = false;
+    source.stop(fadeToSilence(gain.gain, context.currentTime, seconds));
   };
-  const pause = (): void => {
-    release(fadeToSilence(gain.gain, context.currentTime, control().fadeSeconds));
+  const end = (seconds: number): void => {
+    release(seconds);
+    ended = true;
   };
   return {
     play(): void {
-      if (ended || source) return;
-      if (!loop && offset >= buffer.duration) return;
+      if (ended || playing || (!loop && offset >= buffer.duration)) return;
       const now = context.currentTime,
-        at = Math.max(now, releasedUntil);
-      const playing = context.createBufferSource();
-      playing.buffer = buffer;
+        gain = context.createGain(),
+        source = context.createBufferSource();
+      source.buffer = buffer;
       if (loop) {
-        playing.loop = true;
-        playing.loopStart = loop.start;
-        playing.loopEnd = loop.end;
+        source.loop = true;
+        source.loopStart = loop.start;
+        source.loopEnd = loop.end;
       }
-      playing.connect(gain);
-      playing.onended = () => {
-        playing.disconnect();
-        if (source === playing) {
-          source = null;
-          offset = buffer.duration;
-          ended = true;
-        }
-        if (ended && !source) gain.disconnect();
+      source.connect(gain).connect(destination);
+      const started = { source, gain, startedAt: now };
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        if (sounding === started) [sounding, ended] = [null, ended || playing];
       };
-      // A source still released keeps its fade to silence; this one fades in when it stops.
-      if (at > now) gain.gain.setTargetAtTime(volume, at, control().fadeSeconds);
-      else if (offset === 0) {
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setValueAtTime(fadeInSeconds > 0 ? 0 : volume, now);
-        if (fadeInSeconds > 0) gain.gain.linearRampToValueAtTime(volume, now + fadeInSeconds);
-      } else follow(gain.gain, volume, now, control().fadeSeconds);
-      playing.start(at, offset);
-      source = playing;
-      startedAt = at;
+      const fadesIn = offset > 0 || fadeInSeconds > 0;
+      gain.gain.value = 0;
+      gain.gain.setValueAtTime(fadesIn ? 0 : volume, now);
+      if (offset > 0) follow(gain.gain, volume, now, control().fadeSeconds);
+      else if (fadesIn) gain.gain.linearRampToValueAtTime(volume, now + fadeInSeconds);
+      source.start(now, offset);
+      sounding = started;
+      playing = true;
     },
-    pause,
-    stop(): void {
-      pause();
-      ended = true;
-    },
-    fadeOut(seconds = control().musicFadeSeconds): void {
-      release(fadeToSilence(gain.gain, context.currentTime, seconds));
-      ended = true;
-    },
-    position,
+    pause: () => release(control().fadeSeconds),
+    stop: () => end(control().fadeSeconds),
+    fadeOut: (seconds = control().musicFadeSeconds) => end(seconds),
   };
 }
