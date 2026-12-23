@@ -203,7 +203,8 @@ occurrences. `CompiledSection.coordinates` and `VehicleWorld.coordinates` expose
 
 Outside the domain, both segment feet clamped to the searched interval and endpoint-ray feet
 participate in the previous-s comparison. Exact ties retain candidate order (segments first, then
-entry and exit rays). In-domain selection retains occurrence ownership and centerline-distance precedence.
+entry and exit rays). A foot is inside by the domain
+`lateralAt` gives at its station, a seam's its successor's; of those inside, the one nearest its centerline wins.
 This follows a continuous local candidate while it remains preferred, instead of switching branches
 merely because centerline distances cross. Endpoint clamping can hold s at a boundary while world
 position continues moving. Global continuity is not guaranteed outside the injective domain: a path
