@@ -28,7 +28,7 @@ import {
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 13,
+  version: 14,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -881,15 +881,11 @@ export function plannedPedals(
   input: ReturnType<typeof createPlannedInput>,
   scratch = { opening: 0, wheelTorquePerOpening: 0 },
 ) {
-  const { compiledVehicle } = model;
-  const front = compiledVehicle.frontDriveTorqueFraction;
-  const wheelPerTorque =
-    front / compiledVehicle.frontStation.rollingRadius + (1 - front) / compiledVehicle.rearStation.rollingRadius;
   const { opening, wheelTorquePerOpening } = openingForDriveTorque(
-    compiledVehicle.powertrain,
+    model.compiledVehicle.powertrain,
     model.powertrain,
     car.powertrain,
-    (limits.mass * force) / wheelPerTorque,
+    (limits.mass * force) / limits.forcePerTorque,
     scratch,
   );
   if (opening >= 0) {
@@ -897,7 +893,11 @@ export function plannedPedals(
     input.brake = 0;
   } else {
     input.throttle = 0;
-    input.brake = clamp((-opening * wheelTorquePerOpening * wheelPerTorque) / (limits.brake * limits.mass), 0, 1);
+    input.brake = clamp(
+      (-opening * wheelTorquePerOpening * limits.forcePerTorque) / (limits.brake * limits.mass),
+      0,
+      1,
+    );
   }
   return input;
 }
