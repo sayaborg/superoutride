@@ -9,7 +9,7 @@ conversion does not yet cover is NEXT's ([Courses of the originals](NEXT.md#cour
 
 Each original of the register (`originals-register`), in the order they are raised, with K's zips of its MAME sets and
 the courses it gives, under `content/originals/courses/`; a derived course is composed of an original's own stages.
-[A test](../tests/road-data/originals-list.test.mjs) holds this list to the register and the committed courses.
+[A test](../tests/originals/originals-list.test.mjs) holds this list to the register and the committed courses.
 
 - [OUTRUN](outrun-road-data.md) from `reference-media/outrun/rom/outrun.zip`: `outrun-a`, `outrun-b`, `outrun-c-left`,
   `outrun-c-right`, `outrun-d`, `outrun-e`.
@@ -42,11 +42,11 @@ the courses it gives, under `content/originals/courses/`; a derived course is co
 
 ## The tool's layers
 
-The road data tool (`tools/road-data/`) lies in layers, each a directory, lowest first. A module imports only its own
-layer's and those below and no original imports another; the research on the ROMs lies apart, in the research tool
-(`tools/research/`, its directories named as these), which uses these layers and which none of them uses; the
-[dependency check](../tests/infrastructure/layer-dependencies.test.mjs) holds this. Each module's comment says what it
-holds and links the section here that states its rule; this is their one map.
+The road data tool (`tools/originals/`) lies in layers, each a directory, lowest first. A module imports only its own
+layer's and those below and no original imports another; the research on the ROMs lies in the `research/` directories,
+each original's in its own and what they share in `tools/originals/research/`, which use these layers and which none of
+them uses; the [dependency check](../tests/infrastructure/layer-dependencies.test.mjs) holds this. Each module's comment
+says what it holds and links the section here that states its rule; this is their one map.
 
 - **The rules every original shares** (`shared/`):
   - _reading_: zips and ROM sets (`zip`, `rom-set`), how a conversion fails (`conversion-errors`), and a road position's
@@ -177,20 +177,20 @@ holds and links the section here that states its rule; this is their one map.
   share (`road-data-commands`), a conversion's outputs (`original-outputs`), each conversion's command, every original
   raised at once and the read accounts (`originals-commands`), and OUTRUN's local originals
   (`outrun/outrun-sounds-commands`).
-- **The research** (`tools/research/`), which the [research tool](development.md#research-tools) runs and the road data
-  tool does not: its entry (`research`), each original's dump and checks (in its directory, its `-dump`, `-ticks` and
-  `-commands` modules), the ticks at one speed and the grades' frames on the Out Run hardware (`out-run-hardware/`:
-  `ticks`, `screen-frames`), the grades' pieces solved (`screen-pieces-commands`) by
-  their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`), the laps on their models
-  solved (`model-laps-commands`, `shared/`: `model-lap-solve`, `least-squares`), CISCO HEAT's camera and its
-  screen's rows (`cisco-heat/`: `cisco-heat-camera`, `cisco-heat-screen-frames`),
-  and the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
+- **The research** (each `research/`), which the [research tool](development.md#research-tools) runs and the road data
+  tool does not: its entry (`tools/originals/research/research`), each original's dump and checks (in its own
+  `research/`, its `-dump`, `-ticks` and `-commands` modules), the ticks at one speed and the grades' frames on the Out
+  Run hardware (`out-run-hardware/research/`: `ticks`, `screen-frames`), the grades' pieces solved
+  (`screen-pieces-commands`) by their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`),
+  the laps on their models solved (`model-laps-commands`, `shared/`: `model-lap-solve`, `least-squares`), CISCO HEAT's
+  camera and its screen's rows (`cisco-heat/research/`: `cisco-heat-camera`, `cisco-heat-screen-frames`), and the checks
+  against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
   `row-ticks-commands`).
 
 ### An original's modules
 
 Each original's modules are `<original>-<role>`, one role a suffix, every original's alike; the research's (`-ticks`,
-`-dump`, `-commands`) lie in its directory under `tools/research/`:
+`-dump`, `-commands`) lie in its directory's `research/`:
 
 | Suffix           | Role                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -659,7 +659,7 @@ round solved again; the runs' factors are moved least, at last, so that the lap 
 along chords of at most 2 m at the road width itself. Each chapter gives each course's starts' sums.
 
 **The answers kept.** Solving takes one to 13 minutes a course, so the conversion does not solve: the answers are the
-repository's (`tools/road-data/shared/model-laps.json`), each course's turn scale, start and runs' factors with the
+repository's (`tools/originals/shared/model-laps.json`), each course's turn scale, start and runs' factors with the
 SHA-256 of what it was solved from: its curve table's bytes, its model's geometry, its road width, its lanes' least
 radius and the procedure's numbers, the distance's unit among them (`lapDigest`), so that an answer solved by another
 rule or procedure is stale. A conversion takes a course's answer only where its own inputs and the procedure give that
@@ -670,17 +670,16 @@ crosses as the rule says, which is quick. So `originals --check` finds a stale a
 Node's mathematics may reach the same lap some centimetres apart where a pair of its passages is held at its road width.
 Where K changes an original's road width, its courses with a model are solved again and their answers replaced.
 
-**The models.** The models are K's course sources (2026-11-08, `tools/road-data/shared/course-sources/`, read by
+**The models.** The models are K's course sources (2026-11-08, `tools/originals/shared/course-sources/`, read by
 `course-models`), saved as K gave them: their notes, in Japanese
-([COURSES.md](../tools/road-data/shared/course-sources/COURSES.md)), and a layout a file (`tracks/<id>.json`, schema 3.0),
-fourteen layouts, one a lap. Each layout is a circuit's centreline over the years its original took it as lines and arcs
-at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's estimate,
-its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with its
-circuit's elevation, its highest point less its lowest (`elevation_m`), K's, which no conversion reads (K, 2026-12-08).
-Its reader admits each segment's geometry against itself and its stations, its joins in place and heading, and its
-first segment leaving its start pose; a model's course is its file's original and course, which its conversion
-checks. Each original's chapter names its models' sources; the
-files hold them whole.
+([COURSES.md](../tools/originals/shared/course-sources/COURSES.md)), and a layout a file (`tracks/<id>.json`, schema
+3.0), fourteen layouts, one a lap. Each layout is a circuit's centreline over the years its original took it as lines
+and arcs at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's
+estimate, its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with
+its circuit's elevation, its highest point less its lowest (`elevation_m`), K's, which no conversion reads (K,
+2026-12-08). Its reader admits each segment's geometry against itself and its stations, its joins in place and heading,
+and its first segment leaving its start pose; a model's course is its file's original and course, which its conversion
+checks. Each original's chapter names its models' sources; the files hold them whole.
 
 ### Plan from a table's arcs
 
@@ -1013,7 +1012,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
 - **Two starts.** With `--starts` each piece chosen is solved from two starts, level and the best look's road; where the
   two roads differ by more than two roads' tolerance (0.1 % in grade, 5 cm in height along the stretch) the solve stops,
   naming the piece and both roads' ∫ g² (`SAME_GRADE`, `SAME_HEIGHT`).
-- **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses
+- **The pieces kept.** The pieces lie in the repository (`tools/originals/shared/screen-pieces.json`), and the courses
   read them: solving them all with `--starts` takes about 45 minutes for their 79 pieces.
   `npm run research -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
   (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a held one at its original's top speed, ENDURO
@@ -1182,7 +1181,7 @@ original's or a place's (`GROUPS`).
 
 A car may still leave the road past a dip. Each original's road takes the rule whole, before its mounds are
 added and before it is cut into Sections (an OUTRUN course, TURBO OUTRUN's legs joined, SUPER HANG-ON's
-stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/road-data/shared/vertical-curves`):
+stages joined, a closed road's lap), by one function (`verticalCurves`, `tools/originals/shared/vertical-curves`):
 
 - **Nearest.** Of the profiles whose grade falls no faster than 1/crest a metre, rises no faster than 1/dip and lies
   within ±the limit, the one nearest the road's in its grades (the integral of the squared difference): one answer, as
@@ -1912,7 +1911,7 @@ The outputs every original's conversion writes, compared with the committed ones
 ### Raising the originals again
 
 Every original's courses can be raised again from K's ROM zips and this repository alone: a conversion reads its ROM
-set and the repository's fixed tables (`tools/road-data/shared/`'s `ground-table.json`, `screen-pieces.json` and
+set and the repository's fixed tables (`tools/originals/shared/`'s `ground-table.json`, `screen-pieces.json` and
 `sprite-table.json`, and the authored surface materials) and nothing of the originals' place, so that raised into an
 empty place it writes the committed files. The zips are [the
 originals'](#the-originals), MAME's sets, whose ROMs and CRC-32s are each original's ROM set section's.
@@ -1939,8 +1938,8 @@ says whether it wrote, and names the files no conversion writes and the courses 
 whose identities may change with them: their measured products are made again with `npm run measure -- generate`
 ([Measured products](development.md#measured-products)).
 
-The grades' pieces are the repository's (`tools/road-data/shared/screen-pieces.json`): the commands read them and do not solve
-them ([Profile from the original's screen](#profile-from-the-originals-screen)).
+The grades' pieces are the repository's (`tools/originals/shared/screen-pieces.json`): the commands read them and do not
+solve them ([Profile from the original's screen](#profile-from-the-originals-screen)).
 
 The local originals of the recordings are not raised by it: `outrun-sounds` writes them, with ffmpeg
 ([Local originals](development.md#local-originals)). The dumps (`<original>-read`) are research's, not the courses'.

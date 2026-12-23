@@ -4,7 +4,7 @@ import { compileCourseTreads, createTreadReader } from '../../src/course/course-
 import { readCourseImage } from '../../src/image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureTexelAcross } from '../../src/image/picture-camera.js';
 import { importSprite, readSpriteRecipe } from '../../tools/graphics/sprite-import.js';
-import { namedBoardMaster } from '../../tools/road-data/shared/pixel-grid.js';
+import { namedBoardMaster } from '../../tools/originals/shared/pixel-grid.js';
 
 const D = PICTURE_CAMERA.distance;
 const water = Object.freeze({

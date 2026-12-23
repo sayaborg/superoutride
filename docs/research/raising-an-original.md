@@ -8,8 +8,8 @@ courses.
 
 Besides what its conversion writes, a raised original holds these in the repository (K, 2026-10-23):
 
-- its directory of modules, `tools/road-data/<original>/` ([the map](../original-road-data.md#the-tools-layers)): its ROM set's source
-  (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
+- its directory of modules, `tools/originals/<original>/` ([the map](../original-road-data.md#the-tools-layers)): its
+  ROM set's source (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
   (`<original>-commands`);
 - its conversion command, `<original>-course`, which compares its files ([Road data commands](../development.md#road-data-commands)),
   which its entry in the register makes;

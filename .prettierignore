@@ -13,6 +13,6 @@ content/**/*.json
 .cache/
 
 # K's course sources, the laps' answers and design sources are saved exactly as given.
-tools/road-data/shared/course-sources/
-tools/road-data/shared/model-laps.json
+tools/originals/shared/course-sources/
+tools/originals/shared/model-laps.json
 content/hud-design-sources/
