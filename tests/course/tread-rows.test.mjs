@@ -70,6 +70,34 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
       }
 });
 
+test('a tire treads a picture that continues sideways as far as it is drawn, clear columns clear', () => {
+  // Four columns, the second clear, and what a row of them shows from 8 columns left of its first.
+  const image = (extend) =>
+    readCourseImage({
+      ...picture(4, 3, 1, -0.5),
+      ...{ lies: true, indices: Array(3).fill([1, 0, 1, 1]).flat(), ...(extend && { extend }) },
+    });
+  const own = '1011',
+    none = '00000000';
+  for (const [extend, shown] of [
+    [undefined, none + own + none],
+    [{ right: 3 }, none + own + '01101101'],
+    [{ left: 2 }, '10101010' + own + none],
+    [{ left: 2, right: 1 }, '10101010' + own + '11111111'],
+  ]) {
+    const placed = { source: { tread: { material: 'WATER' } }, path: '', at: { s: 100 }, l: 2 };
+    const treads = compileCourseTreads([{ ...placed, instance: { asset: { image: image(extend) } } }], materials);
+    const reader = createTreadReader([along(treads)]);
+    for (let v = 0; v < 3; v++) {
+      const z = pictureDepthAt(v + 0.5, D);
+      const trodden = Array.from(shown, (_, i) =>
+        Number(reader.at(100 + z - D, 2 + (i - 8 - 1) * pictureTexelAcross(z)) !== null),
+      );
+      assert.equal(trodden.join(''), shown, JSON.stringify(extend));
+    }
+  }
+});
+
 test('a tread across a seam is trodden on both sides of it in its own Section’s color, the later placed on top', () => {
   const image = readCourseImage(picture(4, 8, 1.5, 3.5));
   const lay = (s, l, id) =>
