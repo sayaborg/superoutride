@@ -604,7 +604,7 @@ pointer. A pointer begins on its press with pointer capture (UI marked `ignore` 
 (lifted) or `pointercancel` reaches the page; `lostpointercapture` also cancels it. Facts that do not depend on a lost
 event end every active pointer: a `touchend` whose `touches` is empty (lifted), and a `touchcancel` whose `touches` is
 empty, window blur and a hidden page (cancelled). A pointer ends at the last place known of it, its `pointerup`'s
-or else its last move's; a lifted menu touch commands by that place from where it began, and a cancelled one commands nothing. Moves of
+or else its last move's, which its end alone tells: a lift is no move, so it takes no steering from a key pressed since; a lifted menu touch commands by that place from where it began, and a cancelled one commands nothing. Moves of
 untracked pointers and a second finger on a role already held are ignored, as before.
 
 Horizontal displacement maps steering to `[-1,1]`. Upward displacement supplies throttle and downward
