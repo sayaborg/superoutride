@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { loadPuffs } from '../../src/content/puff-catalog.js';
+import { compilePuffDocument, loadPuffs } from '../../src/content/puff-catalog.js';
 import { mountPuffSettings } from '../../src/shell/controls/puff-settings-controls.js';
 
 // The few elements the group builds, each holding its children, value and listeners.
@@ -62,10 +62,8 @@ globalThis.Option = Option;
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
-const puffs = await loadPuffs(
-  content,
-  materials.source.materials.map((material) => material.id),
-);
+const materialIds = materials.source.materials.map((material) => material.id);
+const puffs = await loadPuffs(content, materialIds);
 
 test("PUFFS: once every surface is hard, a surface turned soft takes the delivered first soft surface's mass", () => {
   const host = new Element('div');
@@ -124,4 +122,25 @@ test('PUFFS: an emptied field and a refused number change nothing, and the value
   host.find('Ground toward white').choose('0');
   assert.equal(settings.read().groundTowardWhite, 0);
   settings.dispose();
+});
+
+test('PUFFS: whatever is asked, in any order, the document kept and exported is one the game loads', () => {
+  const longer = { smoke: 12, dust: 15 };
+  const host = new Element('div');
+  const orders = [Object.keys(longer), Object.keys(longer).reverse()];
+  for (const order of orders) {
+    const settings = mountPuffSettings(host, puffs);
+    const kept = [];
+    for (const name of order) {
+      host.find('PUFFS kind').choose(name);
+      host.find('Life').choose(String(longer[name]));
+      const document = JSON.parse(JSON.stringify(settings.read()));
+      assert.ok(compilePuffDocument(document, 'export', materialIds).ok);
+      kept.push(document.kinds[name].lifeSeconds === longer[name]);
+      assert.equal(host.find('Life').value, String(document.kinds[name].lifeSeconds));
+    }
+    // Each fits alone, and both together pass the limit on what the thrown kinds' pictures hold.
+    assert.deepEqual(kept, [true, false]);
+    settings.dispose();
+  }
 });

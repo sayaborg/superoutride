@@ -141,8 +141,8 @@ const KIND_NUMBERS = [
  */
 export const PUFF_TEXELS = 2 ** 22;
 
-/** The one check of the document's number `field`, which admission and DEV share: its range, and whole for a count. */
-export function checkPuffNumber(field: PuffNumber, value: number): void {
+/** The check of the document's number `field`: its range, and whole for a count. */
+function checkPuffNumber(field: PuffNumber, value: number): void {
   const [least, most] = PUFF_RANGES[field];
   if (!(value >= least && value <= most))
     throw new DefinitionDomainError(field, `${field} lies within [${least}, ${most}]`);
@@ -150,8 +150,8 @@ export function checkPuffNumber(field: PuffNumber, value: number): void {
     throw new DefinitionDomainError(field, `${field} is a whole number`);
 }
 
-/** The one check of a kind, which admission and DEV share: its numbers, and the texels its pictures would take. */
-export function checkPuffKind(kind: PuffKindRecord): void {
+/** The check of a kind: its numbers, and the texels its pictures would take. */
+function checkPuffKind(kind: PuffKindRecord): void {
   for (const field of KIND_NUMBERS) checkPuffNumber(field, kind[field]);
   if (puffPictureTexels(kind) > PUFF_TEXELS)
     throw new DefinitionDomainError('growthMps', `A kind's pictures hold at most ${PUFF_TEXELS} texels`);

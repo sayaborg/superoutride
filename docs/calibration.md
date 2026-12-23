@@ -33,11 +33,6 @@ steps and never rejects a driving definition.
 | Powertrain | J     | `engineInertiaKilogramSquareMetersPerLitre` | Engine inertia per litre (kg m²/L)           | 0.04    | 0.010–0.100 / 0.005    |
 | Powertrain | ETA   | `drivelineEfficiency`                       | Driveline efficiency                         | 0.90    | 0.70–1.00 / 0.01       |
 | Powertrain | CLU   | `clutchCapacityFactor`                      | Clutch capacity × maximum curve torque       | 1.5     | 1.1–3.0 / 0.1          |
-| Rivals     | ULVL  | `roles.rival.utilization`                   | Rival utilization level with the player      | 0.85    | 0.30–1.00 / 0.01       |
-| Rivals     | UMIN  | `roles.rival.leastUtilization`              | Rival utilization at the span ahead          | 0.70    | 0.30–1.00 / 0.01       |
-| Rivals     | UMAX  | `roles.rival.mostUtilization`               | Rival utilization at the span behind         | 0.98    | 0.30–1.00 / 0.01       |
-| Rivals     | SPAN  | `roles.rival.spanMeters`                    | Lead at which a rival's target is a bound    | 200 m   | 20–1000 m / 10 m       |
-| Rivals     | RESP  | `roles.rival.responseSeconds`               | Rival utilization response time constant     | 6.0 s   | 0.5–30.0 s / 0.5 s     |
 | Contact    | BCF   | `bodyContact.frequencyHertz`                | Body contact natural frequency (Hz)          | 3.0 Hz  | 1.0–6.0 Hz / 0.5 Hz    |
 | Contact    | BCZ   | `bodyContact.dampingRatio`                  | Body contact damping ratio                   | 1.0     | 0.2–1.5 / 0.1          |
 | Contact    | BWF   | `bodyContact.barrierFriction`               | Wall friction, as a fraction of the push     | 0.30    | 0.00–1.00 / 0.05       |
@@ -136,7 +131,9 @@ force ([Drift style](content-and-gameplay.md#drift-style)). A vehicle's speed ca
 is its steady speed on a level straight of unit grip without rolling resistance, at full utilization.
 
 The roles' utilizations are the driving definition's `roles` ([Driver roles](content-and-gameplay.md#driver-roles)):
-a rival's follows the player within the five DEV values above, the standard driver's is 0.90 (`roles.standard`) and
+a rival's (`roles.rival`) is 0.85 with the player (`utilization`), 0.70 a span of 200 m ahead (`leastUtilization`,
+`spanMeters`) and 0.98 a span behind (`mostUtilization`), followed with a time constant of 6.0 s (`responseSeconds`),
+values of the file alone, since a run DEV tunes has no rivals; the standard driver's is 0.90 (`roles.standard`) and
 traffic's 0.75 (`roles.traffic`).
 
 A driver stops 2 m before a terminal (`PLANNED_DRIVER.terminalClearance`).
