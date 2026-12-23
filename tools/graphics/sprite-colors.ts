@@ -141,46 +141,8 @@ export function optimizeSpritePalette(samples: readonly LinearSample[], width: n
     codes.forEach((code, slot) => palette.set(color(code), slot * 3));
     return codes.length;
   };
-  // One pass over the distinct colors against `codes`: the squared error, each slot's weighted sums, the farthest color.
-  const sums = new Float64Array(60);
-  const pass = (codes: readonly number[]) => {
-    const slots = load(codes);
-    sums.fill(0);
-    let error = 0,
-      largest = -1,
-      farthest = 0;
-    for (let i = 0; i < distinct; i++) {
-      const r = values[i * 3]!,
-        g = values[i * 3 + 1]!,
-        b = values[i * 3 + 2]!;
-      let slot = 0,
-        least = Infinity;
-      for (let k = 0; k < slots; k++) {
-        const d = (r - palette[k * 3]!) ** 2 + (g - palette[k * 3 + 1]!) ** 2 + (b - palette[k * 3 + 2]!) ** 2;
-        if (d < least) {
-          least = d;
-          slot = k;
-        }
-      }
-      const n = counts[i]!;
-      error += least * n;
-      if (least > largest) {
-        largest = least;
-        farthest = i;
-      }
-      const s = slot * 4;
-      sums[s] = sums[s]! + r * n;
-      sums[s + 1] = sums[s + 1]! + g * n;
-      sums[s + 2] = sums[s + 2]! + b * n;
-      sums[s + 3] = sums[s + 3]! + n;
-    }
-    return { error, farthest };
-  };
   const at = (i: number): Color => [values[i * 3]!, values[i * 3 + 1]!, values[i * 3 + 2]!];
-  const baselineError = distinct ? pass(baseline.slice(1)).error : 0;
-  let best = baseline.slice(1),
-    error = baselineError;
-  if (!distinct) return { palette: baseline, baselineError, error, opaquePixels: 0 };
+  if (!distinct) return { palette: baseline, baselineError: 0, error: 0, opaquePixels: 0 };
   // Snapping in linear light is the constrained centroid, not rounding an encoded channel.
   const channel = (v: number) => {
     let best = 0;
@@ -189,7 +151,7 @@ export function optimizeSpritePalette(samples: readonly LinearSample[], width: n
     return best;
   };
   const encode = (v: Color) => (channel(v[0]) << 10) | (channel(v[1]) << 5) | channel(v[2]);
-  const starts = [best];
+  const starts = [baseline.slice(1)];
   // Each seed adds the color farthest from those chosen; each color's distance to its nearest seed is kept, so a new
   // seed is measured once against every color.
   const least = new Float64Array(distinct);
@@ -212,10 +174,12 @@ export function optimizeSpritePalette(samples: readonly LinearSample[], width: n
     }
     starts.push(seed);
   }
-  // Lloyd passes keep each color's slot and a lower bound on its distance to every other slot, lowered by how far the
-  // others moved: while the distance to its own slot, measured exactly each pass, is strictly below that bound, that
-  // slot is its one nearest and no other is measured. Otherwise every slot is, as in `pass`; results are `pass`'s.
-  const assigned = new Int32Array(distinct),
+  // One pass over the distinct colors against `codes`: the squared error, each slot's weighted sums, the farthest color.
+  // Passes from one start keep each color's slot and a lower bound on its distance to every other slot, lowered by how
+  // far the others moved: while the distance to its own slot, measured exactly each pass, is strictly below that bound,
+  // that slot is its one nearest and no other is measured. Otherwise, as in a start's first pass, every slot is.
+  const sums = new Float64Array(60),
+    assigned = new Int32Array(distinct),
     lower = new Float64Array(distinct),
     previous = new Float64Array(45);
   let bounded = false;
@@ -274,10 +238,14 @@ export function optimizeSpritePalette(samples: readonly LinearSample[], width: n
     bounded = true;
     return { error, farthest };
   };
+  let best = starts[0]!,
+    error = Infinity,
+    baselineError = 0;
   for (let codes of starts) {
-    // Each iteration's colors are scored by the pass that gathers the next ones, as before.
+    // Each iteration's colors are scored by the pass that gathers the next ones, the baseline's by its start's first.
     bounded = false;
     let gathered = lloydPass(codes);
+    if (codes === starts[0]) baselineError = error = gathered.error;
     for (let iteration = 0; iteration < 96; iteration++) {
       const next = codes.map((_, slot) =>
         encode(
@@ -311,20 +279,19 @@ export function quantizeSpriteSamples(
 ) {
   const colors = palette.map(color),
     indices = Array<number>(samples.length).fill(0);
-  const errors = new Float64Array(samples.length * 3);
+  // The diffused error of this row and the next, the only ones it reaches.
+  let errors = new Float64Array(width * 3),
+    below = new Float64Array(width * 3);
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let i = 0; i < samples.length; i++) {
     const sample = samples[i]!;
-    if (sample.coverage < IMAGE_OPAQUE_COVERAGE) continue;
     const x = i % width,
       y = Math.floor(i / width);
+    if (x === 0) [errors, below] = [below, errors.fill(0)];
+    if (sample.coverage < IMAGE_OPAQUE_COVERAGE) continue;
     const ordered = mode === 'ordered' ? (bayer[(y % 4) * 4 + (x % 4)]! / 16 - 0.46875) * 0.08 : 0;
     const raw = sampleColor(sample);
-    const value: Color = [0, 1, 2].map((k) => raw[k]! + ordered + (mode === 'diffusion' ? errors[i * 3 + k]! : 0)) as [
-      number,
-      number,
-      number,
-    ];
+    const value: Color = [0, 1, 2].map((k) => raw[k]! + ordered + errors[x * 3 + k]!) as [number, number, number];
     const slot = nearest(value, palette, colors);
     indices[i] = slot;
     if (mode === 'diffusion')
@@ -338,8 +305,8 @@ export function quantizeSpriteSamples(
           target = (y + dy) * width + xx;
         if (xx < 0 || xx >= width || target >= samples.length || samples[target]!.coverage < IMAGE_OPAQUE_COVERAGE)
           continue;
-        for (let k = 0; k < 3; k++)
-          errors[target * 3 + k] = errors[target * 3 + k]! + (value[k]! - colors[slot]![k]!) * weight;
+        const row = dy ? below : errors;
+        for (let k = 0; k < 3; k++) row[xx * 3 + k]! += (value[k]! - colors[slot]![k]!) * weight;
       }
   }
   return indices;

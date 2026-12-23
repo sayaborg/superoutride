@@ -38,9 +38,10 @@ export function generationInput(
   const line = Math.max(1, Math.round(enlargement / 4));
   const ground = rgba(255, 211, 61, 255),
     collision = rgba(255, 64, 64, 255);
+  // The ground may run along the picture's edge, where its line lies whole inside.
   const across = (row: number, color: number) => {
-    for (let y = Math.max(0, row - (line >> 1)); y < Math.min(height, row - (line >> 1) + line); y++)
-      guide.fill(color, y * width, (y + 1) * width);
+    const top = Math.max(0, Math.min(height - line, row - (line >> 1)));
+    guide.fill(color, top * width, (top + line) * width);
   };
   const down = (column: number, from: number, to: number, color: number) => {
     for (let y = Math.max(0, from); y < Math.min(height, to); y++)
