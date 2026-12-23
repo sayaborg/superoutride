@@ -1,7 +1,7 @@
 import { readCourseDocument } from '../../src/course/course-document.js';
 import { childPointer, valueAt, withValue, type Json } from './json-pointer.js';
 import { withNormalizedPositions } from './course-joints.js';
-import type { CourseElement } from './course-structure.js';
+import { fieldPointer, type CourseElement } from './course-structure.js';
 
 /** One written value an edit changes: absent before when added, absent after when removed. */
 export interface CourseChange {
@@ -92,7 +92,10 @@ export function moveCourseElement(
       if (chosen(field))
         values.push(
           lateral.form === 'absolute'
-            ? { pointer: `${element.pointer}/${field}`, value: snapCourseValue(lateral.value + move.dl, move.step) }
+            ? {
+                pointer: fieldPointer(element.pointer, field),
+                value: snapCourseValue(lateral.value + move.dl, move.step),
+              }
             : {
                 pointer: `${element.pointer}/${field}/offset`,
                 value: snapCourseValue(lateral.offset + move.dl, move.step),

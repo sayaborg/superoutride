@@ -11,6 +11,7 @@ import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createVehicleSprites } from '../../src/view/vehicle-sprites.js';
+import { requireInput } from './authoring-error.js';
 import type { RunInputs } from './compile-content.js';
 
 /**
@@ -43,18 +44,31 @@ export interface CourseReport {
 const REPORT_STATIONS = 4096;
 
 /**
+ * The stations from `start` to `end` every `step` metres, at most `most`: `end` is the last where the steps come to it
+ * within their arithmetic, and none lies past it.
+ */
+export function regularStations(start: number, end: number, step: number, most: number): number[] {
+  const steps = (end - start) / step,
+    whole = Math.floor(steps + 1e-9);
+  requireInput(
+    whole < most,
+    '/arguments/--step',
+    `At most ${most} stations: from ${start} to ${end} m every ${step} m`,
+  );
+  return Array.from({ length: whole + 1 }, (_, i) => (i === whole && steps - whole <= 1e-9 ? end : start + i * step));
+}
+
+/**
  * A Section's numeric report: plan position, curvature, height and every Boundary's lateral position at each `step`
  * metres and at every geometry, height and Boundary knot station; its sprites, environments and plan segments.
  */
 export function courseReport(course: CompiledCourse, section: CompiledSection, step = 10): CourseReport {
   if (!(step >= 0.01 && step <= 100000)) throw new RangeError('Report step must be 0.01 to 100000 m');
   const length = section.coordinates.domain.end;
-  if (Math.ceil(length / step) > REPORT_STATIONS) throw new RangeError('Report is limited to 4096 regular stations');
   const stations = [
     ...new Set([
-      0,
+      ...regularStations(0, length, step, REPORT_STATIONS),
       length,
-      ...Array.from({ length: Math.ceil(length / step) }, (_, i) => i * step),
       ...section.height.knots.map((n) => n.s),
       ...section.segments.flatMap((p) => [p.sStart, p.sEnd]),
       ...section.height.knots.flatMap((n) => [n.s - n.curveLength / 2, n.s + n.curveLength / 2]),

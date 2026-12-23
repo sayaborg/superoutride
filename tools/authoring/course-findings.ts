@@ -43,7 +43,7 @@ export interface FindingOptions {
   readonly colorTolerance: number;
 }
 
-/** Every Boundary the references written in a value name (a lateral's `boundary`, the format's one such field). */
+/** Every Boundary the references written in a value name (a lateral's `boundary`). */
 function boundariesNamed(value: Json | undefined, found = new Set<string>()) {
   if (value !== null && typeof value === 'object')
     for (const [key, item] of Object.entries(value))
@@ -52,7 +52,7 @@ function boundariesNamed(value: Json | undefined, found = new Set<string>()) {
   return found;
 }
 
-/** Declarations nothing uses: Boundaries no lateral of their Section is written from, and medians of no width. */
+/** Declarations nothing uses: Boundaries no lateral or parting of their Section names, and medians of no width. */
 function unusedDeclarations(document: Json): CourseFinding[] {
   const record = (value: Json | undefined) =>
     value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -60,7 +60,8 @@ function unusedDeclarations(document: Json): CourseFinding[] {
   const sections = record(document).sections;
   (Array.isArray(sections) ? sections : []).forEach((section, i) => {
     const boundaries = record(section).boundaries;
-    const named = boundariesNamed(section);
+    const { roadNotTaken } = record(record(section).parting);
+    const named = boundariesNamed(section, new Set(Array.isArray(roadNotTaken) ? roadNotTaken.map(String) : []));
     (Array.isArray(boundaries) ? boundaries : []).forEach((boundary, b) => {
       const pointer = `/sections/${i}/boundaries/${b}`;
       const id = record(boundary).id;

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { regularStations } from '../../tools/authoring/course-views.ts';
 import { removeCourseWidthKnot, taperCourseWidth } from '../../tools/authoring/course-lane-edits.ts';
 
 const TSUKUBA = 'content/courses/tsukuba.course.json';
@@ -61,7 +62,16 @@ test('a width value is removed where there is one, and no width is left zero all
   document.sections[0].lanes[0].width = [at(0, 0), at(20, 3), at(40, 0)];
   for (const index of [0, 1, 2, 3, 99])
     assert.equal(removeCourseWidthKnot(document, `${lane}/width/${index}`).ok, false, String(index));
-  assert.equal(taperCourseWidth(document, lane, 0, 418, 0).ok, false);
+  // Zero, or zero as it is written (T16).
+  for (const width of [0, 1e-10]) assert.equal(taperCourseWidth(document, lane, 0, 418, width).ok, false);
   document.sections[0].lanes[0].width[2].width = 2;
   assert.equal(removeCourseWidthKnot(document, `${lane}/width/1`).ok, true);
+});
+
+test('regular stations end at the end they come to, never past it, and are counted before they are made (T28)', () => {
+  const exact = regularStations(0, 121, 1.1, 240);
+  assert.deepEqual([exact.length, exact.at(-1)], [111, 121]);
+  assert.deepEqual(regularStations(5, 8, 2, 240), [5, 7]);
+  assert.deepEqual(regularStations(5, 5, 2, 240), [5]);
+  assert.throws(() => regularStations(0, 1e300, 1, 240), /At most 240 stations/);
 });

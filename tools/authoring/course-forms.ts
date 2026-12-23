@@ -1,10 +1,12 @@
 import { FORMAT_STEP_METERS } from '../../src/course/course-coordinate-domain.js';
-import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import { readCourseDocument } from '../../src/course/course-document.js';
+import { readCourseDocument, readRepeatElement, REPEATED_LISTS } from '../../src/course/course-document.js';
 import type { CourseJoints } from '../../src/course/course-geometry.js';
+import type { RepeatDocument } from '../../src/course/course-repeat.js';
+import { admit } from '../../src/core/admission.js';
 import type { CourseChange } from './course-edits.js';
 import {
   createSectionPlan,
+  lineAt,
   readCourseSection,
   referableLines,
   type LateralTarget,
@@ -27,10 +29,33 @@ export type CourseFormResult =
       readonly changes: readonly CourseChange[];
       readonly shift: number;
     }
-  | { readonly ok: false; readonly reason: string; readonly pointer?: string };
+  | CourseFormRefusal;
+interface CourseFormRefusal {
+  readonly ok: false;
+  readonly reason: string;
+  readonly pointer?: string;
+}
 
-/** A Strip list, a Section's or a wall's, or a repeat's elements within one: later Strips overwrite earlier ones. */
-const ORDERED_LIST = /\/strips(?:\/(?:0|[1-9][0-9]*)\/elements)*$/;
+/** The refusal a reading's first diagnostic makes, at its Pointer (`otherwise` where it has none). */
+const refusedBy = (
+  [first]: readonly { readonly message: string; readonly path?: string }[],
+  otherwise: string,
+): CourseFormRefusal => ({ ok: false, reason: first!.message, pointer: first!.path || otherwise });
+
+/**
+ * Why `edited`, made from `document` by an operation, is not taken: a course that admits stays one that admits, else the
+ * format's diagnostic. A draft that does not admit is changed as it is.
+ */
+export function admissionLost(document: Json, edited: Json): CourseFormRefusal | null {
+  const read = readCourseDocument(edited);
+  return read.ok || !readCourseDocument(document).ok ? null : refusedBy(read.diagnostics, '');
+}
+
+/** The Section list a list's Pointer is, or is a repeat's elements within, where elements may repeat; else null. */
+export function repeatedList(pointer: string): keyof typeof REPEATED_LISTS | null {
+  const [, name] = /^\/sections\/\d+\/(\w+)(?:\/\d+\/elements)*$/.exec(pointer) ?? [];
+  return name !== undefined && Object.hasOwn(REPEATED_LISTS, name) ? (name as keyof typeof REPEATED_LISTS) : null;
+}
 
 type JsonRecord = { [key: string]: Json };
 const isRecord = (value: Json | undefined): value is JsonRecord =>
@@ -40,12 +65,6 @@ const isPosition = (value: Json | undefined): value is { joint: string; offset: 
   typeof value.joint === 'string' &&
   typeof value.offset === 'number' &&
   Object.keys(value).length === 2;
-const isRepeat = (value: Json | undefined): value is JsonRecord & { every: number; count: number; elements: Json[] } =>
-  isRecord(value) &&
-  value.kind === 'repeat' &&
-  typeof value.every === 'number' &&
-  typeof value.count === 'number' &&
-  Array.isArray(value.elements);
 
 /** Every Position in a value moved `ds` along its Section, as a repeat's copy is (`offset` + ds, the joint kept). */
 function shiftedPositions(value: Json, ds: number): Json {
@@ -101,22 +120,23 @@ function itemOf(document: Json, pointer: string) {
     : null;
 }
 
-/** A line's lateral at `s` by the course's own interpolation, or null outside it. */
-function lineAt(line: ResolvedLine, s: number): number | null {
-  if (line.length < 2 || s < line[0]!.s || s > line.at(-1)!.s)
-    return line.length === 1 && s === line[0]!.s ? line[0]!.l : null;
-  return courseBoundaryAt({ id: '', vertices: line.map((v) => ({ at: { s: v.s }, l: v.l })) }, s);
-}
+/** The stations a change can move anything at, as `[from, to]`. */
+export type Reach = readonly [number, number];
 
-/** The greatest lateral difference of two lines where both exist, at either's vertices. */
-function lineShift(a: ResolvedLine, b: ResolvedLine): number {
-  let shift = 0;
+/**
+ * The greatest lateral difference of two lines along one ruler, at either's vertices (within `reach`); a line that starts
+ * or ends elsewhere moves by at least that distance.
+ */
+export function lineShift(a: ResolvedLine, b: ResolvedLine, reach: Reach | null = null): number {
+  if (!a.length || !b.length) return a.length === b.length ? 0 : Infinity;
+  let shift = Math.max(Math.abs(a[0]!.at.s - b[0]!.at.s), Math.abs(a.at(-1)!.at.s - b.at(-1)!.at.s));
   for (const [from, to] of [
     [a, b],
     [b, a],
   ] as const)
     for (const vertex of from) {
-      const l = lineAt(to, vertex.s);
+      if (reach && (vertex.at.s < reach[0] || vertex.at.s > reach[1])) continue;
+      const l = lineAt(to, vertex.at.s);
       if (l !== null) shift = Math.max(shift, Math.abs(l - vertex.l));
     }
   return shift;
@@ -172,30 +192,47 @@ export function sectionShift(before: SectionStructure, after: SectionStructure):
 
 /**
  * A form result whose shift is measured, the Section read before and after, with its Positions measured from their
- * nearest joints.
+ * nearest joints; refused when a course that admitted no longer would (`admissionLost`).
  */
 function measured(document: Json, edited: Json, section: number, edits: CourseChange[]): CourseFormResult {
   const { document: next, changes } = withNormalizedPositions(document, edited, edits);
+  const lost = admissionLost(document, next);
+  if (lost) return lost;
   const shift = sectionShift(
     readCourseSection(document, section).structure,
     readCourseSection(next, section).structure,
   );
-  if (shift === null) throw new Error('A form operation must keep its Section readings paired');
+  if (shift === null)
+    return { ok: false, reason: `Section ${section} reads only in part, so its move cannot be measured` };
   return { ok: true, document: next, changes, shift: readShift(shift) };
 }
 
 /**
  * Explode a repeat into the single elements it stands for, in place: each copy is the repeat's elements with every
  * Position moved by its index × `every`, as the course expands it. A repeat inside becomes `count` repeats, one level at
- * a time.
+ * a time. The repeat alone is read as the format reads it, whatever else the document holds, and it is exploded only
+ * where its list has room for the copies.
  */
 export function explodeCourseRepeat(document: Json, pointer: string): CourseFormResult {
-  const repeat = valueAt(document, pointer);
+  const before = valueAt(document, pointer);
   const item = itemOf(document, pointer);
   const section = sectionOf(pointer);
-  if (!isRepeat(repeat) || !item || !section) return { ok: false, reason: `${pointer} is not a repeat` };
+  const list = item && repeatedList(item.parent);
+  if (!isRecord(before) || before.kind !== 'repeat' || !list || !section)
+    return { ok: false, reason: `${pointer} is not a repeat` };
+  const most = REPEATED_LISTS[list];
+  const read = admit('', () => readRepeatElement(before, pointer, most, (value) => value as JsonRecord));
+  if (!read.ok) return refusedBy(read.diagnostics, pointer);
+  const repeat = read.value as RepeatDocument<JsonRecord>;
+  const entries = item.list.length - 1 + repeat.count * repeat.elements.length;
+  if (entries > most)
+    return {
+      ok: false,
+      reason: `Exploded, ${item.parent} would hold ${entries} elements; at most ${most} are admitted`,
+      pointer: `${pointer}/count`,
+    };
   const copies = Array.from({ length: repeat.count }, (_, k) =>
-    repeat.elements.map((element) => shiftedPositions(element, k * repeat.every)),
+    repeat.elements.map((element) => shiftedPositions(element as Json, k * repeat.every)),
   ).flat();
   const next = withValue(document, item.parent, [
     ...item.list.slice(0, item.index),
@@ -203,7 +240,7 @@ export function explodeCourseRepeat(document: Json, pointer: string): CourseForm
     ...item.list.slice(item.index + 1),
   ]);
   return measured(document, next, section.index, [
-    { pointer, before: repeat, after: undefined },
+    { pointer, before, after: undefined },
     ...copies.map((copy, i) => ({ pointer: `${item.parent}/${item.index + i}`, before: undefined, after: copy })),
   ]);
 }
@@ -215,9 +252,8 @@ export function explodeCourseRepeat(document: Json, pointer: string): CourseForm
  * holds the first block and takes the place of the first element in the list; its Positions are then measured from
  * their nearest joints. In a Strip list, whose order decides which Strip overwrites which, the elements must stand
  * together: one between them is refused at its Pointer. With a tolerance, steps within it are evened out; with 0, only
- * steps equal at the written precision (`computedValue`) combine. A course that admitted and would not admit with the
- * repeat (a list that takes none, too deep a nesting) is refused with the format's diagnostic. The shift is every form
- * operation's.
+ * steps equal at the written precision (`computedValue`) combine. A list that takes no repeat is refused. The shift is
+ * every form operation's.
  */
 export function combineCourseElements(document: Json, pointers: readonly string[], tolerance = 0): CourseFormResult {
   if (pointers.length < 2) return { ok: false, reason: 'Combine needs at least two elements' };
@@ -226,6 +262,7 @@ export function combineCourseElements(document: Json, pointers: readonly string[
   const parent = items[0]?.parent;
   if (!sectionOf(pointers[0]!) || items.some((item) => !item || item.parent !== parent))
     return { ok: false, reason: 'Combine needs elements of one list' };
+  if (!repeatedList(parent!)) return { ok: false, reason: `${parent} takes no repeat`, pointer: parent! };
   if (new Set(pointers).size !== pointers.length) return { ok: false, reason: 'An element is chosen twice' };
   const list = items[0]!.list;
   const section = sectionOf(pointers[0]!)!;
@@ -240,7 +277,8 @@ export function combineCourseElements(document: Json, pointers: readonly string[
   }
   listed.sort((a, b) => a.index - b.index);
   if (listed.some((r) => !r.stations.length)) return { ok: false, reason: 'Every element needs a Position' };
-  if (ORDERED_LIST.test(parent!)) {
+  // Later Strips overwrite earlier ones.
+  if (repeatedList(parent!) === 'strips') {
     const between = listed.findIndex((r, i) => i > 0 && r.index !== listed[i - 1]!.index + 1);
     if (between > 0) {
       const pointer = `${parent}/${listed[between - 1]!.index + 1}`;
@@ -304,12 +342,6 @@ export function combineCourseElements(document: Json, pointers: readonly string[
     parent!,
     list.flatMap((value, i) => (i === at ? [repeat] : chosen.has(i) ? [] : [value])),
   );
-  // Where a repeat may stand, and how deep, is the format's: a course that admitted must still admit.
-  const combined = readCourseDocument(next);
-  if (!combined.ok && readCourseDocument(document).ok) {
-    const first = combined.diagnostics[0]!;
-    return { ok: false, reason: first.message, pointer: ('path' in first ? first.path : undefined) ?? parent! };
-  }
   return measured(document, next, section.index, [
     ...listed.map((r) => ({ pointer: `${parent}/${r.index}`, before: r.value, after: undefined })),
     { pointer: `${parent}/${at}`, before: undefined, after: repeat },
@@ -339,6 +371,7 @@ export function bindCourseLateral(
   const lateral = found?.element.laterals[field];
   if (!found || !lateral) return { ok: false, reason: `${pointer} has no lateral ${field}` };
   if (lateral.form !== 'absolute') return { ok: false, reason: `${pointer}/${field} is already a reference` };
+  if (!lateral.referable) return { ok: false, reason: `${pointer}/${field} is written as a number alone` };
   const line = referableLines(found.read.structure).find((candidate) =>
     'boundary' in target
       ? 'boundary' in candidate.target && candidate.target.boundary === target.boundary

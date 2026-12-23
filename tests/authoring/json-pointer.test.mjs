@@ -34,3 +34,18 @@ test('document order is one order whichever way three tokens come: indices by nu
       for (const c of tokens)
         if (documentOrder(a, b) < 0 && documentOrder(b, c) < 0) assert.ok(documentOrder(a, c) < 0, `${a} ${b} ${c}`);
 });
+
+test('indices no number tells apart, or beyond every number, are in order all the same (T18)', () => {
+  const ascending = [
+    '/2',
+    '/10',
+    '/9007199254740992',
+    '/9007199254740993',
+    `/${'8'.repeat(310)}`,
+    `/${'9'.repeat(310)}`,
+  ];
+  ascending.push('/02');
+  for (const [i, a] of ascending.entries())
+    for (const [j, b] of ascending.entries())
+      assert.equal(Math.sign(documentOrder(a, b)), Math.sign(i - j), `${a} ${b}`);
+});
