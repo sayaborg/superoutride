@@ -394,7 +394,7 @@ A tread is a thing lying on the ground that a tire treads: a puddle, a drift of 
 `{material}`, a surface material's ID (`unresolved_reference` at `/tread/material` when the catalog has none);
 absent, the placement is no tread. A tread's picture lies: one with no lying row (neither `lies` nor folding) is
 `invalid_placement` at `/tread`, as is one whose lying rows are all transparent. Its shape is its picture's opaque lying
-texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
+texels, those it continues sideways by too, as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
 road](architecture.md#pictures-on-the-road)). Compilation reads that shape once for each picture and publishes each
 Section's treads, kept as data (each tread's place, material and its picture's shape, which the course's
 [identity](#compiled-identity-and-project-publication) holds), with its ground. The held road's treads are one list, on

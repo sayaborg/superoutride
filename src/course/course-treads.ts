@@ -1,5 +1,5 @@
 import { meanColor } from '../image/image-filter.js';
-import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
+import { extendedColumn, spriteLyingFrom, type CourseImage, type SpriteExtend } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import { oncePer } from '../core/once-per.js';
 import type { CourseSpriteResource } from './course-appearance.js';
@@ -9,7 +9,8 @@ import type { SurfaceMaterial, SurfaceMaterialCatalog } from './surface-material
 
 /**
  * The shape a lying picture treads the ground by, one for each picture and shared by its placements: its size, where its
- * base point is in it, its lying rows, and which of their texels are opaque. A picture's colors are none of it.
+ * base point is in it, its lying rows, which of their texels are opaque, and how they continue sideways. A picture's colors
+ * are none of it.
  */
 export interface TreadShape {
   readonly width: number;
@@ -21,6 +22,8 @@ export interface TreadShape {
   readonly from: number;
   /** Each lying row's texels from its left: `1` opaque, `0` clear. */
   readonly rows: readonly string[];
+  /** How its rows go on sideways, where it does. */
+  readonly extend?: SpriteExtend;
 }
 
 /**
@@ -62,7 +65,10 @@ const treadShape = oncePer((image: CourseImage): TreadShape | null => {
     Array.from({ length: width }, (_, u) => (pattern.indexAt((from + row) * width + u) ? '1' : '0')).join(''),
   );
   return rows.some((row) => row.includes('1'))
-    ? Object.freeze({ width, height, u: anchorX + 0.5, v: anchorY + 0.5, from, rows: Object.freeze(rows) })
+    ? Object.freeze({
+        ...{ width, height, u: anchorX + 0.5, v: anchorY + 0.5, from, rows: Object.freeze(rows) },
+        ...(image.extend && { extend: image.extend }),
+      })
     : null;
 });
 
@@ -167,10 +173,11 @@ export function createTreadReader(
         const t = lying[i]!;
         if (s > t.far) continue;
         const { shape } = t;
-        // Its row and column where the picture camera saw the road there.
+        // Its row and column where the picture camera saw the road there, the column as it is drawn.
         const z = s - t.s + D;
         const v = Math.floor(shape.v + pictureRowsAt(z, D));
-        const column = Math.floor(shape.u + (l - t.l) / pictureTexelAcross(z));
+        const across = Math.floor(shape.u + (l - t.l) / pictureTexelAcross(z));
+        const column = extendedColumn(across, shape.width, shape.extend ?? {});
         if (shape.rows[v - shape.from]?.[column] === '1' && (!top || lyingOrder(top, t) < 0)) top = t;
       }
       return top && top.trodden;
