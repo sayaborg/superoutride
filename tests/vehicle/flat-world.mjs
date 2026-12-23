@@ -16,7 +16,7 @@ export function flatWorld(shape = { length: 40000, curvature: 0 }) {
     return out;
   });
   const end = coordinates.domain.end;
-  const height = new Profile(end, [
+  const height = new Profile([
     { s: 0, y: 0, curveLength: 0 },
     { s: end, y: 0, curveLength: 0 },
   ]);

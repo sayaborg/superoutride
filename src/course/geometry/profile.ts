@@ -22,10 +22,7 @@ export class Profile implements ProfileReader {
   readonly knots: readonly ProfileKnot[];
   readonly #grades: readonly number[];
   readonly #scratch = { y: 0, dYdS: 0 };
-  constructor(
-    readonly courseLength: number,
-    knots: readonly ProfileKnot[],
-  ) {
+  constructor(knots: readonly ProfileKnot[]) {
     this.knots = Object.freeze(knots.map((knot) => Object.freeze({ ...knot })));
     this.#grades = Object.freeze(
       this.knots.slice(1).map((b, i) => (b.y - this.knots[i]!.y) / (b.s - this.knots[i]!.s)),

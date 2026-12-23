@@ -4,7 +4,7 @@ import { Profile } from '../../src/course/geometry/profile.js';
 import { generateTerrainLines } from '../../src/view/terrain-line.js';
 
 // A straight road along +z over a crest: rising 1 in 15 into a 60 m parabola about station 60, falling 1 in 10 after.
-const height = new Profile(400, [
+const height = new Profile([
   { s: 0, y: 0, curveLength: 0 },
   { s: 60, y: 4, curveLength: 60 },
   { s: 400, y: -30, curveLength: 0 },
