@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chooseMapGrid, rasterizeRibbons, ribbonSides } from '../../tools/course-viewer/map-grid.ts';
+import { solveStripes } from '../../tools/course-viewer/map-stripes.ts';
 import { solveTerrain } from '../../tools/course-viewer/map-terrain.ts';
 
 /** A straight ribbon 5 m either side of its line from (x0, z0) to (x1, z1), at `height(s)` `s` metres along. */
@@ -74,5 +75,43 @@ test('a narrow map settles, and turned a quarter turn is the same map turned', (
         const [h, k] = [map.heights[j * nx + i], other.heights[(nx - 1 - i) * nz + j]];
         assert.ok(Math.abs(h - k) < 0.01, `${spacing} m, node ${i}, ${j}: ${h} and ${k}`);
       }
+  }
+});
+
+test('the held road stays at its height beside a wall, on a grid of any size', () => {
+  // Every node on the road, half of them 2 m up: the least E parts the halves by a wall of 1.5 m and moves no node.
+  for (const n of [4, 8, 33, 34, 40]) {
+    const half = n >> 1;
+    const low = Float32Array.from({ length: n * n }, (_, k) => (k % n < half ? 0 : 2));
+    const sides = {
+      codes: Int32Array.from({ length: n }, (_, j) => 2 * (j * n + half - 1)),
+      fraction: new Float32Array(n).fill(0.5),
+      length: new Float32Array(n).fill(8),
+    };
+    const problem = { nx: n, nz: n, spacing: 8, low, count: new Uint8Array(n * n).fill(1), sides };
+    const terrain = solveTerrain(problem, { tension: 1, lambda: 1, wall: 1 / 8 });
+    assert.deepEqual(terrain.unsettled, [], `${n}`);
+    assert.deepEqual(terrain.heights, low, `${n}`);
+    assert.ok(
+      terrain.walls.every((wall) => Math.abs(wall - 1.5) < 1e-3),
+      `${n}: ${terrain.walls[0]}`,
+    );
+  }
+});
+
+test('a road narrower than the coarse grid gives its stripes to the land about it, wherever it lies', () => {
+  const grid = { x0: 0, z0: 0, spacing: 2, nx: 65, nz: 65 };
+  // Bands 8 m long along each side, one pair of colors.
+  const bands = [0, 1].flatMap((side) =>
+    Array.from({ length: 16 }, (_, i) => [side, 8 * i, 8 * i + 8, i % 2 ? Math.PI / 2 : -Math.PI / 2, 16, 0]).flat(),
+  );
+  for (let z = 4; z < 20; z += 2) {
+    const road = Float64Array.of(0, z + 8, 0, z, 0, 0, 128, z + 8, 128, z, 0, 128);
+    const { omega, pairs } = solveStripes(grid, [road], [Float64Array.from(bands)], 1);
+    for (let k = 0; k < grid.nx * grid.nz; k++) {
+      const wave = Math.hypot(omega[2 * k], omega[2 * k + 1]);
+      assert.ok(Math.abs(wave - (2 * Math.PI) / 16) < 1e-3, `road at ${z} m, node ${k}: ${wave}`);
+      assert.ok(Math.abs(pairs[4 * k + 2] - 1) < 1e-3, `road at ${z} m, node ${k}: ${pairs[4 * k + 2]}`);
+    }
   }
 });

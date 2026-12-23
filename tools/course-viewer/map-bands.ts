@@ -41,11 +41,19 @@ function outerColors(placed: PlacedSection, side: 0 | 1): Run[] {
     if (last && last.color === run.color && last.end === run.start) last.end = run.end;
     else if (run.end > run.start) runs.push({ ...run });
   };
-  for (const run of over)
-    if (run.color >= 0) push(run);
-    else
-      for (const below of under)
-        push({ start: Math.max(run.start, below.start), end: Math.min(run.end, below.end), color: below.color });
+  // Both in order along s: what lies beneath one run starts where the one before it left off.
+  let first = 0;
+  for (const run of over) {
+    if (run.color >= 0) {
+      push(run);
+      continue;
+    }
+    while (first < under.length && under[first]!.end <= run.start) first++;
+    for (let b = first; b < under.length && under[b]!.start < run.end; b++) {
+      const { start, end, color } = under[b]!;
+      push({ start: Math.max(run.start, start), end: Math.min(run.end, end), color });
+    }
+  }
   return runs;
 }
 

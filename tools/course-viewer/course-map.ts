@@ -53,7 +53,8 @@ export function solveCourseMap(
   };
   const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
   try {
-    const { bands, pairs } = mapBands(layout);
+    const striping = stripes ? mapBands(layout) : null;
+    const pairs = striping?.pairs ?? [];
     const hear = (data: MapMessage) => {
       if (data.type === 'error') fail(data.message);
       else if (data.type === 'progress') map.status = progressStatus(data);
@@ -80,7 +81,7 @@ export function solveCourseMap(
     worker.addEventListener('messageerror', () => heard(() => fail("its worker's message could not be read")));
     worker.postMessage({
       ribbons: mapRibbons(layout),
-      stripes: stripes ? { bands, pairCount: pairs.length } : null,
+      stripes: striping && { bands: striping.bands, pairCount: pairs.length },
       spacing,
       margin,
       parameters: { tension, lambda, wall },

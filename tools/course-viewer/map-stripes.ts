@@ -92,6 +92,28 @@ function subgrid(grid: Pick<MapGrid, 'nx' | 'nz' | 'spacing'>, stride: number) {
   };
 }
 
+/**
+ * For each node of `coarse` (every `stride`th of `grid`), the nearest flagged node of the fine nodes nearest it, or −1
+ * where none is: so a road narrower than the coarse spacing is known on it wherever it lies.
+ */
+function blockNodes(grid: MapGrid, coarse: { nx: number; nz: number }, stride: number, flags: Uint8Array) {
+  const nearest = new Int32Array(coarse.nx * coarse.nz).fill(-1),
+    distance = new Float64Array(nearest.length).fill(Infinity);
+  flags.forEach((flag, f) => {
+    if (!flag) return;
+    const j = Math.floor(f / grid.nx),
+      i = f - j * grid.nx;
+    const I = Math.min(coarse.nx - 1, Math.round(i / stride)),
+      J = Math.min(coarse.nz - 1, Math.round(j / stride));
+    const c = J * coarse.nx + I,
+      d = Math.hypot(i - I * stride, j - J * stride);
+    if (d >= distance[c]!) return;
+    distance[c] = d;
+    nearest[c] = f;
+  });
+  return nearest;
+}
+
 /** Bilinear between a subgrid's nodes at fine node (`i`, `j`). */
 function sampleSubgrid(values: Float64Array, coarse: { nx: number; nz: number }, stride: number, i: number, j: number) {
   const x = Math.min(i / stride, coarse.nx - 1),
@@ -324,27 +346,25 @@ export function solveStripes(
     fieldStride *= 2;
   const field = subgrid(grid, fieldStride);
   const m = field.nx * field.nz;
-  const covered = new Uint8Array(m),
-    banded = new Uint8Array(m);
+  const covered = blockNodes(grid, field, fieldStride, fine.covered),
+    banded = blockNodes(grid, field, fieldStride, fine.banded);
   const doubled = [new Float64Array(m), new Float64Array(m)],
     period = new Float64Array(m),
     pair = new Int16Array(m).fill(-1);
-  for (let j = 0; j < field.nz; j++)
-    for (let i = 0; i < field.nx; i++) {
-      const c = j * field.nx + i,
-        f = j * fieldStride * nx + i * fieldStride;
-      if (!fine.covered[f]) continue;
-      covered[c] = 1;
-      const angle = 2 * Math.atan2(fine.tangent[2 * f + 1]!, fine.tangent[2 * f]!);
-      doubled[0]![c] = Math.cos(angle);
-      doubled[1]![c] = Math.sin(angle);
-      if (!fine.banded[f]) continue;
-      banded[c] = 1;
-      period[c] = fine.period[f]!;
-      pair[c] = fine.pair[f]!;
-    }
-  doubled.forEach(fieldExtension(field, 1, covered));
-  const extend = fieldExtension(field, 1, banded);
+  covered.forEach((f, c) => {
+    if (f < 0) return;
+    const angle = 2 * Math.atan2(fine.tangent[2 * f + 1]!, fine.tangent[2 * f]!);
+    doubled[0]![c] = Math.cos(angle);
+    doubled[1]![c] = Math.sin(angle);
+  });
+  banded.forEach((f, c) => {
+    if (f < 0) return;
+    period[c] = fine.period[f]!;
+    pair[c] = fine.pair[f]!;
+  });
+  const known = (nodes: Int32Array) => Uint8Array.from(nodes, (f) => (f < 0 ? 0 : 1));
+  doubled.forEach(fieldExtension(field, 1, known(covered)));
+  const extend = fieldExtension(field, 1, known(banded));
   extend(period);
   // Each node's direction and wave number.
   const omega = new Float32Array(2 * n);

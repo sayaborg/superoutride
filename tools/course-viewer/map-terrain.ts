@@ -95,9 +95,8 @@ const WALL_REACH = 2.5;
 const TOLERANCE = 1e-4;
 const MAXIMUM_ITERATIONS = 400;
 const MAXIMUM_STEPS = 60;
-/** The share of a level's nodes (and the fewest nodes) whose change of held state rebuilds its coarse levels. */
+/** The share of a level's nodes whose change of held state rebuilds its coarse levels. */
 const REBUILD_SHARE = 0.001;
-const REBUILD_LEAST = 200;
 
 /**
  * A grid's operator at its own spacing: the energy's Hessian, whose row depends only on where its node lies relative
@@ -549,11 +548,12 @@ function factorDirect(level: Level): Direct {
   return { n, band, factor };
 }
 
-function solveDirect(direct: Direct, rhs: Float64Array, out: Float64Array) {
+/** `out` for `rhs`, both zero on the nodes `held` now, which may have changed since the factor was made. */
+function solveDirect(direct: Direct, held: Uint8Array, rhs: Float64Array, out: Float64Array) {
   const { n, band, factor } = direct;
   const width = band + 1;
   for (let i = 0; i < n; i++) {
-    let sum = rhs[i]!;
+    let sum = held[i] ? 0 : rhs[i]!;
     for (let k = Math.max(0, i - band); k < i; k++) sum -= factor[i * width + band + k - i]! * out[k]!;
     out[i] = sum / factor[i * width + band]!;
   }
@@ -562,6 +562,7 @@ function solveDirect(direct: Direct, rhs: Float64Array, out: Float64Array) {
     for (let k = i + 1; k <= Math.min(n - 1, i + band); k++) sum -= factor[k * width + band + i - k]! * out[k]!;
     out[i] = sum / factor[i * width + band]!;
   }
+  for (let i = 0; i < n; i++) if (held[i]) out[i] = 0;
 }
 
 /** A multigrid hierarchy below a class level, and its work arrays. */
@@ -596,7 +597,7 @@ function cycle(hierarchy: Hierarchy, l: number, rhs: Float64Array, solution: Flo
   const level = hierarchy.levels[l]!;
   solution.fill(0);
   if (l === hierarchy.levels.length - 1) {
-    solveDirect(hierarchy.direct, rhs, solution);
+    solveDirect(hierarchy.direct, level.held, rhs, solution);
     return;
   }
   smooth(level, solution, rhs, true);
@@ -1135,7 +1136,7 @@ function solveLevel(
     progress(step);
     const anchored = anchorFloating(level, walls, x, cap, pull);
     // The coarse levels are rebuilt when the sets have changed much; for a few nodes the last ones serve.
-    if (!hierarchy || anchored || changedHeld + changed > Math.max(REBUILD_SHARE * n, REBUILD_LEAST))
+    if (!hierarchy || anchored || changedHeld + changed > REBUILD_SHARE * n)
       hierarchy = buildHierarchy(cutLevel(level, walls));
     multiply(x, J, rH, rJ);
     for (let k = 0; k < n; k++) rH[k] = held[k] ? 0 : pull[k]! - rH[k]!;
