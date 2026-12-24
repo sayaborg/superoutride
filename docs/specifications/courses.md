@@ -460,7 +460,7 @@ its grid's body (`GRID_BODIES`: a car's in `grid`, which holds a bike's too, a b
 other's: two slots nearer than the body's length along the road and its width across, both, by more than the format's
 step, are refused (`invalid_gate` at the later, naming both; `gridBodiesOverlap`, the one test the originals' grid rule
 lays its places by too). A grid holds at most a run's sixteen competitors (`RUN_RULE_LIMITS.competitors`), one limit
-with the run's: a run may use every slot. FREE PLAY and TIME ATTACK fill the slots a run uses from the front: the rivals
+with the run's: a run may use every slot. FREE PLAY fills the slots a run uses from the front: the rivals
 in order, then the player, in the first when it has no rivals; a RACE's grid entries take the slots their class gives
 them ([Run setup](series-and-races.md#run-setup)). Each slot of either grid must be on supported material, at/after its Section's start and
 before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are
@@ -498,7 +498,7 @@ the first Section's origin, degrees clockwise from north in `[0, 360)`: presenta
 straight toward turn 1, from Drogger's detection point list; provisional); the other courses' are 0.
 
 A course has a time limit when a class of a [series](series-and-races.md#series-documents) runs it. The build generates reference runs
-and time budgets for those courses only, and only a class offers RACE, TIME ATTACK and the checkpoint clock. An
+and time budgets for those courses only, and only a class offers the checkpoint clock. An
 untimed course runs FREE PLAY's classes only. Compilation requires the start, grid and finish coverage described
 above for every course; each grid holds at least the player. Compiled `rules` retain `maxLaps`;
 compiled `gates` provide the resolved grids (`grid`, and `bikeGrid` or null) and per-Section landmark intervals to race
@@ -904,8 +904,8 @@ in the [course texts](#course-texts));
 document; a document may name a course not yet raised. The build admits them and the [course index](#course-index)
 carries each course's race tracks, none for a course no document names. A run requested from the selection screens
 plays its course's first race track ([run music](series-and-races.md#run-setup)): from GO, after the signal (K, 2026-11-11), looped, pausing while the run is not live,
-fading out at GOAL or GAME OVER. The jingles (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER,
-new record) are the game's effects until their fields are made ([NEXT](../NEXT.md#music-and-jingles-with-the-course)).
+fading out at GOAL or GAME OVER. The jingles (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL,
+GAME OVER) are the game's effects until their fields are made ([NEXT](../NEXT.md#music-and-jingles-with-the-course)).
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON

@@ -266,9 +266,9 @@ A recording is an authored audio file played as it is: AAC-LC in an MP4 containe
 fallback and no conversion. Recordings are content in three groups, each an authored directory: `content/music/<id>.m4a`,
 `content/effects/<name>.m4a` and `content/impacts/<name>.m4a`. Each is delivered as its authored bytes under manifest
 kind `recording` with the ID `<group>/<name>` (such as `effects/goal`), verified by SHA-256 like every delivered file.
-[`recordings.ts`](../../src/audio/recordings.ts) is the one list of the 17 effect names (`countdown-lamp`, `countdown-go`,
+[`recordings.ts`](../../src/audio/recordings.ts) is the one list of the 16 effect names (`countdown-lamp`, `countdown-go`,
 `checkpoint`, `lap`, `extend`, `goal`, `game-over`, `menu-move`, `menu-confirm`, `menu-back`, `menu-deny`,
-`menu-entry`, `press-start`, `series-slide`, `prerace`, `final-lap`, `new-record`) and impact names
+`menu-entry`, `press-start`, `series-slide`, `prerace`, `final-lap`) and impact names
 (`vehicle`, `wall`, `object`, `movable`); the build requires exactly these and playback reads the same list. Volume
 balance between recordings is authored in the files: the game keeps no per-recording gain, equalization or trim.
 
@@ -354,9 +354,7 @@ events one sound: none for the crossing that finishes the run (GOAL's effect sou
 extended the clock, else `final-lap` at a circuit's finish line when the lap it begins is the last, else `lap` at the
 finish line and `checkpoint` at a checkpoint. At GOAL `goal` and at GAME OVER `game-over` (effects of about 1.3 s) play
 once, from that moment, while the track fades beneath them; the outcome effect may sound on into RESULT and stops when
-the run is left or its run is replaced. `new-record` plays once for each TIME ATTACK record the run sets:
-a circuit's lap as it becomes the record, a finish with RESULT's NEW RECORD, after the outcome effect at the default
-RESULT delay and later when the record is still being judged then. Each happening sounds once: a step's facts are read once, so two
+the run is left or its run is replaced. Each happening sounds once: a step's facts are read once, so two
 crossings in one frame both sound, a pause runs no steps, and a new run (RETRY or a DEV rebuild) starts afresh. Other competitors'
 crossings never sound. Menu commands sound through the screen host ([Browser](browser.md#menu-input)).
 

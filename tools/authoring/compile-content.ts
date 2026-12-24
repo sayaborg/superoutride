@@ -21,7 +21,7 @@ import {
   type CompiledSeries,
 } from '../../src/content/series-catalog.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
-import { classSessions, planRun, type RunPlan, type Session } from '../../src/race/run-plan.js';
+import { planRun, type RunPlan } from '../../src/race/run-plan.js';
 import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
 import type { SurfaceMaterialCatalog } from '../../src/course/surface-material.js';
@@ -114,11 +114,10 @@ export interface DeliveredContent {
   readonly files: readonly DeliveredFile[];
 }
 
-/** A class's runs on a course: its series and ID, its laps and clock there, and the sessions and vehicles it offers. */
+/** A class's runs on a course: its series and ID, its laps and clock there, and the vehicles it offers. */
 export interface OfferedRuns {
   readonly series: CompiledSeries;
   readonly classId: string;
-  readonly sessions: readonly Session[];
   readonly laps: number;
   readonly timeMargin: number | null;
   readonly vehicles: readonly string[];
@@ -459,25 +458,24 @@ async function seriesStep(
   );
   const { vehicles } = definitions.definitions;
   // Every run the selection offers is planned as a run plans it (`planRun`): each class on each course it offers
-  // (its own, or every course), with each vehicle it offers (`classVehicles`), in RACE and, on a class of its own
-  // courses, TIME ATTACK. Each class on each course is published with what its RACE plans and the vehicles it offers.
+  // (its own, or every course), with each vehicle it offers (`classVehicles`). Each class on each course is
+  // published with what its runs plan and the vehicles it offers.
   const seriesClasses = catalog.series.flatMap((series) => {
     const source = documents.find((s) => s.id === series.id)!;
     return series.classes.flatMap((named) => {
-      const offered = classVehicles(named, vehicles).map((vehicle) => vehicle.compiledVehicle.id),
-        sessions = classSessions(named);
+      const offered = classVehicles(named, vehicles).map((vehicle) => vehicle.compiledVehicle.id);
       const roads = runsAnyCourse(named)
         ? compiledCourses
         : named.courses.map((road) => compiledCourses.find((c) => c.id === road.course)!);
       return roads.map((course) => {
         let race: RunPlan | null = null;
-        for (const vehicleId of offered)
-          for (const session of sessions) {
-            // The run's own color: the player's is a choice of its vehicle's colors, which no plan reads otherwise.
-            const choice = { runClass: named, session, vehicleId, color: null };
-            const plan = requireLoaded(planRun(choice, course, vehicles, source.path));
-            if (session === 'RACE') race ??= plan;
-          }
+        for (const vehicleId of offered) {
+          // The run's own color: the player's is a choice of its vehicle's colors, which no plan reads otherwise.
+          const plan = requireLoaded(
+            planRun({ runClass: named, vehicleId, color: null }, course, vehicles, source.path),
+          );
+          race ??= plan;
+        }
         if (!race)
           throw new ContentLoadError([
             {
@@ -491,8 +489,7 @@ async function seriesStep(
         const settings: OfferedRuns = Object.freeze({
           series,
           classId: named.id,
-          sessions,
-          laps: race.laps!,
+          laps: race.laps,
           timeMargin: race.timeMargin,
           vehicles: Object.freeze(offered),
         });

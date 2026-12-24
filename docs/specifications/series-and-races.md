@@ -165,7 +165,7 @@ products](#measured-products)), every appearing entry having its place in its fi
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
 build plans every run the selection offers as run assembly plans a request (`planRun`): each class on each course it
 offers (its own, or every course), with each vehicle it offers (`classVehicles`: its candidates, or every vehicle
-standing on a grid), in RACE and, on a class of its own courses, TIME ATTACK; the player's color does not change a
+standing on a grid); the player's color does not change a
 plan's admission, so it is drawn or chosen after. A run plans the run it drives. The measured products serve the same
 set: each class on each course with every vehicle it offers there.
 
@@ -380,10 +380,10 @@ against the series, the screen pictures and the tracks, from the build's file or
 ## Run setup
 
 A run is planned once (`planRun`, [run plan](../../src/race/run-plan.ts)): a choice, a class's offer on one course
-(`CourseOffer`), its session (RACE or TIME ATTACK) and the player's vehicle and color, becomes an immutable `RunPlan`,
+(`CourseOffer`) and the player's vehicle and color, becomes an immutable `RunPlan`,
 and nothing after it resolves the choice again. The build plans every choice the selection offers, and the browser, the driving scenarios and the tools plan theirs, with the same function, so each choice has one
 field, one grid and one set of diagnostics. A choice the class does not offer is a `RangeError`: a course it does not
-run, TIME ATTACK of a class of any course, a vehicle that is not its candidate, or a color its vehicle lacks. What the
+run, a vehicle that is not its candidate, or a color its vehicle lacks. What the
 series writes wrong for the course is a diagnostic at the place its series document writes it (each entry and class
 carries its JSON pointer, `source`): an entry expanded at several joinings, or a field cut to a grid, never moves it.
 
@@ -445,7 +445,7 @@ A course need not leave every vehicle room to stop past its FINISH (K, 2026-10-2
 across the road ([Barrier lines](driving-and-contact.md#barrier-lines)), which holds a vehicle that cannot stop before it.
 A circuit FINISH is not a terminal stopping point.
 
-A run's start begins a standing run. PAUSE/hidden-page time consumes no simulation time. GOAL, GAME OVER or ENDED
+A run's start begins a standing run. PAUSE/hidden-page time consumes no simulation time. GOAL or GAME OVER
 stops judging and the race clock, preserving final rank and precise event time; the vehicles and traffic keep moving
 ([race time and events](#race-time-and-events)).
 Recovery consumes simulation time and grants no crossing credit. Results are run-local.
@@ -519,22 +519,20 @@ through their last `READY_SECONDS`. At GO the rival joins the race's progress fr
 appearing on the road does, its crossings before GO being outside race time, and every run starts at GO with the race
 clock. Traffic runs from GO: none is on the road before it, in a standing start or a CHASE. The run
 outcome has one owner from GO: RUNNING, then GOAL or GAME_OVER with its cause, `TIME`
-(the deadline expired) or `RANK` (a rank limit failed the player), or ENDED. Moving the field and deciding what
+(the deadline expired) or `RANK` (a rank limit failed the player). Moving the field and deciding what
 happened are separate: each running step first moves every vehicle, then takes every competitor's crossing candidates
 of the step in race-time order (the player before rivals at equal times) and decides them one at a time up to the
 earliest ending among the player's finish, a rank failure and expiry. Nothing after that ending is decided: no
 crossing, lap, finish, extension, rank judgement, departure or appearance; race time stops at the ending, and the race
 publishes the ending's race time. A step without an ending ends with departures and appearances. The player's own
 crossing wins an exact tie with a failure, as it does with expiry; expiry wins an exact tie with a rank failure, so
-another competitor's crossing exactly at the deadline is not decided. A run without a finish (a run with no lap count, TIME ATTACK on a CIRCUIT) has no GOAL: its finish lines
-count laps and it runs until the player ends it. The race publishes whether the run can be ended so (`endable`: such a
-run, RUNNING) and ends it between steps (`end`), ENDED at the race time of that moment.
+another competitor's crossing exactly at the deadline is not decided.
 
 After the ending the race keeps moving the field: every present competitor advances each step with recovery and
 Route loading, while race time, progress, events and judging hold, and no rival joins or parts; one that has finished
 still leaves outside the live window. The player's rank is
 therefore fixed at the ending: competitors unfinished at that moment rank behind a finished player. Rivals keep
-their last utilization. After GOAL or ENDED the player's input no longer reaches its vehicle: its vehicle's standard driver
+their last utilization. After GOAL the player's input no longer reaches its vehicle: its vehicle's standard driver
 ([Driver roles](driving-and-contact.md#driver-roles)) drives it on the racing line, its way starting where
 the vehicle is at the end of the step the run ended in, unless it was driving already, and plans a stop at its
 station then plus that vehicle's runout distance (`speedCap² / (2*a)`), within any Route terminal. After GAME OVER the player's throttle is released: its steering and brake still
@@ -546,7 +544,7 @@ another competitor before the player's own, read from the ordered event stream. 
 counts; an exact tie in event time goes to the player.
 
 The race and clock publish facts only, never display text or display durations. The race exposes one run status (WAITING
-and READY from the start phase, then RUNNING, GOAL, GAME_OVER or ENDED from the run outcome) and the GAME OVER cause,
+and READY from the start phase, then RUNNING, GOAL or GAME_OVER from the run outcome) and the GAME OVER cause,
 and the countdown to GO: the seconds until GO (3 while WAITING, 0 from GO) and the signal lamps lit: one as READY begins
 and one more each second (1, 2, 3), none while WAITING or from GO, which the product HUD draws; the clock exposes race
 time, the deadline in race time (null without a time limit) and the last extension: its awarded amount and the race time
@@ -559,12 +557,11 @@ and the course type. One race function gives a competitor's clock: its finish ti
 publishes the player's standing, its rank among the competitors present by `rankRaceProgress` and their count, which
 every display reads; the rank limit of the player's next race gate (null without one or after finishing); and, when the
 only present rival takes part in a stage interval holding the player's STAGE (one rival per stage), that rival's
-progress less the player's, positive while it is ahead. The race time of every race line crossed is its event's; a run's
-records keep the player's within its lap ([Browser](browser.md#player-record)). The run's other identities already
+progress less the player's, positive while it is ahead. The race time of every race line crossed is its event's. The run's other identities already
 exist: the compiled course's build identity and the run vehicle's identity (`runVehicleSha256`), which time budgets also
 carry. The race also counts simulation seconds, every advanced fixed step (READY and after the ending included), the
 time base for displays timed across the ending, and stamps each competitor observation's latest shift with it. The shell
-derives the HUD and RESULT from these facts ([Browser](browser.md#player-record)).
+derives the HUD and RESULT from these facts ([Browser](browser.md#hud)).
 
 Stages count race gates: the player's STAGE is one more than the race gates (checkpoints and FINISH lines) the player
 has crossed since GO, continuing across laps and counted by number whichever branch the route takes. STAGE k runs from

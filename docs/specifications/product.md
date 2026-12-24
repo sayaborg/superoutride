@@ -32,7 +32,7 @@ one, remastered into this world as those roads are (K, 2026-11-08).
 
 ### Vehicle identity
 
-A vehicle behaves identically in every session, series and course. A different specification of the same
+A vehicle behaves identically in every series and course. A different specification of the same
 model (road and rally-raid, road and Group A) is a different vehicle. Difficulty never changes vehicle
 mechanics; it is expressed by run rules and rival driving (§3).
 
@@ -42,7 +42,6 @@ mechanics; it is expressed by run rules and rival driving (§3).
 | ------- | ------------------------------------------------------------------------------------------------------------------- |
 | SERIES  | A named set of classes with its title, image, title track and class order: an ARCADE TRIBUTE or the game's own (§5) |
 | CLASS   | One set of rules and the courses it runs: laps, eligible vehicles, field, traffic, clock, time margin and colors    |
-| SESSION | How a class is driven: RACE in the menus; TIME ATTACK from a URL until records are taken within RACE                |
 | COURSE  | One road to drive, with its music and jingles (§13), chosen among its class's; classes may share a course, or none  |
 | VEHICLE | The vehicle the player drives                                                                                       |
 | STAGE   | The route interval between consecutive race gates (checkpoints and the finish)                                      |
@@ -93,7 +92,7 @@ real circuit's or an original's own where it has one, otherwise a general form, 
 row. TSUKUBA's car grid is two staggered columns, and its motorcycle grid three a row in steps with the pole at the
 front on the left, as in the Tsukuba road racing championship. A field of motorcycles alone starts from the motorcycle
 grid, and a field with a car from the car grid, in every run. A grid may hold more slots than sixteen; a field uses
-the front sixteen. TIME ATTACK starts the player from the first; a class of any course takes as many of its entries
+the front sixteen. A class of any course takes as many of its entries
 as the grid holds.
 
 **Stage interval and appearance.** An entry takes part in a stage interval. An entry starting at the
@@ -130,22 +129,10 @@ vehicles' physics. A class's traffic is of one or two groups, each with its own 
 (K, 2026-11-30 and 2026-12-01): the ordinary traffic, keeping its lanes, and cars driven hard on the racing line, which
 the player laps: they drive the line as rivals do. No two traffic vehicles appear in one place.
 
-## 4. Sessions and FREE PLAY
+## 4. RACE and FREE PLAY
 
-A class is driven in one of two sessions. The menus offer RACE alone (K, 2026-11-09): records are to be taken within
-RACE ([NEXT](../NEXT.md#card-ui)), and until then TIME ATTACK runs only from a URL.
-
-**RACE** runs the class: its course, laps, vehicles, field and traffic, with its clock and its other rules. Its
+A run drives a class as **RACE**: its course, laps, vehicles, field and traffic, with its clock and its other rules. Its
 settings are fixed; the player chooses the vehicle among the class's and the color, unless the class fixes colors.
-
-**TIME ATTACK** runs the class's course with one of its vehicles alone: no rivals, no traffic, no clock. The player
-starts from the first grid slot. What it competes on depends on the course:
-
-- **CIRCUIT: the best single lap.** The run has no finish and no lap count: the player laps until ending the run, and
-  the class's lap count is not used. The standing-start first lap counts like any other. The run's result is its
-  fastest completed lap; its total time is neither a result nor recorded. The player ends the run from PAUSE, whose
-  QUIT leads to RESULT, showing the completed laps and the best; a run ended before completing a lap has no result.
-- **LINEAR: the completion time** to the goal, as a run with a finish.
 
 **FREE PLAY**'s classes (K, 2026-11-19) run RACE on any course offered with any vehicle that stands on a grid, the
 player choosing the course after the class:
@@ -162,7 +149,7 @@ player choosing the course after the class:
 Every class runs 3 laps, at most the course's most, and a course without laps once: laps are the class's, not the
 course's. Rivals and traffic are all the player's own vehicle, their colors drawn by the run's seed; the classes name no
 vehicle. Traffic is at 80 km/h (K, 2026-11-19), as much in view as a series'
-([Traffic](driving-and-contact.md#traffic)). There is no clock, and FREE PLAY records nothing.
+([Traffic](driving-and-contact.md#traffic)). There is no clock.
 
 ## 5. Series
 
@@ -262,7 +249,7 @@ TITLE: the main picture over the attract demo; PRESS START
 SELECT SERIES: the series, then FREE PLAY last
   a series:  in the series' world SELECT CLASS → SELECT COURSE → SELECT VEHICLE
   FREE PLAY: in the main world SELECT CLASS → SELECT COURSE (every course offered) → SELECT VEHICLE (every vehicle on a grid)
-SETTINGS (PAUSE, from any row): one card of the settings; CONTROLS shows the picture of the controls, CLEAR RECORDS opens its cards
+SETTINGS (PAUSE, from any row): one card of the settings; CONTROLS shows the picture of the controls
 → PRE-RACE card (doubles as loading) → READY → RACE → RESULT
 RESULT: RETRY / CHANGE VEHICLE / SELECT / TITLE
 PAUSE:  RESUME / RETRY / QUIT
@@ -303,7 +290,7 @@ by line thinning, the rule of the [background transitions](image-assets.md#backg
 leaving a series zooms (K, 2026-11-09). Until the main picture is made, the title logo over the attract demo stands for
 it.
 
-Behind the main picture the attract demo runs from TITLE until a run starts (K, 2026-11-08): the RACE sessions of the
+Behind the main picture the attract demo runs from TITLE until a run starts (K, 2026-11-08): runs of the
 product series' classes, each turn's series other than the one before (K, 2026-12-16) and its class, course, vehicle, color and
 shots drawn anew (K, 2026-11-14), with no HUD and no
 sound, and no fixed text: its one line, on TITLE alone, is a ticker of the series, the course and the machine (K,
@@ -340,17 +327,14 @@ shows the class's courses in its order and the player chooses its road among the
 alone, to confirm (K, 2026-11-19 and 2026-12-19); the choice is remembered as the latest course. The cards' design is
 being chosen among styles built into the game, and the other cards' contents follow it ([NEXT](../NEXT.md#card-ui)).
 
-RESULT shows the outcome (GOAL or GAME OVER), rank when two or more competitors are ranked, race time, best lap on
-circuits and new records; a TIME ATTACK on a CIRCUIT shows its completed laps and its best lap, with no outcome line
-and no total time. Its RETRY runs the same race again through the PRE-RACE card, CHANGE VEHICLE returns to SELECT
+RESULT shows the outcome (GOAL or GAME OVER), rank when two or more competitors are ranked, race time and best lap on
+circuits. Its RETRY runs the same race again through the PRE-RACE card, CHANGE VEHICLE returns to SELECT
 VEHICLE, SELECT to the row the run was chosen on (SELECT COURSE for a class of several courses or of any, else
 SELECT CLASS) and TITLE to TITLE (K,
-2026-11-09). TIME ATTACK shows the class's record on its course at READY; there is no records menu, and a class's record is shown
-only inside that class. While a run loads, the frame shows the PRE-RACE card (class, session, course map, laps, field,
-start slot and, in TIME ATTACK, the record); a failed load shows LOAD FAILED with RETRY and BACK. RESULT and the PAUSE
+2026-11-09). While a run loads, the frame shows the PRE-RACE card (class, course map, laps, field and
+start slot); a failed load shows LOAD FAILED with RETRY and BACK. RESULT and the PAUSE
 menu are drawn over the stopped frame, dimmed to half brightness. A URL that names a class or a course starts that run
-directly, for development and tests: `series`, `class` and `course`, with `session=race` or `session=attack` (RACE when
-absent), name a class's run on one of its courses, `course` left out only for a class of one course, and `course` alone
+directly, for development and tests: `series`, `class` and `course` name a class's run on one of its courses, `course` left out only for a class of one course, and `course` alone
 names FREE PLAY's SOLO on it.
 
 ## 7. Start and finish
@@ -373,8 +357,7 @@ runout while the rest of the field keeps driving; RESULT follows after 3 seconds
 on out of view and is then gone, its place kept. The player's rank is
 fixed at the finish: competitors unfinished at that moment rank behind. After GAME OVER the player's
 throttle is released and the vehicle coasts, still answering the player's steering and
-brake; RESULT follows after the same delay. A TIME ATTACK on a CIRCUIT has no finish and no takeover: it ends only
-when the player quits it from PAUSE.
+brake; RESULT follows after the same delay.
 
 ## 8. Camera
 
@@ -396,17 +379,16 @@ elements, each reading one observation; the active run rules determine which app
 | Condition                      | Elements                                                                    |
 | ------------------------------ | --------------------------------------------------------------------------- |
 | Always                         | SPEED (km/h), GEAR, race time, tachometer, steering, throttle, brake, tires |
-| READY                          | Signal lamps, course name and session                                       |
+| READY                          | Signal lamps, course name and RACE                                          |
 | Clock on                       | TIME remaining, EXTEND                                                      |
 | Two or more competitors ranked | POS n/m and the distance to the opponent                                    |
 | Next gate has a rank limit     | PASS n                                                                      |
 | LINEAR                         | STAGE n                                                                     |
-| CIRCUIT                        | LAP x/y (LAP x without a lap count), lap time, BEST lap                     |
+| CIRCUIT                        | LAP x/y, lap time, BEST lap                                                 |
 | An opponent                    | ▼ RIVAL (DUEL) or its rank, `2nd` (RACE), over the opponent while it shows  |
 | Ended                          | GOAL, or GAME OVER with TIME UP or RANK OUT, until RESULT                   |
 | Camera held at its yaw limit   | An arrow at the screen's edge pointing the way the road goes                |
 | A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
-| TIME ATTACK record exists      | RECORD at READY; the difference at each gate and lap                        |
 | Slowing needed (SETTINGS)      | SLOW DOWN                                                                   |
 | A rival joins or parts         | Its series' message for it, if any: who speaks over what it says, for 10 s  |
 
@@ -458,24 +440,11 @@ palette, one palette per tile. Where a course's roads part, the Section's `parti
 (the start, before the first) to where the roads part (a proposal K decides on Pages); a course with none shows none.
 DEV UI stays separate from the HUD.
 
-## 10. Records and settings
+## 10. Settings
 
-The browser keeps one versioned record of settings and records:
-
-- **Settings:** each vehicle's selected color, the three volumes, the car and bike cameras, the car and bike steering
-  and the latest selections.
-- **TIME ATTACK records:** one table per class and course, keyed by the class, the course and the goal reached (a
-  circuit has one). The value
-  is the best lap on a CIRCUIT and the completion time otherwise, with the record run's gate times (within the record
-  lap on a CIRCUIT) and the vehicle it was set with.
-
-Records are TIME ATTACK's alone; RACE and FREE PLAY record nothing. A record belongs to its course and
-its vehicle's definitions as they were built, and counts for no other build of either. On a LINEAR course only a run that reaches GOAL records.
-On a CIRCUIT a lap that beats the record is recorded when it is completed, and NEW RECORD sounds then, so ending the
-run, or leaving it any other way, never loses it. READY shows the record and RESULT judges the run against the record,
-or on a CIRCUIT shows the run's best lap against it, with NEW RECORD when it is beaten. While a run is driven, each gate
-shows the difference from the record run for two seconds, green when faster and red when slower; on a CIRCUIT each lap
-is compared with the record lap. SETTINGS can clear all records.
+The browser keeps the player's settings: each vehicle's selected color, the three volumes, the car and bike cameras,
+the car and bike steering, the latest selections and the others SETTINGS shows. No run records a time
+([NEXT](../NEXT.md#card-ui)), and there is no name entry, ghost or online ranking.
 
 Steering is a rule of the driver, an aid and not a mechanism of the vehicle: the player and the AI drivers share the
 same physics (tires, suspension, and the steering rack's limit and speed). The player chooses the rule on SETTINGS for
@@ -483,9 +452,6 @@ cars and for bikes: the reference (FRONT, the front wheel, or CENTER, the centre
 full steering (100%, 95% or 90%), CENTER and 95% until chosen. It applies only while the player drives. Every AI
 driver (rivals, traffic, reference driving, the attract demo and the driver who takes over after GOAL) steers by one
 rule, CENTER and 100%, whatever the player chose and whatever pace it drives at.
-
-An equal time keeps the earlier record. Color, music, camera and steering are not record conditions. Runs rebuilt by
-DEV tuning record nothing. There is no name entry, ghost or online ranking.
 
 ## 11. Input and display
 
@@ -562,7 +528,7 @@ a run from the rows plays its course's first ([Audio](audio.md)). At GOAL and at
 no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,
-GOAL and GAME OVER, and a new record. A course may give its own jingle for each; where it gives none, the game's own
+GOAL and GAME OVER. A course may give its own jingle for each; where it gives none, the game's own
 sounds. One crossing gives one sound: GOAL's jingle, else the time extension, else the final lap when the lap just begun
 is the last, else the crossing itself. Menu commands have the game's sounds.
 

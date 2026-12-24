@@ -562,10 +562,9 @@ The selection is rows of cards ([product](specifications/product.md#6-flow-and-s
 the menu input and the music, with SELECT SERIES showing the series pictures and every other card its name and one line
 until the cards are designed. What follows goes to K first:
 
-- **Records within RACE (GD-6).** TIME ATTACK has left the menus and records are to be taken within RACE (K,
-  2026-11-09). To decide: what a course without laps records (its time to the goal), whether a race whose rivals,
-  traffic or clock may end it records as it runs, and how a record is kept (by class with its vehicle, as now) and
-  shown (on READY and RESULT; K, 2026-11-19: no card shows a record). Until then TIME ATTACK runs only from a URL.
+- **Records within RACE (GD-6).** Records are to be taken within RACE (K, 2026-11-09); the game keeps none until then. To decide: what a course without laps records (its time to the goal), whether a race whose rivals,
+  traffic or clock may end it records as it runs, and how a record is kept (by class with its vehicle) and
+  shown (on READY and RESULT; K, 2026-11-19: no card shows a record).
 - **The cards' design** (K, 2026-11-12): packed with what a card is about, no boxes drawn round its parts, and a
   course's and a vehicle's card the same in every series and in FREE PLAY; no decorated part, as much as the card
   holds (K, 2026-11-20; chosen, 2026-12-23). The small print is to become a text-tile font. To follow in this design: SERIES (its description, researched and rewritten as K asked),
@@ -631,7 +630,7 @@ K's decision (2026-10-31): physical sound is the game's, and a course's music an
 sound effects](specifications/product.md#13-music-and-sound-effects)). Its race tracks are its [course
 sounds](specifications/courses.md#course-sounds)' (K, 2026-11-11), and a run plays the first. What remains:
 
-- Each jingle (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER, new record) in the course sounds,
+- Each jingle (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER) in the course sounds,
   a recording or none, the game's own then; until then the jingles are the game's effects.
 - Which of a course's race tracks plays when it has several.
 - The local originals of an original's voices (`outrun-sounds`) become that original's jingles instead of the game's
@@ -840,8 +839,8 @@ mechanics document may give its own tire and `wheelSlip`; introduce per-axle tir
 this tuning needs them. Add asymmetric
 (rebound-only) suspension damping only if landings bounce.
 Use continuous tool reference runs that complete reproducibly and use different vehicles' capabilities
-comparably; review proposed checkpoint margins against the resulting driving experience. FREE PLAY and
-TIME ATTACK have no time limit. Reference driving stays outside builds. Review the complete 32-vehicle
+comparably; review proposed checkpoint margins against the resulting driving experience. FREE PLAY has
+no time limit. Reference driving stays outside builds. Review the complete 32-vehicle
 scene (sixteen competitors and sixteen traffic vehicles) with graphics and audio on named devices. Establish device capacity/performance budgets from the whole
 application, including loading the longest Section (TURBO OUTRUN's DENVER, 687 plan elements).
 
@@ -932,8 +931,6 @@ Choices made where Stage FE left them open, each recorded in its PR:
 
 - Pictures: the area filter weights color by alpha; median cut runs on RGB555 channels; the course image recipe keeps
   its version (skies unchanged, no re-measure).
-- Effects: `new-record` sounds as RESULT appears (after the 1.3 s outcome effect at the default delay; DEV delays of 0
-  and 1 s overlap them).
 - Menus: PAUSE, RESULT and LOAD FAILED are carousels; a single item draws no arrows; no screen advances during a
   black transition (READY's countdown starts fully bright).
 - Color display names (24 characters at most, the card drawing a name too long for its COLOR line's normal font in

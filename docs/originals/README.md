@@ -1813,7 +1813,7 @@ skies](final-lap-2/road-data.md#its-skies)).
 
 Every original's course has a car grid (`grid`) and a bike grid (`bikeGrid`), the bike grid holding bikes alone, each
 as many slots as a run's competitors, listed from the start line back (K, 2026-10-25 and 2026-11-05; `ruleGrid`, the
-start gate of both grids by it `startGate`, which every original's conversion uses). FREE PLAY and TIME ATTACK fill a
+start gate of both grids by it `startGate`, which every original's conversion uses). FREE PLAY fills a
 grid from the front, the rivals first and the player behind them; a RACE's entries take the slots its class gives
 them ([Run setup](../specifications/series-and-races.md#run-setup)).
 

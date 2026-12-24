@@ -10,7 +10,7 @@ export interface RunRequest extends RunAddress {
   readonly color: string | null;
   /**
    * The run's track; null is MUSIC OFF, a race without music. The selection screens request the course's first race
-   * track, or none (K, 2026-11-11). Like the color, neither a rule nor a record condition.
+   * track, or none (K, 2026-11-11). Like the color, no rule.
    */
   readonly track: string | null;
 }
@@ -30,7 +30,7 @@ export const URL_COURSE_CLASS = Object.freeze({ seriesId: 'free-play', classId: 
  * class of several courses or of any, is an error. Without `vehicle` it is the class's first, or in a class of any
  * vehicle the catalog's first that stands on a grid. The color is the player record's, without music. The run plans what
  * the URL names (`planRun`) as it plans a choice of the selection screens, and refuses what they never offer: a course
- * the class does not run, TIME ATTACK of a class of any course, a vehicle the class does not offer.
+ * the class does not run, a vehicle the class does not offer.
  */
 export function readUrlRunRequest(
   params: URLSearchParams,
@@ -40,7 +40,7 @@ export function readUrlRunRequest(
 ): RunRequest | null {
   const run = readRunAddress(params);
   if (!run) return null;
-  const { courseId, session } = run;
+  const { courseId } = run;
   let { seriesId, classId } = run;
   if ((seriesId === null) !== (classId === null)) throw new RangeError('A class run names a series and a class');
   if (seriesId === null) ({ seriesId, classId } = URL_COURSE_CLASS);
@@ -60,6 +60,5 @@ export function readUrlRunRequest(
     seriesId: named.series.id,
     classId: named.id,
     courseId: course,
-    session,
-  } as const);
+  });
 }

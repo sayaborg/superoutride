@@ -22,20 +22,16 @@ import type { CompiledVehicleDefinition } from '../vehicle/definition-document.j
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 
 /**
- * A run's plan: what one choice drives, settled once. A choice — a class offered on a course, a session,
+ * A run's plan: what one choice drives, settled once. A choice — a class offered on a course,
  * the player's vehicle and color — becomes a `RunPlan` by one pure resolution, `planRun`, which the build, the browser and
  * the headless runs share; the run's seed then draws what is left to chance
  * (`resolveRunSetup`) and the race runs it. Nothing downstream resolves the choice again.
  */
 
-/** How a class is driven (K, 2026-11-09): RACE, its field, or TIME ATTACK, the player alone. FREE PLAY is a series. */
-export type Session = 'RACE' | 'TIME_ATTACK';
-
-/** One choice: a class, the session it is driven in, and the player's vehicle and color. */
+/** One choice: a class and the player's vehicle and color. */
 export interface RunChoice {
   /** The class; the course it runs is the plan's (`courseOffer`). */
   readonly runClass: SeriesClass;
-  readonly session: Session;
   readonly vehicleId: VehicleId;
   /** The player's color; null for the run's own: its entry's in a class of fixed colors, else the vehicle's default. */
   readonly color: string | null;
@@ -102,9 +98,8 @@ export interface PlannedEntry extends EntryPart {
 
 export interface RunPlan {
   readonly course: CompiledCourse;
-  readonly session: Session;
-  /** The laps to the finish; null for a run without a finish (TIME ATTACK on a CIRCUIT), which the player ends. */
-  readonly laps: number | null;
+  /** The laps to the finish. */
+  readonly laps: number;
   /** The clock's margin over the reference times; null for a run without a clock, whose rivals drive unpaced. */
   readonly timeMargin: number | null;
   /** The slots the field starts from: the course's bike grid when every competitor rides a bike (`courseStartGrid`). */
@@ -174,7 +169,7 @@ export function classGridSlots<E extends Pick<SeriesEntry, 'car' | 'start'>>(
 const carColor = ({ car }: Pick<SeriesEntry, 'car'>) => (car === 'player' ? null : car.color);
 
 /**
- * The player's color: in a class whose colors are fixed (RACE and TIME ATTACK alike), its own entry's; else the
+ * The player's color: in a class whose colors are fixed its own entry's; else the
  * chosen color, else the vehicle's default color. The selection screens show the same color.
  */
 export function runPlayerColor(
@@ -190,17 +185,11 @@ export function runPlayerColor(
 }
 
 /**
- * The laps a class runs on a course in `session`: its laps, on a course of any course at most the course's lap
- * maximum; TIME ATTACK on a circuit has no finish (null). The PRE-RACE card shows the same before the course loads.
+ * The laps a class runs on a course: its laps, on a course of any course at most the course's lap maximum. The PRE-RACE
+ * card shows the same before the course loads.
  */
-export function runLaps(
-  runClass: SeriesClass,
-  session: Session,
-  course: { readonly type: CompiledCourse['type']; readonly maxLaps: number },
-): number | null {
-  if (session === 'TIME_ATTACK' && course.type === 'CIRCUIT') return null;
-  return runsAnyCourse(runClass) ? Math.min(runClass.laps, course.maxLaps) : runClass.laps;
-}
+export const runLaps = (runClass: SeriesClass, maxLaps: number): number =>
+  runsAnyCourse(runClass) ? Math.min(runClass.laps, maxLaps) : runClass.laps;
 
 /**
  * How far ahead of the player a rival coming in at a joining comes in, as a rival appearing on the road does (Stage
@@ -237,14 +226,10 @@ interface PlacedEntry extends FieldEntry {
   readonly place: Pick<EntryPart, 'stages' | 'appears' | 'leavesAt'>;
 }
 
-/** The sessions a class offers: RACE and, on a class of its own courses, TIME ATTACK. */
-export const classSessions = (runClass: SeriesClass): readonly Session[] =>
-  runsAnyCourse(runClass) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
-
 /**
  * Plan the run of `choice` on `course`: the one resolution of a choice, which the build makes for every
  * choice the selection offers and a run makes for its own. A choice the class does not offer is a `RangeError`: a
- * course it does not run, TIME ATTACK of a class of any course, a vehicle that is not its candidate (in a class of any
+ * course it does not run, a vehicle that is not its candidate (in a class of any
  * vehicle, one that stands on no grid, `standsOnGrid`) or a color its sprite set lacks. What the series writes wrong for
  * the course is a diagnostic at its place in the series document `document`.
  *
@@ -256,9 +241,8 @@ export const classSessions = (runClass: SeriesClass): readonly Session[] =>
  * starts from that grid), every entry's stages, appearance and leaving have their places on the run (`placeOnRun`), and
  * each rank limit names a race gate with N below the field size.
  *
- * Three starts, each one rule: RACE starts the class's field as the class places it (`classGridSlots`); TIME ATTACK
- * starts the player alone in the first slot (`alonePlan`) without traffic, clock or rank limits; a reference run starts
- * it alone in the last (`referencePlan`).
+ * The class's field starts as the class places it (`classGridSlots`); a reference run starts its vehicle alone in the
+ * last slot (`referencePlan`).
  */
 export function planRun(
   choice: RunChoice,
@@ -267,9 +251,8 @@ export function planRun(
   document: string,
   initialSpeed = 0,
 ): AdmissionResult<RunPlan> {
-  const { runClass, session, vehicleId } = choice;
+  const { runClass, vehicleId } = choice;
   const offer = courseOffer(runClass, course.id);
-  if (!classSessions(runClass).includes(session)) throw new RangeError('A class of any course has no TIME ATTACK');
   const definitionOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id);
   const player = definitionOf(vehicleId);
   if (!player) throw new RangeError(`Unknown run vehicle ${vehicleId}`);
@@ -280,7 +263,7 @@ export function planRun(
   if (!Number.isFinite(initialSpeed)) throw new RangeError('Run initialSpeed must be finite');
   const bike = (id: string) => definitionOf(id)!.listing.form === 'bike';
   const classAt = runClass.source;
-  const laps = runLaps(runClass, 'RACE', { type: course.type, maxLaps: course.rules.maxLaps })!;
+  const laps = runLaps(runClass, course.rules.maxLaps);
   // The class's run, laid once and only when an entry has stages, a fork or an appearance to place on it.
   let laid: ReturnType<typeof layCourseRun> | null = null;
   const run = () => (laid ??= layCourseRun(course, laps));
@@ -366,9 +349,8 @@ export function planRun(
           Object.freeze({ ...group, vehicles: Object.freeze(group.vehicles.map((v) => v ?? vehicleId)) }),
         ),
       );
-    const raced = plan({
+    return plan({
       course,
-      session: 'RACE',
       laps,
       timeMargin: offer.timeMargin,
       grid,
@@ -394,9 +376,6 @@ export function planRun(
       rankLimits: runClass.rankLimits,
       initialSpeed,
     });
-    if (session === 'RACE') return raced;
-    const attack = runLaps(runClass, session, { type: course.type, maxLaps: course.rules.maxLaps });
-    return alone(course, playerEntry, 'first', { session, laps: attack, initialSpeed }, vehicles);
   });
 }
 
@@ -436,7 +415,7 @@ function alone(
   course: CompiledCourse,
   player: PlannedEntry,
   slot: 'first' | 'last',
-  run: Pick<RunPlan, 'session' | 'laps' | 'initialSpeed'>,
+  run: Pick<RunPlan, 'laps' | 'initialSpeed'>,
   vehicles: readonly CompiledVehicleDefinition[],
 ): RunPlan {
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === player.vehicleId)!;
@@ -454,7 +433,7 @@ function alone(
 }
 
 /**
- * The player of `planned` alone in the first slot, to the plan's laps, as TIME ATTACK starts it: DEV's rebuilt run,
+ * The player of `planned` alone in the first slot, to the plan's laps: DEV's rebuilt run,
  * whose tuned vehicle has no reference times.
  */
 export const alonePlan = (planned: RunPlan, vehicles: readonly CompiledVehicleDefinition[]): RunPlan =>
@@ -484,7 +463,7 @@ export function referencePlan(
     messages: null,
     source: null,
   });
-  return alone(course, player, 'last', { session: 'RACE', laps, initialSpeed: 0 }, vehicles);
+  return alone(course, player, 'last', { laps, initialSpeed: 0 }, vehicles);
 }
 
 /**

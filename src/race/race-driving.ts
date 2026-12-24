@@ -172,7 +172,7 @@ export function createRaceDriving(options: {
   const pushedIds: string[] = [];
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };
   // The player's run driver: it drives the player's vehicle, on the racing line from where the player is then, while the
-  // composition asks (an advance without input) and after GOAL or ENDED, when the player's input no longer reaches the
+  // composition asks (an advance without input) and after GOAL, when the player's input no longer reaches the
   // vehicle. It then plans a stop its runout distance past where the run ended, within any Route terminal.
   const runDriver = setup.driverOf(playerEntry.vehicle);
   const stopDomain = { start: 0, end: 0, terminal: null as number | null };
@@ -235,7 +235,7 @@ export function createRaceDriving(options: {
     ) {
       const present = competitors.filter(isPresent);
       const [player, ...rivals] = present as [PresentCompetitor, ...PresentCompetitor[]];
-      const over = status === 'GOAL' || status === 'ENDED';
+      const over = status === 'GOAL';
       const own = over ? null : input;
       pushedIds.length = 0;
       handOver(player.body, own);
