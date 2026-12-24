@@ -943,7 +943,7 @@ nothing. An admitted adjustment rebuilds the
 Run through the same assembly as startup: a new run vehicle of the tuned definitions, with the same listing and
 materials, in its plan with the player alone (`alonePlan`: no rivals, traffic or time limit), the plan's
 laps, start speed 0 and no time budgets, on a new Route runtime from the grid. It enters READY → GO at once, the HUD
-naming its rules (RACE). The shell, its input, audio, camera device and DEV controls persist, and the shell keeps the
+naming its rules (RACE). The shell, its input, audio and DEV controls persist, and the shell keeps the
 tuned definitions for further adjustments and export. Reloading the page restores the product run. EXPORT saves the tuned
 driving definition (`default.json`) and the run vehicle's tuned mechanics document (`<vehicle id>.json`) as browser
 downloads in the saved layout;

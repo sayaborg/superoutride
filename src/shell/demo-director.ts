@@ -8,7 +8,7 @@ import { createCourseScene } from '../view/course-scene.js';
 import type { CoursePictureDrawing } from '../view/course-sprite.js';
 import { routeCamera, type RoutePlace } from '../view/route-camera.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
-import type { Run, RunLook, RunSight } from './run-assembly.js';
+import type { RunSight, WatchedRun } from './run-assembly.js';
 
 /**
  * A shot of the race film (K, 2026-11-14), every shot a row of one shape: its camera stands `ahead` of its base (the
@@ -163,7 +163,7 @@ export interface DemoReel {
  * the run, stepped until it has `finished`, seen through its director's shots and drawn into the page's frame.
  */
 export function createDemoReel(
-  run: Run,
+  run: WatchedRun,
   finished: () => boolean,
   vehicles: readonly CompiledVehicleDefinition[],
   definition: CameraDefinition,
@@ -172,22 +172,13 @@ export function createDemoReel(
   random: () => number,
 ): DemoReel {
   const director = createDemoDirector(definition, random);
-  let cut = false;
-  const look: RunLook = (sight) => {
-    cut = director.step(sight);
-    return director.camera;
-  };
   const race: Film = {
     subjects: [subjects.series, subjects.machine],
     get ended() {
       return finished();
     },
-    step() {
-      cut = false;
-      if (!finished()) run.tick(look);
-      return cut;
-    },
-    draw: () => run.draw(false),
+    step: () => !finished() && run.tick(director),
+    draw: (frame) => run.draw(frame, director.camera),
     cut: (by) => director.cut(by),
   };
   return {

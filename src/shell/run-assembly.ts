@@ -1,22 +1,22 @@
 import { halveRgb555Pixels } from '../image/rgb555.js';
-import { UNWRITTEN } from '../view/software-surface.js';
+import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
 import type { CourseIndex } from '../content/course-index.js';
 import type { ContentDelivery } from '../content/content-delivery.js';
-import type { CameraState } from '../view/camera.js';
 import { STEPS_PER_SECOND } from '../race/fixed-step.js';
 import { createVehicleSprites } from '../view/vehicle-sprites.js';
 import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
 import { mountRunDevControls } from './run-controls.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
-import { createCameraRig } from '../view/camera.js';
+import { createCameraRig, type CameraState } from '../view/camera.js';
 import { loadDeliveredCourse } from '../content/load-delivered-course.js';
 import type { loadVehicleDefinitions } from '../content/vehicle-catalog.js';
 import { createCourseRace } from '../race/course-race.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { runResult } from './run-result.js';
 import { writeHud } from './run-hud.js';
-import type { TextLayer } from '../view/text-layer.js';
+import type { RunSetup } from '../race/run-setup.js';
+import type { DrivingInput } from '../vehicle/driving-input.js';
 import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
@@ -27,11 +27,11 @@ import type { RunRequest } from './run-request.js';
 import type { RunSettings } from './run-settings.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { createCourseScene } from '../view/course-scene.js';
-import { createRenderMeasurements } from '../view/renderer.js';
+import { createRenderMeasurements, type RenderMeasurements } from '../view/renderer.js';
 import type { RunFrame, RunScreenState } from './run-screen.js';
 import { drawVehicleLeanDebug } from './debug/vehicle-lean-debug.js';
 import type { loadSurfaceMaterials } from '../content/surface-material-catalog.js';
-import { alonePlan, planRun, type RunPlan } from '../race/run-plan.js';
+import { alonePlan, planRun } from '../race/run-plan.js';
 import { requireLoaded } from '../content/content-load-error.js';
 import type { createRaceSprites, DrawnVehicle } from '../view/race-sprites.js';
 import type { CompiledPuffs } from '../content/puff-catalog.js';
@@ -39,7 +39,7 @@ import { createPuffs } from '../view/puffs.js';
 import { createWeather } from '../view/weather.js';
 import type { CourseSprite } from '../view/course-sprite.js';
 import type { PlayerRecord } from './player-record.js';
-import { createRunRecords, type RecordSelection } from './run-records.js';
+import { createRunRecords } from './run-records.js';
 import { createRunMessages } from './run-messages.js';
 import type { MusicCatalog } from '../content/recording-catalog.js';
 import { createRunMusic } from './run-music.js';
@@ -65,20 +65,27 @@ export interface RunSight {
   readonly world: { readonly coordinates: PlanCoordinateReader; readonly height: ProfileReader };
   readonly retainedFrom: number;
 }
-/**
- * An onlooker's choice, after each step, of the camera the run is seen through: a camera of its own, from which the
- * player is drawn as any other vehicle is, or null for the player's camera, which draws the player as a played run does.
- */
-export type RunLook = (sight: RunSight) => CameraState | null;
 
-/** The one run the page drives: its fixed step, its frame, its result and its disposal. */
+/** A played run belongs to its screen. Only the screen can request a HUD, RESULT or QUIT. */
 export interface Run extends RunFrame {
-  /** One fixed step; a watched run's onlooker `look`s after it. */
-  tick(look?: RunLook): void;
-  /** The course the run is on. */
-  readonly course: CompiledCourse;
   dispose(): void;
 }
+
+/** The director chooses a camera after the step and says whether it cut to a new shot. */
+interface Director {
+  step(sight: RunSight): boolean;
+  /** Null for CHASE, the player's own camera. */
+  readonly camera: CameraState | null;
+}
+
+/** A reel holds its course and draws the race into its film's frame. */
+export interface WatchedRun {
+  readonly course: CompiledCourse;
+  tick(director: Director): boolean;
+  draw(frame: SoftwareSurface, camera: CameraState | null): void;
+  dispose(): void;
+}
+
 /** The page-lifetime objects a run is assembled from and drives; the composition root supplies them. */
 export interface RunPage extends RunSettings {
   readonly content: ContentDelivery;
@@ -168,165 +175,132 @@ export type WatchedCourses = ReturnType<typeof createWatchedCourses>;
 /** Shares of a run's loading: its course's files, then the course compiled, then its run prepared. */
 const LOADING_SHARES = Object.freeze({ files: 0.7, compiled: 0.8, prepared: 0.9 });
 
+/** Admit the class and its course before starting a load or borrowing a compilation. */
+function requestedClass(page: RunPage, request: RunRequest) {
+  const named = page.series.seriesClass(request.seriesId, request.classId);
+  if (!named) throw new RangeError(`Unknown class ${request.classId} of series ${request.seriesId}`);
+  courseOffer(named, request.courseId);
+  return named;
+}
+
+/** Read the plan's products and the sprite sets of every vehicle it may draw, once per request. */
+async function loadRun(page: RunPage, request: RunRequest, named: SeriesClass, course: CompiledCourse) {
+  const { content, vehicles, driving } = page;
+  const { session, vehicleId, color } = request;
+  // Even a silent run admits its request. MUSIC OFF names no track.
+  const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
+  if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
+  const document = content.files.series.get(named.series.id)!;
+  const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
+  const prepared = await prepareRun(content, { vehicles, driving }, plan);
+  await page.spriteSets.read(
+    plan.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
+  );
+  return { prepared, track };
+}
+
 /**
- * Assemble the player's run for `request`, started at once: the run lifetime of the course, its run settings, field,
- * products and scene, the player's sprites and camera, and the run's DEV controls. `state` is its run screen's state,
- * which the run's DEV controls and race end change; `report` follows its loading. The run belongs to its requester
- * until handed over (`handOver`); a failed assembly holds nothing.
+ * A watched run owns one hold, from the start of loading until its reel leaves. The director alone keeps the shot:
+ * the puffs use it after the step and the film draws through it as often as needed.
  */
-export function assemblePlayedRun(
+export async function assembleWatchedRun(
+  page: RunPage,
+  request: RunRequest,
+  state: Pick<RunScreenState, 'finish'>,
+  courses: WatchedCourses,
+): Promise<WatchedRun> {
+  const named = requestedClass(page, request);
+  const held = courses.hold(request.courseId, () =>
+    loadDeliveredCourse(page.content, request.courseId, page.materials, undefined, { slices: page.workSlices() }),
+  );
+  try {
+    const course = await held.compiling;
+    const { prepared } = await loadRun(page, request, named, course);
+    const setup = prepared.resolve(page.drawSeed());
+    // The director can look back, so the scene keeps the drawing depth behind the field.
+    const drive = createDrive(page, setup, true);
+    const pictures = createRunPictures(page, setup);
+    const { race, scene } = drive;
+    return Object.freeze({
+      course,
+      tick(director: Director) {
+        // Null hands the player to its run driver.
+        const { player, rivals } = drive.advance(null);
+        const cut = director.step({
+          status: race.outcome.status,
+          shown: player,
+          next: race.player.progress.next,
+          rearmost: Math.min(player.course.s, ...rivals.map((rival) => rival.course.s)),
+          world: scene.world,
+          retainedFrom: scene.runtime.route.occurrences[0]!.start,
+        });
+        drive.animate(director.camera);
+        drive.finishIfDue(state);
+        return cut;
+      },
+      draw(frame: SoftwareSurface, camera: CameraState | null) {
+        pictures(drive, frame, camera);
+      },
+      dispose: held.release,
+    });
+  } catch (error) {
+    held.release();
+    throw error;
+  }
+}
+
+/**
+ * PRE-RACE follows the request until the screen can take the run. Only a played run reads input, makes sound,
+ * keeps records, writes the HUD or mounts controls.
+ */
+export async function assemblePlayedRun(
   page: RunPage,
   request: RunRequest,
   state: RunScreenState,
   report: RunAssemblyReport,
 ): Promise<Run> {
-  return assembleRun(page, request, state, report, null);
-}
-
-/**
- * Assemble a watched run for `request` (the attract demo's), started at once, holding its course among `courses`
- * while it lives; as `assemblePlayedRun` otherwise.
- */
-export function assembleWatchedRun(
-  page: RunPage,
-  request: RunRequest,
-  state: RunScreenState,
-  courses: WatchedCourses,
-): Promise<Run> {
-  return assembleRun(page, request, state, null, courses);
-}
-
-/** A played run reports its loading; a watched one holds its course among the watched runs' courses. */
-async function assembleRun(
-  page: RunPage,
-  request: RunRequest,
-  state: RunScreenState,
-  report: RunAssemblyReport | null,
-  watched: WatchedCourses | null,
-): Promise<Run> {
-  const { content, materials, series } = page;
-  // A run drives its class on the course it names: one of the class's, or any for a class of any course.
-  const named = series.seriesClass(request.seriesId, request.classId);
-  if (!named) throw new RangeError(`Unknown class ${request.classId} of series ${request.seriesId}`);
-  const courseId = request.courseId;
-  courseOffer(named, courseId);
-  const load = () =>
-    loadDeliveredCourse(
-      content,
-      courseId,
-      materials,
-      (bytes, total) => report?.progress((LOADING_SHARES.files * bytes) / total),
-      {
-        slices: page.workSlices(),
-        compiled: (fraction) =>
-          report?.progress(LOADING_SHARES.files + (LOADING_SHARES.compiled - LOADING_SHARES.files) * fraction),
-      },
-    );
-  // A watched run holds its course while it lives.
-  const held = watched?.hold(courseId, load) ?? null;
-  try {
-    const run = await assembleCourseRun(page, request, state, report, held?.compiling ?? load(), named, held !== null);
-    if (!held) return run;
-    return Object.freeze({
-      ...run,
-      dispose() {
-        run.dispose();
-        held.release();
-      },
-    });
-  } catch (error) {
-    held?.release();
-    throw error;
-  }
-}
-
-/** The rest of `assembleRun` once its course is compiling: the run on that course. */
-async function assembleCourseRun(
-  page: RunPage,
-  request: RunRequest,
-  state: RunScreenState,
-  report: RunAssemblyReport | null,
-  compiling: Promise<CompiledCourse>,
-  named: SeriesClass,
-  watched: boolean,
-): Promise<Run> {
-  const { content, vehicles, driving, raceSprites, shell } = page;
-  const course = await compiling;
-  report?.progress(LOADING_SHARES.compiled);
-  // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
-  const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
-  if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
-  // The one path from a request to a run: its plan, then the products it needs, loaded once.
-  const document = content.files.series.get(named.series.id)!;
-  const { session, vehicleId, color } = request;
-  const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
-  const prepared = await prepareRun(content, { vehicles, driving }, plan);
-  const { vehicle } = prepared;
-  const entry = vehicle.vehicleDefinition;
-  // What a TIME ATTACK run records against: its class on its course; other runs record nothing.
-  const selection: RecordSelection | null =
-    plan.session === 'TIME_ATTACK' && !watched
-      ? {
-          seriesId: named.series.id,
-          classId: named.id,
-          courseId: course.id,
-          courseSha256: course.identity.buildSha256,
-          vehicleSha256: page.vehicleSha256,
-          vehicleId,
-          circuit: course.type === 'CIRCUIT',
-        }
-      : null;
-  /**
-   * The one assembly of a run, its scene (with a new Route runtime) and its race. The run's start and every
-   * DEV tuning rebuild pass through it; the page's devices persist.
-   */
-  const build = (tuned: { readonly vehicle: RunVehicle; readonly plan: RunPlan } | null) => {
-    // The composition root alone draws randomness: every assembly, a DEV rebuild included, takes a new seed from it.
-    const setup = prepared.resolve(page.drawSeed(), tuned);
-    // A watched run's onlooker also looks back, so its window keeps the drawing depth behind the field. Its course
-    // pictures are drawn by the player's COURSE PICTURES, read once as the camera is.
-    const scene = createCourseScene(
-      course.sections[0],
-      course.gates,
-      vehicles,
-      watched,
-      page.player.settings.coursePictures,
-    );
-    // The player drives by its own steering rule for the vehicle's form, read once as the camera's is.
-    const race = createCourseRace({
-      setup,
-      runtime: scene.runtime,
-      playerSteering: page.player.settings.steering[entry.listing.form],
-      slowDownUtilizations: page.slowDownUtilizations(),
-      progressSeconds: page.progressSeconds(),
-    });
-    // The run's records; a DEV-tuned run compares with and records nothing.
-    const records = selection && !tuned ? createRunRecords(page.player, selection) : null;
-    const messages = createRunMessages(setup.entries);
-    // The observer's puffs on this run's Route.
-    const puffs = createPuffs(page.puffs, vehicles, page.puffRecords);
-    // The weather's particles on this run's Route.
-    const weather = createWeather();
-    return { setup, scene, race, records, messages, puffs, weather };
-  };
-  // The sprite sets of every vehicle the run may draw.
-  await page.spriteSets.read(
-    plan.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
+  const named = requestedClass(page, request);
+  const course = await loadDeliveredCourse(
+    page.content,
+    request.courseId,
+    page.materials,
+    (bytes, total) => report.progress((LOADING_SHARES.files * bytes) / total),
+    {
+      slices: page.workSlices(),
+      compiled: (fraction) =>
+        report.progress(LOADING_SHARES.files + (LOADING_SHARES.compiled - LOADING_SHARES.files) * fraction),
+    },
   );
-  let active = build(null);
-  report?.progress(LOADING_SHARES.prepared);
-  // The player's color is resolved with the run; a DEV rebuild keeps it.
-  const sprites = createVehicleSprites(page.spriteSets.of(entry.spriteSet.id), active.setup.entries[0]!.color);
-  const lifecycle = createDrivingLifecycle(createCameraRig(), {
-    world: () => active.scene.world,
-    cameraDefinition: page.cameraDefinition,
-    observation: () => active.race.observe().player,
-    yawSource: page.player.settings.cameras[entry.listing.form],
-  });
-  // The onlooker's camera of the latest step; null for the player's, as a played run is always seen.
-  let onlooker: CameraState | null = null;
-  // A watched run touches no page state: it reads no driving input and reports to no DEV display.
-  const performanceHud = (watched ? null : page.performanceHud)?.({
+  report.progress(LOADING_SHARES.compiled);
+  const { prepared, track } = await loadRun(page, request, named, course);
+  const { plan, vehicle } = prepared;
+  const { shell } = page;
+
+  // A fresh seed and Route for every start, including a rebuild. A tuned vehicle has no delivered identity:
+  // it drives alone to the plan's laps, without traffic, time budgets or a record comparison.
+  function build(tuned?: RunVehicle) {
+    const setup = prepared.resolve(page.drawSeed(), tuned && { vehicle: tuned, plan: alonePlan(plan, page.vehicles) });
+    const drive = createDrive(page, setup, false);
+    const records =
+      !tuned && plan.session === 'TIME_ATTACK'
+        ? createRunRecords(page.player, {
+            seriesId: named.series.id,
+            classId: named.id,
+            courseId: course.id,
+            courseSha256: course.identity.buildSha256,
+            vehicleSha256: page.vehicleSha256,
+            vehicleId: request.vehicleId,
+            circuit: course.type === 'CIRCUIT',
+          })
+        : null;
+    return { setup, drive, records, messages: createRunMessages(setup.entries) };
+  }
+
+  let active = build();
+  report.progress(LOADING_SHARES.prepared);
+  // The player's color, the page's devices and the run's sound handles survive a tuning rebuild.
+  const pictures = createRunPictures(page, active.setup);
+  const performanceHud = page.performanceHud?.({
     id: course.id,
     maxActiveStrips: Math.max(
       ...course.sections.flatMap((section) =>
@@ -336,209 +310,100 @@ async function assembleCourseRun(
       ),
     ),
   });
-  // Fixed steps since the run's ending, which RESULT waits on.
-  let afterEndingSteps = 0;
+  const measurements = page.dev ? createRenderMeasurements() : null;
   const music = createRunMusic(shell, track);
   const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
-  // The PRE-RACE card's facts: the field, the player's slot on its grid and the record READY shows.
-  if (report) {
-    const { entries } = active.setup;
-    report.prepared({
-      field: entries.length,
-      bikes: entries.every((e) => e.vehicle.vehicleDefinition.listing.form === 'bike'),
-      slot: plan.grid.indexOf(entries[0]!.slot!) + 1,
-      best: active.records ? (active.records.shown?.timeMs ?? null) : undefined,
-    });
-  }
-  // DEV only: the frame's render measurements and the performance HUD's timings; the product path takes neither.
-  const measurements = page.dev ? createRenderMeasurements() : null;
-  // Every vehicle of a step, reused step to step.
-  const stepVehicles: CompetitorObservation[] = [];
   const tellRecord = (atResult: boolean) => {
     if (active.records?.tell(atResult)) effects.newRecord();
   };
-  const tick = (look?: RunLook) => {
-    const started = performanceHud ? performance.now() : 0;
-    const { race } = active;
-    // A watched run takes no input: the player's run driver drives, and nothing sounds or is recorded.
-    const step = race.advance(watched ? null : shell.inputManager.sample());
-    lifecycle.update(step.recovered);
-    // Every vehicle within the drawing depth throws its puffs, as the camera of this step sees it.
-    const observed = race.observe();
-    stepVehicles.length = 0;
-    stepVehicles.push(observed.player, ...observed.rivals, ...observed.traffic);
-    onlooker =
-      look?.({
-        status: race.outcome.status,
-        shown: observed.player,
-        next: race.player.progress.next,
-        rearmost: Math.min(observed.player.course.s, ...observed.rivals.map((rival) => rival.course.s)),
-        world: active.scene.world,
-        retainedFrom: active.scene.runtime.route.occurrences[0]!.start,
-      }) ?? null;
-    active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
-    active.weather.advance();
-    active.records?.step(race.events, race.player.id);
-    tellRecord(false);
-    active.messages.step(race.presenceEvents);
-    if (!watched) {
-      effects.step(race, race, observed.player.contactResponse.sequence);
+
+  // READY's record distinguishes a first attempt from a run that keeps no records.
+  const { entries } = active.setup;
+  report.prepared({
+    field: entries.length,
+    bikes: entries.every((e) => e.vehicle.vehicleDefinition.listing.form === 'bike'),
+    slot: plan.grid.indexOf(entries[0]!.slot!) + 1,
+    best: active.records ? (active.records.shown?.timeMs ?? null) : undefined,
+  });
+  // Mount last, after all fallible work. The screen host suspends input until the screen is live.
+  const devControls = page.dev
+    ? mountRunDevControls(vehicle, {
+        canRecover: () => state.live && active.drive.race.outcome.status === 'RUNNING',
+        recover: () => {
+          active.drive.race.recoverPlayer();
+          active.drive.lifecycle.reset();
+        },
+        rebuildRun(tuned) {
+          active = build(tuned);
+          state.restart();
+        },
+      })
+    : null;
+
+  return {
+    tick() {
+      const started = performanceHud ? performance.now() : 0;
+      const { drive, records, messages } = active;
+      const { race } = drive;
+      const { player } = drive.advance(shell.inputManager.sample());
+      drive.animate(null);
+      records?.step(race.events, race.player.id);
+      tellRecord(false);
+      messages.step(race.presenceEvents);
+      effects.step(race, race, player.contactResponse.sequence);
       // Each contact of the player's that began in the step sounds once, as it begins.
-      if (!contactResponseStopped(observed.player.contactResponse))
+      if (!contactResponseStopped(player.contactResponse))
         for (const start of race.playerContacts.starts) shell.playImpact(start.counterpart, start.work);
       performanceHud?.step(performance.now() - started);
-    }
-    if (race.outcome.status === 'GOAL' || race.outcome.status === 'GAME_OVER') {
-      if (afterEndingSteps >= Math.round(page.resultDelaySeconds() * STEPS_PER_SECOND)) {
-        state.finish();
-      } else afterEndingSteps += 1;
-    }
-  };
-  // The scene is drawn first; presenting follows the run screen's text.
-  // The course's display name from the course index and the name of its rules, which the HUD shows during READY, and
-  // the player vehicle's tachometer scale, steering picture and gear names from its definitions; a DEV rebuild's run
-  // gives its own rules and tuned definition.
-  const hudRun = ({
-    plan,
-    entries,
-  }: {
-    readonly plan: RunPlan;
-    readonly entries: readonly { readonly vehicle: RunVehicle }[];
-  }) => {
-    const { vehicle } = entries[0]!;
-    const { vehicleDefinition } = vehicle;
-    const { redlineRpm } = vehicleDefinition.compiledVehicle.powertrain;
-    return {
-      courseName: page.courses.find((entry) => entry.id === course.id)!.name,
-      rules: SESSION_NAMES[plan.session],
-      redlineRpm,
-      steeringPicture: vehicleDefinition.steeringPicture,
-      gearNames: vehicleDefinition.listing.visuals.gearNames,
-      slowDown: page.player.settings.slowDown,
-    };
-  };
-  // Rivals and traffic are drawn and voiced by the same rules: one reused list of their observations per frame. Every
-  // vehicle, the player included, casts its picture's shadow by one rule.
-  const otherVehicles: CompetitorObservation[] = [];
-  const drawnVehicles: DrawnVehicle[] = [];
-  const explosionSprites = createContactExplosionSprites(page.explosion);
-  // The other vehicles' pictures and the puffs' and the weather's, reused frame to frame.
-  const others: CourseSprite[] = [],
-    puffSprites: CourseSprite[] = [];
-  const draw = (dim: boolean) => {
-    const { scene, race, puffs, weather } = active;
-    const started = performanceHud ? performance.now() : 0,
-      observations = race.observe();
-    // An onlooker's own camera draws the player as any other vehicle, from where it stands.
-    const camera = onlooker ?? lifecycle.camera,
-      playerAsOther = onlooker !== null;
-    otherVehicles.length = 0;
-    otherVehicles.push(...observations.rivals, ...observations.traffic);
-    // The crossing cars are drawn with them, neither voiced nor exploding.
-    drawnVehicles.length = 0;
-    if (playerAsOther) drawnVehicles.push(observations.player);
-    drawnVehicles.push(...otherVehicles, ...observations.crossings);
-    others.length = 0;
-    others.push(...raceSprites(drawnVehicles, camera, scene.world));
-    puffSprites.length = 0;
-    puffSprites.push(...puffs.sprites(scene.world.coordinates));
-    puffSprites.push(...weather.sprites(camera, scene));
-    puffSprites.push(...explosionSprites([observations.player, ...otherVehicles], scene.world.coordinates));
-    // The renderer reads no clock; with DEV its caller times the scene render for the performance HUD.
-    const renderStarted = performanceHud ? performance.now() : 0;
-    // The opponent's picture where the frame shows it, which the HUD marks; an onlooker's frame has no HUD.
-    const opponent = playerAsOther ? null : race.opponent;
-    const layer = shell.sceneLayer();
-    const marked = scene.render(
-      layer,
-      playerAsOther || !explosionShowsVehicle(page.explosion.script, observations.player.contactResponse)
-        ? null
-        : {
-            vehicle: observations.player,
-            set: observations.player.brakeLampOn ? sprites.on : sprites.off,
-          },
-      camera,
-      others,
-      puffSprites,
-      observations.knocked,
-      measurements,
-      opponent?.id ?? null,
-    );
-    const renderMilliseconds = performanceHud ? performance.now() - renderStarted : 0;
-    // A dimmed scene sits at half brightness under the logical layer, which it shows through wherever that is unwritten.
-    if (dim) halveRgb555Pixels(layer.pixels);
-    shell.framebuffer.clear(UNWRITTEN);
-    return {
-      writeHud: (text: TextLayer, menu: boolean) => {
-        if (marked) drawRivalMarker(shell.framebuffer, text, marked, markerWord(race.standing, opponent!.rank));
-        writeHud(
-          {
-            race,
-            player: observations.player,
-            camera: lifecycle.camera,
-            run: hudRun(active.setup),
-            recordMs: active.records?.shown?.timeMs ?? null,
-            split: active.records?.split ?? null,
-            message: active.messages.shown,
-          },
-          text,
-          menu,
-        );
-      },
-      present() {
-        const { player } = observations;
-        shell.updateAudio(player, otherVehicles);
-        music.update(race, race.outcome.status, state.live);
-        // With DEV, the bike lean indicator is drawn over the frame at the player's screen point.
-        shell.present(
-          measurements && player.form === 'bike'
-            ? (ctx) => drawVehicleLeanDebug(ctx, measurements.playerScreenX, measurements.playerScreenY, player)
-            : undefined,
-        );
-        if (performanceHud && measurements)
-          performanceHud.frame(started, measurements.stripGround, renderMilliseconds, active.puffs.count);
-      },
-    };
-  };
-  // A run starts at once: the camera is reset and the race enters READY. Driving input is the page's: it is neutral
-  // until the run screen is live, as the screen host suspends it on every other route.
-  const start = () => {
-    lifecycle.reset();
-    active.race.start();
-  };
-  start();
-  // The run's DEV controls, only with DEV and never in a watched run: mounted last, as nothing after can fail, and
-  // removed with the run.
-  const devControls =
-    page.dev && !watched
-      ? mountRunDevControls(vehicle, {
-          canRecover: () => state.live && active.race.outcome.status === 'RUNNING',
-          recover: () => {
-            active.race.recoverPlayer();
-            lifecycle.reset();
-          },
-          // Tuned definitions have no delivered identity, so the rebuilt run has no time budgets, rivals, traffic or
-          // time limit: the player alone (`alonePlan`), to the run's laps. It starts from the grid at once, unpaused;
-          // a new run restores the product run and the delivered definitions.
-          rebuildRun: (tunedVehicle) => {
-            active = build({ vehicle: tunedVehicle, plan: alonePlan(plan, vehicles) });
-            lifecycle.update(true);
-            afterEndingSteps = 0;
-            start();
-            state.restart();
-          },
-        })
-      : null;
-  return {
-    tick,
-    draw,
+      drive.finishIfDue(state);
+    },
+    draw(dim) {
+      const started = performanceHud ? performance.now() : 0;
+      const { drive, setup, records, messages } = active;
+      const { race, lifecycle } = drive;
+      const opponent = race.opponent;
+      const layer = shell.sceneLayer();
+      const { player, others, marked, renderMilliseconds } = pictures(drive, layer, null, measurements, opponent?.id);
+      // Dim only the scene. The screen writes the HUD and menus at full brightness before presenting.
+      if (dim) halveRgb555Pixels(layer.pixels);
+      shell.framebuffer.clear(UNWRITTEN);
+      return {
+        writeHud(text, menu) {
+          if (marked && opponent)
+            drawRivalMarker(shell.framebuffer, text, marked, markerWord(race.standing, opponent.rank));
+          writeHud(
+            {
+              race,
+              player,
+              camera: lifecycle.camera,
+              run: hudRun(page, setup),
+              recordMs: records?.shown?.timeMs ?? null,
+              split: records?.split ?? null,
+              message: messages.shown,
+            },
+            text,
+            menu,
+          );
+        },
+        present() {
+          shell.updateAudio(player, others);
+          music.update(race, race.outcome.status, state.live);
+          shell.present(
+            measurements && player.form === 'bike'
+              ? (ctx) => drawVehicleLeanDebug(ctx, measurements.playerScreenX, measurements.playerScreenY, player)
+              : undefined,
+          );
+          if (performanceHud && measurements)
+            performanceHud.frame(started, measurements.stripGround, renderMilliseconds, drive.puffs.count);
+        },
+      };
+    },
     showResult: () => tellRecord(true),
-    course,
-    result: () => runResult(active.race, active.records?.outcome() ?? null),
+    result: () => runResult(active.drive.race, active.records?.outcome() ?? null),
     end() {
-      // A watched run is never ended so; it takes no menu commands.
-      if (watched || !active.race.endable) return false;
-      active.race.end();
+      const { race } = active.drive;
+      if (!race.endable) return false;
+      race.end();
       return true;
     },
     dispose() {
@@ -546,5 +411,125 @@ async function assembleCourseRun(
       effects.stop();
       devControls?.dispose();
     },
+  };
+}
+
+/** The HUD reads the current setup, including a rebuilt run's rules and tuned vehicle. */
+function hudRun(page: RunPage, { course, plan, entries }: RunSetup) {
+  const { vehicleDefinition } = entries[0]!.vehicle;
+  return {
+    courseName: page.courses.find((entry) => entry.id === course.id)!.name,
+    rules: SESSION_NAMES[plan.session],
+    redlineRpm: vehicleDefinition.compiledVehicle.powertrain.redlineRpm,
+    steeringPicture: vehicleDefinition.steeringPicture,
+    gearNames: vehicleDefinition.listing.visuals.gearNames,
+    slowDown: page.player.settings.slowDown,
+  };
+}
+
+/** One race on one Route. Its camera follows even while the director uses a different view. */
+function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
+  const { course, entries } = setup;
+  const { settings } = page.player;
+  const { form } = entries[0]!.vehicle.vehicleDefinition.listing;
+  const scene = createCourseScene(course.sections[0], course.gates, page.vehicles, looksBack, settings.coursePictures);
+  const race = createCourseRace({
+    setup,
+    runtime: scene.runtime,
+    playerSteering: settings.steering[form],
+    slowDownUtilizations: page.slowDownUtilizations(),
+    progressSeconds: page.progressSeconds(),
+  });
+  const lifecycle = createDrivingLifecycle(createCameraRig(), {
+    world: () => scene.world,
+    cameraDefinition: page.cameraDefinition,
+    observation: () => race.observe().player,
+    yawSource: settings.cameras[form],
+  });
+  const puffs = createPuffs(page.puffs, page.vehicles, page.puffRecords);
+  const weather = createWeather();
+  // Puffs and explosions see exactly these vehicles, even on a frame before the first step or after RECOVER.
+  const actors: CompetitorObservation[] = [];
+  function vehicles() {
+    const { player, rivals, traffic } = race.observe();
+    actors.length = 0;
+    actors.push(player, ...rivals, ...traffic);
+    return actors;
+  }
+  // Every drive starts in READY. Only its owner can advance it.
+  race.start();
+  let afterEndingSteps = 0;
+  return {
+    scene,
+    race,
+    lifecycle,
+    puffs,
+    weather,
+    vehicles,
+    advance(input: DrivingInput | null) {
+      const step = race.advance(input);
+      lifecycle.update(step.recovered);
+      return race.observe();
+    },
+    // The step's camera is known only after its vehicles have moved.
+    animate(camera: CameraState | null) {
+      puffs.advance(vehicles(), camera ?? lifecycle.camera, scene);
+      weather.advance();
+    },
+    // Count from the ending step itself (zero). The page can change the delay while the field drives on.
+    finishIfDue(state: Pick<RunScreenState, 'finish'>) {
+      const { status } = race.outcome;
+      if (status !== 'GOAL' && status !== 'GAME_OVER') return;
+      if (afterEndingSteps >= Math.round(page.resultDelaySeconds() * STEPS_PER_SECOND)) state.finish();
+      else afterEndingSteps++;
+    },
+  };
+}
+
+/** Bind the player's color once. Reuse the frame's vehicle and picture lists, including after a rebuild. */
+function createRunPictures(page: RunPage, setup: RunSetup) {
+  const { vehicle, color } = setup.entries[0]!;
+  const sprites = createVehicleSprites(page.spriteSets.of(vehicle.vehicleDefinition.spriteSet.id), color);
+  const explosions = createContactExplosionSprites(page.explosion);
+  const others: CompetitorObservation[] = [];
+  const drawn: DrawnVehicle[] = [];
+  const pictures: CourseSprite[] = [];
+  return (
+    drive: ReturnType<typeof createDrive>,
+    frame: SoftwareSurface,
+    onlooker: CameraState | null,
+    measurements: RenderMeasurements | null = null,
+    opponent: string | null = null,
+  ) => {
+    const { race, scene, lifecycle, puffs, weather } = drive;
+    const { player, rivals, traffic, crossings, knocked } = race.observe();
+    const camera = onlooker ?? lifecycle.camera;
+    // Only rivals and traffic are voiced with the player. Crossing cars are drawn, never voiced or exploding.
+    others.length = 0;
+    others.push(...rivals, ...traffic);
+    drawn.length = 0;
+    if (onlooker) drawn.push(player);
+    drawn.push(...others, ...crossings);
+    const vehicles = page.raceSprites(drawn, camera, scene.world);
+    pictures.length = 0;
+    pictures.push(...puffs.sprites(scene.world.coordinates));
+    pictures.push(...weather.sprites(camera, scene));
+    pictures.push(...explosions(drive.vehicles(), scene.world.coordinates));
+    // The renderer reads no clock. DEV times only the scene render.
+    const started = measurements ? performance.now() : 0;
+    const marked = scene.render(
+      frame,
+      onlooker || !explosionShowsVehicle(page.explosion.script, player.contactResponse)
+        ? null
+        : { vehicle: player, set: player.brakeLampOn ? sprites.on : sprites.off },
+      camera,
+      vehicles,
+      pictures,
+      knocked,
+      measurements,
+      opponent,
+    );
+    const renderMilliseconds = measurements ? performance.now() - started : 0;
+    return { player, others, marked, renderMilliseconds };
   };
 }
