@@ -18,7 +18,6 @@ import {
   type GpuBoards,
   type GpuMesh,
   type GpuSky,
-  type GpuTerrain,
   type Light,
   type SkyImage,
   type ViewParameters,
@@ -76,7 +75,6 @@ import {
 } from './viewer-overlays.js';
 import { pickBoard } from './viewer-pick.js';
 import { createDrive, type Car, type CarPose, type Drive } from './viewer-drive.js';
-import { solveCourseMap, type CourseMap } from './course-map.js';
 import { placeOf, placeParameters, stationOf, type CoursePlace } from './course-place.js';
 
 /**
@@ -212,22 +210,6 @@ const MAXIMUM_DISPLAY_WIDTH = 1000;
 const LOOK_HERE_METERS = 20;
 /** CSS pixels: the width the viewer's lines are drawn at. */
 const LINE_WIDTH = 2;
-/** The terrain's color without stripes. */
-const TERRAIN_COLOR = [118, 128, 96];
-
-/**
- * The course map's settings: its grid's spacing and margin (metres), the terrain's t, λ and walls' cost μ, the ground's
- * height scale and the stripes.
- */
-const mapSettings = {
-  spacing: 2,
-  margin: 100,
-  tension: 0.3,
-  lambda: 1,
-  wall: 1,
-  heightScale: 1,
-  stripes: true,
-};
 
 /**
  * The light, the viewer's own: whether it shades and casts shadows, the sun's azimuth (degrees from +z, Top's up, toward +x, Top's right,
@@ -246,7 +228,6 @@ function frameLight(): Light | null {
     ambient: lightSettings.ambient,
   };
 }
-let mapMode = false;
 
 const canvas = mustGet<HTMLCanvasElement>('view');
 const labelCanvas = mustGet<HTMLCanvasElement>('labels');
@@ -258,7 +239,6 @@ const layersPanel = mustGet<HTMLElement>('layers');
 const layersButton = mustGet<HTMLButtonElement>('layers-button');
 const projectionButton = mustGet<HTMLButtonElement>('projection');
 const speedOutput = mustGet<HTMLOutputElement>('speed');
-const mapButton = mustGet<HTMLButtonElement>('map');
 const driveButton = mustGet<HTMLButtonElement>('drive');
 const info = mustGet<HTMLElement>('info');
 const infoList = mustGet<HTMLElement>('info-list');
@@ -331,9 +311,6 @@ interface Loaded {
   sky: Sky;
   /** The board a tap chose, whose data the page shows. */
   selected: BoardRecord | null;
-  /** Its map, solved or being solved for the page's settings; a solved one is kept while the page does not show it. */
-  map: CourseMap | null;
-  terrain: GpuTerrain | null;
   /** The car the camera rides on, along the Route. */
   readonly drive: Drive;
   /** What the page last had to say of it, after its description: an export's result, an address it has no place for. */
@@ -374,8 +351,6 @@ function buildLayers() {
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = shown.get(layer.key)!;
-    // In the course map, the terrain takes the place of the ground beyond the limits.
-    box.disabled = mapMode && layer.key === 'outside';
     box.addEventListener('change', () => {
       const on = box.checked;
       take(
@@ -408,7 +383,6 @@ function buildLayers() {
   range.min = '0';
   range.max = String(MAXIMUM_DISPLAY_WIDTH);
   range.step = '10';
-  range.disabled = mapMode;
   const value = document.createElement('output');
   const show = () => {
     range.value = String(displayWidth);
@@ -430,7 +404,6 @@ function buildLayers() {
   width.append(range, value);
   layersPanel.append(heading, width);
   buildLightSettings();
-  buildMapSettings();
   buildDriveSettings();
   buildExportSettings();
   offerCourse();
@@ -509,64 +482,19 @@ function buildLightSettings() {
     );
 }
 
-/** The course map's settings, which solve it again when changed (the height scale only redraws). */
-function buildMapSettings() {
-  const heading = document.createElement('h2');
-  heading.textContent = 'Course map';
-  layersPanel.append(heading);
-  for (const [key, label, min, max, step] of [
-    ['spacing', 'Grid (m)', 0.5, 50, 0.5],
-    ['margin', 'Margin (m)', 0, 2000, 10],
-    ['tension', 'Tension t', 0, 1, 0.05],
-    ['lambda', 'λ (per m)', 0, 1000, 0.1],
-    ['wall', 'Wall cost μ', 0, 1000, 0.1],
-    ['heightScale', 'Height scale', 0.1, 20, 0.1],
-  ] as const)
-    layersPanel.append(
-      numberField(
-        label,
-        [min, max, step],
-        () => mapSettings[key],
-        (value) => {
-          const set = () => (mapSettings[key] = value);
-          if (key === 'heightScale') return keepOnRoad(set);
-          set();
-          solveMap();
-        },
-      ),
-    );
-  const row = document.createElement('label');
-  const box = document.createElement('input');
-  box.type = 'checkbox';
-  box.checked = mapSettings.stripes;
-  box.addEventListener('change', () => {
-    mapSettings.stripes = box.checked;
-    // A map solved with its stripes is drawn without them; one solved without has none to draw.
-    if (box.checked && !loaded?.map?.striped) solveMap();
-    else requestDraw();
-  });
-  row.append(box, 'Stripes');
-  layersPanel.append(row);
-}
-
-/** How much the ground's heights are stretched: the course map's height scale, else none. */
-const heightScale = () => (mapMode ? mapSettings.heightScale : 1);
-
 /**
- * The road's frame at the focus: its centreline point (its height stretched), its heading and its grade's angle (nose
- * up positive), as stretched.
+ * The road's frame at the focus: its centreline point, its heading and its grade's angle (nose up positive).
  */
 function roadFrame() {
   const { placed, s } = loaded!.focus;
   const p: number[] = [];
   sectionPoint(loaded!.layout, placed, s, 0, 0, p);
-  const k = heightScale();
-  const grade = Math.atan(k * placed.section.height.sampleDifferential(s).dYdS);
-  return { x: p[0]!, y: p[1]! * k, z: p[2]!, heading: sectionHeading(placed, s), grade };
+  const grade = Math.atan(placed.section.height.sampleDifferential(s).dYdS);
+  return { x: p[0]!, y: p[1]!, z: p[2]!, heading: sectionHeading(placed, s), grade };
 }
 
 /**
- * `change` (a new focus or height scale) with the camera kept where it stands relative to the road at the focus: its
+ * `change` (a new focus) with the camera kept where it stands relative to the road at the focus: its
  * place along and across the road and above it, and its yaw and pitch against the road's heading and grade.
  */
 function keepOnRoad(change: () => void) {
@@ -640,7 +568,7 @@ const LARGEST_SHADOW_SIZE = 4096;
  */
 async function exportPicture(course: Loaded) {
   try {
-    tell(course, `exported ${await savePicture(`${course.layout.course.id}-${mapMode ? 'map' : 'view'}`)}`);
+    tell(course, `exported ${await savePicture(`${course.layout.course.id}-view`)}`);
   } catch (error) {
     tell(course, messageOf(error));
   }
@@ -710,49 +638,6 @@ async function savePicture(name: string): Promise<string> {
   return link.download;
 }
 
-/** The course map on or off: its ground ends at the course limits, where its terrain begins. */
-function setMapMode(on: boolean) {
-  keepOnRoad(() =>
-    take(
-      () => {
-        mapMode = on;
-        rebuildSurfaces();
-      },
-      () => (mapMode = !on),
-    ),
-  );
-  mapButton.setAttribute('aria-pressed', String(mapMode));
-  buildLayers();
-  // A solved map is kept for the next look; an unfinished one ends.
-  if (!loaded?.map?.solved) solveMap();
-  showStatus();
-}
-
-/**
- * The open course's map solved for the page's settings, if the page shows it: a solve under way ends, and the terrain
- * drawn stays until the new one is.
- */
-function solveMap() {
-  if (!loaded) return;
-  const course = loaded;
-  course.map?.end();
-  course.map = mapMode
-    ? solveCourseMap(
-        course.layout,
-        mapSettings,
-        ({ grid, heights, walls, stripes, pairColors }) => {
-          course.terrain = course.held.renew('terrain', (part) =>
-            gpu.terrainFrom(part, grid, heights, walls, stripes, pairColors),
-          );
-          requestDraw();
-        },
-        showStatus,
-      )
-    : null;
-  showStatus();
-  requestDraw();
-}
-
 /** Whether the GPU held the light's shadow maps when last asked. */
 let shadowsHeld = true;
 
@@ -760,7 +645,6 @@ function showStatus() {
   if (!loaded || opening) return;
   status.textContent =
     describe(loaded) +
-    (mapMode && loaded.map ? `; course map: ${loaded.map.status}` : '') +
     (shadowsHeld ? '' : '; no shadows: the GPU cannot hold their maps') +
     (loaded.notice && `; ${loaded.notice}`);
 }
@@ -792,8 +676,8 @@ const shownLines = (course: Loaded) =>
     return layer ? [{ key, ...layer }] : [];
   });
 
-/** The drawn ground's width beyond each course limit: none in the course map, whose terrain lies beyond them. */
-const drawnWidth = () => (!mapMode && shown.get('outside') ? displayWidth : 0);
+/** The drawn ground's width beyond each course limit. */
+const drawnWidth = () => (shown.get('outside') ? displayWidth : 0);
 
 /** The ground, its marks beyond the clearance and the clearance lines, and the boards, whose bands reach its edge. */
 function makeSurfaces({ layout, document, held }: Pick<Loaded, 'layout' | 'document' | 'held'>): Surfaces {
@@ -837,12 +721,6 @@ function rebuildSurfaces() {
   loaded.surfaces = makeSurfaces(loaded);
 }
 
-/** Free what a course holds: its map's worker and everything of it on the GPU. */
-function release(course: Loaded) {
-  course.map?.end();
-  course.held.end();
-}
-
 // A course's display name is the course index's.
 const nameOf = (id: string) => courseIndex.find((entry) => entry.id === id)!.name;
 const describe = (course: Loaded) =>
@@ -866,8 +744,6 @@ function prepareCourse(layout: CourseLayout, document: CourseDocument, at: numbe
       focus,
       sky: skyOf(layout, held, focus, null),
       selected: null,
-      map: null,
-      terrain: null,
       drive: createDrive(layout.course, layout.route),
       notice: '',
     };
@@ -901,7 +777,7 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     // A drive and a lane chosen belong to the course they were on.
     setDriving(false);
     driveSettings.lane = null;
-    if (loaded) release(loaded);
+    loaded?.held.end();
     loaded = prepared;
     offerCourse();
     info.hidden = true;
@@ -922,7 +798,6 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     courseSelect.disabled = false;
   }
   showStatus();
-  solveMap();
 }
 
 function focusOf(layout: CourseLayout, s: number): Focus {
@@ -1073,12 +948,7 @@ function viewGame() {
   };
   const game = updateCamera(createCameraRig(), { coordinates }, vehicle, CAMERA_DEFINITION, 'FACING');
   const world = transformPlanarPoint(occurrence.worldFromSection, game);
-  // The camera stands as high above the stretched road as above the road.
-  camera.position = [
-    world.x - loaded.layout.origin.x,
-    game.y + (heightScale() - 1) * vehicle.renderY,
-    world.z - loaded.layout.origin.z,
-  ];
+  camera.position = [world.x - loaded.layout.origin.x, game.y, world.z - loaded.layout.origin.z];
   setPerspective(true);
   camera.yaw = game.yaw + occurrence.rotation;
   camera.pitch = game.pitch;
@@ -1132,7 +1002,7 @@ function buildDriveSettings() {
 
 /**
  * The camera on the car: where it stands and how it looks in the car's frame (along the car's heading pitched to the
- * road's grade, both as stretched), kept as the car goes and changed only by hand.
+ * road's grade), kept as the car goes and changed only by hand.
  */
 interface Rig {
   readonly at: readonly number[];
@@ -1140,10 +1010,9 @@ interface Rig {
   readonly pitch: number;
 }
 
-/** The car's frame as drawn: its point (relative to the layout's origin, its height stretched) and its axes. */
+/** The car's frame as drawn: its point (relative to the layout's origin) and its axes. */
 function carFrame(pose: CarPose) {
-  const k = heightScale();
-  const pitch = Math.atan(k * pose.grade);
+  const pitch = Math.atan(pose.grade);
   const forward = [Math.sin(pose.heading) * Math.cos(pitch), Math.sin(pitch), Math.cos(pose.heading) * Math.cos(pitch)];
   const right = [Math.cos(pose.heading), 0, -Math.sin(pose.heading)];
   const up = [
@@ -1151,7 +1020,7 @@ function carFrame(pose: CarPose) {
     forward[2]! * right[0]! - forward[0]! * right[2]!,
     forward[0]! * right[1]! - forward[1]! * right[0]!,
   ];
-  const origin = [pose.x - loaded!.layout.origin.x, pose.y * k, pose.z - loaded!.layout.origin.z];
+  const origin = [pose.x - loaded!.layout.origin.x, pose.y, pose.z - loaded!.layout.origin.z];
   return { origin, axes: [forward, right, up], heading: pose.heading, pitch };
 }
 
@@ -1264,30 +1133,27 @@ function render(
   shadowSize = SHADOW_SIZE,
 ) {
   const focal = viewFocal(width, height);
-  const view = viewParameters(camera, width, height, ratio, focal, heightScale());
+  const view = viewParameters(camera, width, height, ratio, focal);
   const light = frameLight();
   gpu.begin(view, background === 'transparent' ? [0, 0, 0, 0] : color, light);
   if (!loaded) return view;
   const {
     surfaces: { ground, boards },
     sky,
-    terrain,
   } = loaded;
   if (background === 'sky' && shown.get('sky'))
     gpu.drawSky(view.rayFromScreen, CAMERA_DEFINITION.focalLength, sky.road, sky.maps, sky.newLines);
   const surface = (shown.get('materials') && ground.materials) || ground.colors;
-  const mapped = mapMode ? terrain : null;
   const tint = shown.get('form') ? 0.6 : 0;
   if (light && lightSettings.cast) {
     const standing = STANDING_MESHES.filter(boardShown).map((mesh) => boards.meshes[mesh]);
-    const held = gpu.drawShadowMaps(view, [surface], mapped, standing, shadowSize);
+    const held = gpu.drawShadowMaps(view, [surface], standing, shadowSize);
     if (held !== shadowsHeld) {
       shadowsHeld = held;
       showStatus();
     }
   }
   gpu.drawMesh(surface, view, 'ground');
-  if (mapped) gpu.drawTerrain(mapped, view, TERRAIN_COLOR, mapSettings.stripes);
   // What lies on the ground draws onto it: the shadows halve it first, then the lying rows cover it.
   if (shown.get('shadows')) gpu.drawShadows(boards.meshes.shadows, view, view.eye);
   for (const mesh of LYING_MESHES.filter(boardShown)) gpu.drawBoards(boards.meshes[mesh], view, view.eye, true, tint);
@@ -1313,8 +1179,7 @@ function drawLabels(context: CanvasRenderingContext2D, view: ViewParameters, rat
     p = view.projection;
   for (const { labels } of shownLines(loaded))
     for (const label of labels) {
-      const [x, unscaled, z] = label.at as [number, number, number];
-      const y = unscaled * view.heightScale;
+      const [x, y, z] = label.at as [number, number, number];
       const ex = v[0]! * x + v[4]! * y + v[8]! * z + v[12]!,
         ey = v[1]! * x + v[5]! * y + v[9]! * z + v[13]!,
         ez = v[2]! * x + v[6]! * y + v[10]! * z + v[14]!;
@@ -1421,9 +1286,7 @@ function attachPicking() {
       rect.height,
       viewFocal(rect.width, rect.height),
     );
-    const hit = pickBoard(loaded.surfaces.boards.records, ray.origin, ray.direction, heightScale(), (quad) =>
-      boardShown(quad.mesh),
-    );
+    const hit = pickBoard(loaded.surfaces.boards.records, ray.origin, ray.direction, (quad) => boardShown(quad.mesh));
     select(hit);
   };
   canvas.addEventListener('pointerup', end);
@@ -1462,7 +1325,6 @@ layersButton.addEventListener('click', () => {
 mustGet('view-top').addEventListener('click', () => look(viewTop));
 mustGet('view-side').addEventListener('click', () => look(viewSide));
 mustGet('view-game').addEventListener('click', () => look(viewGame));
-mapButton.addEventListener('click', () => setMapMode(!mapMode));
 projectionButton.addEventListener('click', () => {
   setPerspective(!camera.perspective);
   requestDraw();
@@ -1470,13 +1332,12 @@ projectionButton.addEventListener('click', () => {
 mustGet('info-close').addEventListener('click', () => select(null));
 mustGet('info-focus').addEventListener('click', () => {
   if (!loaded?.selected) return;
-  const { placed, s, base, road } = loaded.selected;
+  const { placed, s, base } = loaded.selected;
   look(() => {
     focusAt(placed.routeStart + s);
     // The picture at the middle of the view, the eye as it looks, 20 m before it.
     const { forward } = cameraBasis(camera);
-    const at = [base[0]!, base[1]! + (heightScale() - 1) * road, base[2]!];
-    camera.position = [0, 1, 2].map((i) => at[i]! - forward[i]! * LOOK_HERE_METERS) as [number, number, number];
+    camera.position = [0, 1, 2].map((i) => base[i]! - forward[i]! * LOOK_HERE_METERS) as [number, number, number];
   });
   refreshLanes();
 });
