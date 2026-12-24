@@ -12,7 +12,7 @@ import { assembleSound, OUTRUN_ROMS } from './outrun-rom.js';
 import { ORIGINALS_DIRECTORY, readSource, zipOptions, type RoadDataCommands, command } from '../road-data-commands.js';
 
 /** Writes each of `sounds` under `root`, once `encode` has made them all: one that fails leaves every file as it was. */
-export async function writeSounds(
+async function writeSounds(
   root: URL,
   sounds: Iterable<readonly [recording: string, pcm: Int16Array]>,
   encode: (recording: string, pcm: Int16Array) => Promise<Uint8Array>,

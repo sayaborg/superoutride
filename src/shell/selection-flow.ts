@@ -41,7 +41,7 @@ import { createVehicleCard } from './vehicle-card.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 
 /** A move on SELECT SERIES, and leaving it for TITLE, fade the title track out over this time. */
-export const SERIES_FADE_SECONDS = 0.25;
+const SERIES_FADE_SECONDS = 0.25;
 
 /** SETTINGS' line while the storage keeps nothing of the page's: what is set and driven lasts until a reload. */
 const NOT_SAVED = 'NOT SAVED: THIS PAGE ONLY';

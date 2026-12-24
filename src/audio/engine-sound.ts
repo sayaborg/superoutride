@@ -55,7 +55,7 @@ export interface CompiledEngineSound extends EngineSound {
  * `diameterMeters`, at least as wide as the kernel's flows stay finite through, with the engine facts' own limits
  * (`ENGINE_FACT_LIMITS`).
  */
-export const EXHAUST_LIMITS = Object.freeze({
+const EXHAUST_LIMITS = Object.freeze({
   cylinders: 16,
   tubes: 48,
   tubeLengthMeters: 8,

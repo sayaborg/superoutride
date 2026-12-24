@@ -28,7 +28,7 @@ export const narrowGround = (width: PiecewiseLinear, halves: readonly [number, n
  * each end where it narrows to nothing drawn in towards the middle, or the end that is wider, to where it is `THIN` wide;
  * null where it is that wide at none of them, or drawn over less than a millimetre.
  */
-export function drawnInterval(width: (at: number) => number, from: number, to: number): [number, number] | null {
+function drawnInterval(width: (at: number) => number, from: number, to: number): [number, number] | null {
   const wide = [(from + to) / 2, from, to].find((at) => width(at) >= THIN);
   if (wide === undefined) return null;
   const inward = (end: number) => {
@@ -271,7 +271,7 @@ export interface PaintLevels {
  * Sega's order of `roads` roads (OUTRUN's and TURBO OUTRUN's): any road's surface over road 0's lines and edges, over
  * road 1's, and so on.
  */
-export const segaLevels = (roads: number): readonly PaintLevels[] =>
+const segaLevels = (roads: number): readonly PaintLevels[] =>
   Array.from({ length: roads }, (_, r) => ({ surface: roads, line: roads - 1 - r, edge: roads - 1 - r }));
 
 /**

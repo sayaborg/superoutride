@@ -92,13 +92,7 @@ function tighter(road: Profile, length: number, radii: VerticalRadii) {
  * `road` over `[0, length]` kept within `radii`: unchanged where it already is. A stretch reaching the road's start
  * chooses the grade there (a kink at 0); the road's end keeps its height.
  */
-export function verticalCurves(
-  road: Profile,
-  length: number,
-  radii: VerticalRadii,
-  limit: number,
-  step = STEP,
-): Profile {
+function verticalCurves(road: Profile, length: number, radii: VerticalRadii, limit: number, step = STEP): Profile {
   const held = bounded(road, length, limit);
   if (!tighter(held, length, radii)) return held;
   const chains = solveChains(road, held, length, radii, limit, step);
@@ -122,13 +116,7 @@ const breaksOf = (held: Profile, road: Profile) =>
  * rule leaves the road as it is (the middle of its longest such run, found on the lap laid thrice and its middle one
  * taken), laid as one road by `verticalCurves` and turned back, so that the lap still closes in height and grade.
  */
-export function verticalCurvesLap(
-  road: Profile,
-  lap: number,
-  radii: VerticalRadii,
-  limit: number,
-  step = STEP,
-): Profile {
+function verticalCurvesLap(road: Profile, lap: number, radii: VerticalRadii, limit: number, step = STEP): Profile {
   const held = bounded(road, lap, limit);
   if (held === road && !tighter(road, lap, radii)) return road;
   const thrice = unrolled(road, lap, 3);

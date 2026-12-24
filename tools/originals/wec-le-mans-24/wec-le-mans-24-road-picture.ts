@@ -112,7 +112,7 @@ export function skyRows(sub: Uint8Array): number[] {
  * all of them are one band, each otherwise its own, whatever two share at one time. A band's edges are `at`'s; the bands
  * at a time are that shape in its colors.
  */
-export function timedBands(
+function timedBands(
   runs: readonly { readonly from: number; readonly to: number; readonly pen: number }[],
   times: readonly number[],
   colorsOf: (pen: number, time: number) => readonly number[],

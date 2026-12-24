@@ -663,7 +663,7 @@ export function measureLap(lap: ModelLap, answer: LapAnswer): LapMeasure {
 }
 
 /** The lap of `inputs` at `answer`: its intervals for its plan, and its measure. */
-export function lapOnModel(inputs: LapInputs, answer: LapAnswer) {
+function lapOnModel(inputs: LapInputs, answer: LapAnswer) {
   const lap = new ModelLap(inputs);
   if (answer.factors.length !== lap.runs.length) throw contractUnmet("A lap's answer has a factor for each run");
   return { ...lap.intervals(answer), measure: measureLap(lap, answer) };

@@ -114,7 +114,7 @@ export function boardScenes(main: Uint8Array, board: BoardSkies, plane: Plane, s
 const NO_COLUMNS = 0xffffffff;
 
 /** A scene's picture's width, pixels: its tile columns'; none where its columns are 0xFFFFFFFF. */
-export function sceneWidth(scene: BoardScene): number | null {
+function sceneWidth(scene: BoardScene): number | null {
   if (scene.from === NO_COLUMNS) return null;
   const columns = (scene.to - scene.from) / scene.stride + 1;
   if (!Number.isInteger(columns)) throw romDiffers(`A scene's columns at 0x${scene.from.toString(16)} are not whole`);
@@ -126,12 +126,7 @@ export function sceneWidth(scene: BoardScene): number | null {
  * from the plane's first, the tiles' pens in their palette entries' RGB555 (`TRANSPARENT` at pen 15 and above its first
  * row), its bottom row's place below the horizon, and `SKY_MIDDLE` at the middle.
  */
-export function scenePicture(
-  main: Uint8Array,
-  board: BoardSkies,
-  tiles: Uint8Array,
-  scene: BoardScene,
-): SkyBand | null {
+function scenePicture(main: Uint8Array, board: BoardSkies, tiles: Uint8Array, scene: BoardScene): SkyBand | null {
   const width = sceneWidth(scene);
   if (width === null) return null;
   const columns = width / TILE;
@@ -186,7 +181,7 @@ export function skyRamp(
  * no band where it shows no picture), over the ramp in the road layer's palette `palette`: the back plane facing where
  * it shows one, else the front; both facing `SKY_MIDDLE`, as the program loads them.
  */
-export function boardSky(
+function boardSky(
   main: Uint8Array,
   board: BoardSkies,
   tiles: readonly [Uint8Array, Uint8Array],

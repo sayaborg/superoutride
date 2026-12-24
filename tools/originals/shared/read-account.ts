@@ -5,7 +5,7 @@
  */
 
 /** Why records of a table are not in the outputs: the one set of reasons every original's account takes. */
-export const NOT_PLACED_REASONS = Object.freeze([
+const NOT_PLACED_REASONS = Object.freeze([
   /** Off the course: past a stage's end, on the road not taken, above the road. */
   'off-course',
   /** A moving thing, which the course leaves to traffic or rivals. */

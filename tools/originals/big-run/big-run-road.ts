@@ -196,7 +196,7 @@ const HELD_FLAG = 2;
  * where they follow one another; a list's first record ending at 0 lies before the road, and it ends at a record ending
  * no later than the one before (the board's `heldStretches`, of 10-byte records).
  */
-export function bigRunHeld(main: Uint8Array, stage: number): readonly HeldStretch[] {
+function bigRunHeld(main: Uint8Array, stage: number): readonly HeldStretch[] {
   const table = pcTable(main, 0xede, "the main's copies of the roads");
   instruction(main, 0xee8, [0xe948], 'a stage of 16 bytes (lsl.w #4)');
   instruction(main, 0xefa, [0x23f0, 0x0008, 0x000f, 0x0154], "road 1's copy ($f0154)");

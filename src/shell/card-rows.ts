@@ -13,11 +13,11 @@ import type { MenuResponse, Screen } from './screen-host.js';
 /** Fixed steps (60 a second) each motion takes (K, 2026-11-09: the demo K saw, "for now"). */
 export const CARD_STEPS = Object.freeze({ slide: 10, shake: 12, thin: THINNING_STEPS, zoom: 24, hold: 30, rest: 30 });
 /** SELECT SERIES shows the series pictures at this scale: the focus picture the size of a card. */
-export const SERIES_SCALE = 0.7;
+const SERIES_SCALE = 0.7;
 /** The series pictures' pitch on the scaled plane: a picture and a clear tile, 41 tiles. */
 const SERIES_PITCH = 41 * 8;
 /** The fixed point the series plane scales about: the focus picture covers a card at 0.7 and the frame at 1. */
-export const ZOOM_CENTRE = Object.freeze({
+const ZOOM_CENTRE = Object.freeze({
   x: fixedPoint(CARD.x, SERIES_SCALE),
   y: fixedPoint(CARD.y, SERIES_SCALE),
 });
@@ -38,7 +38,7 @@ const PATH = Object.freeze({ separator: '>', cut: '..' });
  * The path's line for `levels` (the choices above the row, from the root) and the card in focus, in full, as the text
  * grid's `columns` hold it: longer, its left is cut and marked. Its parts in order, each with what it is.
  */
-export function pathLine(
+function pathLine(
   levels: readonly string[],
   focus: string,
   columns = 40,

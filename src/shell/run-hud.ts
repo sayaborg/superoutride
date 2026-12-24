@@ -77,7 +77,7 @@ const SLOW_DOWN_STYLES: Readonly<Record<SlowDownStage, OrnateStyle | null>> = {
  * column, `'center'` centres a line on its row, and a lamp's, arrow's, digit's, picture's, meter's or the
  * tachometer's place is its top-left tile. Moving an element is a change of these numbers only.
  */
-export const HUD_LAYOUT = deepFreeze({
+const HUD_LAYOUT = deepFreeze({
   timeLabel: [1, 1],
   timeValue: [8, 1],
   elapsed: [11, 1],

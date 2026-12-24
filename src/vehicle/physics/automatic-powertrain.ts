@@ -115,7 +115,7 @@ export interface PowertrainAfterfireObservation {
  * admitted engine sound stay finite ([Audio](../../../docs/specifications/audio.md#derived-values)): a displacement of
  * 10 cc to 100 L and a compression ratio of at most 50. Author values, wide of every real engine.
  */
-export const ENGINE_FACT_LIMITS = Object.freeze({
+const ENGINE_FACT_LIMITS = Object.freeze({
   displacementCc: Object.freeze({ least: 10, most: 100_000 }),
   compressionRatio: 50,
 });

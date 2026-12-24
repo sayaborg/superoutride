@@ -113,7 +113,7 @@ function readRecipePalettes(value: unknown, path: string): SpriteRecipePalettes 
 }
 
 /** Admit a recipe document. */
-export function readSpriteRecipe(value: unknown): SpriteRecipe {
+function readSpriteRecipe(value: unknown): SpriteRecipe {
   const document = readDocument(
     value,
     [
@@ -173,7 +173,7 @@ export function maskedSource(image: SourceImage, mask: SpriteRecipe['mask']): So
  * Import one master named `name`: the masked source's crop is sampled once, its slots are chosen from the recipe's
  * default palette by its dither, and the master carries every named palette; the game casts its shadow.
  */
-export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
+function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
   const fault = spriteSourceNameFault(name);
   if (fault) throw new RangeError(fault);
   const { crop, anchor } = recipe;

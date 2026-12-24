@@ -9,7 +9,7 @@ import { PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
  * the road away from the camera, drawn, the ground's depth as the picture camera draws it
  * (`PICTURE_GROUND_DEPTH_PER_HEIGHT`), `h · cos(a) · cot(e) / 3` up.
  */
-export const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 45, azimuth: 45 });
+const BOARD_SHADOW_LIGHT = Object.freeze({ elevation: 45, azimuth: 45 });
 
 const elevation = (BOARD_SHADOW_LIGHT.elevation * Math.PI) / 180,
   azimuth = (BOARD_SHADOW_LIGHT.azimuth * Math.PI) / 180;

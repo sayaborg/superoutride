@@ -63,7 +63,7 @@ const LIST_END = 0x40000000;
  * The scales a record's flags' bits 12 to 14 pick (M 0xE296 to 0xE2D2: the table at the `lea` at 0xE2A2, four words a
  * scale): the zoom at its distance times each word's set halves, 1, 1/2, 1/4 and 1/8, summed.
  */
-export function objectScales(main: Uint8Array): readonly number[] {
+function objectScales(main: Uint8Array): readonly number[] {
   instruction(main, 0xe296, [0x3606, 0x0283, 0x0000, SCALE_BITS], "an object's scale (andi.l #$7000)");
   const [disp] = instruction(main, 0xe2a2, [0x43fa, null], "the objects' scales (lea pc)");
   const table = 0xe2a4 + signedWord(disp);

@@ -230,7 +230,7 @@ function segmentAhead(plan: DriftPlanRead, speed: number) {
  * plan's corner a moment ahead, in the gear the plan drifts it in. None where the plan grips, where the vehicle comes
  * too fast for the plan, and below the least speed a drift holds there.
  */
-export function askedAngle(drift: DriftDriving, plan: DriftPlanRead, speed: number) {
+function askedAngle(drift: DriftDriving, plan: DriftPlanRead, speed: number) {
   const j = segmentAhead(plan, speed);
   const gear = drift.gears.find((g) => g.gear === plan.driftGears[j]);
   const { curvature } = plan.segments[j]!;

@@ -69,23 +69,14 @@ export interface ContentChange {
   readonly bytes: Uint8Array | null;
 }
 
-/** The file system calls a change set makes, which a test may fail at will. */
-export interface ChangeFiles {
-  lstat(file: string): Promise<{ isFile(): boolean; isDirectory(): boolean }>;
-  mkdir(directory: string): Promise<unknown>;
-  writeFile(file: string, bytes: Uint8Array | string): Promise<void>;
-  readFile(file: string): Promise<Uint8Array>;
-  rename(from: string, to: string): Promise<void>;
-  rm(file: string): Promise<void>;
-}
-
-const nodeFiles: ChangeFiles = {
+/** The file system calls a change set makes. */
+const changeFiles = {
   lstat,
-  mkdir: (directory) => mkdir(directory, { recursive: true }),
+  mkdir: (directory: string) => mkdir(directory, { recursive: true }),
   writeFile,
   readFile,
   rename,
-  rm: (file) => rm(file, { force: true }),
+  rm: (file: string) => rm(file, { force: true }),
 };
 
 /** The record of a change set being applied, beside its files under the root, until the set is done or undone. */
@@ -173,7 +164,6 @@ export async function openContent(
   command: string,
   writer: ContentWriter,
   root: URL = CONTENT_ROOT,
-  files: ChangeFiles = nodeFiles,
 ): Promise<OpenContent> {
   const directory = fileURLToPath(root);
   const release = hold(directory, command, 'write');
@@ -184,7 +174,7 @@ export async function openContent(
     release();
   };
   try {
-    await settleUnfinished(path.join(directory, JOURNAL), files);
+    await settleUnfinished(path.join(directory, JOURNAL));
   } catch (error) {
     close();
     throw error;
@@ -205,7 +195,7 @@ export async function openContent(
       if (refused.length) throw new AuthoringError(refused);
       applying = true;
       try {
-        await applyChanges(changes, directory, files);
+        await applyChanges(changes, directory);
       } catch (error) {
         // What could not be undone or finished is settled by the next opening alone, so nothing is written over its record.
         if (error instanceof UnsettledError) close();
@@ -316,12 +306,12 @@ class UnsettledError extends AuthoringError {}
  *
  * Failures are diagnostics naming the file (`io_failed`, or `invalid_input` for a path that is not a file).
  */
-async function applyChanges(changes: readonly ContentChange[], directory: string, files: ChangeFiles): Promise<void> {
+async function applyChanges(changes: readonly ContentChange[], directory: string): Promise<void> {
   const journal = path.join(directory, JOURNAL);
   const at = (file: string) => path.join(directory, file);
   const exists = async (file: string) => {
     try {
-      return await files.lstat(file);
+      return await changeFiles.lstat(file);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw ioFailure(file, 'read', error);
@@ -359,30 +349,30 @@ async function applyChanges(changes: readonly ContentChange[], directory: string
   // 2, 3. Under the record, the new files beside their places, then each file set aside and replaced.
   const bytesOf = new Map(changes.map((change) => [change.path, change.bytes]));
   try {
-    await writeJournal(journal, { state: 'applying', entries }, files);
+    await writeJournal(journal, { state: 'applying', entries });
     for (const entry of entries) {
       if (!entry.staged) continue;
-      await files.mkdir(path.dirname(at(entry.file))).catch((error: unknown) => {
+      await changeFiles.mkdir(path.dirname(at(entry.file))).catch((error: unknown) => {
         throw ioFailure(path.dirname(at(entry.file)), 'made a directory', error);
       });
-      await files.writeFile(at(entry.staged), bytesOf.get(entry.file)!).catch((error: unknown) => {
+      await changeFiles.writeFile(at(entry.staged), bytesOf.get(entry.file)!).catch((error: unknown) => {
         throw ioFailure(at(entry.file), 'written', error);
       });
     }
     for (const entry of entries) {
       if (entry.kept)
-        await files.rename(at(entry.file), at(entry.kept)).catch((error: unknown) => {
+        await changeFiles.rename(at(entry.file), at(entry.kept)).catch((error: unknown) => {
           throw ioFailure(at(entry.file), entry.staged ? 'replaced' : 'removed', error);
         });
       if (entry.staged)
-        await files.rename(at(entry.staged), at(entry.file)).catch((error: unknown) => {
+        await changeFiles.rename(at(entry.staged), at(entry.file)).catch((error: unknown) => {
           throw ioFailure(at(entry.file), 'written', error);
         });
     }
-    await writeJournal(journal, { state: 'applied', entries }, files);
+    await writeJournal(journal, { state: 'applied', entries });
   } catch (error) {
     // Undone here; an undoing that fails too is left for the next opening to settle, and said.
-    await undo(journal, entries, files).catch((undoing: unknown) => {
+    await undo(journal, entries).catch((undoing: unknown) => {
       throw new UnsettledError(
         [
           ...(error as AuthoringError).diagnostics,
@@ -394,7 +384,7 @@ async function applyChanges(changes: readonly ContentChange[], directory: string
     throw error;
   }
   // 4. Applied: what was set aside goes.
-  await finish(journal, entries, files).catch((error: unknown) => {
+  await finish(journal, entries).catch((error: unknown) => {
     throw new UnsettledError(
       ioFailure(journal, 'finished (the next command that writes finishes it)', error).diagnostics,
       {
@@ -413,12 +403,12 @@ function parsed(text: Uint8Array): unknown {
   }
 }
 
-async function writeJournal(file: string, journal: Journal, files: ChangeFiles) {
+async function writeJournal(file: string, journal: Journal) {
   try {
-    await files.writeFile(`${file}.new`, JSON.stringify(journal));
-    await files.rename(`${file}.new`, file);
+    await changeFiles.writeFile(`${file}.new`, JSON.stringify(journal));
+    await changeFiles.rename(`${file}.new`, file);
   } catch (error) {
-    await files.rm(`${file}.new`).catch(() => undefined);
+    await changeFiles.rm(`${file}.new`).catch(() => undefined);
     throw ioFailure(file, 'written', error);
   }
 }
@@ -428,10 +418,10 @@ async function writeJournal(file: string, journal: Journal, files: ChangeFiles) 
  * file where nothing was is removed, every new file waiting is removed, and the record goes last. Undoing again after
  * a failure here goes on from where it stopped.
  */
-async function undo(journal: string, entries: readonly JournalEntry[], files: ChangeFiles) {
+async function undo(journal: string, entries: readonly JournalEntry[]) {
   const at = (file: string) => path.join(path.dirname(journal), file);
   const there = (file: string) =>
-    files.lstat(file).then(
+    changeFiles.lstat(file).then(
       () => true,
       (error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return false;
@@ -440,26 +430,26 @@ async function undo(journal: string, entries: readonly JournalEntry[], files: Ch
     );
   for (const entry of [...entries].reverse()) {
     if (entry.kept) {
-      if (await there(at(entry.kept))) await files.rename(at(entry.kept), at(entry.file));
-    } else if (entry.staged && !(await there(at(entry.staged)))) await files.rm(at(entry.file));
-    if (entry.staged) await files.rm(at(entry.staged));
+      if (await there(at(entry.kept))) await changeFiles.rename(at(entry.kept), at(entry.file));
+    } else if (entry.staged && !(await there(at(entry.staged)))) await changeFiles.rm(at(entry.file));
+    if (entry.staged) await changeFiles.rm(at(entry.staged));
   }
-  await files.rm(`${journal}.new`);
-  await files.rm(journal);
+  await changeFiles.rm(`${journal}.new`);
+  await changeFiles.rm(journal);
 }
 
 /** A change set applied: the files set aside, then the record, go. */
-async function finish(journal: string, entries: readonly JournalEntry[], files: ChangeFiles) {
-  for (const entry of entries) if (entry.kept) await files.rm(path.join(path.dirname(journal), entry.kept));
-  await files.rm(journal);
+async function finish(journal: string, entries: readonly JournalEntry[]) {
+  for (const entry of entries) if (entry.kept) await changeFiles.rm(path.join(path.dirname(journal), entry.kept));
+  await changeFiles.rm(journal);
 }
 
 /**
  * A change set left unfinished under the root: undone when it was still applying, finished when it was applied. A record
  * that is not one (`isJournal`) is refused, and nothing is touched, itself included.
  */
-async function settleUnfinished(journal: string, files: ChangeFiles) {
-  const text = await files.readFile(journal).catch((error: NodeJS.ErrnoException) => {
+async function settleUnfinished(journal: string) {
+  const text = await changeFiles.readFile(journal).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return null;
     throw ioFailure(journal, 'read', error);
   });
@@ -471,10 +461,10 @@ async function settleUnfinished(journal: string, files: ChangeFiles) {
     );
   try {
     // A record stopped while it was written is no record.
-    await files.rm(`${journal}.new`);
+    await changeFiles.rm(`${journal}.new`);
     if (!found) return;
-    if (found.state === 'applied') await finish(journal, found.entries, files);
-    else await undo(journal, found.entries, files);
+    if (found.state === 'applied') await finish(journal, found.entries);
+    else await undo(journal, found.entries);
   } catch (error) {
     throw ioFailure(journal, 'settled (a change set left unfinished)', error);
   }

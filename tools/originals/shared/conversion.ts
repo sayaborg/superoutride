@@ -92,7 +92,7 @@ export class OriginalOutputs {
 }
 
 /** A laid course as it is written: each start gate by the rule without what it was laid from (`writtenGate`). */
-export const writtenCourse = (document: CourseDocument): CourseDocument => ({
+const writtenCourse = (document: CourseDocument): CourseDocument => ({
   ...document,
   sections: document.sections.map((section) => ({ ...section, gates: section.gates.map(writtenGate) })),
 });

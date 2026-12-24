@@ -78,8 +78,8 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
   );
 }
 
-export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 33;
+const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
+const SERIES_DOCUMENT_VERSION = 33;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
 /**
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;

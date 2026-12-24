@@ -53,7 +53,7 @@ const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
  * tenth of a metre and its start direction to `directionDecimals` places. It holds at most `checkpoints` checkpoint
  * gates, so that the cards write a course's stages in their facts' 10 columns (`999 STAGES`).
  */
-export const COURSE_INDEX_MAP = Object.freeze({ share: 1 / 1000, directionDecimals: 4, checkpoints: 998 });
+const COURSE_INDEX_MAP = Object.freeze({ share: 1 / 1000, directionDecimals: 4, checkpoints: 998 });
 
 const fixed = (value: number, decimals: number) => Number(value.toFixed(decimals));
 const pair = (point: MapPoint) => [Math.round(point.east), Math.round(point.north)];
@@ -143,7 +143,7 @@ function readCourseMap(value: unknown, at: string): CourseMap {
  * to write: heights within `heightMeters` of the start, a grade of `grade`, `corners` to either hand and a straight of
  * `straightMeters`.
  */
-export const COURSE_INDEX_FIGURES = Object.freeze({
+const COURSE_INDEX_FIGURES = Object.freeze({
   heightDecimals: 1,
   gradeDecimals: 3,
   heightMeters: 9999,
@@ -320,7 +320,7 @@ export function compileCourseIndex(
 }
 
 /** Admit the course index: it lists every one of the `delivered` courses exactly once and nothing else. */
-export function readCourseIndex(
+function readCourseIndex(
   delivered: Pick<ReadonlySet<string>, 'has' | 'size'>,
   input: unknown,
   document = '',

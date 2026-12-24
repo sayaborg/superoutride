@@ -15,7 +15,7 @@ import type { RunRequest } from './run-request.js';
 import type { MainWorld } from './card-rows.js';
 
 /** The longest turn: a race longer than this is left before its goal. */
-export const ATTRACT_SECONDS = 300;
+const ATTRACT_SECONDS = 300;
 /** A ticker's subject: its name, two spaces and its words. */
 const subject = (name: string, words: string) => `${name}  ${words}`.toUpperCase();
 

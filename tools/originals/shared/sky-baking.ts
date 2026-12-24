@@ -16,7 +16,7 @@ export const TRANSPARENT = -1;
 
 /** The published sky: 188 × 80 tiles, its horizon between rows 319 and 320. */
 export const SKY_WIDTH = 1504;
-export const SKY_HEIGHT = SKY_TILE_ROWS * TILE_PICTURE_TILE_SIZE;
+const SKY_HEIGHT = SKY_TILE_ROWS * TILE_PICTURE_TILE_SIZE;
 export const SKY_HORIZON = 320;
 /** The sky's period at this game's focal length, degrees: a turn of its width, 1504 pixels at 240 a radian (359.04°). */
 const SKY_PERIOD = ((SKY_WIDTH / CAMERA_DEFINITION.focalLength) * 180) / Math.PI;
@@ -25,7 +25,7 @@ const SKY_PERIOD = ((SKY_WIDTH / CAMERA_DEFINITION.focalLength) * 180) / Math.PI
  * The copies of a band's picture `width` pixels wide that make a turn of the sky: the whole number whose scale, the sky's
  * width over the copies' pixels, lies nearest its own size (least |log scale|), the more copies where two lie as near.
  */
-export function bandCopies(width: number): number {
+function bandCopies(width: number): number {
   if (!(width > 0)) throw new Error(`A band's picture is ${width} pixels wide`);
   const away = (n: number) => Math.abs(Math.log(SKY_WIDTH / (n * width)));
   let n = Math.max(1, Math.floor(SKY_WIDTH / width));
@@ -173,7 +173,7 @@ function bandBases(layers: readonly SkyLayer[]) {
  * covers its column's row above it; the ramp, then each band over it in its order; drawn as a tile picture as the skies
  * command draws one.
  */
-export function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | null): TilePictureDocument {
+function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | null): TilePictureDocument {
   const { layers, ramp } = bands;
   const wrap = (x: number) => ((x % SKY_WIDTH) + SKY_WIDTH) % SKY_WIDTH;
   const facing = layers[bands.facing];

@@ -157,7 +157,7 @@ function lapStations(intervals: readonly CurveInterval[], line: number) {
  * unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's; from the line, `line` units into its
  * table, round the lap. With the factor.
  */
-export function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
+function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
   const stretch = LAP_UNITS * metres;
   const factor = stretch / length;
   // The piece's grade over its start's, laid.

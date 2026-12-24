@@ -105,7 +105,7 @@ function cutAtPillar(blob: ReadonlySet<number>, width: number): Set<number> {
  * and the pixels of that color connected to them, from their top row down, are its shadow; it is kept where a pixel of
  * that color touches it still, the body showing that color too. `take` takes such a one all the same.
  */
-export function footShadow(picture: FootPicture, take = false): FootShadow {
+function footShadow(picture: FootPicture, take = false): FootShadow {
   const { width, height, indices, colors } = picture;
   const used = new Set(indices.filter((v) => v).map((v) => colors[v]!));
   if (!used.size) return NONE;
@@ -156,7 +156,7 @@ export function footShadow(picture: FootPicture, take = false): FootShadow {
  * A picture with its shadow `pixels` taken (the rule's step 9): those pixels clear, and the rows below its body's
  * lowest left, its base point that row's bottom edge; null where no body is left.
  */
-export function withoutShadow(image: CourseImageDocument, pixels: ReadonlySet<number>): CourseImageDocument | null {
+function withoutShadow(image: CourseImageDocument, pixels: ReadonlySet<number>): CourseImageDocument | null {
   const indices = image.indices.map((v, at) => (pixels.has(at) ? 0 : v));
   let lowest = -1;
   for (let at = 0; at < indices.length; at++) if (indices[at]) lowest = Math.floor(at / image.width);

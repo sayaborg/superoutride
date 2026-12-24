@@ -38,7 +38,7 @@ export async function generateModelSpriteSet(
  * The set a model recipe makes of a model whose identity is checked, its front axle `frontAxle` ahead of the base
  * point: by roles, one bank image; by paints, the recipe's bank images, its wheels spun.
  */
-export function drawModelSet(
+function drawModelSet(
   recipe: VehicleModelRecipe,
   model: Uint8Array,
   frontAxle: number,
