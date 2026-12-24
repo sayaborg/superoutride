@@ -27,7 +27,7 @@ export interface BigRunObject {
   /**
    * Whether it is a picture between the two roads (its flags' bit 14 on road 2, M 0xB208 to 0xB250): drawn from its own
    * road's row (`faceFrom`, road 2) down to the other road's (`faceTo`, road 1), its zoom down half their rows'
-   * difference (`faceZoom`); `faceFrom` and `faceTo` null where it is none.
+   * difference; `faceFrom` and `faceTo` null where it is none.
    */
   readonly face: boolean;
   readonly faceFrom: RoadNumber | null;
@@ -54,19 +54,6 @@ const SHADOW = 0x200;
 /** Its flags' bits: its +6 a zoom it is drawn nearer than (6), a kind (11). */
 const NEAR = 0x40;
 const KIND = 0x800;
-
-/**
- * The rows of the screen a picture between the roads spans at a distance where road 2's row lies `difference` rows
- * above road 1's (road 2's row word less road 1's, M 0xB21A: the word 0x4000 on in the rows' tables): its zoom down is
- * half the difference, at most 0x1FF, a negative difference read as more (unsigned, M 0xB220), so 0xFF at most; drawn
- * at its descriptor's tiles down at that zoom. Where its zoom is 0x80 or more and its rows would pass the screen's
- * bottom (row 0xF0 less its top), the program takes the rows past it, in whole tiles of 16, from its tiles down
- * (M 0xB236 to 0xB24C).
- */
-export function faceZoom(difference: number): number {
-  const d = difference >= 0 && difference < 0x1ff ? difference : 0x1ff;
-  return d >> 1;
-}
 
 /**
  * Checks that the main program draws objects' bits 14 and 15 as `BigRunObject` reads them: road 2's rows' tables at

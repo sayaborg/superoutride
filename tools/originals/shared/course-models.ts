@@ -104,7 +104,7 @@ function readModels() {
  * The models of the layouts' documents (schema 3.0), admitted: each its file's name its id, its course its original's
  * and its name, its segments' stations running from 0 to its length.
  */
-export function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<string, CourseModel> {
+function admitModels(documents: readonly ModelDocument[]): ReadonlyMap<string, CourseModel> {
   const models = new Map<string, CourseModel>();
   for (const { name, source: at, document: layout } of documents) {
     requireInput(

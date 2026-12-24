@@ -13,7 +13,7 @@ import { oncePer } from '../core/once-per.js';
  */
 
 /** The angles a plate is seen at, from its face to its back. */
-export const PLATE_STEPS = 8;
+const PLATE_STEPS = 8;
 
 /** What a picture's plates share, whatever their palette, and the plates made so far. */
 interface Plates {

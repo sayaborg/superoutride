@@ -110,13 +110,8 @@ function readFrame(value: unknown, path: string, area: PictureArea, extra: reado
 /**
  * Admit one vehicle sprite set, its pointers relative to the set: one to eight named palettes of slots 1–14 and the
  * brake lamp's off and on colors; its grid binds every one of its pictures; each picture has every size, each size its
- * picture and its shadow on the same texel grid (the anchors differ by whole texels).
+ * picture and its shadow on the same texel grid (the anchors differ by whole texels). In steps, one a picture.
  */
-export function readVehicleSpriteSet(value: unknown, name: string): VehicleSpriteSet {
-  return throughSteps(vehicleSpriteSetSteps(value, name));
-}
-
-/** `readVehicleSpriteSet` in steps, one a picture. */
 function* vehicleSpriteSetSteps(value: unknown, name: string): Generator<void, VehicleSpriteSet> {
   const banked = typeof value === 'object' && value !== null && Object.hasOwn(value, 'bankDegrees');
   const set = readRecord(
@@ -206,7 +201,7 @@ function* vehicleSpriteSetSteps(value: unknown, name: string): Generator<void, V
 
 /**
  * Admit one vehicle sprite set document, as authored and as delivered: its format and version, then its set by
- * `readVehicleSpriteSet`. Besides the set, it publishes the admitted document's set fields.
+ * `vehicleSpriteSetSteps`. Besides the set, it publishes the admitted document's set fields.
  */
 export function readVehicleSpriteSetDocument(value: unknown, name: string) {
   return throughSteps(vehicleSpriteSetDocumentSteps(value, name));

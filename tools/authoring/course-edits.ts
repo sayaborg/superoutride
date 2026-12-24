@@ -30,7 +30,7 @@ export function savedCourseDocument(document: Json): Json {
  * double nearest the decimal (0.3, not 0.30000000000000004, for 3 steps of 0.1). Either way a value already on the grid
  * stays as it is, however often it is snapped.
  */
-export function snapCourseValue(value: number, step: number | null = null): number {
+function snapCourseValue(value: number, step: number | null = null): number {
   if (step === null) return value;
   if (!(step > 0)) throw new RangeError('A snapping step must be positive');
   const n = Math.round(value / step);

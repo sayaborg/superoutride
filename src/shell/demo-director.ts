@@ -39,7 +39,7 @@ const shot = (
  * camera stands 1.5, 2, 3 or 4 m over the road (K, 2026-11-27): the vehicles' pictures are seen from 2 m, and from
  * lower they look to drive uphill.
  */
-export const DEMO_SHOTS: readonly DemoShot[] = Object.freeze([
+const DEMO_SHOTS: readonly DemoShot[] = Object.freeze([
   shot('START', 'REARMOST', [-10, 0, 3, 0], false),
   shot('FIXED', 'VEHICLE', [30, 3.5, 1.5, 0], false),
   shot('PASSED', 'VEHICLE', [25, 2.5, 1.5, 0.7], false),
@@ -59,7 +59,7 @@ export const DEMO_SHOTS: readonly DemoShot[] = Object.freeze([
  * row; GOAL takes over once the shown vehicle has `goal.approach` to go to the line it finishes at, while its camera is
  * still `goal.clear` ahead of it.
  */
-export const DEMO_FILM = deepFreeze({
+const DEMO_FILM = deepFreeze({
   intro: { speed: 100 / 3.6, height: 4 },
   cut: 15,
   away: 120,
@@ -112,7 +112,7 @@ export interface Film {
  * to travel there. Its one subject is the course; it ends when that has run once on the
  * ticker, or short of a route's end.
  */
-export function createCourseFilm(
+function createCourseFilm(
   course: CompiledCourse,
   vehicles: readonly CompiledVehicleDefinition[],
   definition: CameraDefinition,
@@ -194,7 +194,7 @@ export function createDemoReel(
  * station on along the way it looks; a shot whose camera cannot stand is not taken, and one whose camera no longer can
  * stands at the last station that holds it and ends.
  */
-export function createDemoDirector(definition: CameraDefinition, random: () => number) {
+function createDemoDirector(definition: CameraDefinition, random: () => number) {
   const START = 0,
     GOAL = DEMO_SHOTS.length - 1;
   let index = START,

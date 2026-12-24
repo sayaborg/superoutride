@@ -115,7 +115,7 @@ export type DrivingStyle = 'grip' | 'drift';
  * (a sliding ratio below 1), which a grip driver cannot catch; `grip` for every other. A drift driver drives only DRIFT
  * TUNED vehicles and a grip driver none (K, 2026-12-02).
  */
-export const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
+const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
   model.tires.rear.slidingRatio < 1 ? 'drift' : 'grip';
 
 /**
@@ -899,22 +899,17 @@ export function travelYaw(car: VehicleDrivingRead): number {
   return car.yaw + Math.atan2(car.lateralSpeed, Math.max(PLANNED_DRIVER.travelYawMinimumSpeed, car.longitudinalSpeed));
 }
 
-/** A planned driver's pedals and steering, written in place. */
-export function createPlannedInput() {
-  return { steering: 0, throttle: 0 as number | boolean, brake: 0 as number | boolean };
-}
-
 /**
  * The one pedal that asks `model`'s tires for the force `force` along the travel (m/s², per unit mass, drive positive):
  * the throttle by inverting the affine opening-to-torque map at its gear and engine speed, else the brake as a part of
  * the full brake force. Written to `input`.
  */
-export function plannedPedals(
+function plannedPedals(
   model: VehicleModel,
   limits: VehicleLimits,
   car: VehicleDrivingRead,
   force: number,
-  input: ReturnType<typeof createPlannedInput>,
+  input: { throttle: number | boolean; brake: number | boolean },
   scratch = { opening: 0, wheelTorquePerOpening: 0 },
 ) {
   const { opening, wheelTorquePerOpening } = openingForDriveTorque(
@@ -958,26 +953,6 @@ function aimLateral(speed: number, curvature: number, lateralError: number, head
   const { ahead, offset } = aim;
   const across = offset - lateralError - ahead * Math.sin(headingError);
   return speed * speed * (curvature + (2 * across) / (ahead * ahead));
-}
-
-/**
- * The steering input that asks the yaw rate of a path of signed curvature `curvature` (1/m, positive to the right) with
- * the path-following error closed: `lateralError` (m, positive right of the path) and `headingError` (rad, the travel
- * direction's, positive right of the path's). The yaw rate is inverted through the steering rule's full-input yaw rate
- * on a front surface of `grip`.
- */
-export function plannedSteering(
-  model: VehicleModel,
-  steering: DriverSteering,
-  car: VehicleDrivingRead,
-  grip: number,
-  curvature: number,
-  lateralError: number,
-  headingError: number,
-): number {
-  const speed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, Math.hypot(car.longitudinalSpeed, car.lateralSpeed));
-  const full = fullSteeringYawRate(model, steering, grip, car.longitudinalSpeed, car.lateralSpeed);
-  return lateralSteering(car, full, pathLateral(speed, curvature, lateralError, headingError));
 }
 
 /**

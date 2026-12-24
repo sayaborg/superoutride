@@ -22,7 +22,7 @@ import type { CompiledSeries, SeriesCatalog } from './series-catalog.js';
 export const FRONT_END_SELECTION_ID = 'selection';
 /** The directory under `content/` that holds it. */
 export const FRONT_END_DIRECTORY = 'front-end';
-export const FRONT_END_SELECTION_FORMAT = Object.freeze({
+const FRONT_END_SELECTION_FORMAT = Object.freeze({
   format: 'superoutride.front-end-selection',
   version: 5,
 } as const);
@@ -99,7 +99,7 @@ export function readFrontEndSelection(value: unknown, document = ''): AdmissionR
  * Admit the selection against the content: an ID names a series with a document, not a DEV one, and every such series
  * is listed; a teaser is of a series without one, on a delivered track, with a 40×30-tile opaque screen picture.
  */
-export function compileFrontEndSelection(
+function compileFrontEndSelection(
   source: DocumentSource,
   series: SeriesCatalog,
   pictures: ScreenPictureCatalog,

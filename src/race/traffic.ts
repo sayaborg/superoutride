@@ -33,12 +33,12 @@ const HASH_RANGE = 2 ** 32;
  * The seed traffic group `group` (its index in the run's traffic) draws from: the run seed for the first, so that a
  * run of one group draws as before groups; a mix of it for the second, whose positions and draws are then its own.
  */
-export function trafficGroupSeed(seed: number, group: number): number {
+function trafficGroupSeed(seed: number, group: number): number {
   return group === 0 ? seed : mix(seed ^ TRAFFIC_SALTS.group ^ group);
 }
 
 /** A draw for a traffic group's position `position` from the group's seed: an integer in [0, count). */
-export function trafficDraw(
+function trafficDraw(
   seed: number,
   kind: Exclude<keyof typeof TRAFFIC_SALTS, 'offset'>,
   position: number,
@@ -51,7 +51,7 @@ export function trafficDraw(
  * The candidate a draw in [0, total weight) falls on, each candidate taking as many values as its weight, in order;
  * with every weight 1 the draw is the candidate's index.
  */
-export function weightedCandidate<T extends { readonly weight: number }>(candidates: readonly T[], draw: number): T {
+function weightedCandidate<T extends { readonly weight: number }>(candidates: readonly T[], draw: number): T {
   let remaining = draw;
   for (const candidate of candidates) {
     if (remaining < candidate.weight) return candidate;
@@ -64,7 +64,7 @@ export function weightedCandidate<T extends { readonly weight: number }>(candida
  * The offset in [0, spacing) of a traffic group's first vehicle from the live window's rear end when the run begins,
  * drawn from the group's seed (`trafficGroupSeed`).
  */
-export function trafficOffset(spacing: number, seed: number): number {
+function trafficOffset(spacing: number, seed: number): number {
   return (mix(seed ^ TRAFFIC_SALTS.offset) / HASH_RANGE) * spacing;
 }
 

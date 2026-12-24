@@ -110,7 +110,7 @@ export interface CompiledPuffs {
  * The range of each number of the document, both ends admitted: author's values about what a puff can be, within which
  * its flight, what a contact carries and what its pictures take stay finite and small.
  */
-export const PUFF_RANGES = deepFreeze({
+const PUFF_RANGES = deepFreeze({
   groundTowardWhite: [0, 1],
   releaseDegrees: [0, 89],
   responseSeconds: [0.001, 60],
@@ -139,7 +139,7 @@ const KIND_NUMBERS = [
  * The most texels the pictures of all the kinds a document throws hold together, and so of one kind alone: an author's
  * value for memory and the time to bake them.
  */
-export const PUFF_TEXELS = 2 ** 22;
+const PUFF_TEXELS = 2 ** 22;
 
 /** The check of the document's number `field`: its range, and whole for a count. */
 function checkPuffNumber(field: PuffNumber, value: number): void {

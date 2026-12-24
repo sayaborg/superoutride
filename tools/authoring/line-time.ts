@@ -22,7 +22,7 @@ export interface PlannedCrossing {
  * would. The run is the race's own (its race lines, `createRouteCrossSections`) of two laps on a CIRCUIT and one
  * elsewhere. The vehicle's dynamics and steering take no part.
  */
-export function plannedCrossings(
+function plannedCrossings(
   course: CompiledCourse,
   lines: RacingLines,
   vehicle: RunVehicle,

@@ -15,7 +15,7 @@ import { dataDigest } from '../core/data-digest.js';
 export const RACING_LINE_FORMAT = Object.freeze({ format: 'superoutride.racing-line', version: 3 } as const);
 
 /** Metres between racing line stations along a Section, from its start; its end is the last station. */
-export const RACING_LINE_SPACING = 5;
+const RACING_LINE_SPACING = 5;
 
 /** The native stations of a Section's racing line: every spacing from its start, then its end. */
 export function racingLineStations(section: CompiledSection): readonly number[] {

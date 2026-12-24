@@ -7,7 +7,7 @@ type RivalRole = CompiledDriving['roles']['rival'];
  * A rival's target utilization at `lead` metres ahead of the player (negative behind): its level utilization level
  * with the player, the least as far ahead as the span and beyond, the most as far behind and beyond, straight between.
  */
-export function rivalTargetUtilization(role: RivalRole, lead: number): number {
+function rivalTargetUtilization(role: RivalRole, lead: number): number {
   const t = clamp(lead / role.spanMeters, -1, 1);
   return t >= 0
     ? role.utilization + (role.leastUtilization - role.utilization) * t

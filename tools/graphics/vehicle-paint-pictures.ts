@@ -136,7 +136,7 @@ export function drawPaintedSpriteSet(
  * A solid's samples as the baker reads them: each sample's group (a paint, the glass, grey, the lamp, in that order;
  * `lamp` the lamp's) and how it is lit, by a plain finish's albedo and gloss or by a glossy finish's shader.
  */
-export function paintTexelRoles(solid: ModelVehicleSolid, recipe: ModelPaintRecipe, lamp: number): TexelRoles {
+function paintTexelRoles(solid: ModelVehicleSolid, recipe: ModelPaintRecipe, lamp: number): TexelRoles {
   const { colors, within } = recipe.paints;
   const { finish } = recipe;
   const near = (color: Rgb, n: number, reach: number) =>

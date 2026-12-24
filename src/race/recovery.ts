@@ -194,7 +194,7 @@ function routeRecoveryTarget(
  * Explicit gameplay discontinuity: reconstruct a complete safe authoritative vehicle state at one
  * authored supported coordinate. No contact phase, tire memory or route progress is manufactured.
  */
-export function recoverVehicleToPlanCoordinate(
+function recoverVehicleToPlanCoordinate(
   world: VehicleWorld,
   vehicle: VehicleState,
   model: VehicleModel,

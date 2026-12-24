@@ -22,28 +22,27 @@ interface WeatherMotion {
 }
 
 /** Each weather's motion, by what falls and the wind. */
-export const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<WeatherWind, WeatherMotion>>>> =
-  Object.freeze({
-    rain: Object.freeze({
-      none: Object.freeze({ fallMps: 6.5, acrossMps: 0 }),
-      across: Object.freeze({ fallMps: 6.5, acrossMps: 30 }),
-    }),
-    snow: Object.freeze({
-      none: Object.freeze({ fallMps: 1, acrossMps: 0 }),
-      across: Object.freeze({ fallMps: 1, acrossMps: 30 }),
-    }),
-    sand: Object.freeze({
-      none: Object.freeze({ fallMps: 1, acrossMps: 0 }),
-      across: Object.freeze({ fallMps: 0, acrossMps: 30 }),
-    }),
-  });
+const WEATHER_MOTION: Readonly<Record<WeatherFalling, Readonly<Record<WeatherWind, WeatherMotion>>>> = Object.freeze({
+  rain: Object.freeze({
+    none: Object.freeze({ fallMps: 6.5, acrossMps: 0 }),
+    across: Object.freeze({ fallMps: 6.5, acrossMps: 30 }),
+  }),
+  snow: Object.freeze({
+    none: Object.freeze({ fallMps: 1, acrossMps: 0 }),
+    across: Object.freeze({ fallMps: 1, acrossMps: 30 }),
+  }),
+  sand: Object.freeze({
+    none: Object.freeze({ fallMps: 1, acrossMps: 0 }),
+    across: Object.freeze({ fallMps: 0, acrossMps: 30 }),
+  }),
+});
 
 /**
  * The volume that particles fill (metres): along the road from the camera to `ahead` beyond the player's place (the
  * camera's distance ahead of it), weather falling between the camera and the car as everywhere; to each side across the
  * road, about the camera; and up from the road; and how long a landing particle shows each of its landing pictures (s).
  */
-export const WEATHER_VOLUME = Object.freeze({
+const WEATHER_VOLUME = Object.freeze({
   ahead: 45,
   side: 10,
   height: 7.5,
@@ -99,7 +98,7 @@ export interface WeatherParticle {
  * its landing pictures in turn, over and over. One that does not fall is held at its own height in the volume. A
  * function of its cell, number and the time alone.
  */
-export function weatherParticle(
+function weatherParticle(
   i: number,
   j: number,
   k: number,

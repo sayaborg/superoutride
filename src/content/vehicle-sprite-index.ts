@@ -37,7 +37,7 @@ export const vehicleSpriteIndexDocument = (sets: Readonly<Record<string, Vehicle
 });
 
 /** Admit a vehicle sprite index against the delivered `files`: every set indexed once, and no other. */
-export function readVehicleSpriteIndex(
+function readVehicleSpriteIndex(
   files: ContentFiles,
   input: unknown,
   document = '',

@@ -120,7 +120,7 @@ function isolatedTaken(slots: Uint8Array, width: number, height: number): Uint8A
 }
 
 /** The roles of a model's solid as the baker reads them: each point's role, and the albedo and gloss it gives it. */
-export function modelTexelRoles(solid: VehicleSolid, recipe: ModelRoleRecipe): TexelRoles {
+function modelTexelRoles(solid: VehicleSolid, recipe: ModelRoleRecipe): TexelRoles {
   // Each point's role, and the albedo and gloss its role gives it.
   const points = new Uint8Array(solid.count),
     albedo = new Float32Array(solid.count * 3),

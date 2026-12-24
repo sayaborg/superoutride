@@ -101,7 +101,7 @@ export const LIST = deepFreeze({ nameRow: 1, lineRow: 3, first: 5, label: 1, mar
  * `name` in lines of at most `NAME_COLUMNS` characters: one, else two broken at the last space that leaves both short
  * enough, else cut where the first line ends; a name of up to twice the columns always fits in two.
  */
-export function cardNameLines(name: string): readonly string[] {
+function cardNameLines(name: string): readonly string[] {
   if (name.length <= NAME_COLUMNS) return [name];
   const space = name.lastIndexOf(' ', NAME_COLUMNS);
   return space > 0 && name.length - space - 1 <= NAME_COLUMNS
@@ -114,7 +114,7 @@ export function cardNameLines(name: string): readonly string[] {
  * comes over `thin` steps by line thinning, the only transition of this game (K, 2026-11-08), over the card's rows
  * ([line thinning](../view/line-thinning.ts)).
  */
-export const FACE_TURN = Object.freeze({ steps: 360, thin: 16 });
+const FACE_TURN = Object.freeze({ steps: 360, thin: 16 });
 // The card's rows' ranks in line thinning's order.
 const THIN_RANK = lineThinningRanks(HEIGHT);
 

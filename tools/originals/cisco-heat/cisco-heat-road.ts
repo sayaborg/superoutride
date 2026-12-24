@@ -96,7 +96,7 @@ export const CISCO_HEAT_TABLES: RoadTablesAt = Object.freeze({
  * 0x7718 to 0x7734): its four lists a stage from its table (16 bytes a stage, by `$f011a`), road 1's its third, read as
  * the player's +0x58, and road 2's its fourth, +0x5C (`heldStretches`).
  */
-export function ciscoHeatHeld(main: Uint8Array, stage: number): readonly HeldStretch[] {
+function ciscoHeatHeld(main: Uint8Array, stage: number): readonly HeldStretch[] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
     throw new RangeError(`CISCO HEAT has no stage ${stage}`);
   const [disp] = instruction(main, 0x220e, [0x41fa, null], "the main's lists of the roads (lea pc)");

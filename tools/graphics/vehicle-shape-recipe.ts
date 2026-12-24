@@ -20,7 +20,7 @@ import type { VehicleSolid } from './vehicle-solid.js';
  * shape of a kind with every part that differs between vehicles given here, its bank images and the shared baker's
  * colors. It is production-only data, saved in its vehicle's folder as `pictures.json`.
  */
-export const VEHICLE_SHAPE_RECIPE_FORMAT = 'superoutride.vehicle-shape-recipe';
+const VEHICLE_SHAPE_RECIPE_FORMAT = 'superoutride.vehicle-shape-recipe';
 export const VEHICLE_SHAPE_RECIPE_VERSION = 2;
 
 /** The kinds of shape, each its own maker of surfaces. */

@@ -275,7 +275,7 @@ function divs(n: number, d: number): number {
  * runs through five of them, the three inner ones thirds of their neighbours' (S 0x1426 to 0x1444); an index whose span's
  * quarter is 2 lines or less left as it is.
  */
-export function smooth(words: Int16Array, list: readonly number[]): Int16Array {
+function smooth(words: Int16Array, list: readonly number[]): Int16Array {
   const out = Int16Array.from(words);
   const at = (i: number) => out[511 - i]!;
   for (let line of list) {

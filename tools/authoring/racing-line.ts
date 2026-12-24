@@ -105,7 +105,7 @@ export interface RacingLineSolution {
   readonly seconds: readonly number[];
   /** Each timing vehicle's seconds on the minimum-curvature lines (length weight 0). */
   readonly minimumCurvatureSeconds: readonly number[];
-  /** Where the corridor the lines were solved in was widened past its margins (`racingLineCorridor`). */
+  /** Where the corridor the lines were solved in was widened past its margins (`corridorOf`). */
   readonly relaxations: readonly CorridorRelaxation[];
   /**
    * The length weights whose passes, or the iterations of one of them, came to the procedure's most before they
@@ -295,16 +295,6 @@ function layoutLines(course: CompiledCourse): Layout {
         centres[line.variables[i]!] = courseBoundaryAt(lineLane(line).center, s);
     });
   return { lines, centres };
-}
-
-/**
- * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the gap its line
- * takes among the fixed bodies on the road it drives, within its margins (`linePassage`); at a seam the overlap of every
- * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines overlap by
- * less, the bounds are the least width about the middle, and the place is a relaxation.
- */
-export function racingLineCorridor(course: CompiledCourse, procedure: RacingLineProcedure): RacingLineCorridor {
-  return corridorOf(layoutLines(course), procedure);
 }
 
 function corridorOf({ lines, centres }: Layout, procedure: RacingLineProcedure): RacingLineCorridor {

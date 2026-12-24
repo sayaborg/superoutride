@@ -9,7 +9,7 @@ export interface CourseText {
   readonly description: string;
 }
 
-export const COURSE_TEXTS_FORMAT = Object.freeze({ format: 'superoutride.course-texts', version: 1 } as const);
+const COURSE_TEXTS_FORMAT = Object.freeze({ format: 'superoutride.course-texts', version: 1 } as const);
 /** The course texts' path under `content/`. */
 export const COURSE_TEXTS_PATH = 'course-texts.json';
 

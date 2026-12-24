@@ -19,10 +19,10 @@ export const PIECE_SIDE_TEXELS = 12;
 /** Metres a texel. */
 const METRES = 1 / SPRITE_SOURCE_TEXELS_PER_METER;
 /** The most pieces a picture breaks into. */
-export const MOST_PIECES = 8;
+const MOST_PIECES = 8;
 
 /** How many pieces a picture of `texels` opaque texels breaks into: by its side, 1 to `MOST_PIECES`, at most `texels`. */
-export const pieceCount = (texels: number) =>
+const pieceCount = (texels: number) =>
   Math.min(texels, MOST_PIECES, Math.max(1, Math.round(Math.sqrt(texels) / PIECE_SIDE_TEXELS)));
 
 /**

@@ -149,23 +149,6 @@ export function recordsPastGoal(sub: Uint8Array): readonly TopSpeedRecord[] {
 }
 
 /**
- * A stage's paths, numbered from 0 in the order its forks are followed from section 0, left before right (K,
- * 2026-11-05): each the sections it runs through to its last before the goal section.
- */
-export function stagePaths(stage: TopSpeedStage): readonly (readonly number[])[] {
-  const out: number[][] = [];
-  const walk = (path: number[]) => {
-    if (path.length > SECTIONS) throw romDiffers('A stage path does not reach its goal section');
-    const section = path.at(-1)!;
-    const [left, right] = stage.sections[section]!.next;
-    if (left === GOAL && right === GOAL) return void out.push(path);
-    for (const next of left === right ? [left] : [left, right]) walk([...path, next]);
-  };
-  walk([0]);
-  return out;
-}
-
-/**
  * The sections of the road of word `forks` (`TOP_SPEED_ROUTES`), stage by stage, each its stage, its section (`GOAL` its
  * goal section) and its records: in each stage from section 0, at the end of its k-th section the word's k-th letter's
  * side where the road splits, else its one next section, to the last before the goal section.

@@ -46,7 +46,7 @@ export type PresenceEvent =
  * How much faster than the player an entry appearing on the road appears (m/s, K, 2026-12-07 and 2026-12-16): the same
  * for every appearance.
  */
-export const APPEARANCE_CLOSING = 8;
+const APPEARANCE_CLOSING = 8;
 
 /** A competitor: its place in the run, its vehicle while it is in it, and what the race lines have made of it. */
 export interface Competitor {

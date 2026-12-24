@@ -11,7 +11,7 @@ import { mix, vehicleWord } from './seed-mix.js';
  * fuel.
  */
 const FRAMES_A_SECOND = 24_576_000 / 4 / 384 / 264;
-export const CONTACT_EXPLOSION = Object.freeze({
+const CONTACT_EXPLOSION = Object.freeze({
   framesASecond: FRAMES_A_SECOND,
   blastFrames: 162,
   recoveryFrames: 174,

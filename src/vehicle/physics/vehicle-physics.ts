@@ -479,7 +479,7 @@ function steadyTurnAcceleration(model: VehicleModel, utilization: number, grip: 
  * utilization `utilization`: the part `|input| X` of its bound at its static load, `loadRatio` being the static load
  * over the load now, and never more than `X` (K, 2026-11-16).
  */
-export function steeringForceFraction(input: number, utilization: number, loadRatio: number): number {
+function steeringForceFraction(input: number, utilization: number, loadRatio: number): number {
   return Math.min(utilization, Math.abs(input) * utilization * loadRatio);
 }
 

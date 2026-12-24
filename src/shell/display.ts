@@ -32,7 +32,7 @@ export interface Display {
  * The scene frame's `m` for a RESOLUTION step on a display `width` × `height` device pixels: the step's own, no greater
  * than the greatest whose 4m × 3m fits the display, never below the logical 80.
  */
-export function sceneM(resolution: Resolution, width: number, height: number): number {
+function sceneM(resolution: Resolution, width: number, height: number): number {
   return Math.max(LOGICAL_WIDTH / 4, Math.min(RESOLUTIONS[resolution], Math.floor(Math.min(width / 4, height / 3))));
 }
 

@@ -5,7 +5,7 @@ import { rgba, rgbaToRgb555 } from './rgb555.js';
  * redline and their colors, and the tile patterns that draw every state it can reach. The HUD lights it and the HUD
  * tiles command writes its patterns, so both read this one rule.
  */
-export const TACHOMETER = Object.freeze({
+const TACHOMETER = Object.freeze({
   bars: 26,
   /** The full scale as a multiple of redline. */
   fullScale: 1.1,
@@ -114,7 +114,7 @@ const PIXELS = (() => {
 const pixelAt = (tile: { column: number; row: number }, x: number, y: number) =>
   PIXELS[(tile.row * TILE + y) * TACHOMETER.columns * TILE + tile.column * TILE + x];
 /** The tiles that hold part of a bar, row by row from the top left. */
-export const TACHOMETER_TILES: readonly TachometerTile[] = Object.freeze(
+const TACHOMETER_TILES: readonly TachometerTile[] = Object.freeze(
   Array.from({ length: TACHOMETER.rows * TACHOMETER.columns }, (_, t) => {
     const tile = { column: t % TACHOMETER.columns, row: Math.floor(t / TACHOMETER.columns) };
     const bars = new Set<number>();

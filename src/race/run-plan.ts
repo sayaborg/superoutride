@@ -203,7 +203,7 @@ export const crossingVehicleIds = (course: Pick<CompiledCourse, 'sections'>) => 
 ];
 
 /** An entry's authored messages with their speaker resolved: the vehicle's name where a message names none. */
-export function runMessages(messages: EntryMessages | null, vehicle: CompiledVehicleDefinition): RunMessages | null {
+function runMessages(messages: EntryMessages | null, vehicle: CompiledVehicleDefinition): RunMessages | null {
   if (messages === null) return null;
   const { manufacturer, model } = vehicle.listing.metadata;
   const named = (message: EntryMessage | null) =>
