@@ -1,5 +1,6 @@
 import { roadNotTakenMiddle, type RoadNotTaken } from '../course/course-parting.js';
 import type { DrivingLine } from './course-lane-field.js';
+import type { PresentVehicle } from './present-vehicle.js';
 
 /**
  * A way along a road not taken: the Route station it goes on from, its lateral off the road's middle there, which closes
@@ -16,7 +17,8 @@ export interface WayOff {
 }
 
 /**
- * Where a competitor stands in the run: one value, replaced whole at every change and never written into.
+ * Where a competitor stands in the run: one value with its vehicle (`body`), if it has one, replaced whole at
+ * every change and never written into.
  *
  * - `waiting`: not yet in the run; `lane` is the line of the lane it is to appear in, once its place has opened.
  * - `approaching`: a CHASE rival coming along the road until it draws level with the player.
@@ -26,24 +28,30 @@ export interface WayOff {
  * - `left`: gone from the run, for good.
  */
 export type CompetitorStanding =
-  | { readonly kind: 'waiting'; readonly lane: DrivingLine | null }
-  | { readonly kind: 'approaching' }
+  | { readonly kind: 'waiting'; readonly body: null; readonly lane: DrivingLine | null }
+  | { readonly kind: 'approaching'; readonly body: PresentVehicle }
   | DrivingStanding
-  | { readonly kind: 'onWay'; readonly way: WayOff }
-  | { readonly kind: 'left' };
+  | { readonly kind: 'onWay'; readonly body: PresentVehicle; readonly way: WayOff }
+  | { readonly kind: 'left'; readonly body: null };
 
 export interface DrivingStanding {
   readonly kind: 'driving';
+  readonly body: PresentVehicle;
   readonly point: boolean;
   readonly forkAfter: number;
 }
 
-/** The standing of one that drives from Route station `s`. */
-export const drivingFrom = (s: number): DrivingStanding => ({
+/** The standing of one that drives `body` from where it is. */
+export const drivingFrom = (body: PresentVehicle): DrivingStanding => ({
   kind: 'driving',
+  body,
   point: false,
-  forkAfter: s,
+  forkAfter: body.vehicle.course.s,
 });
+
+/** The vehicle one standing so has on the road, which others meet and see: none as a point or along a road not taken. */
+export const bodyOnRoad = (standing: CompetitorStanding): PresentVehicle | null =>
+  standing.kind === 'onWay' || (standing.kind === 'driving' && standing.point) ? null : standing.body;
 
 /** The Route station a way ends at. */
 export const wayEnd = (way: WayOff): number => way.start + way.road.end;
