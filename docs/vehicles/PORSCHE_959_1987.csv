@@ -10,12 +10,9 @@ mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/1
 mechanics.json,frontAxle,calculated,,"Wheelbase 2.272 * rear mass fraction 0.60 (secondary, auditor's reading); see the owning ledger's Porsche 959 of 1987 section."
 mechanics.json,rearAxle,calculated,,"Wheelbase 2.272 * front mass fraction 0.40 (secondary, auditor's reading); see the owning ledger's Porsche 959 of 1987 section."
 mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
-mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
-mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
-mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
-mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
-mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
-mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,dampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,qTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
 mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
 mechanics.json,rearWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
 mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."

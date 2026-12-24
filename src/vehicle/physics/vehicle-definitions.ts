@@ -71,12 +71,10 @@ export interface VehicleDefinition {
   readonly rearAxle: number;
   readonly desiredCgHeight: number;
 
-  readonly frontRideFrequency: number;
-  readonly rearRideFrequency: number;
-  readonly frontDampingRatio: number;
-  readonly rearDampingRatio: number;
-  readonly frontQTravel: number;
-  readonly rearQTravel: number;
+  /** The suspension of both stations, each under its own static load: Hz, a ratio and metres. */
+  readonly rideFrequency: number;
+  readonly dampingRatio: number;
+  readonly qTravel: number;
 
   readonly frontWheelRadius: number;
   readonly rearWheelRadius: number;
@@ -149,15 +147,15 @@ function compileStation(definition: VehicleDefinition, end: 'front' | 'rear'): C
     () =>
       compileSuspensionStation(
         (mass * VEHICLE_GRAVITY * (front ? rearAxle : frontAxle)) / (frontAxle + rearAxle),
-        definition[field('RideFrequency')],
-        definition[field('DampingRatio')],
-        definition[field('QTravel')],
+        definition.rideFrequency,
+        definition.dampingRatio,
+        definition.qTravel,
       ),
     {
       staticLoad: 'mass',
-      rideFrequency: field('RideFrequency'),
-      dampingRatio: field('DampingRatio'),
-      qTravel: field('QTravel'),
+      rideFrequency: 'rideFrequency',
+      dampingRatio: 'dampingRatio',
+      qTravel: 'qTravel',
     },
   );
   return Object.freeze({

@@ -61,7 +61,7 @@ export const ENGINE_KIND_CYCLES = Object.freeze({ '4-stroke': 4, '2-stroke': 2, 
 export type EngineKind = keyof typeof ENGINE_KIND_CYCLES;
 const ENGINE_KINDS = Object.keys(ENGINE_KIND_CYCLES) as EngineKind[];
 export const VEHICLE_MECHANICS_FORMAT = 'superoutride.vehicle-mechanics';
-export const VEHICLE_MECHANICS_VERSION = 8;
+export const VEHICLE_MECHANICS_VERSION = 9;
 export const VEHICLE_LISTING_FORMAT = 'superoutride.vehicle-listing';
 export const VEHICLE_LISTING_VERSION = 8;
 /** The mechanics document: the vehicle's physical description, the values physics reads and its dimensions. */
@@ -142,12 +142,9 @@ const mechanicalNumbers = [
   'frontAxle',
   'rearAxle',
   'desiredCgHeight',
-  'frontRideFrequency',
-  'rearRideFrequency',
-  'frontDampingRatio',
-  'rearDampingRatio',
-  'frontQTravel',
-  'rearQTravel',
+  'rideFrequency',
+  'dampingRatio',
+  'qTravel',
   'frontWheelRadius',
   'rearWheelRadius',
   'frontWheelInertia',
