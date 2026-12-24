@@ -3,8 +3,7 @@
 A record, not a current figure: the five motorcycles' measurements when they were added, through the solver of that
 time; the tire law and suspensions have changed since ([Vehicle physics](../../../specifications/vehicle-physics.md)).
 `npm run vehicle-validation` measures them today into `dist/vehicle-validation/`. [Each motorcycle's page](../../README.md) owns its specification choices and uncertainties. These are shared-game-solver results, not
-real motorcycle performance claims. [Full measurements](measurements.json) include 240 one-second acceleration samples
-per bike, every braking step, shift-event RPM and conditions. No values were changed to enforce a performance order.
+real motorcycle performance claims. No values were changed to enforce a performance order.
 
 ## Conditions and interpretation
 
