@@ -637,8 +637,7 @@ one recovery method); with no free place it asks again the next step.
 Only running steps count: not READY, not after the run ends, not a step that recovered the vehicle, and not while it
 explodes until its explosion's recovery (its no-progress count holds). Neither counts while it stands at its plan's
 terminal (within `terminalClearance` and a cell of it: the road's end, the
-takeover's stop), where it waits by design. The player's own input is no driver's and asks for nothing. DEV sets the
-no-progress count for the next runs (SAFETY NET); a reload restores `PLANNED_DRIVER`'s.
+takeover's stop), where it waits by design. The player's own input is no driver's and asks for nothing.
 
 The fixed recovery policy is one immutable record (`RECOVERY_POLICY`) shared by every competitor; it holds
 rules only, no live state or target resolution:

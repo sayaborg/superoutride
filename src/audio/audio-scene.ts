@@ -6,7 +6,6 @@ import { DEFAULT_AUDIO_SETTINGS, type AudioSettings, type RivalSettings } from '
 import { createEngineVoice } from './engine-voice.js';
 import { engineGain } from './engine-chain.js';
 import { createSoundGraph, isLiveBus, type SoundBus } from './sound-graph.js';
-import type { TireComponents } from './tire-sound-components.js';
 import { createTireVoice } from './tire-voice.js';
 import { createRecordingPlayback, type RecordingPlayback, type PlaybackOptions } from './recording-playback.js';
 import type { SurfaceSound } from './surface-sounds.js';
@@ -170,9 +169,6 @@ export async function createAudioScene(
       const silent = graph.setLive(value);
       const restAt = value ? null : silent;
       for (const { voice, bus } of voices) if (isLiveBus(bus)) voice.rest(restAt);
-    },
-    setTireComponents(value: TireComponents): void {
-      tires.setComponents(value);
     },
     setBusGain(bus: SoundBus, value: number): void {
       graph.setBusGain(bus, value);

@@ -47,8 +47,6 @@ export interface ControlSettings {
   readonly panSeconds: number;
   /** The silence fade: a linear fade to silence, before replacement, rest and stopping, which happen once it is silent. */
   readonly fadeSeconds: number;
-  /** R/Q output switching inside the tire kernel. */
-  readonly componentSeconds: number;
   /** Time woken kernels follow the current observations, after the live gate is silent, before it opens. */
   readonly transitionSeconds: number;
   /** The run's track fades out over this time at GOAL and GAME OVER. */
@@ -130,7 +128,6 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
     mixSeconds: 0.015,
     panSeconds: 0.06,
     fadeSeconds: 0.01,
-    componentSeconds: 0.005,
     transitionSeconds: 0.09,
     musicFadeSeconds: 2,
   }),

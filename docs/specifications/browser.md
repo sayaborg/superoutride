@@ -57,7 +57,7 @@ The driving composition root owns two lifetimes. The page lifetime is created on
 catalogs (materials, surface sounds, vehicle and driving definitions, series, text tiles, audio settings), the
 player record, the text layer, race sprites, the browser devices (canvas, framebuffer, input,
 audio), the screen host with its frame loop and, with `dev=1`, the performance HUD and the page's DEV
-controls (sound, camera, RESULT delay, SLOW DOWN). The frame, its presentation, the input and the screen host stand as
+controls (sound, camera). The frame, its presentation, the input and the screen host stand as
 soon as the text tiles are read and need no vehicle or sound catalog; the audio lifetime, the one owner of sound, is
 assembled once its catalogs are read and joins the devices, taking the route the host last set. The run lifetime holds the selected course, its run
 settings, the field's run vehicles, racing lines and time budgets, the run, scene and race,
@@ -75,8 +75,7 @@ screen) disposes of what was made before LOAD FAILED shows, so RETRY, BACK and l
 the run the page shows. A run is assembled for its use, played (`assemblePlayedRun`) or watched (`assembleWatchedRun`),
 and takes what must be removed with it, its DEV controls, last, once nothing after can fail. A new run
 starts from delivered content, so DEV driving tuning and its displayed values return to the delivered definition.
-Sound, input, fullscreen, the DEV sound settings, the DEV camera adjustment, the
-RESULT delay and the SLOW DOWN utilizations belong to the page and persist. A failed assembly leaves no run and shows LOAD FAILED; its reason goes to
+Sound, input, fullscreen, the DEV sound settings and the DEV camera adjustment belong to the page and persist. A failed assembly leaves no run and shows LOAD FAILED; its reason goes to
 the console and, with `dev=1`, outside the frame with Retry.
 
 ### Vehicle sprite sets
@@ -479,8 +478,7 @@ record.
 
 DEV series and courses in no series are offered only with `dev=1`, which the composition root reads once.
 
-RESULT follows GOAL or GAME OVER after the RESULT delay, a DEV setting (default 3 s; 0, 1, 2, 3, 5 or 10 s; not
-persisted), which the shell counts in fixed simulation steps after the step that ended the run. Until then the loop,
+RESULT follows GOAL or GAME OVER after the RESULT delay (`RESULT_DELAY_SECONDS`, 3 s), which the shell counts in fixed simulation steps after the step that ended the run. Until then the loop,
 the field, rendering and sound continue and PAUSE stays available; a pause stops the count with the simulation.
 At RESULT the run finishes: the race stops and the RESULT menu
 is drawn over the stopped frame at half brightness and takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
@@ -788,10 +786,7 @@ The HUD writes `SLOW DOWN` centred on rows 8–9 (columns 15–23) in the ornate
 ON: stage 1 YELLOW and stage 2 ORANGE, steady, and stage 3 RED, shown for 8 fixed steps and hidden for 8
 (`floor(step / 8)` even; `SLOW_DOWN.blinkSteps`). The blink period is the hold's.
 
-The three utilizations are the owner's values, decided on real devices. With `dev=1` the SLOW DOWN panel changes them
-in hundredths, keeping them ascending (a change that would break the order is refused); they apply from the next run,
-are not saved, and a reload restores 0.85, 0.90 and 0.95. They belong to the page, not to any document, so changing
-them changes no measured product's identity.
+The three utilizations are the owner's values, decided on real devices.
 
 ## Performance HUD
 
@@ -857,7 +852,7 @@ and DEV sound settings are not stored.
 ## DEV controls
 
 Only a URL with `dev=1` builds DEV: the composition root reads it once and then builds the DEV panel from its
-template in the page, its controls (sound, camera, RESULT delay and each run's
+template in the page, its controls (sound, camera and each run's
 driving tuning, export and RECOVER), the performance and audio timing HUDs, and the bike lean indicator drawn
 over the frame. Without it
 none of these exist, in the DOM or as listeners, and DEV series and courses in no series are not offered. The touch
@@ -924,9 +919,8 @@ usable.
 MASTER, ENG and TIRE independently control the complete output, engine output and tire output.
 MASTER is the player record's MASTER volume, which the stepper shows and changes through the one volume path;
 ENG and TIRE are DEV mix values.
-A zero gain silences that output while DSP continues. R and Q buttons (`tire-component-rolling`, `tire-component-friction`) independently switch rolling
-and friction output for both axles. Their labels and pressed states show ON/OFF, and unavailable audio
-disables them. [Tire audio](tire-audio.md#settings-replacement) owns faded output and replacement semantics.
+A zero gain silences that output while DSP continues.
+[Tire audio](tire-audio.md#settings-replacement) owns faded output and replacement semantics.
 
 The shell's reusable DOM controls ([`src/shell/controls/`](../../src/shell/controls/)) build these sound controls
 (`mountSoundControls`); the audio lifecycle only syncs their values to the scene and owns the AudioContext.

@@ -9,7 +9,6 @@ export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, Sett
   mixSeconds: { min: 0.004, max: 0.06, step: 0.001 },
   panSeconds: { min: 0.015, max: 0.24, step: 0.001 },
   fadeSeconds: { min: 0.003, max: 0.04, step: 0.001 },
-  componentSeconds: { min: 0.001, max: 0.02, step: 0.001 },
   transitionSeconds: { min: 0.023, max: 0.36, step: 0.001 },
   musicFadeSeconds: { min: 0.5, max: 8, step: 0.1 },
 });

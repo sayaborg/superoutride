@@ -7,7 +7,6 @@ import {
 } from './mix-sound-settings-controls.js';
 import { createRangeControl } from './range-control.js';
 import { createNumberStepper } from './number-stepper.js';
-import { TIRE_COMPONENTS, type TireComponent, type TireComponents } from '../../audio/tire-sound-components.js';
 import { audioSettingsDocument } from '../../audio/audio-document.js';
 import type { SoundBus } from '../../audio/sound-graph.js';
 import { downloadDefinition } from '../definition-export.js';
@@ -18,32 +17,24 @@ import type { CompiledSurfaceSounds, SurfaceSound } from '../../audio/surface-so
 import { surfaceSoundDocument } from '../../audio/surface-sound-document.js';
 import type { AudioSettings } from '../../audio/audio-settings.js';
 
-/** The DEV screen's name for each tire component: its button label and description. */
-const TIRE_COMPONENT_LABELS: Readonly<Record<TireComponent, { readonly label: string; readonly description: string }>> =
-  Object.freeze({
-    rolling: Object.freeze({ label: 'R', description: 'Rolling' }),
-    friction: Object.freeze({ label: 'Q', description: 'Friction' }),
-  });
-
 /** The buses whose volume is a DEV mix value, with their labels; the player record sets the others. */
 const MIX_BUSES = Object.freeze({ engine: 'ENG', tire: 'TIRE' }) satisfies Partial<Record<SoundBus, string>>;
 type MixBus = keyof typeof MIX_BUSES;
 
 /**
  * What the DEV sound controls currently hold: the six settings records, the surface sounds by ID (the same
- * objects until a value changes), the engine sounds by ID (likewise), the mix volumes and R/Q components.
+ * objects until a value changes), the engine sounds by ID (likewise) and the mix volumes.
  */
 export interface SoundControlValues {
   readonly settings: AudioSettings;
   readonly surfaces: Readonly<Record<string, SurfaceSound>>;
   readonly engines: Readonly<Record<string, CompiledEngineSound>>;
   readonly busVolumes: Readonly<Partial<Record<SoundBus, number>>>;
-  readonly components: TireComponents;
 }
 
 /**
  * The DEV sound controls found by their ids in `root`: the sound toggle, MASTER volume stepper, ENG/TIRE volumes,
- * R/Q buttons, the six settings panels, the surface and engine sound panels and the three exports. The settings
+ * the six settings panels, the surface and engine sound panels and the three exports. The settings
  * panels start from, and reset to, `initial`, and the sound panels the delivered `sounds`; each export saves its panels'
  * current values in its document (the engine sound export, the chosen engine sound's). The stepper shows the MASTER volume, starting at `initialVolume` percent, and
  * passes each press to `onVolume`; the player record keeps the volume. A missing host leaves its control out and its
@@ -67,26 +58,6 @@ export function mountSoundControls(
 ) {
   const button = root.getElementById('sound-toggle');
   const volumeContainer = root.getElementById('sound-volume');
-  const componentState = { rolling: true, friction: true };
-  let supported = true;
-  const componentHost = root.getElementById('tire-component-controls');
-  const componentButtons = TIRE_COMPONENTS.map((key) => {
-    const { label, description } = TIRE_COMPONENT_LABELS[key];
-    const button = root.createElement('button');
-    button.type = 'button';
-    button.className = 'selector-button';
-    button.id = `tire-component-${key}`;
-    const toggle = (): void => {
-      if (!supported) return;
-      componentState[key] = !componentState[key];
-      showComponents();
-      callbacks.onChange();
-    };
-    button.addEventListener('click', toggle);
-    button.addEventListener('keydown', tireKey);
-    componentHost?.appendChild(button);
-    return { key, label, description, button, toggle };
-  });
   const busVolumes: Record<MixBus, number> = { engine: 1, tire: 1 };
   const volumeControl = volumeContainer
     ? createNumberStepper({
@@ -159,24 +130,6 @@ export function mountSoundControls(
     downloadDefinition(`${id}.json`, engineSoundDocument(await sounds.engineDocument(id), sound));
   };
   exportEngineButton?.addEventListener('click', exportEngine);
-  function showComponents(): void {
-    componentHost?.setAttribute(
-      'aria-label',
-      `Tire sound components: ${TIRE_COMPONENTS.map((key) => `${TIRE_COMPONENT_LABELS[key].label} ${TIRE_COMPONENT_LABELS[key].description}`).join(', ')}`,
-    );
-    for (const { key, label, description, button } of componentButtons) {
-      const on = componentState[key];
-      button.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
-      button.setAttribute('aria-pressed', String(on));
-      button.setAttribute('aria-label', `${description}: ${on ? 'on' : 'off'}.`);
-      button.title = `${label}: ${description}. Both axles. Other components are not normalized.`;
-      button.disabled = !supported;
-    }
-  }
-  function tireKey(event: Event): void {
-    event.stopPropagation();
-  }
-  showComponents();
   button?.addEventListener('click', callbacks.onToggle);
   return {
     read: (): SoundControlValues => ({
@@ -184,7 +137,6 @@ export function mountSoundControls(
       surfaces: surfaces(),
       engines: engineRecords?.read() ?? sounds.engines,
       busVolumes,
-      components: componentState,
     }),
     /** Show the MASTER volume in percent on the stepper. */
     showVolume(percent: number): void {
@@ -203,11 +155,9 @@ export function mountSoundControls(
     },
     /** Whether an event came from the sound toggle, which handles its own activation. */
     isSoundToggle: (target: EventTarget | null): boolean => target === button,
-    /** Without AudioContext/AudioWorklet support the toggle, R/Q buttons and settings panels are disabled. */
+    /** Without AudioContext/AudioWorklet support the toggle and settings panels are disabled. */
     setEnabled(value: boolean): void {
-      supported = value;
       if (button && !value) button.setAttribute('disabled', '');
-      showComponents();
       for (const panel of [
         tireSoundSettings,
         rollingSettings,
@@ -225,11 +175,6 @@ export function mountSoundControls(
       exportButton?.removeEventListener('click', exportAudio);
       exportSurfacesButton?.removeEventListener('click', exportSurfaces);
       exportEngineButton?.removeEventListener('click', exportEngine);
-      for (const { button, toggle } of componentButtons) {
-        button.removeEventListener('click', toggle);
-        button.removeEventListener('keydown', tireKey);
-      }
-      componentHost?.replaceChildren();
       volumeControl?.dispose();
       volumeContainer?.replaceChildren();
       tireSoundSettings?.dispose();

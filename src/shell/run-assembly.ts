@@ -387,6 +387,9 @@ function hudRun(page: RunPage, { course, entries }: RunSetup) {
   };
 }
 
+/** Seconds from GOAL or GAME OVER to RESULT, counted in fixed steps while the loop, the field and sound continue. */
+const RESULT_DELAY_SECONDS = 3;
+
 /** One race on one Route. Its camera follows even while the director uses a different view. */
 function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
   const { course, entries } = setup;
@@ -397,8 +400,6 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
     setup,
     runtime: scene.runtime,
     playerSteering: settings.steering[form],
-    slowDownUtilizations: page.slowDownUtilizations(),
-    progressSeconds: page.progressSeconds(),
   });
   const lifecycle = createDrivingLifecycle(createCameraRig(), {
     world: () => scene.world,
@@ -436,11 +437,11 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
       puffs.advance(vehicles(), camera ?? lifecycle.camera, scene);
       weather.advance();
     },
-    // Count from the ending step itself (zero). The page can change the delay while the field drives on.
+    // Count from the ending step itself (zero).
     finishIfDue(state: Pick<RunScreenState, 'finish'>) {
       const { status } = race.outcome;
       if (status !== 'GOAL' && status !== 'GAME_OVER') return;
-      if (afterEndingSteps >= Math.round(page.resultDelaySeconds() * STEPS_PER_SECOND)) state.finish();
+      if (afterEndingSteps >= RESULT_DELAY_SECONDS * STEPS_PER_SECOND) state.finish();
       else afterEndingSteps++;
     },
   };

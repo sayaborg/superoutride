@@ -34,9 +34,8 @@ export function createRaceDriving(options: {
   readonly road: ReturnType<typeof createPresentVehicles>;
   /** The steering rule the player drives by while its own input reaches its vehicle. */
   readonly playerSteering: DriverSteering;
-  readonly progressSeconds: number | undefined;
 }) {
-  const { setup, runtime, laneField, road, playerSteering, progressSeconds } = options;
+  const { setup, runtime, laneField, road, playerSteering } = options;
   const playerEntry = setup.entries[0]!;
   const playerId = playerEntry.id;
   // Body contacts push present vehicles apart, by one face rule for every pair (fixed objects included); the run's
@@ -157,7 +156,7 @@ export function createRaceDriving(options: {
       exploding: contactResponseStopped(body.actor.contactResponse),
       terminal: driving.workspace.plan.terminal,
     };
-    if (!countSafetyNet(driving.net, vehicle, step, progressSeconds)) return;
+    if (!countSafetyNet(driving.net, vehicle, step)) return;
     body.recovered = recoverVehicle(runtime.readers, vehicle, body.model, {
       state: body.step.state,
       reason: 'manual',
