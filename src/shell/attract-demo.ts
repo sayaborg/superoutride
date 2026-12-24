@@ -111,7 +111,6 @@ export function createAttractDemo(
         seriesId: shown.series.id,
         classId: shown.id,
         courseId,
-        session: 'RACE',
         vehicleId: vehicle.compiledVehicle.id,
         color,
         track: null,

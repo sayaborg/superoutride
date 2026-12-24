@@ -30,10 +30,10 @@ export function routeCrossingFraction(
 /**
  * A run's race lines, by number from 0: each of a lap's checkpoints and FINISH, one lap after another from the entry
  * (a Section run before it, from a start before the line, places none). A lap's lines are kept once and line `i` is the
- * lap's `i` modulo their count, on its lap: nothing is kept of the lines or the laps passed. A circuit's run through the
- * FINISH of lap `lapCount`, and without end when it is null: its FINISH lines count laps and none finishes the run.
+ * lap's `i` modulo their count, on its lap: nothing is kept of the lines or the laps passed. A circuit's run ends
+ * through the FINISH of lap `lapCount`.
  */
-export function createRouteCrossSections(course: CompiledCourse, lapCount: number | null) {
+export function createRouteCrossSections(course: CompiledCourse, lapCount: number) {
   const lap = layCourseLap(course.sections[0]);
   const bounds = { left: 0, right: 0 };
   // A lap's lines, each in the Section holding its station (the one after a seam), with its closed width there.
@@ -49,7 +49,7 @@ export function createRouteCrossSections(course: CompiledCourse, lapCount: numbe
     });
   });
   const lapOf = (i: number) => Math.floor(i / lapLines.length);
-  const count = lapLines.length === 0 ? 0 : lapLines.length * (lap.circuit ? (lapCount ?? Infinity) : 1);
+  const count = lapLines.length === 0 ? 0 : lapLines.length * (lap.circuit ? lapCount : 1);
   const stationOf = (i: number) => {
     const { owner, native } = lapLines[i % lapLines.length]!;
     return lap.startOf(lapOf(i) * lap.sections.length + owner) + native;

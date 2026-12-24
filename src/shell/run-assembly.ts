@@ -22,7 +22,6 @@ import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
 import { courseOffer, type loadSeriesCatalog, type SeriesClass } from '../content/series-catalog.js';
 import type { RunVehicle } from '../content/run-vehicle.js';
-import { SESSION_NAMES } from '../race/run-address.js';
 import type { RunRequest } from './run-request.js';
 import type { RunSettings } from './run-settings.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
@@ -39,7 +38,6 @@ import { createPuffs } from '../view/puffs.js';
 import { createWeather } from '../view/weather.js';
 import type { CourseSprite } from '../view/course-sprite.js';
 import type { PlayerRecord } from './player-record.js';
-import { createRunRecords } from './run-records.js';
 import { createRunMessages } from './run-messages.js';
 import type { MusicCatalog } from '../content/recording-catalog.js';
 import { createRunMusic } from './run-music.js';
@@ -109,10 +107,8 @@ export interface RunPage extends RunSettings {
   readonly performanceHud: ReturnType<typeof createCoursePerformanceHud> | null;
   /** `dev=1`: the run builds its DEV controls and draws the bike lean indicator. */
   readonly dev: boolean;
-  /** The player record, which a TIME ATTACK run's records update. */
+  /** The player record, whose settings the run is driven and drawn by. */
   readonly player: PlayerRecord;
-  /** Each catalog vehicle's identity (`runVehicleSha256`), which records are kept against. */
-  readonly vehicleSha256: ReadonlyMap<string, string>;
   /** A new run seed; only the composition root draws randomness. */
   drawSeed(): number;
   /** New slices for a run's loading work, which yield to the page's frame loop between them. */
@@ -123,14 +119,8 @@ export interface RunPage extends RunSettings {
 export interface RunAssemblyReport {
   /** The share of the run's loading done, 0 to 1. */
   progress(fraction: number): void;
-  /** The run is known: the player's start slot and field, and READY's record. */
-  prepared(facts: {
-    readonly field: number;
-    readonly bikes: boolean;
-    readonly slot: number;
-    /** READY's record in milliseconds; null when none yet, undefined when the run keeps none (all but TIME ATTACK). */
-    readonly best: number | null | undefined;
-  }): void;
+  /** The run is known: the player's start slot and field. */
+  prepared(facts: { readonly field: number; readonly bikes: boolean; readonly slot: number }): void;
 }
 
 /**
@@ -168,7 +158,7 @@ export function createWatchedCourses() {
 }
 /**
  * The watched runs' courses, when a run is watched: no player input reaches it (the player's run driver drives), it
- * sounds, shows and records nothing, and an onlooker chooses the camera it is drawn through.
+ * sounds and shows nothing, and an onlooker chooses the camera it is drawn through.
  */
 export type WatchedCourses = ReturnType<typeof createWatchedCourses>;
 
@@ -186,12 +176,12 @@ function requestedClass(page: RunPage, request: RunRequest) {
 /** Read the plan's products and the sprite sets of every vehicle it may draw, once per request. */
 async function loadRun(page: RunPage, request: RunRequest, named: SeriesClass, course: CompiledCourse) {
   const { content, vehicles, driving } = page;
-  const { session, vehicleId, color } = request;
+  const { vehicleId, color } = request;
   // Even a silent run admits its request. MUSIC OFF names no track.
   const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
   if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
   const document = content.files.series.get(named.series.id)!;
-  const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
+  const plan = requireLoaded(planRun({ runClass: named, vehicleId, color }, course, vehicles, document.path));
   const prepared = await prepareRun(content, { vehicles, driving }, plan);
   await page.spriteSets.read(
     plan.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
@@ -251,7 +241,7 @@ export async function assembleWatchedRun(
 
 /**
  * PRE-RACE follows the request until the screen can take the run. Only a played run reads input, makes sound,
- * keeps records, writes the HUD or mounts controls.
+ * writes the HUD or mounts controls.
  */
 export async function assemblePlayedRun(
   page: RunPage,
@@ -277,23 +267,11 @@ export async function assemblePlayedRun(
   const { shell } = page;
 
   // A fresh seed and Route for every start, including a rebuild. A tuned vehicle has no delivered identity:
-  // it drives alone to the plan's laps, without traffic, time budgets or a record comparison.
+  // it drives alone to the plan's laps, without traffic or time budgets.
   function build(tuned?: RunVehicle) {
     const setup = prepared.resolve(page.drawSeed(), tuned && { vehicle: tuned, plan: alonePlan(plan, page.vehicles) });
     const drive = createDrive(page, setup, false);
-    const records =
-      !tuned && plan.session === 'TIME_ATTACK'
-        ? createRunRecords(page.player, {
-            seriesId: named.series.id,
-            classId: named.id,
-            courseId: course.id,
-            courseSha256: course.identity.buildSha256,
-            vehicleSha256: page.vehicleSha256,
-            vehicleId: request.vehicleId,
-            circuit: course.type === 'CIRCUIT',
-          })
-        : null;
-    return { setup, drive, records, messages: createRunMessages(setup.entries) };
+    return { setup, drive, messages: createRunMessages(setup.entries) };
   }
 
   let active = build();
@@ -313,17 +291,11 @@ export async function assemblePlayedRun(
   const measurements = page.dev ? createRenderMeasurements() : null;
   const music = createRunMusic(shell, track);
   const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
-  const tellRecord = (atResult: boolean) => {
-    if (active.records?.tell(atResult)) effects.newRecord();
-  };
-
-  // READY's record distinguishes a first attempt from a run that keeps no records.
   const { entries } = active.setup;
   report.prepared({
     field: entries.length,
     bikes: entries.every((e) => e.vehicle.vehicleDefinition.listing.form === 'bike'),
     slot: plan.grid.indexOf(entries[0]!.slot!) + 1,
-    best: active.records ? (active.records.shown?.timeMs ?? null) : undefined,
   });
   // Mount last, after all fallible work. The screen host suspends input until the screen is live.
   const devControls = page.dev
@@ -343,12 +315,10 @@ export async function assemblePlayedRun(
   return {
     tick() {
       const started = performanceHud ? performance.now() : 0;
-      const { drive, records, messages } = active;
+      const { drive, messages } = active;
       const { race } = drive;
       const { player } = drive.advance(shell.inputManager.sample());
       drive.animate(null);
-      records?.step(race.events, race.player.id);
-      tellRecord(false);
       messages.step(race.presenceEvents);
       effects.step(race, race, player.contactResponse.sequence);
       // Each contact of the player's that began in the step sounds once, as it begins.
@@ -359,7 +329,7 @@ export async function assemblePlayedRun(
     },
     draw(dim) {
       const started = performanceHud ? performance.now() : 0;
-      const { drive, setup, records, messages } = active;
+      const { drive, setup, messages } = active;
       const { race, lifecycle } = drive;
       const opponent = race.opponent;
       const layer = shell.sceneLayer();
@@ -377,8 +347,6 @@ export async function assemblePlayedRun(
               player,
               camera: lifecycle.camera,
               run: hudRun(page, setup),
-              recordMs: records?.shown?.timeMs ?? null,
-              split: records?.split ?? null,
               message: messages.shown,
             },
             text,
@@ -398,14 +366,7 @@ export async function assemblePlayedRun(
         },
       };
     },
-    showResult: () => tellRecord(true),
-    result: () => runResult(active.drive.race, active.records?.outcome() ?? null),
-    end() {
-      const { race } = active.drive;
-      if (!race.endable) return false;
-      race.end();
-      return true;
-    },
+    result: () => runResult(active.drive.race),
     dispose() {
       music.stop();
       effects.stop();
@@ -414,12 +375,11 @@ export async function assemblePlayedRun(
   };
 }
 
-/** The HUD reads the current setup, including a rebuilt run's rules and tuned vehicle. */
-function hudRun(page: RunPage, { course, plan, entries }: RunSetup) {
+/** The HUD reads the current setup, including a rebuilt run's tuned vehicle. */
+function hudRun(page: RunPage, { course, entries }: RunSetup) {
   const { vehicleDefinition } = entries[0]!.vehicle;
   return {
     courseName: page.courses.find((entry) => entry.id === course.id)!.name,
-    rules: SESSION_NAMES[plan.session],
     redlineRpm: vehicleDefinition.compiledVehicle.powertrain.redlineRpm,
     steeringPicture: vehicleDefinition.steeringPicture,
     gearNames: vehicleDefinition.listing.visuals.gearNames,

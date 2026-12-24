@@ -74,15 +74,13 @@ export interface JudgedCompetitor {
 export function createRaceJudgement<Competitor extends JudgedCompetitor>(options: {
   readonly lines: RaceLines;
   readonly circuit: boolean;
-  /** The laps to the finish; null for a run without a finish. */
-  readonly laps: number | null;
   readonly budgets: CourseTimeBudgets | null;
   readonly rankLimits: Readonly<Record<string, number>>;
   readonly playerId: string;
   /** The seconds a CHASE start counts once its rival has passed; null for a standing start. */
   readonly chaseSeconds: number | null;
 }) {
-  const { lines, circuit, laps, playerId } = options;
+  const { lines, circuit, playerId } = options;
   const startPhase = createStartPhase();
   const clock = createCheckpointClock(options.budgets);
   const outcome = createRunOutcome();
@@ -194,18 +192,6 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     start: () => startPhase.begin(options.chaseSeconds),
     /** A CHASE rival has drawn level with the player: READY counts its seconds. */
     release: () => startPhase.release(),
-    /**
-     * Whether the player can end the run now: a running run without a finish (its run has no lap count), which
-     * ends only so.
-     */
-    get endable(): boolean {
-      return laps === null && status() === 'RUNNING';
-    },
-    /** The player ends a run without a finish, between steps: ENDED, its race time the clock's now. */
-    end() {
-      if (!this.endable) throw new Error('Only a running run without a finish is ended by the player');
-      outcome.end({ status: 'ENDED' });
-    },
     /**
      * Closes one step the `competitors` have moved through, the player first: READY counts it, each one's
      * progress where it is, and at GO every one on the road begins its race where it stands; a running step is judged.

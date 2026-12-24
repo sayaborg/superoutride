@@ -989,7 +989,7 @@ Four modules own a step's parts, and `createCourseRace` composes them and holds 
    placed is seen by the next placement of the same step.
 2. The driving (`race-driving.ts`), which alone moves vehicles but for a CHASE rival coming, takes the contact forces from the state at the step's
    start, then moves each vehicle with its recovery, then the standing objects. The player's input drives its vehicle
-   while the run goes on and after GAME OVER; without it, and after GOAL or ENDED, its run driver does.
+   while the run goes on and after GAME OVER; without it, and after GOAL, its run driver does.
 3. The judgement (`race-judgement.ts`) counts READY, or takes the step's crossings in the order of their race time up to
    the ending; one of the player's exactly at the deadline counts.
 4. The field renews who is in the run: from GO the traffic, then, while the run goes on, the rivals leaving, joining and

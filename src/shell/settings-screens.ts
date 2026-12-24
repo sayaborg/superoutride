@@ -38,8 +38,8 @@ function stepVolume(value: number, by: -1 | 1): number {
  * player record keeps: MASTER, MUSIC and EFFECTS volumes in steps of five, stopping at 0 and 100 and applied at once through
  * `setVolume`; CAR CAMERA and BIKE CAMERA (FACING or MOVING); CAR STEERING and BIKE STEERING (FRONT or CENTER); CAR
  * STEERING USE and BIKE STEERING USE (100%, 95% or 90%); SLOW DOWN (ON or OFF); COURSE PICTURES (BOARD or NORMAL);
- * RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX), the choices wrapping; then CONTROLS
- * and CLEAR RECORDS, whose CONFIRM opens their own rows. CONFIRM on a value does nothing. While the MUSIC card is in focus,
+ * RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX), the choices wrapping; then CONTROLS,
+ * whose CONFIRM opens its own row. CONFIRM on a value does nothing. While the MUSIC card is in focus,
  * `audition` plays.
  */
 export function settingCards(
@@ -49,7 +49,7 @@ export function settingCards(
     /** Play what MUSIC's volume is set by; the returned function stops it. */
     audition(): () => void;
   },
-  open: { controls(): void; clearRecords(): void },
+  openControls: () => void,
 ): readonly Card[] {
   // A value card: its name, its value read as drawn, and what LEFT and RIGHT set; whether the value changed.
   const value = (name: string, shown: () => string, set: (by: -1 | 1) => void, extra: Partial<Card> = {}): Card => ({
@@ -125,24 +125,6 @@ export function settingCards(
         player.updateSettings((latest) => ({ ...latest, resolution }));
       },
     ),
-    { name: 'CONTROLS', confirm: () => (open.controls(), 'confirm' as const) },
-    { name: 'CLEAR RECORDS', confirm: () => (open.clearRecords(), 'confirm' as const) },
-  ]);
-}
-
-/** CLEAR RECORDS?'s cards, NO first: YES empties the records and keeps the settings; either returns by `back`. */
-export function clearRecordCards(player: PlayerRecord, back: () => void): readonly Card[] {
-  const line = () => 'CLEAR RECORDS?';
-  return Object.freeze([
-    { name: 'NO', line, confirm: () => (back(), 'confirm' as const) },
-    {
-      name: 'YES',
-      line,
-      confirm: () => {
-        void player.clearRecords();
-        back();
-        return 'confirm' as const;
-      },
-    },
+    { name: 'CONTROLS', confirm: () => (openControls(), 'confirm' as const) },
   ]);
 }

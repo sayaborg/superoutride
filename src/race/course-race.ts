@@ -73,7 +73,6 @@ export function createCourseRace(options: {
   const judgement = createRaceJudgement<Competitor>({
     lines,
     circuit: course.type === 'CIRCUIT',
-    laps: plan.laps,
     budgets: setup.budgets,
     rankLimits: setup.rankLimits,
     playerId: player.id,
@@ -128,9 +127,9 @@ export function createCourseRace(options: {
     get stage() {
       return judgement.stage;
     },
-    /** The player's LAP on a CIRCUIT: one more than its accepted finishes, at most the run's lap count if any. */
+    /** The player's LAP on a CIRCUIT: one more than its accepted finishes, at most the run's lap count. */
     get lap() {
-      return Math.min(plan.laps ?? Infinity, player.progress.acceptedFinishCount + 1);
+      return Math.min(plan.laps, player.progress.acceptedFinishCount + 1);
     },
     /**
      * The player's rank among the competitors present in the run or finished (`rankRaceProgress`) and their count: the one
@@ -172,7 +171,7 @@ export function createCourseRace(options: {
       return judgement.status === 'READY' ? field.approachGap : null;
     },
     /**
-     * The run's one status (WAITING and READY before GO, then RUNNING, GOAL, GAME_OVER or ENDED) and GAME OVER cause.
+     * The run's one status (WAITING and READY before GO, then RUNNING, GOAL or GAME_OVER) and GAME OVER cause.
      */
     outcome: Object.freeze({
       get status(): RaceStatus {
@@ -182,7 +181,7 @@ export function createCourseRace(options: {
         return judgement.cause;
       },
       /**
-       * The race time of the GOAL, GAME OVER or ENDED, where the race clock stopped; null before. At GOAL it is the
+       * The race time of the GOAL or GAME OVER, where the race clock stopped; null before. At GOAL it is the
        * player's finish crossing. The field keeps driving after it.
        */
       get endSeconds(): number | null {
@@ -208,11 +207,6 @@ export function createCourseRace(options: {
       return driving.playerContacts;
     },
     start: judgement.start,
-    /** Whether the player can end the run now. */
-    get endable(): boolean {
-      return judgement.endable;
-    },
-    end: () => judgement.end(),
     laneField,
     /**
      * One fixed step of SIM_DT; the race takes no step length. `input` is the player's; null hands the player to its
@@ -245,7 +239,7 @@ export function createCourseRace(options: {
     /** The read-only Route. */
     route: runtime.route,
     courseType: course.type,
-    /** The laps to the finish; null for a run without a finish. */
+    /** The laps to the finish. */
     lapCount: plan.laps,
     /** A competitor's clock: its finish time, else race time. */
     competitorSeconds: (c: Competitor) => c.tally.finishSeconds ?? judgement.clock.elapsedSeconds,

@@ -22,7 +22,7 @@ import type { MusicCatalog } from '../content/recording-catalog.js';
 import type { PlayerRecord, VolumeName } from './player-record.js';
 import { recordedColor, type RunRequest } from './run-request.js';
 import type { Screen } from './screen-host.js';
-import { clearRecordCards, settingCards } from './settings-screens.js';
+import { settingCards } from './settings-screens.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import type { CardFaces } from './card-face.js';
 import {
@@ -324,7 +324,6 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       seriesId: runClass.series.id,
       classId: runClass.id,
       courseId: courseId!,
-      session: 'RACE',
       vehicleId: id,
       color,
       track: raceTrack(courseId!),
@@ -334,8 +333,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   const raceTrack = (id: string) => courseOf(id).raceTracks[0] ?? null;
 
   // SETTINGS: one list card of the settings, out of the path, which PAUSE opens from any row, standing on what that row
-  // stands on, and BACK or PAUSE closes, back to that row as it was (K, 2026-11-19); CONTROLS and CLEAR RECORDS open
-  // their own rows.
+  // stands on, and BACK or PAUSE closes, back to that row as it was (K, 2026-11-19); CONTROLS opens its
+  // own row.
   let opened: { readonly row: CardRow; readonly index: number; readonly item: number } | null = null;
   // SETTINGS, on its first card or on the card named `at`.
   const settingsRow = (at: string | null = null): CardRow => {
@@ -346,10 +345,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
         // The rows' music plays on in SETTINGS and is its audition; where they are silent, a track plays for it.
         audition: () => (music.playing ? () => {} : devices.audition(catalog.music[0]!)),
       },
-      {
-        controls: () => go(controlsRow(), 'thin'),
-        clearRecords: () => go(clearRow(), 'thin'),
-      },
+      () => go(controlsRow(), 'thin'),
     );
     return row({
       kind: 'cards',
@@ -367,14 +363,6 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       world: catalog.controlsPicture,
       cards: [],
       back: () => (go(settingsRow('CONTROLS'), 'thin'), 'back'),
-    });
-  const clearRow = (): CardRow =>
-    row({
-      kind: 'cards',
-      world: opened!.row.world,
-      path: [PATH_ROOT, 'SETTINGS', 'CLEAR RECORDS'],
-      cards: clearRecordCards(player, () => go(settingsRow('CLEAR RECORDS'), 'thin')),
-      back: () => (go(settingsRow('CLEAR RECORDS'), 'thin'), 'back'),
     });
   // Back to the row SETTINGS was opened from, its card and entry in focus as they were.
   const close = () => {

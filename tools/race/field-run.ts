@@ -71,7 +71,7 @@ export async function runField(job: FieldRunJob) {
   });
   const plan = requireLoaded(
     planRun(
-      { runClass, session: 'RACE', vehicleId: job.vehicle, color: null },
+      { runClass, vehicleId: job.vehicle, color: null },
       course,
       definitions.vehicles,
       content.files.series.get(free.series.id)!.path,

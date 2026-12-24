@@ -38,7 +38,7 @@ The standing checks are:
 2. Acyclic layer and tool-directory dependencies, including type-only imports; no run-time cycle among files.
 3. Every course compiles and is drawn, and every screen is drawn.
 4. Every class and every vehicle is driven headlessly through the product scene, race, physics and renderer.
-5. The player's settings and records last.
+5. The player's settings last.
 
 A test drives the delivered game as it is played, over whatever the content delivers (K, 2026-12-25). There is no
 other test: none of a part alone, of an authoring tool or of a conversion, and none is added for a defect or an
