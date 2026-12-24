@@ -221,17 +221,8 @@ Most have one class, whose SELECT CLASS card introduces its rules. The six ways 
 RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL and SIDEWAYS stand on
 provisional pictures, copies of another series' (K, 2026-12-20: "タイトル画は適当でとりあえず実装して。プレイしないと確認できない"),
 until K draws their own. CROSS COUNTRY and RALLY STAGE remain candidates K
-has not taken ([NEXT](../NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
-where every class of the series has the same; each class also has its time margin and whether it fixes colors.
-
-| Series         | Classes and courses                                                             | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic                       |
-| -------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ----------------------------- |
-| RENDEZVOUS     | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                          | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes                         |
-| GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5 | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 6.5–20.9/km            |
-| CANNONBALL     | SPORTS CARS: TURBO OUTRUN SECTION 1–4, TOP SPEED A–D                            | sixteen sports cars of the 1980s, one of each                                             | off         | none        | 16, whole race             | last        | lanes                         |
-| SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E                                 | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lines, DRIFT SPEC, full speed |
-| SIDEWAYS       | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE     | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off                           |
-| CLUBMAN        | PRODUCTION 750, GTI CUP, 911 CUP: each TSUKUBA (CIRCUIT)                        | PRODUCTION 750: VFR750R (RC30), GSX-R750; GTI CUP: GOLF GTI 16V; 911 CUP: 911 TURBO (930) | on          | none        | 16, whole race             | last        | off                           |
+has not taken ([NEXT](../NEXT.md#pending-product-decisions)). Each series'
+classes, courses, field and traffic are in [Series documents](series-and-races.md#series-documents).
 
 - **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
@@ -567,8 +558,7 @@ beginning once the row has rested for half a second, and a move fades it out ove
 on in the series' world, fades out into READY, and starts again from its beginning when RESULT returns to the world.
 TITLE, FREE PLAY's card and FREE PLAY's rows have no music (K, 2026-11-09), and SETTINGS keeps what plays where it was
 opened. A course has zero or more race tracks, which go with the course; there is no SELECT MUSIC (K, 2026-11-08), and
-no run plays a race track until it is decided which of its course's tracks plays
-([NEXT](../NEXT.md#music-and-jingles-with-the-course)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
+a run from the rows plays its course's first ([Audio](audio.md)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
 no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,
