@@ -265,7 +265,7 @@ export function readCourseStructure(value: unknown): CourseStructure {
  * One Section's form, plan and profile, read alone: what a view redraws while an edit is pending. Through `memo`, a
  * reading `kept` (a search's original document) keeps its context in the memo for as long as the memo lasts.
  */
-export function readCourseSection(value: unknown, index: number, memo: SectionReadingMemo | null = null, kept = false) {
+export function readCourseSection(value: unknown, index: number, memo?: SectionReadingMemo, kept = false) {
   return readSection(
     record(list(record(value).sections)[index]) as unknown as SectionDocument,
     `/sections/${index}`,
@@ -289,7 +289,7 @@ const MEMO_CONTEXTS = 4;
  * the context, the item's object and its place, with the height it was made at. The road height reaches an element
  * only as its `y`: a part made at another height takes each element again with its `y` at this one, the same element
  * where that is the same. A document that shares its objects with one read before (`applyCourseChanges` copies only
- * what it changes) reads again only what changed; the reading equals one made without the memo, element for element.
+ * what it changes) reads again only what changed; the reading equals one made with a new memo, element for element.
  */
 export interface SectionReadingMemo {
   /** An object's number in the memo, or a primitive value written out: two are equal only for the same input. */
@@ -421,69 +421,57 @@ export function createSectionProfile(section: SectionDocument, pointer: string, 
   }
 }
 
+/** The context of a Section's reading, kept in the memo by the Section's fields but its item lists and profile. */
+function sectionContext(section: SectionDocument, pointer: string, memo: SectionReadingMemo, keep: boolean) {
+  const key = `${pointer} ${Object.entries(section)
+    .filter(([field]) => !ITEM_LISTS.has(field) && field !== 'profile')
+    .map(([field, value]) => `${field}${memo.id(value)}`)
+    .join(' ')}`;
+  const context: KeptContext = memo.contexts.get(key) ?? {
+    ...readSectionContext(section, pointer),
+    heights: new Map(),
+    parts: new Map(),
+  };
+  memo.contexts.delete(key);
+  memo.contexts.set(key, context);
+  if (keep) memo.kept.add(key);
+  for (const old of memo.contexts.keys())
+    if (memo.contexts.size > MEMO_CONTEXTS + memo.kept.size && !memo.kept.has(old)) memo.contexts.delete(old);
+  return context;
+}
+
+/** A Section read as its parts in document order; each part makes its own elements. */
 function readSection(
   section: SectionDocument,
   pointer: string,
-  memo: SectionReadingMemo | null = null,
+  memo = createSectionReadingMemo(),
   keep = false,
 ): { structure: SectionStructure; plan: SectionPlan | null; profile: ProfileReader | null } {
-  const elements: CourseElement[] = [];
   const id = String(section.id ?? '');
-  // The context, kept in the memo by the Section's fields but its item lists and profile, and the road height by the
-  // profile.
-  let context: KeptContext | null = null;
-  if (memo) {
-    const key = `${pointer} ${Object.entries(section)
-      .filter(([field]) => !ITEM_LISTS.has(field) && field !== 'profile')
-      .map(([field, value]) => `${field}${memo.id(value)}`)
-      .join(' ')}`;
-    const kept = memo.contexts.get(key) ?? {
-      ...readSectionContext(section, pointer),
-      heights: new Map(),
-      parts: new Map(),
-    };
-    memo.contexts.delete(key);
-    memo.contexts.set(key, kept);
-    if (keep) memo.kept.add(key);
-    for (const old of memo.contexts.keys())
-      if (memo.contexts.size > MEMO_CONTEXTS + memo.kept.size && !memo.kept.has(old)) memo.contexts.delete(old);
-    context = kept;
-  }
-  const { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines } =
-    context ?? readSectionContext(section, pointer);
-  const profileKey = memo?.id(section.profile) ?? '';
-  if (context && !context.heights.has(profileKey))
-    context.heights.set(profileKey, createSectionProfile(section, pointer, plan).profile);
-  const height = context ? context.heights.get(profileKey)! : createSectionProfile(section, pointer, plan).profile;
+  const { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines, heights, parts } =
+    sectionContext(section, pointer, memo, keep);
+  const length = plan?.length ?? null;
+  const profileKey = memo.id(section.profile);
+  if (!heights.has(profileKey)) heights.set(profileKey, createSectionProfile(section, pointer, plan).profile);
+  const height = heights.get(profileKey)!;
   const heightAt = (s: number | null) => (height && s !== null ? height.sample(s) : null);
-  const parts = context?.parts ?? null;
   /**
-   * The elements `read` adds, kept in the memo by `key` (the part, the place and the objects read); kept at another
+   * The elements `read` makes, kept in the memo by `key` (the part, the place and the objects read); kept at another
    * road height, each takes its `y` at this one.
    */
-  const kept = (key: string, read: () => void) => {
-    if (!parts) return read();
+  const part = (key: string, read: () => readonly CourseElement[]): readonly CourseElement[] => {
     const found = parts.get(key);
-    if (found) {
-      if (found.height === height) elements.push(...found.elements);
-      else
-        for (const e of found.elements) {
-          const y = heightAt(e.s);
-          elements.push(Object.is(y, e.y) ? e : { ...e, y });
-        }
-      return;
+    if (!found) {
+      const elements = read();
+      parts.set(key, { height, elements });
+      return elements;
     }
-    const from = elements.length;
-    read();
-    parts.set(key, { height, elements: elements.slice(from) });
+    if (found.height === height) return found.elements;
+    return found.elements.map((e) => {
+      const y = heightAt(e.s);
+      return Object.is(y, e.y) ? e : { ...e, y };
+    });
   };
-  /** The key of an expanded item: its place, offset, repetitions and the list's top-level item it is in. */
-  const leafKey = (items: unknown, at: string, path: string, offset: number, copies: readonly CourseRepeatCopy[]) => {
-    if (!memo) return '';
-    const top = list(items)[Number(path.slice(at.length + 1).split('/')[0])];
-    return `${path} ${offset} ${copies.map((copy) => `${copy.path}:${copy.index}`).join(',')} ${memo.id(top)}`;
-  };
-  const length = plan?.length ?? null;
   const world = (s: number | null, l: number | null) => {
     if (!plan || s === null) return { x: null, z: null };
     const point = plan.toWorld(s, l ?? 0);
@@ -491,7 +479,7 @@ function readSection(
   };
 
   /** One element: its written positions and laterals resolved at the element's station. */
-  const add = (
+  const element = (
     kind: CourseElementKind,
     at: string,
     source: Record<string, unknown>,
@@ -504,14 +492,12 @@ function readSection(
       referable?: boolean;
       values?: Record<string, unknown>;
       lines?: Record<string, ResolvedLine>;
-      point?: 'authored' | 'derived';
-      derivedFrom?: string;
       station?: { s: number; l?: number };
       /** The plan point, where it is not the station's (s, l). */
       planPoint?: { x: number; z: number };
       problem?: Problem | null;
     } = {},
-  ) => {
+  ): CourseElement => {
     let problem: Problem | null = options.problem ?? null;
     const positions: Record<string, WrittenPosition> = {};
     for (const field of options.positions ?? []) {
@@ -557,13 +543,13 @@ function readSection(
       const repeat = record(valueAt(section as unknown as Json, copy.path.slice(pointer.length)));
       return { ...copy, count: Number(repeat.count), every: Number(repeat.every) };
     });
-    elements.push({
+    return {
       kind,
       pointer: at,
       section: id,
       copies,
-      point: options.point ?? 'authored',
-      derivedFrom: options.derivedFrom ?? null,
+      point: 'authored',
+      derivedFrom: null,
       positions,
       laterals,
       s,
@@ -573,137 +559,129 @@ function readSection(
       lines: options.lines ?? {},
       values: options.values ?? {},
       problem,
-    });
+    };
   };
+  /** A point derived from the written element at `at`. */
+  const derived = (
+    kind: CourseElementKind,
+    at: string,
+    station: { s: number; l: number },
+    options: Pick<NonNullable<Parameters<typeof element>[3]>, 'values' | 'lines' | 'planPoint'> = {},
+  ): CourseElement => ({ ...element(kind, at, {}, { ...options, station }), point: 'derived', derivedFrom: at });
 
   // The plan: each written element at its start, its joint, and the Section's end.
-  kept('plan', () => {
-    list(section.plan).forEach((element, i) => {
-      const v = record(element);
-      const s = plan?.stations.get(String(v.id)) ?? null;
-      add(
+  const readPlan = () => {
+    const written = list(section.plan).map((item, i) => {
+      const v = record(item);
+      const at = `${pointer}/plan/${i}`;
+      const s = plan?.stations.get(String(v.id));
+      return element(
         'plan',
-        `${pointer}/plan/${i}`,
+        at,
         {},
         {
           values: { id: v.id, kind: v.kind, length: v.length, radius: v.radius, turn: v.turn },
-          ...(s === null
-            ? {
-                problem: planProblem ?? {
-                  code: 'invalid_plan',
-                  message: 'Unresolved plan element',
-                  pointer: `${pointer}/plan/${i}`,
-                },
-              }
+          ...(s === undefined
+            ? { problem: planProblem ?? { code: 'invalid_plan', message: 'Unresolved plan element', pointer: at } }
             : { station: { s, l: 0 } }),
         },
       );
     });
-    if (plan) {
-      add(
-        'plan-end',
-        `${pointer}/plan`,
-        {},
-        { point: 'derived', derivedFrom: `${pointer}/plan`, station: { s: plan.length, l: 0 } },
-      );
-      // Each arc whose radius can be set with its tangents' meeting point kept: there, a handle for its radius.
-      list(section.plan).forEach((element, i) => {
-        const v = record(element);
-        const start = plan.stations.get(String(v.id));
-        const length = Number(v.length),
-          radius = Number(v.radius);
-        if (!arcKeepsTangentPoint(section.plan, i) || start === undefined) return;
-        const from = plan.toWorld(start, 0),
-          reach = radius * Math.tan(length / radius / 2);
-        add(
-          'tangent-point',
-          `${pointer}/plan/${i}`,
-          {},
-          {
-            point: 'derived',
-            derivedFrom: `${pointer}/plan/${i}`,
-            station: { s: start + length / 2, l: 0 },
-            planPoint: { x: from.x + reach * Math.sin(from.heading), z: from.z + reach * Math.cos(from.heading) },
-          },
-        );
-      });
-    }
-  });
+    if (!plan) return written;
+    // Each arc whose radius can be set with its tangents' meeting point kept: there, a handle for its radius.
+    const tangentPoints = written.flatMap(({ pointer, s, values }, i) => {
+      if (!arcKeepsTangentPoint(section.plan, i) || s === null) return [];
+      const length = Number(values.length),
+        radius = Number(values.radius);
+      const from = plan.toWorld(s, 0),
+        reach = radius * Math.tan(length / radius / 2);
+      const planPoint = { x: from.x + reach * Math.sin(from.heading), z: from.z + reach * Math.cos(from.heading) };
+      return [derived('tangent-point', pointer, { s: s + length / 2, l: 0 }, { planPoint })];
+    });
+    return [...written, derived('plan-end', `${pointer}/plan`, { s: plan.length, l: 0 }), ...tangentPoints];
+  };
   // The profile: written PVIs and the vertical curve ends they derive.
-  kept(`profile ${profileKey}`, () =>
-    list(section.profile).forEach((node, i) => {
+  const readProfile = () =>
+    list(section.profile).flatMap((node, i) => {
       const at = `${pointer}/profile/${i}`;
       const v = record(node);
-      add('pvi', at, v, { positions: ['at'], values: { y: v.y, curveLength: v.curveLength } });
-      const pvi = elements.at(-1)!;
-      if (pvi.s !== null && Number(v.curveLength) > 0)
-        for (const s of [pvi.s - Number(v.curveLength) / 2, pvi.s + Number(v.curveLength) / 2])
-          add('curve-end', at, {}, { point: 'derived', derivedFrom: at, station: { s, l: 0 } });
-    }),
-  );
+      const pvi = element('pvi', at, v, { positions: ['at'], values: { y: v.y, curveLength: v.curveLength } });
+      const half = Number(v.curveLength) / 2;
+      if (pvi.s === null || !(half > 0)) return [pvi];
+      return [pvi, ...[pvi.s - half, pvi.s + half].map((s) => derived('curve-end', at, { s, l: 0 }))];
+    });
   // Boundaries: written knots, and every vertex the compiler resolves, written or inherited.
-  kept('boundaries', () =>
-    list(section.boundaries).forEach((boundary, i) => {
+  const readBoundaries = () =>
+    list(section.boundaries).flatMap((boundary, i) => {
       const at = `${pointer}/boundaries/${i}`;
       const v = record(boundary);
       const compiled = boundaries.get(String(v.id));
-      const knots = list(v.knots).map((knot) => record(knot));
-      const own = new Set<number>();
-      knots.forEach((knot, k) => {
-        add('boundary-knot', `${at}/knots/${k}`, knot, {
+      const knots = list(v.knots).map((knot, k) =>
+        element('boundary-knot', `${at}/knots/${k}`, record(knot), {
           positions: ['at'],
           laterals: ['lateral'],
           values: { boundary: v.id },
-        });
-        const s = elements.at(-1)!.s;
-        if (s !== null) own.add(s);
-      });
+        }),
+      );
+      const own = new Set(knots.map((knot) => knot.s));
       const line: ResolvedLine = (compiled?.vertices ?? []).map((vertex) => ({
         ...vertex,
         authored: own.has(vertex.at.s),
       }));
-      add('boundary', at, v, {
-        values: { id: v.id },
-        lines: { line },
-        station: line[0] ? { s: line[0].at.s, l: line[0].l } : undefined,
-        problem: compiled ? null : (boundaryProblem ?? null),
-      });
-      for (const vertex of line)
-        if (!vertex.authored)
-          add(
-            'boundary-vertex',
-            at,
-            {},
-            { point: 'derived', derivedFrom: at, station: { s: vertex.at.s, l: vertex.l } },
-          );
-    }),
-  );
-  // Road Strips and their decorations, each repetition resolved at its own stations.
-  const repeats = (elementsAt: unknown, path: string) => {
-    const visit = (items: readonly unknown[], at: string) =>
-      items.forEach((item, i) => {
-        const v = record(item);
-        if (v.kind !== 'repeat') return;
-        add('repeat', `${at}/${i}`, v, { values: { every: v.every, count: v.count } });
-        visit(list(v.elements), `${at}/${i}/elements`);
-      });
-    visit(list(elementsAt), path);
-  };
-  const expand = (
-    items: unknown,
-    at: string,
-    each: (source: Record<string, unknown>, offset: number, path: string, copies: readonly CourseRepeatCopy[]) => void,
+      return [
+        ...knots,
+        element('boundary', at, v, {
+          values: { id: v.id },
+          lines: { line },
+          station: line[0] ? { s: line[0].at.s, l: line[0].l } : undefined,
+          problem: compiled ? null : boundaryProblem,
+        }),
+        ...line
+          .filter((vertex) => !vertex.authored)
+          .map((vertex) => derived('boundary-vertex', at, { s: vertex.at.s, l: vertex.l })),
+      ];
+    });
+
+  /** Every `repeat` written in a list, each before those within it. */
+  const repeats = (items: readonly unknown[], at: string): CourseElement[] =>
+    items.flatMap((item, i) => {
+      const v = record(item);
+      if (v.kind !== 'repeat') return [];
+      return [
+        element('repeat', `${at}/${i}`, v, { values: { every: v.every, count: v.count } }),
+        ...repeats(list(v.elements), `${at}/${i}/elements`),
+      ];
+    });
+  /**
+   * A list whose items may repeat: its `repeat`s, then each copy of each item, read at its own stations. A copy is a
+   * part by its place, offset, repetitions and the list's top-level item it is in.
+   */
+  const expanded = (
+    field: 'strips' | 'sprites' | 'environments',
+    read: (
+      v: Record<string, unknown>,
+      at: string,
+      copy: { readonly offset: number; readonly copies: readonly CourseRepeatCopy[] },
+    ) => CourseElement[],
   ) => {
+    const at = `${pointer}/${field}`,
+      items = list(section[field]);
+    const elements = repeats(items, at);
     try {
       expandCourseElements(
-        list(items) as RepeatElement<object>[],
+        items as RepeatElement<object>[],
         at,
         expansionWork(COURSE_DOCUMENT_LIMITS.stripExpansion),
-        (source, offset, path, _repeated, copies) => each(record(source), offset, path, copies),
+        (source, offset, path, _repeated, copies) => {
+          const top = items[Number(path.slice(at.length + 1).split('/')[0])];
+          const key = `${path} ${offset} ${copies.map((copy) => `${copy.path}:${copy.index}`).join(',')} ${memo.id(top)}`;
+          elements.push(...part(key, () => read(record(source), path, { offset, copies })));
+        },
       );
     } catch (error) {
-      add('repeat', at, {}, { problem: problemOf(error, at) });
+      elements.push(element('repeat', at, {}, { problem: problemOf(error, at) }));
     }
+    return elements;
   };
   /**
    * The two edges of a Strip from `start` to `end`, resolved as the Strip compiler resolves them: one that does not
@@ -726,195 +704,192 @@ function readSection(
     }
     return { lines, problem };
   };
-  repeats(section.strips, `${pointer}/strips`);
-  expand(section.strips, `${pointer}/strips`, (source, offset, path, copies) =>
-    kept(`strip ${leafKey(section.strips, `${pointer}/strips`, path, offset, copies)}`, () => {
-      const kind = String(source.kind);
-      if (kind === 'strip') {
-        const before = elements.length;
-        add('strip', path, source, {
-          offset,
-          copies,
-          positions: ['start', 'end'],
-          laterals: ['left', 'right'],
-          values: { color: source.color, material: source.material },
-        });
-        const strip = elements[before]!;
-        const { lines, problem } = edges(source, strip.positions.start!.s, strip.positions.end!.s, path);
-        elements[before] = { ...strip, lines, problem: strip.problem ?? problem };
-      } else if (kind === 'text')
-        add(kind, path, source, {
-          offset,
-          copies,
+  // Road Strips and their decorations.
+  const readStrip: Parameters<typeof expanded>[1] = (v, at, copy) => {
+    if (v.kind === 'text')
+      return [
+        element('text', at, v, {
+          ...copy,
           positions: ['at'],
           laterals: ['lateral'],
-          values: { text: source.text, color: source.color },
-        });
-    }),
-  );
-  // Sprites: each placement, its body making it an object.
-  repeats(section.sprites, `${pointer}/sprites`);
-  expand(section.sprites, `${pointer}/sprites`, (source, offset, path, copies) =>
-    kept(`sprite ${leafKey(section.sprites, `${pointer}/sprites`, path, offset, copies)}`, () =>
-      add(source.body ? 'object' : 'sprite', path, source, {
-        offset,
-        copies,
-        positions: ['at'],
-        laterals: ['lateral'],
-        values: { image: source.image, palette: source.palette },
-      }),
-    ),
-  );
-  repeats(section.environments, `${pointer}/environments`);
-  expand(section.environments, `${pointer}/environments`, (source, offset, path, copies) =>
-    kept(`environment ${leafKey(section.environments, `${pointer}/environments`, path, offset, copies)}`, () =>
-      add('environment', path, source, { offset, copies, positions: ['at'], values: { name: source.name } }),
-    ),
-  );
-  // Crossings and weather: each one at its written Positions, so what is said of them opens where it is written.
-  list(section.crossings).forEach((crossing, i) =>
-    kept(`crossing ${i} ${memo?.id(crossing)}`, () => {
-      const v = record(crossing);
-      add('crossing', `${pointer}/crossings/${i}`, v, {
-        positions: ['at'],
-        laterals: ['lateral'],
-        referable: false,
-        values: { vehicle: v.vehicle },
-      });
-    }),
-  );
-  list(section.weather).forEach((weather, i) =>
-    kept(`weather ${i} ${memo?.id(weather)}`, () => {
-      const v = record(weather);
-      add('weather', `${pointer}/weather/${i}`, v, { positions: ['start', 'end'], values: { falling: v.falling } });
-    }),
-  );
-  list(section.gates).forEach((gate, i) => {
-    const at = `${pointer}/gates/${i}`;
-    kept(`gate ${i} ${memo?.id(gate)}`, () => {
-      const v = record(gate);
-      if (v.kind === 'start')
-        for (const grid of ['grid', 'bikeGrid'] as const)
-          list(v[grid]).forEach((slot, k) =>
-            add('grid-slot', `${at}/${grid}/${k}`, record(slot), {
+          values: { text: v.text, color: v.color },
+        }),
+      ];
+    if (v.kind !== 'strip') return [];
+    const strip = element('strip', at, v, {
+      ...copy,
+      positions: ['start', 'end'],
+      laterals: ['left', 'right'],
+      values: { color: v.color, material: v.material },
+    });
+    const { lines, problem } = edges(v, strip.positions.start!.s, strip.positions.end!.s, at);
+    return [{ ...strip, lines, problem: strip.problem ?? problem }];
+  };
+
+  /** A list whose items are each written once, at their own Positions. */
+  const listed = (
+    field: 'crossings' | 'weather' | 'gates',
+    read: (v: Record<string, unknown>, at: string) => CourseElement[],
+  ) =>
+    list(section[field]).flatMap((item, i) => {
+      const at = `${pointer}/${field}/${i}`;
+      return part(`${at} ${memo.id(item)}`, () => read(record(item), at));
+    });
+  const readGate = (v: Record<string, unknown>, at: string) =>
+    v.kind === 'start'
+      ? (['grid', 'bikeGrid'] as const).flatMap((grid) =>
+          list(v[grid]).map((slot, k) =>
+            element('grid-slot', `${at}/${grid}/${k}`, record(slot), {
               positions: ['at'],
               laterals: ['lateral'],
               values: { grid, slot: k },
             }),
-          );
-      else add('gate', at, v, { positions: ['at'], values: { kind: v.kind, id: v.id } });
-    });
-  });
-  // The centre lane's centre, its number or each of its values at Positions; lanes and medians: each lane's edges and
-  // centre and each median's edges, derived; their written widths (a list's values at their Positions); and the roads,
-  // derived where the lanes touch.
-  const lineOf = (line: CompiledBoundary): ResolvedLine =>
-    line.vertices.map((vertex) => ({ ...vertex, authored: false }));
-  kept('lanes', () => {
-    const center = section.centerLateral,
-      centerAt = `${pointer}/centerLateral`;
-    if (Array.isArray(center))
-      center.forEach((knot, k) =>
-        add('center-lateral-knot', `${centerAt}/${k}`, record(knot), {
-          positions: ['at'],
-          laterals: ['lateral'],
-          referable: false,
-        }),
-      );
-    else add('center-lateral', centerAt, { '': center }, { laterals: [''], referable: false, station: { s: 0 } });
-    list(section.lanes).forEach((written, i) => {
+          ),
+        )
+      : [element('gate', at, v, { positions: ['at'], values: { kind: v.kind, id: v.id } })];
+
+  // The centre lane's centre: its number, or each of its values at Positions.
+  const readCenter = () => {
+    const at = `${pointer}/centerLateral`,
+      center: unknown = section.centerLateral;
+    return Array.isArray(center)
+      ? center.map((knot, k) =>
+          element('center-lateral-knot', `${at}/${k}`, record(knot), {
+            positions: ['at'],
+            laterals: ['lateral'],
+            referable: false,
+          }),
+        )
+      : [element('center-lateral', at, { '': center }, { laterals: [''], referable: false, station: { s: 0 } })];
+  };
+  // Lanes and medians: each lane's edges and centre and each median's edges, derived; and their written widths (a
+  // list's values at their Positions), each at the middle of what it widens.
+  const readLanes = () =>
+    list(section.lanes).flatMap((written, i) => {
       const at = `${pointer}/lanes/${i}`;
       const v = record(written);
-      const element = lanes.elements[i];
-      if (element?.kind === 'lane') {
-        const lane = element.lane;
-        add('lane', at, v, {
-          values: { id: lane.id, width: v.width, center: lane === lanes.center },
-          lines: { lane: lineOf(lane.center), edgeLeft: lineOf(lane.left), edgeRight: lineOf(lane.right) },
-          station: { s: 0, l: courseBoundaryAt(lane.center, 0) },
-        });
-      } else if (element?.kind === 'median') {
-        const left = (lanes.elements[i - 1] as { lane: CompiledLane }).lane,
-          right = (lanes.elements[i + 1] as { lane: CompiledLane }).lane;
-        add('median', at, v, {
-          values: { width: v.width },
-          lines: { edgeLeft: lineOf(left.right), edgeRight: lineOf(right.left) },
-          station: { s: 0, l: (courseBoundaryAt(left.right, 0) + courseBoundaryAt(right.left, 0)) / 2 },
-        });
-      } else
-        add(v.kind === 'median' ? 'median' : 'lane', at, v, {
-          values: { id: v.id, width: v.width },
-          problem: boundaryProblem,
-        });
-      // A width written as values at Positions: each value, at the middle of what it widens.
-      if (Array.isArray(v.width) && element)
-        list(v.width).forEach((knot, k) => {
-          const kv = record(knot);
-          const middle = (s: number) =>
-            element.kind === 'lane'
-              ? courseBoundaryAt(element.lane.center, s)
-              : (courseBoundaryAt((lanes.elements[i - 1] as { lane: CompiledLane }).lane.right, s) +
-                  courseBoundaryAt((lanes.elements[i + 1] as { lane: CompiledLane }).lane.left, s)) /
-                2;
-          let station: { s: number; l: number } | undefined;
-          try {
-            const s = resolve(kv.at as unknown as CoursePosition, `${at}/width/${k}/at`).s;
-            station = { s, l: middle(s) };
-          } catch {
-            // The Position's problem is read with it.
-          }
-          add('width-knot', `${at}/width/${k}`, kv, {
+      const compiled = lanes.elements[i];
+      if (!compiled)
+        return [
+          element(v.kind === 'median' ? 'median' : 'lane', at, v, {
+            values: { id: v.id, width: v.width },
+            problem: boundaryProblem,
+          }),
+        ];
+      const lineOf = (line: CompiledBoundary): ResolvedLine =>
+        line.vertices.map((vertex) => ({ ...vertex, authored: false }));
+      const widened = (
+        middle: (s: number) => number,
+        values: Record<string, unknown>,
+        lines: Record<string, ResolvedLine>,
+      ) => [
+        element(compiled.kind, at, v, {
+          values,
+          lines,
+          station: { s: 0, l: middle(0) },
+        }),
+        ...list(v.width).map((knot, k) => {
+          const width = record(knot);
+          // The lanes compile only where every width's Position resolves.
+          const { s } = resolve(width.at as CoursePosition, `${at}/width/${k}/at`);
+          return element('width-knot', `${at}/width/${k}`, width, {
             positions: ['at'],
-            values: { width: kv.width },
-            ...(station ? { station } : {}),
+            values: { width: width.width },
+            station: { s, l: middle(s) },
           });
-        });
+        }),
+      ];
+      if (compiled.kind === 'lane') {
+        const { lane } = compiled;
+        return widened(
+          (s) => courseBoundaryAt(lane.center, s),
+          { id: lane.id, width: v.width, center: lane === lanes.center },
+          { lane: lineOf(lane.center), edgeLeft: lineOf(lane.left), edgeRight: lineOf(lane.right) },
+        );
+      }
+      const { right: left } = (lanes.elements[i - 1] as { lane: CompiledLane }).lane,
+        { left: right } = (lanes.elements[i + 1] as { lane: CompiledLane }).lane;
+      return widened(
+        (s) => (courseBoundaryAt(left, s) + courseBoundaryAt(right, s)) / 2,
+        { width: v.width },
+        { edgeLeft: lineOf(left), edgeRight: lineOf(right) },
+      );
     });
-    // Roads: where the lanes wider than zero touch. Between the stations where any width changes slope the roads stay the
-    // same lanes; a road runs on while the next stretch has a road of the same lanes.
-    if (lanes !== NO_LANES && plan) {
-      const stations = lanes.center.left.vertices.map((vertex) => vertex.at.s);
-      type Point = ResolvedLine[number];
-      type Run = { lanes: readonly CompiledLane[]; left: Point[]; right: Point[] };
-      const point = (line: CompiledBoundary, s: number) => ({
-        at: { s },
-        l: courseBoundaryAt(line, s),
-        authored: false,
-      });
-      const emit = (run: Run) =>
-        add(
+  // Roads: where the lanes wider than zero touch. Between the stations where any width changes slope the roads stay the
+  // same lanes; a road runs on while the next stretch has a road of the same lanes.
+  const readRoads = () => {
+    if (lanes === NO_LANES) return [];
+    const roads: CourseElement[] = [];
+    const stations = lanes.center.left.vertices.map((vertex) => vertex.at.s);
+    type Point = ResolvedLine[number];
+    type Run = { lanes: readonly CompiledLane[]; left: Point[]; right: Point[] };
+    const point = (line: CompiledBoundary, s: number) => ({
+      at: { s },
+      l: courseBoundaryAt(line, s),
+      authored: false,
+    });
+    const emit = ({ lanes, left, right }: Run) =>
+      roads.push(
+        derived(
           'road',
           `${pointer}/lanes`,
-          {},
-          {
-            point: 'derived',
-            derivedFrom: `${pointer}/lanes`,
-            values: { lanes: run.lanes.map((lane) => lane.id) },
-            lines: { roadLeft: run.left, roadRight: run.right },
-            station: { s: run.left[0]!.at.s, l: (run.left[0]!.l + run.right[0]!.l) / 2 },
-          },
-        );
-      let open = new Map<string, Run>();
-      for (let k = 0; k + 1 < stations.length; k++) {
-        const [a, b] = [stations[k]!, stations[k + 1]!];
-        const next = new Map<string, Run>();
-        for (const road of courseRoadsAt(lanes, (a + b) / 2)) {
-          // A lane's id may hold any character within it, so no text of the ids joined tells two roads apart.
-          const key = JSON.stringify(road.lanes.map((lane) => lane.id));
-          const run = open.get(key) ?? {
-            lanes: road.lanes,
-            left: [point(road.lanes[0]!.left, a)],
-            right: [point(road.lanes.at(-1)!.right, a)],
-          };
-          run.left.push(point(road.lanes[0]!.left, b));
-          run.right.push(point(road.lanes.at(-1)!.right, b));
-          next.set(key, run);
-        }
-        for (const [key, run] of open) if (!next.has(key)) emit(run);
-        open = next;
+          { s: left[0]!.at.s, l: (left[0]!.l + right[0]!.l) / 2 },
+          { values: { lanes: lanes.map((lane) => lane.id) }, lines: { roadLeft: left, roadRight: right } },
+        ),
+      );
+    let open = new Map<string, Run>();
+    for (let k = 0; k + 1 < stations.length; k++) {
+      const [a, b] = [stations[k]!, stations[k + 1]!];
+      const next = new Map<string, Run>();
+      for (const road of courseRoadsAt(lanes, (a + b) / 2)) {
+        // A lane's id may hold any character within it, so no text of the ids joined tells two roads apart.
+        const key = JSON.stringify(road.lanes.map((lane) => lane.id));
+        const run = open.get(key) ?? {
+          lanes: road.lanes,
+          left: [point(road.lanes[0]!.left, a)],
+          right: [point(road.lanes.at(-1)!.right, a)],
+        };
+        run.left.push(point(road.lanes[0]!.left, b));
+        run.right.push(point(road.lanes.at(-1)!.right, b));
+        next.set(key, run);
       }
-      for (const run of open.values()) emit(run);
+      for (const [key, run] of open) if (!next.has(key)) emit(run);
+      open = next;
     }
-  });
+    for (const run of open.values()) emit(run);
+    return roads;
+  };
+
+  const elements = [
+    ...part('plan', readPlan),
+    ...part(`profile ${profileKey}`, readProfile),
+    ...part('boundaries', readBoundaries),
+    ...expanded('strips', readStrip),
+    // Sprites: each placement, its body making it an object.
+    ...expanded('sprites', (v, at, copy) => [
+      element(v.body ? 'object' : 'sprite', at, v, {
+        ...copy,
+        positions: ['at'],
+        laterals: ['lateral'],
+        values: { image: v.image, palette: v.palette },
+      }),
+    ]),
+    ...expanded('environments', (v, at, copy) => [
+      element('environment', at, v, { ...copy, positions: ['at'], values: { name: v.name } }),
+    ]),
+    ...listed('crossings', (v, at) => [
+      element('crossing', at, v, {
+        positions: ['at'],
+        laterals: ['lateral'],
+        referable: false,
+        values: { vehicle: v.vehicle },
+      }),
+    ]),
+    ...listed('weather', (v, at) => [
+      element('weather', at, v, { positions: ['start', 'end'], values: { falling: v.falling } }),
+    ]),
+    ...listed('gates', readGate),
+    ...part('lanes', () => [...readCenter(), ...readLanes(), ...readRoads()]),
+  ];
   return { structure: { id, pointer, length, elements }, plan, profile: height };
 }
