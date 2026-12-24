@@ -9,7 +9,6 @@ conversion does not yet cover is NEXT's ([Courses of the originals](../NEXT.md#c
 
 Each original of the register (`originals-register`), in the order they are raised, with K's zips of its MAME sets and
 the courses it gives, under `content/originals/courses/`; a derived course is composed of an original's own stages.
-[A test](../../tests/originals/originals-list.test.mjs) holds this list to the register and the committed courses.
 
 - [OUTRUN](outrun/road-data.md) from `reference-media/outrun/rom/outrun.zip`: `outrun-a`, `outrun-b`, `outrun-c-left`,
   `outrun-c-right`, `outrun-d`, `outrun-e`.
@@ -45,7 +44,7 @@ the courses it gives, under `content/originals/courses/`; a derived course is co
 The road data tool (`tools/originals/`) lies in layers, each a directory, lowest first. A module imports only its own
 layer's and those below and no original imports another; the research on the ROMs lies in the `research/` directories,
 each original's in its own and what they share in `tools/originals/research/`, which use these layers and which none of
-them uses; the [dependency check](../../tests/infrastructure/layer-dependencies.test.mjs) holds this. Each module's comment
+them uses; the [dependency check](../../tests/dependencies.test.mjs) holds this. Each module's comment
 says what it holds and links the section here that states its rule; this is their one map.
 
 - **The rules every original shares** (`shared/`):
@@ -1879,7 +1878,7 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
 4. **Clear places**. A vehicle stands only where its kind's grid body lies whole on the road (the centre
    lane's road) and no fixed object stands across its column, from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it:
    a driver's steering reach from rest, within which a vehicle starting there could not steer around the object
-   (`gridPlaces`, which a test holds to every delivered course). An original's place that is not clear stands at
+   (`gridPlaces`). An original's place that is not clear stands at
    the nearest lateral, by centimetres, that is clear and keeps a body's width from the places beside it (the left on a
    tie; none within the course limits leaves it out): BIG RUN's outer cars stand half a metre in; a car row whose turn's lane is not clear stands its car in the other lane, and the next row keeps its own turn;
    a bike row stands only its clear places; and the general form goes on back, row after row, until the grid holds a

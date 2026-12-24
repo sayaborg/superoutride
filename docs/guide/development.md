@@ -23,8 +23,7 @@ The commands stand in four works, as `package.json` lists them.
 |                         | `python3 -m http.server 8000`    | Serve the checkout: the game and the [course viewer](#course-viewer)                                         |
 | Building and publishing | `npm ci`                         | Install locked dependencies                                                                                  |
 |                         | `npm run build`                  | Clear dist, check and bundle the game, build tools and generate content                                      |
-|                         | `npm test`                       | All checks, build, startup and screens smoke and driving scenarios                                           |
-|                         | `npm run test:scenarios`         | The [driving scenarios](#driving-scenarios) alone, after a build                                             |
+|                         | `npm test`                       | All checks, build, and the game driven as it is played                                                       |
 |                         | `npm run check`                  | Lint, format, strict type checks, dependencies, links and sprites                                            |
 |                         | `npm run check:static`           | `check` without the product type check, which `npm test`'s build does                                        |
 |                         | `npm run lint`                   | Lint source, tests and tools                                                                                 |
@@ -40,59 +39,23 @@ The commands stand in four works, as `package.json` lists them.
 
 ### Driving scenarios
 
-`tests/scenarios/race.test.mjs` and `driving.test.mjs` define the scenarios, by course, on the product course TSUKUBA;
-`driving-harness.mjs` assembles the same scene, race, vehicle physics, route readers, camera and rival sprite rendering
-as the browser, and prepares each run from a request through the browser's path (`prepareRun`: the run admission, the
-products it needs from delivery, and resolution). The player is driven by the product's driver: an advance without input
-hands the player to its run driver, the standard driver ([Driver
-roles](../specifications/driving-and-contact.md#driver-roles)), which plans and goes its way by the drivers' rules.
-Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering. The
-harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
-`driving-policies.mjs`), each reading every step and judging the run at its end, so a new check is one more observer.
-`npm test` runs them on every CI build. After `npm run build`, use `npm run test:scenarios` alone. The Node test runner
-reports total wall time and per-scenario times; these are observations, not timing gates.
+The scenarios drive the delivered game as it is played ([Checks](../../AGENTS.md#checks)). `tests/drive.mjs` turns a
+request into a run through the browser's path (`planRun`, `prepareRun`), with the browser's scene, camera, puffs and
+sprites, and gives the player to its run driver, the standard driver ([Driver
+roles](../specifications/driving-and-contact.md#driver-roles)).
 
-Each scenario runs twice at the browser's fixed 1/60-second step and compares a digest of every
-step's vehicle, recovery, progress and camera states plus outcome evidence. No pixel baselines or
-wall-clock metrics enter the comparison. Rendering runs every simulated second, on recovery and finish,
-and every tenth of a second outside the coordinate domain, through the browser's scene, which draws the ground
-by its one read, each pixel the point its centre meets.
-All live vehicle numeric leaves, camera values and route occurrence coordinates/transforms must remain
-finite. Each actor's s may move at most the loading coverage record's one-step allowance per step unless recovered.
-The next pending crossing cannot move backward, and accepted finish counts cannot decrease. The course limit policy
-starts at 30 m/s: initial conditions through the ordinary vehicle constructor, with no pose or progress edits during a
-run (the broadside policy places the player once, before READY). In every row, rivals and traffic neither recover nor
-meet a course limit (the race's step observation names each vehicle a course limit pushes); outside the
-course limit and broadside policies, the player neither recovers nor meets one either. Leaving the pavement is not
-checked: a lane change at speed can overshoot its lane a few centimetres off the pavement. Merges, rank limits, ahead
-entries and movable objects have no driving scenario. Each row checks a situation no other row does:
+- `tests/races.test.mjs` drives every class of every delivered series, on its first course with its first vehicle
+  (TSUKUBA and TESTAROSSA where the class leaves them to the player), from READY to 20 s after GO.
+- `tests/vehicles.test.mjs` drives every catalog vehicle that stands on a grid in FREE PLAY's SOLO, and one of them to
+  its GOAL.
 
-| Row (course)                                       | Policy                                                                             | Passes when                                                                                                                                          |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| course limit pushes back (TSUKUBA)                 | steering −0.12 for 4 s from 30 m/s on the home straight, then its driver           | the left course limit pushes the player, which neither recovers nor leaves the domain, returns to the road and drives on above 20 m/s                |
-| stopped broadside against a course limit (TSUKUBA) | stood a quarter turn toward the left course limit, its front contact 0.6 m past it | a course limit pushes the player, both contacts stay loaded on ground behind the limit for every step, and it neither recovers nor leaves the domain |
+In every run, at every step, each competitor's state is finite, none moves farther than the vehicle speed bound allows
+but by a recovery, no vehicle drives inside another and the puffs keep within their limit; each second's frame draws
+something. The field drives on, traffic comes where the class has it, and one run made twice repeats every step of its
+competitors. A recovery is no failure. Nothing here names a vehicle or a class to be checked, so a new one is driven
+without a new test. How a run looks, sounds and feels is judged by playing it.
 
-Three rows cover run rules. The RACE rows name their class: of a test-only series document,
-`tests/scenarios/run-rules.series.json` (never delivered, standing on CLUBMAN's picture), with the build's
-delivered reference times. The player drives the class's first vehicle, TESTAROSSA elsewhere. Rows
-that run to their ending add `rules` evidence: outcome, cause, ending time, position, distance past the finish, player
-speed, rival travel after the ending, and appearances and departures. After the ending, race time, progress, events and
-the position hold.
-
-| Row (course)                                                                     | Passes when                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RACE lap from the grid ahead of rivals, then the takeover stops (TSUKUBA)        | 911 TURBO 3.3 from the pole ahead of two GOLF GTI 16V rivals at the back of the grid: one lap to GOAL at P1/3; over the 20 seconds after it the takeover stops the player within its runout and the rivals keep driving |
-| TIME ATTACK lap without a finish from the first slot (TSUKUBA, the quickest lap) | from the first grid slot, without rivals, traffic or clock; the lap's finish line does not finish the run, which the player ends after one lap: ENDED at P1/1 with that lap as its best                                 |
-| RACE with the test series traffic (TSUKUBA, seed 7, 30 s bounded stretch)        | traffic appears ahead and leaves the view, at most sixteen at once (its states join the digest and the `traffic` evidence); the outcome is open                                                                         |
-
-To add a scenario, add a policy/outcome record to the course's list, with a finite simulated work limit.
-Compose ordinary inputs in the harness, and require evidence that the intended situation occurred.
-Use authored grid slots, lanes and crossing stations rather than world positions
-or fixed ticks to locate course features.
-When course shapes change, adapt these semantic targets and bounds instead of recording a new trace hash.
-Expected results are compared between fresh runs, not committed as golden hashes. A defect regression
-should fail when the original failure is temporarily reintroduced; never retain that mutation.
-Visual correctness remains a manual check.
+After `npm run build`, one file runs alone with `node --import tsx --test tests/races.test.mjs`.
 
 ### Field runs
 
@@ -117,11 +80,10 @@ it, so Prettier does not check it again; `npm run format` leaves it alone too.
 
 Run a TypeScript tool with `node --import tsx tools/<domain>/<name>.ts`. The pinned loader resolves the
 product's `.js` module specifiers to TypeScript source without a tool compilation directory; it does
-not replace the strict `tsc` check. Measurement workers and tests consuming typed course helpers use the same loader.
-Those tests import product source too, so a process has one module identity for compiled course objects.
+not replace the strict `tsc` check. Measurement workers and tests use the same loader.
+Tests import product source too, so a process has one module identity for compiled course objects.
 Test files remain JavaScript. Authoring tools compile `content/` through the authoring core and never read `dist/`;
-only checks of delivered results (startup smoke, driving scenarios, delivered-product tests and public-site
-verification) read `dist/delivery` through `tools/node/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
+only checks of delivered results (the tests and public-site verification) read `dist/delivery` through `tools/node/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
 Every tool reads its arguments one way, through [`authoring-io`](../../tools/node/authoring-io.ts) (`options`,
@@ -676,13 +638,13 @@ Skies without a source are left as they are; with no `recipes.json` it draws non
 ### Screens smoke
 
 `npm test` renders the front end's rows and screens headlessly through the same screens the page shows, from the
-delivered content with `dev=1` (`tests/infrastructure/screens-smoke.test.mjs`), and saves each drawn frame to
+delivered content with `dev=1` (`tests/screens.test.mjs`), and saves each drawn frame to
 `.test-assets/screens/<name>.png` (`saveTestPicture`: a test writes nothing into `dist/`, which the site serves) at twice the frame's size, as the reference mockups are drawn, for inspection by eye; no test
 compares their pixels: `title`, `thinning` (halfway from TITLE to SELECT SERIES), `select-series`, `zoom` (halfway into
 the series' world), `select-class`, `class-course` (its SELECT COURSE), `select-vehicle`, `prerace`, `result`,
 `free-play` (its card on SELECT SERIES), `free-play-class`, `select-course`, `free-play-vehicle`, `settings` (opened
 over it) and `clear-records`. A single file runs after `npm run build` with
-`node --import tsx --test tests/infrastructure/screens-smoke.test.mjs`.
+`node --import tsx --test tests/screens.test.mjs`.
 
 ### Listening on devices
 
@@ -696,7 +658,7 @@ findings with the change. [NEXT](../NEXT.md) owns outstanding tuning and device 
 Authored CourseDocuments and independent game assets live under `content/`. Reference videos,
 extracted frames and pixel-bearing reference data stay in ignored `reference-media/` directories or
 outside the checkout. Git ignores the name `reference-media` whatever it is, and the repository tracks no symbolic
-link ([its check](../../tests/infrastructure/tracked-files.test.mjs)): a link that shares `reference-media/` between
+link: a link that shares `reference-media/` between
 working trees stays uncommitted, so that a checkout never replaces the directory and its ignored files. This includes pixel arrays, masks and crops stored in JSON or other containers.
 Only numbers and source/edition descriptions are committed as reference evidence. Product-renderer previews and reports are generated outputs.
 
@@ -824,5 +786,4 @@ alone, through the ordinary solver on a flat 60 km dry straight: 240 s of full t
 and whether it has settled, the shifts, braking to a stop, an eight-second restart, a steering transient, the gearing at
 the redline and a separate stop from exactly 100 km/h. It writes the conditions and each vehicle's traces to
 `dist/vehicle-validation/measurements.json` and alters no vehicle data; a validation record is what it gave
-then ([The vehicles](../vehicles/README.md#validation)). The racing vehicles' and road motorcycles' tests save game frames
-to `.test-assets/vehicles/`.
+then ([The vehicles](../vehicles/README.md#validation)).

@@ -35,12 +35,15 @@ Remove completed PR descriptions and completed stage sections from NEXT; keep th
 The standing checks are:
 
 1. Type checking, lint, formatting and build.
-2. Startup smoke: compile a course and render a few frames through the shared scene.
-3. Acyclic layer and tool-directory dependencies, including type-only imports; no run-time cycle among files.
-4. Deterministic headless driving scenarios through the product scene, race, physics and renderer.
+2. Acyclic layer and tool-directory dependencies, including type-only imports; no run-time cycle among files.
+3. Every course compiles and is drawn, and every screen is drawn.
+4. Every class and every vehicle is driven headlessly through the product scene, race, physics and renderer.
+5. The player's settings and records last.
 
-Add other tests only when a concrete need arises. Test observable behavior and compiled relationships rather
-than source spelling; use parsed dependencies for architecture checks. Assess performance on real devices.
+A test drives the delivered game as it is played, over whatever the content delivers (K, 2026-12-25). There is no
+other test: none of a part alone, of an authoring tool or of a conversion, and none is added for a defect or an
+audit's finding. A wrong the driving can see becomes one more thing every run is judged by; any other is found by
+playing. Assess performance on real devices.
 AI reference driving generates game time limits, not test timing baselines.
 
 ## Work and release
@@ -58,8 +61,6 @@ AI reference driving generates game time limits, not test timing baselines.
 - Before fast-forwarding main, remove temporary diagnostic, formatting and other work-only commits from the feature branch; feature-branch history may be rewritten, but main history must not be rewritten.
 
 Inspect main and active PR/CI state, preserve unrelated local changes, and work on a `codex/` feature branch.
-For driving or rendering changes, verify the driving scenarios pass. When a defect is found, consider
-adding a scenario that catches the same class of defect.
 Review the diff and run Node 24 `npm test`. Open a PR and obtain green CI on its exact head. Recheck main;
 if it moved, update the branch and validate again. Fast-forward main to the validated head without a merge
 commit or force push. Verify Pages, then delete the merged feature branch as it stood when it was merged, in one

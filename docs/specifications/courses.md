@@ -467,7 +467,7 @@ with the run's: a run may use every slot. FREE PLAY and TIME ATTACK fill the slo
 in order, then the player, in the first when it has no rivals; a RACE's grid entries take the slots their class gives
 them ([Run setup](series-and-races.md#run-setup)). Each slot of either grid must be on supported material, at/after its Section's start and
 before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are
-clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](driving-and-contact.md#recovery); a test holds it,
+clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](driving-and-contact.md#recovery),
 `gridPlaces`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
 stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it, whichever Section of the road holds it. The originals' grids are laid so ([The
 grid](../originals/README.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
@@ -861,7 +861,7 @@ materials (each surface material's values), barriers, ground and treads, solid o
 their exit Links. Where the plan lays the road (its segments' start poses, its Links' frames) is worked out from these
 by sine and cosine and is none of them: an identity holds only numbers every engine computes alike, by
 exactly rounded arithmetic, so a build and a browser give one course and one vehicle one
-identity (tests round each approximated `Math` result another way and expect the same identities). A
+identity. A
 change of a color (a crossing car's and a tread's too), of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are, and so does a picture only drawn placed among the others
 (the run reads no picture's index); a change of the road, a material's values, a solid sprite's

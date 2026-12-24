@@ -895,7 +895,7 @@ belong inside that domain; an upper domain depends only on lower domains, and sa
 | 9     | view    | Cameras, projection, ground rows, sprite placement, course scenes, drawing composition and framebuffer                                                                                                                                                                                                                                               |
 | 10    | shell   | DOM, frame loop, screens and the selection flow, run assembly, the player record and records, HUD, DEV, startup and browser composition                                                                                                                                                                                                              |
 
-The [dependency check](../../tests/infrastructure/layer-dependencies.test.mjs) parses imports, type-only
+The [dependency check](../../tests/dependencies.test.mjs) parses imports, type-only
 imports, re-exports, inline import types, literal dynamic imports, CommonJS references, worker entries
 and worklet modules. It also examines scripts in tool HTML and resolves TypeScript module aliases.
 Product source has exactly these ten directories; startup files belong to shell. Every cross-domain
