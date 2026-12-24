@@ -1,6 +1,6 @@
 /**
  * What the road data tool's commands share ([Development](../../docs/guide/development.md#road-data-commands)): their
- * options, where each original's ROM zips and dumps lie, the ROM zips and sets they read, and a course saved or
+ * options, where each original's ROM zips lie, the ROM zips and sets they read, and a course saved or
  * checked.
  */
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ORIGINALS_ROOT } from '../node/originals.js';
 import { inputError, requireInput } from '../authoring/authoring-error.js';
-import { options, outsideContent, reportError, type OptionKinds } from '../node/authoring-io.js';
+import { options, reportError, type OptionKinds } from '../node/authoring-io.js';
 import { namingSources } from './shared/conversion-errors.js';
 import { RomSet, type RomSource } from './shared/rom-set.js';
 import { readZip } from './shared/zip.js';
@@ -36,12 +36,8 @@ export const command = (
 ): RoadDataCommand =>
   Object.freeze({ options: Object.freeze({ ...options }), run, sources: Object.freeze([...sources]) });
 
-/** Where K's ROM zips of an original lie, and the tool's dumps of them: never committed. */
+/** Where K's ROM zips of an original lie: never committed. */
 export const romDirectory = (source: RomSource) => `reference-media/${source.original}/rom`;
-export const dumpDirectory = (source: RomSource) => `reference-media/${source.original}/rom-data`;
-/** Where a command's dumps of `source` are written and read: `--out`'s directory, or the original's dump directory. */
-export const dumpOutput = (options: RoadDataOptions, source: RomSource) =>
-  outsideContent(options.get('--out') ?? dumpDirectory(source));
 
 /**
  * Where the originals' assets lie, each in its published path: a local build may use them in place of the published

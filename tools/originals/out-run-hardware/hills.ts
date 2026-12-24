@@ -233,7 +233,7 @@ export interface TableRun {
 }
 
 /** A table by its number from `tables`, table 0 (the level one the procedure starts between tables) among them. */
-export function tableOf(tables: ReadonlyMap<number, HeightTable>) {
+function tableOf(tables: ReadonlyMap<number, HeightTable>) {
   return (n: number) => {
     const table = tables.get(n);
     if (!table) throw new RangeError(`Height table ${n} was not read`);

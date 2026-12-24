@@ -1,6 +1,6 @@
 # TURBO OUTRUN road data
 
-How TURBO OUTRUN's ROMs are read (its ROM set, programs, tables, dump and conversion). The rules every original is
+How TURBO OUTRUN's ROMs are read (its ROM set, programs, tables and conversion). The rules every original is
 raised by and the parts the originals share are [Original road data](../README.md)'s.
 
 TURBO OUTRUN's course is raised from MAME's `toutrun` (Turbo Out Run, the Out Run upgrade, FD1094 317-0118); the other
@@ -145,19 +145,6 @@ position](../README.md#time-made-into-position)):
   stands where it first reaches the car's line, 0x180, and vanishes at 0x1FF, a strip (routines 0x0C to 0x24) at
   0x1F8.
 
-`npm run research -- turbo-outrun-read` prints where the stages end and how many objects stand, with the 108 objects
-and with no object wanting.
-
-## TURBO OUTRUN's dump
-
-`npm run research -- turbo-outrun-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads
-the ROM zip and writes `superoutride.turbo-outrun-road-data`, `turbo-outrun.json` in its dump directory: the ROMs' names
-and CRCs; the constants; the legs; the name records; every stage (block, colors, sky ramp, ground, curves, widths and
-heights, scenery, road path); the height tables its points name; the scenery types, the kinds their items and the start
-objects name, the size lists, the shadow's largest size and the palettes; the start objects and figures; each
-background's layers and each stage's tile palettes with the patches; and the comparison with OUTRUN's tables. It refuses
-a ROM set, order, name, path, gate or table that differs from the values the tool holds.
-
 ## TURBO OUTRUN's courses
 
 The conversion ([Development](../../guide/development.md#road-data-commands)) makes a LINEAR course for
@@ -180,7 +167,7 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   course (a stage's start plus its own position, a position 2.002689 m), carried on straight ahead past 1495, with which
   every path ends, as it does before any stage's end (by 1411 at the latest), then the course's end. It becomes P by the
   [plan from a heading table](../README.md#plan-from-a-heading-table), a turn tighter than its lanes keep
-  widened over three positions. Its curves are only recorded in the dump: some turns are not among them (INDIANAPOLIS's
+  widened over three positions. Its curves are not used: some turns are not among them (INDIANAPOLIS's
   from 882, its curves LOS ANGELES's), so nothing is checked against them. Which turns are widened, and how far P lies from its table's line, the
   conversion reports (`widened`, `positionDrift`).
 - **Width.** The width points each stage runs (those before its end), by OUTRUN's rule ([Main

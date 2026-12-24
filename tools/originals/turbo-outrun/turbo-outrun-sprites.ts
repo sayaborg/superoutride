@@ -6,10 +6,9 @@
 import { long, s8, u8, word } from '../cpu/program-words.js';
 import { readColors, type Colors } from '../out-run-hardware/road-tables.js';
 
-/** Main CPU: the kinds' records, the sprite palettes and the shadow's size list. */
+/** Main CPU: the kinds' records and the sprite palettes. */
 const KINDS = 0x28038;
 const PALETTES = 0x2470;
-const SHADOW_SIZES = 0x2667a;
 /** A kind's record is 16 bytes; a sprite palette 14 words (pixels 1 to 14). */
 const KIND_BYTES = 16;
 const PALETTE_WORDS = 14;
@@ -33,15 +32,8 @@ export function readKind(main: Uint8Array, kind: number) {
   };
 }
 
-/** How many sizes a kind's routine lists: strip A's (0x0C–0x14) and the far strip's (0x24) 9, strip B's (0x18–0x20) 16. */
-export function sizeCount(routine: number): number {
-  if (routine >= 0x18 && routine <= 0x20) return 16;
-  if ((routine >= 0x0c && routine <= 0x14) || routine === 0x24) return 9;
-  return 5;
-}
-
 /** A size: {word width, word height, word words a row, u8, u8 bank, word first word in the bank}. */
-export interface TurboOutrunSize {
+interface TurboOutrunSize {
   readonly width: number;
   readonly height: number;
   readonly stride: number;
@@ -62,9 +54,6 @@ export const readSizeList = (main: Uint8Array, address: number, count: number): 
       offset: word(main, a + 8),
     };
   });
-
-/** The shadow picture's largest size, the first of its size list at 0x2667A, which shadowed kinds cast on the road. */
-export const readShadowSize = (main: Uint8Array): TurboOutrunSize => readSizeList(main, SHADOW_SIZES, 1)[0]!;
 
 /** Sprite palette `palette`: the 14 palette words at 0x2470 + 28 × palette, pixels 1 to 14 (0 and 15 transparent). */
 export const readSpritePalette = (main: Uint8Array, palette: number): Colors =>

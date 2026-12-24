@@ -177,35 +177,30 @@ says what it holds and links the section here that states its rule; this is thei
   raised at once and the read accounts (`originals-commands`), and OUTRUN's local originals
   (`outrun/outrun-sounds-commands`).
 - **The research** (each `research/`), which the [research tool](../guide/development.md#research-tools) runs and the
-  road data tool does not: its entry (`tools/originals/research/research`), each original's dump and checks (in its own
-  `research/`, its `-dump`, `-ticks` and `-commands` modules), the ticks at one speed and the grades' frames on the Out
-  Run hardware (`out-run-hardware/research/`: `ticks`, `screen-frames`), the grades' pieces solved
+  road data tool does not: its entry (`tools/originals/research/research`), WEC LE MANS 24's pictures checked
+  (`wec-le-mans-24/research/`), the grades' frames on the Out Run hardware (`out-run-hardware/research/screen-frames`), the grades' pieces solved
   (`screen-pieces-commands`) by their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`),
   the laps on their models solved (`model-laps-commands`, `shared/`: `model-lap-solve`, `least-squares`), CISCO HEAT's
   camera and its screen's rows (`cisco-heat/research/`: `cisco-heat-camera`, `cisco-heat-screen-frames`), and the checks
-  against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
+  against the originals' ticks (`height-ticks-commands`, `goal-ticks-commands`,
   `row-ticks-commands`).
 
 ### An original's modules
 
-Each original's modules are `<original>-<role>`, one role a suffix, every original's alike; the research's (`-ticks`,
-`-dump`, `-commands`) lie in its directory's `research/`:
+Each original's modules are `<original>-<role>`, one role a suffix, every original's alike:
 
-| Suffix           | Role                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-rom`           | its ROM set's source and which of its ROMs make which image; its programs and images assembled                                                   |
-| `-road`          | the tables its programs hold, read raw: its road, its scenery's tables and the amounts its course takes                                          |
-| `-sprites`       | its sprites' tables: their size lists, palettes and pixels                                                                                       |
-| `-backgrounds`   | its backgrounds read, and laid as skies                                                                                                          |
-| `-scenery`       | where its objects stand along its road, as its program places them                                                                               |
-| `-ticks`         | its scenery run tick by tick at one speed by the conversion's own run, its stepping alone its own, for the check at speed (`positions-at-speed`) |
-| `-boards`        | the pictures its objects show, as boards                                                                                                         |
-| `-cross-section` | its road across: its lines and edges                                                                                                             |
-| `-layout`        | one course laid out as a course document: its plan, profile, Sections, lanes, strips, objects and gates                                          |
-| `-course`        | its conversion: from its ROM set, its courses, pictures, skies and report                                                                        |
-| `-constants`     | its own constants and fixed rules, each with its reason                                                                                          |
-| `-dump`          | its research dump, which its research commands write and read                                                                                    |
-| `-commands`      | its research commands: their arguments, the reading of its zips and the dumps' writing                                                           |
+| Suffix           | Role                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `-rom`           | its ROM set's source and which of its ROMs make which image; its programs and images assembled          |
+| `-road`          | the tables its programs hold, read raw: its road, its scenery's tables and the amounts its course takes |
+| `-sprites`       | its sprites' tables: their size lists, palettes and pixels                                              |
+| `-backgrounds`   | its backgrounds read, and laid as skies                                                                 |
+| `-scenery`       | where its objects stand along its road, as its program places them                                      |
+| `-boards`        | the pictures its objects show, as boards                                                                |
+| `-cross-section` | its road across: its lines and edges                                                                    |
+| `-layout`        | one course laid out as a course document: its plan, profile, Sections, lanes, strips, objects and gates |
+| `-course`        | its conversion: from its ROM set, its courses, pictures, skies and report                               |
+| `-constants`     | its own constants and fixed rules, each with its reason                                                 |
 
 A role an original lacks its chapter names, with why. A role one original alone has is its own module, named for it:
 OUTRUN's pieces its roads lay (`outrun-pieces`), the figures after its goals (`outrun-goal-figures`) and its sounds
@@ -228,7 +223,7 @@ From K's zips to the originals the tool raises: the rules every original is rais
 Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-23):
 
 - **What stays out.** The ROMs and any raw data taken from them are not committed and appear in no PR: K's zips lie in
-  `reference-media/<original>/rom/`, the tool's dumps beside them in `rom-data/`.
+  `reference-media/<original>/rom/`.
 - **The sets.** Each original is raised from its MAME parent set, which its chapter names (K, 2026-10-23), but WEC LE
   MANS 24 from the set K names, `weclemana`, its version 2.00 (K, 2026-12-11). Where the
   parent's program is encrypted for data too, its tables and its instructions' operands are read from a decrypted
@@ -241,7 +236,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   ROMs), is the ROMs' arrangement, not encryption: its reader puts their bytes in order (K, 2026-12-11).
 - **Reading a set.** Every ROM read is found in the set's zips by its CRC-32 and size, whatever a zip names it, each zip
   entry checked against the CRC-32 its archive records; a set missing one is refused, naming the set and the ROM. No
-  key is read. A dump records the ROMs read by MAME's names and CRC-32s, from the set's table.
+  key is read.
 - **Running an original's code.** A research command alone runs an original's code (`cpu-68000`): an unencrypted
   routine, from its entry until it returns or reaches a trap, where its program waits for its next frame, at most 10⁷
   instructions a call, given the base register, frame and stack its program gives it and the regions beside its work RAM
@@ -266,7 +261,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
 - **Conversions.** CI has no ROM, so a conversion's results are committed as course documents and images. A conversion
   is deterministic: its command raises them from the ROMs locally, and fails where one differs from the
   committed. Each original's ROM table (`<original>-rom`) holds its ROMs' names and CRC-32s, and its course module its
-  conversion's version: they are their one record, which the dumps and the courses copy and the chapter names but does
+  conversion's version: they are their one record, which the courses copy and the chapter names but does
   not repeat. A PR changing a conversion raises its version, and a PR changing a shared part says which course of
   which original changes, and by how much.
   Before each PR `originals --check` passes on the local ROMs.
@@ -1134,7 +1129,7 @@ Kinds 0 and 1 are checked on OUTRUN's `k1` ([Checks on `k1`](outrun/road-data.md
 checked against the original's own code run tick by tick (`height-ticks`, [Road data
 commands](../guide/development.md#road-data-commands)): every tick's 512 line words equal once smoothed, for every table
 the courses name at each original's top speed. Under kind 4's raised base a table may put the road's top at or above the
-screen's top ([OUTRUN's](outrun/road-data.md#dump)).
+screen's top, as some of OUTRUN's stage 0x3B's do.
 
 ### Profile from a rise table
 
@@ -1947,7 +1942,7 @@ The grades' pieces are the repository's (`tools/originals/shared/screen-pieces.j
 solve them ([Profile from the original's screen](#profile-from-the-originals-screen)).
 
 The local originals of the recordings are not raised by it: `outrun-sounds` writes them, with ffmpeg ([Local
-originals](../guide/development.md#local-originals)). The dumps (`<original>-read`) are research's, not the courses'.
+originals](../guide/development.md#local-originals)).
 Neither the research tools nor K's local kit (its harnesses and decrypting code) is needed to raise the courses.
 
 ### The read account

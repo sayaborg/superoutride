@@ -1,6 +1,6 @@
 import { instruction, interleave, programImage } from '../cpu/program-words.js';
 import { spriteWordSets, tilePlanes } from '../sega-16/rom-images.js';
-import { romRecords, type RomSet, type RomSource } from '../shared/rom-set.js';
+import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /** Where ENDURO RACER's ROMs come from: MAME's `enduror`, `endurobl` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const ENDURO_RACER_ROMS: RomSource = Object.freeze({
@@ -20,7 +20,7 @@ const ROM_SIZE = 0x8000;
  * hold both. The sub CPU's program and the graphics are MAME's `enduror` (Rev A), which are not encrypted. The program
  * is never decrypted here.
  */
-export const ENDURO_RACER_PROGRAM_ROMS = Object.freeze({
+const ENDURO_RACER_PROGRAM_ROMS = Object.freeze({
   main: [
     {
       even: { name: '7.13j', size: FIRST_MAIN_ROM_SIZE, crc: 0xf1d6b4b7 },
@@ -43,15 +43,15 @@ export const ENDURO_RACER_PROGRAM_ROMS = Object.freeze({
   ],
 } as const);
 /** The road ROM: 256 lines of 512 pixels, two bit planes of 64 bytes a line, the second 0x4000 after the first. */
-export const ENDURO_RACER_ROAD_ROM = Object.freeze({ name: 'epr-7633.ic1', size: ROM_SIZE, crc: 0x6f146210 });
+const ENDURO_RACER_ROAD_ROM = Object.freeze({ name: 'epr-7633.ic1', size: ROM_SIZE, crc: 0x6f146210 });
 /** The tile ROMs: three bit planes, the lowest first, 8 bytes a tile. */
-export const ENDURO_RACER_TILE_ROMS = Object.freeze([
+const ENDURO_RACER_TILE_ROMS = Object.freeze([
   { name: 'epr-7644.ic31', size: ROM_SIZE, crc: 0xe7a4ff90 },
   { name: 'epr-7645.ic46', size: ROM_SIZE, crc: 0x4caa0095 },
   { name: 'epr-7646.ic60', size: ROM_SIZE, crc: 0x7e432683 },
 ] as const);
 /** The sprite ROMs: eight banks of four, each ROM one byte of a 32-bit word, the least significant first. */
-export const ENDURO_RACER_SPRITE_ROMS = Object.freeze([
+const ENDURO_RACER_SPRITE_ROMS = Object.freeze([
   [
     { name: 'epr-7678.ic36', size: ROM_SIZE, crc: 0x9fb5e656 },
     { name: 'epr-7670.ic28', size: ROM_SIZE, crc: 0xdbbe2f6e },
@@ -165,15 +165,6 @@ export function assembleEnduroRacerPrograms(set: RomSet): EnduroRacerPrograms {
   for (const [address, words, what] of MAIN_INSTRUCTIONS) instruction(mainInstructions, address, words, what);
   return { main, mainInstructions, sub: programImage(set, ENDURO_RACER_PROGRAM_ROMS.sub) };
 }
-
-/** Every ROM the tool reads, the dump's record of them. */
-export const enduroRacerRoms = (): Record<string, string> =>
-  romRecords([
-    ...[...ENDURO_RACER_PROGRAM_ROMS.main, ...ENDURO_RACER_PROGRAM_ROMS.sub].flatMap(({ even, odd }) => [even, odd]),
-    ENDURO_RACER_ROAD_ROM,
-    ...ENDURO_RACER_TILE_ROMS,
-    ...ENDURO_RACER_SPRITE_ROMS.flat(),
-  ]);
 
 /** The sprite ROMs' words (`spriteWords`), bank after bank, 0x8000 a bank. */
 export const assembleEnduroRacerSprites = (set: RomSet): Uint32Array => spriteWordSets(set, ENDURO_RACER_SPRITE_ROMS);

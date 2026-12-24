@@ -107,7 +107,7 @@ W(a) are the long and the word at a.
   (S 0x1B42, 0x1B66), and neither program holds another access to $740 or $7A8 (the main's $260740 and $2607A8 and
   their mirrors, by any addressing or as data). The sway never runs, so it is neither the road's shape nor a driving
   effect, and it does not explain table 32's 9 rows from `k1`'s top. Nor does the speed: the rule's top is 172.1 at
-  every speed from 100 to 293 km/h (`outrun-hills --kmh`).
+  every speed from 100 to 293 km/h.
 - The heights' procedure is checked against the sub program run tick by tick (`height-ticks`), every line's word of
   every table the courses name at the top speed.
 - The conversion's grades are the screen's shapes read back through this game's camera (the specification's [profile

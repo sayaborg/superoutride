@@ -1,6 +1,6 @@
 import { programImage } from '../cpu/program-words.js';
 import { spriteWordSets, tilePlanes } from '../sega-16/rom-images.js';
-import { romRecords, type RomSet, type RomSource } from '../shared/rom-set.js';
+import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /** Where TURBO OUTRUN's ROMs come from: MAME's `toutrun` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const TURBO_OUTRUN_ROMS: RomSource = Object.freeze({
@@ -20,7 +20,7 @@ const SPRITE_ROM_SIZE = 0x20000;
  * bytes and one the odd bytes of a 128 KiB part of its program. The main CPU's program is encrypted for instruction
  * fetches alone: its tables are its ROMs' bytes as they are, and it is never decrypted.
  */
-export const TURBO_OUTRUN_PROGRAM_ROMS = Object.freeze({
+const TURBO_OUTRUN_PROGRAM_ROMS = Object.freeze({
   main: [
     {
       even: { name: 'epr-12513.133', size: PROGRAM_ROM_SIZE, crc: 0xae8835a5 },
@@ -52,13 +52,13 @@ export const TURBO_OUTRUN_ROAD_ROMS = Object.freeze([
   { name: 'epr-12299.47', size: ROAD_ROM_SIZE, crc: 0xfc9bc41b },
 ] as const);
 /** The tile ROMs: three bit planes, the lowest first, 8 bytes a tile. */
-export const TURBO_OUTRUN_TILE_ROMS = Object.freeze([
+const TURBO_OUTRUN_TILE_ROMS = Object.freeze([
   { name: 'opr-12323.102', size: TILE_ROM_SIZE, crc: 0x4de43a6f },
   { name: 'opr-12324.103', size: TILE_ROM_SIZE, crc: 0x24607a55 },
   { name: 'opr-12325.104', size: TILE_ROM_SIZE, crc: 0x1405137a },
 ] as const);
 /** The sprite ROMs: two sets of four, each ROM one byte of a 32-bit word, the least significant first. */
-export const TURBO_OUTRUN_SPRITE_ROMS = Object.freeze([
+const TURBO_OUTRUN_SPRITE_ROMS = Object.freeze([
   [
     { name: 'mpr-12336.9', size: SPRITE_ROM_SIZE, crc: 0xdda465c7 },
     { name: 'mpr-12337.10', size: SPRITE_ROM_SIZE, crc: 0x828233d1 },
@@ -92,15 +92,6 @@ export function assembleTurboOutrunPrograms(set: RomSet): TurboOutrunPrograms {
     sub: programImage(set, TURBO_OUTRUN_PROGRAM_ROMS.sub),
   };
 }
-
-/** Every ROM the tool reads, the dump's record of them. */
-export const turboOutrunRoms = (): Record<string, string> =>
-  romRecords([
-    ...[...TURBO_OUTRUN_PROGRAM_ROMS.main, ...TURBO_OUTRUN_PROGRAM_ROMS.sub].flatMap(({ even, odd }) => [even, odd]),
-    ...TURBO_OUTRUN_ROAD_ROMS,
-    ...TURBO_OUTRUN_TILE_ROMS,
-    ...TURBO_OUTRUN_SPRITE_ROMS.flat(),
-  ]);
 
 /** The sprite ROMs' words (`spriteWords`: .9 and .13 the lowest bytes, .12 and .16 the highest), set 1's after set 0's. */
 export const assembleTurboOutrunSprites = (set: RomSet): Uint32Array => spriteWordSets(set, TURBO_OUTRUN_SPRITE_ROMS);

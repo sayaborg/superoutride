@@ -110,82 +110,13 @@ export function turboOutrunObjects(
   starts: readonly LegStart[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
 ): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
-  const tick = (options.kmh * options.clock.step) / 65536;
-  const unit = phaseUnit(options.clock);
-  return runLegs(main, stages, starts, options, (leg) => {
-    // The leg's travel from GO where the stage's road position is 0, the gate's road position and where the car stops.
-    let begins = 0,
-      units = 1,
-      gate: number | null = null,
-      stop: number | null = null;
-    const control = (road: number) => (stop !== null && road > stop ? false : leg.control(road));
-    // Where a unit of advance comes: every object approaches; the gate's post passing marks T.
-    const approach = (road: number) => {
-      const passed = leg.approach(road, 1);
-      if (!passed) return;
-      gate = road;
-      if (passed.stops) stop = road + STOP * tick;
-    };
-    // GO's ticks, then each next place.
-    while (control(0));
-    for (let road = 0; ;) {
-      // The next place after `road`: a unit of advance, the next point, the next turn, or the stage's end.
-      const advances = units * unit - begins;
-      const { point, turn } = leg.events();
-      const ends = gate !== null && leg.stage() !== leg.last ? gate + (END_STEPS + 1) * tick : Infinity;
-      road = Math.min(advances, ...[point, turn, ends].filter((p) => p > road));
-      control(road);
-      if (road === advances) {
-        units++;
-        approach(road);
-      }
-      while (control(road));
-      // Past T + 12 the next stage begins.
-      if (road === ends) {
-        begins += road;
-        leg.nextStage();
-        [road, gate] = [0, null];
-        while (control(road));
-      }
-      // The leg ends once its car has stopped and every object still coming has stood.
-      if (stop !== null && road > stop && leg.settled()) break;
-      if (units > 10_000_000) throw contractUnmet(`Leg ${leg.first / LEG_STAGES} never reaches its last gate`);
-    }
-  });
-}
-
-/**
- * A leg as `turboOutrunObjects` and its tick version run it (`runLegs`), which a stepping drives: the stage being run,
- * a tick's control at road position `road` in its stage (whether it took a point or turned a pattern), every object's
- * approach by an advance (the gate's post first passing the car: whether the car stops there, else null), the next
- * stage begun at its road position 0, the next point's and pattern turn's road positions, and whether every object still
- * coming has stood.
- */
-export interface LegRun {
-  readonly first: number;
-  readonly last: number;
-  readonly stage: () => number;
-  readonly control: (road: number) => boolean;
-  readonly approach: (road: number, advance: number) => { readonly stops: boolean } | null;
-  readonly nextStage: () => void;
-  readonly events: () => { readonly point: number; readonly turn: number };
-  readonly settled: () => boolean;
-}
-
-/** Each leg's objects and stages' runs, as a `stepping` drives each leg's run. */
-export function runLegs(
-  main: Uint8Array,
-  stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
-  starts: readonly LegStart[],
-  options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
-  stepping: (leg: LegRun) => void,
-): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
   const objects: StandingObject[] = [];
   const runs: StageRun[] = [];
   const reads: ItemRead[] = [];
   const kinds = new Map<number, ReturnType<typeof readKind>>();
   const kindOf = (kind: number) => kinds.get(kind) ?? kinds.set(kind, readKind(main, kind)).get(kind)!;
   const tick = (options.kmh * options.clock.step) / 65536;
+  const unit = phaseUnit(options.clock);
   for (let first = 0; first < stages.length; first += LEG_STAGES) {
     type Live = {
       depth: number;
@@ -220,8 +151,9 @@ export function runLegs(
     let stage = first,
       ticks = 0,
       next = 0,
-      gated = false,
-      stopping = false;
+      // The road position the gate's post passed the car at in this stage (T), and where the car stops.
+      gate = null as number | null,
+      stop = null as number | null;
     const tallies = new Map<number, { brought: number; dropped: number; ended: number }>();
     const tally = () => tallies.get(stage) ?? tallies.set(stage, { brought: 0, dropped: 0, ended: 0 }).get(stage)!;
     // The point being run, written by the control (so not narrowed to none where the events read it).
@@ -242,6 +174,7 @@ export function runLegs(
     const last = first + LEG_STAGES - 1;
     const legRuns: Omit<StageRun, 'brought' | 'dropped' | 'ended'>[] = [];
     const control = (road: number) => {
+      if (stop !== null && road > stop) return false;
       let acted = false;
       ticks++;
       const points = stages[stage]!.scenery;
@@ -298,14 +231,13 @@ export function runLegs(
       }
       return acted;
     };
-    // Every object approaches, in the objects' order.
-    const approach = (road: number, advance: number) => {
-      let passed: { stops: boolean } | null = null;
+    // Every object approaches by an advance of 1, in the objects' order; the gate's post passing marks T.
+    const approach = (road: number) => {
       for (let s = 0; s < slots.length; s++) {
         const o = slots[s];
         if (!o) continue;
         const { routine } = kindOf(o.item.kind);
-        o.depth = approached(main, APPROACH, o.depth, advance, routine === FAR_STRIP);
+        o.depth = approached(main, APPROACH, o.depth, 1, routine === FAR_STRIP);
         if (!o.stood && o.depth >>> 16 >= CAR_LINE) {
           o.stood = true;
           o.read.stood = {
@@ -319,11 +251,10 @@ export function runLegs(
             stoodLine: o.depth >>> 16,
           };
           objects.push(o.read.stood);
-          if (routine === GATE_POST && o.line === null && !gated && !stopping) {
-            gated = true;
+          if (routine === GATE_POST && o.line === null && gate === null && stop === null) {
+            gate = road;
             const stops = stage === last;
-            stopping = stops;
-            passed = { stops };
+            if (stops) stop = road + STOP * tick;
             legRuns.push({
               stage,
               gate: road,
@@ -337,23 +268,32 @@ export function runLegs(
         const strip = routine >= STRIP_ROUTINES[0] && routine <= STRIP_ROUTINES[1];
         if (o.depth >>> 16 >= (strip ? STRIP_VANISHES : VANISHES)) slots[s] = null;
       }
-      return passed;
     };
-    stepping({
-      first,
-      last,
-      stage: () => stage,
-      control,
-      approach,
-      nextStage: () => {
-        [stage, next, gated] = [stage + 1, 0, false];
-      },
-      events: () => ({
-        point: next < stages[stage]!.scenery.length ? stages[stage]!.scenery[next]!.position : Infinity,
-        turn: running && running.remaining > 0 ? running.cursor : Infinity,
-      }),
-      settled: () => slots.every((o) => !o || o.stood || o.depth === 0),
-    });
+    // GO's ticks, then each next place, from where the stage's road position 0 lies on the leg's travel from GO.
+    while (control(0));
+    for (let road = 0, begins = 0, units = 1; ;) {
+      // The next place after `road`: a unit of advance, the next point, the next turn, or the stage's end.
+      const advances = units * unit - begins;
+      const point = stages[stage]!.scenery[next]?.position ?? Infinity;
+      const turn = running && running.remaining > 0 ? running.cursor : Infinity;
+      const ends = gate !== null && stage !== last ? gate + (END_STEPS + 1) * tick : Infinity;
+      road = Math.min(advances, ...[point, turn, ends].filter((p) => p > road));
+      control(road);
+      if (road === advances) {
+        units++;
+        approach(road);
+      }
+      while (control(road));
+      // Past T + 12 the next stage begins.
+      if (road === ends) {
+        begins += road;
+        [stage, next, gate, road] = [stage + 1, 0, null, 0];
+        while (control(road));
+      }
+      // The leg ends once its car has stopped and every object still coming has stood.
+      if (stop !== null && road > stop && slots.every((o) => !o || o.stood || o.depth === 0)) break;
+      if (units > 10_000_000) throw contractUnmet(`Leg ${leg} never reaches its last gate`);
+    }
     leave();
     for (const run of legRuns) runs.push({ ...run, brought: 0, dropped: 0, ended: 0, ...tallies.get(run.stage) });
   }

@@ -81,7 +81,7 @@ export function readLayerTable(main: Uint8Array, stage: number, which: 'front' |
 }
 
 /** Stage s's back layer's vertical offset, rows: the signed word at 0xD0F2 + 2s. */
-export const readBackOffset = (main: Uint8Array, stage: number) => sword(main, BACK_OFFSETS + 2 * stage);
+const readBackOffset = (main: Uint8Array, stage: number) => sword(main, BACK_OFFSETS + 2 * stage);
 
 /**
  * The tiles' palettes, which stay as they are from the start: palettes 0–5 the 8 words each from 0xAAC8, palettes
@@ -101,7 +101,7 @@ export function readTilePalettes(main: Uint8Array): Map<number, number[]> {
  * at the horizon's row), its 14 colors pixels 1–14 of sprite palette 0x3C + s, and above it the top color, the word
  * at 0xD900 + 4s.
  */
-export function readSky(main: Uint8Array, stage: number) {
+function readSky(main: Uint8Array, stage: number) {
   const bits = [0, 1, 2].map((k) => word(main, RAMPS + 6 * stage + 2 * k));
   const palette = readSpritePalette(main, RAMP_PALETTE + stage);
   const top = word(main, SKY_TOPS + 4 * stage);

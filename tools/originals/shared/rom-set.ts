@@ -49,7 +49,3 @@ export class RomSet {
     return data;
   }
 }
-
-/** The dump's record of the ROMs read: each one's name with its CRC-32 as eight hex digits, in their order. */
-export const romRecords = (roms: readonly Rom[]): Record<string, string> =>
-  Object.fromEntries(roms.map(({ name, crc }) => [name, hex(crc)]));

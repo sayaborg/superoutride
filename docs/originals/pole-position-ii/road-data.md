@@ -1,6 +1,6 @@
 # POLE POSITION II road data
 
-How POLE POSITION II's ROMs are read (its ROM set, hardware, tables, dump and conversion). The rules every original is
+How POLE POSITION II's ROMs are read (its ROM set, hardware, tables and conversion). The rules every original is
 raised by and the parts the originals share are [Original road data](../README.md)'s.
 
 POLE POSITION II's courses are raised from MAME's `polepos2` (Pole Position II (Japan), Namco, 1983), its parent set,
@@ -410,11 +410,6 @@ changes, its background one panorama a course, and no passages.
 | `CAR_X_END`         | 32,767         | the player's x's word's end, where it stops either side of P: no instruction holds it ([its limits](#pole-position-iis-road-across)) |
 
 How wide its own car is at this scale is in its [research notes](research.md#scale-across).
-
-## POLE POSITION II's dump
-
-`pole-position-ii-read` writes the names, curve tables, road palettes and the lap's factor and interval to
-`reference-media/pole-position-ii/rom-data/pole-position-ii.json`, with the ROMs read.
 
 ## POLE POSITION II's conversion
 

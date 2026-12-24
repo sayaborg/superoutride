@@ -42,7 +42,7 @@ export function backgroundNumber(main: Uint8Array, stage: number): number {
  * Background `number`'s layers, the entry at 0x2AC18 + 12 × number: {u8 front rows, u8 back rows, long front data, long
  * back data, word offset}, the front four pages and the back three, both standing `offset` rows below the road's top.
  */
-export function readBackground(main: Uint8Array, number: number) {
+function readBackground(main: Uint8Array, number: number) {
   const entry = LAYERS + 12 * number;
   const front = { rows: main[entry]!, address: long(main, entry + 2) };
   const back = { rows: main[entry + 1]!, address: long(main, entry + 6) };
@@ -55,7 +55,7 @@ export function readBackground(main: Uint8Array, number: number) {
 }
 
 /** Stage `stage`'s tile palettes 8 to 127, 8 words each: its leg's start's, then each patch of its leg to it in turn. */
-export function stageTilePalettes(main: Uint8Array, stage: number): Uint16Array {
+function stageTilePalettes(main: Uint8Array, stage: number): Uint16Array {
   const words = new Uint16Array(TILE_PALETTE_COUNT * TILE_PALETTE_WORDS);
   for (let p = 0; p < TILE_PALETTE_COUNT; p++)
     for (let c = 0; c < TILE_PALETTE_WORDS; c++)

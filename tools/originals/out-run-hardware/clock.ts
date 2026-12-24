@@ -58,24 +58,17 @@ export const positionMetres = (clock: ProgramClock) => metresAPosition(1, 1 / ti
  */
 export const phaseUnit = (clock: ProgramClock) => (PHASE_SPEED * clock.step) / (phaseSteps(clock) * 65536);
 /**
- * A tick's whole gain of the phase word, its advance (`col`), at `kmh` with `remainder` carried: each of the tick's
- * `phaseSteps` adds km/h, the units of `PHASE_SPEED` counted and the rest carried (M 0xBD3E to 0xBD76).
+ * The phase word's whole gains tick by tick at `kmh`, from a carry of 0: each of a tick's `phaseSteps` adds km/h, the
+ * units of `PHASE_SPEED` counted and the rest carried (M 0xBD3E to 0xBD76).
  */
-export function tickAdvance(clock: ProgramClock, kmh: number, remainder: number) {
-  let advance = 0;
-  for (let k = 0; k < phaseSteps(clock); k++) {
-    remainder += kmh;
-    advance += Math.floor(remainder / PHASE_SPEED);
-    remainder %= PHASE_SPEED;
-  }
-  return { advance, remainder };
-}
-/** The phase word's whole gains tick by tick at `kmh`, from a carry of 0 (`tickAdvance`). */
 export function* phaseGains(clock: ProgramClock, kmh: number): Generator<number> {
-  let remainder = 0;
-  for (;;) {
-    let advance;
-    ({ advance, remainder } = tickAdvance(clock, kmh, remainder));
+  for (let remainder = 0; ;) {
+    let advance = 0;
+    for (let k = 0; k < phaseSteps(clock); k++) {
+      remainder += kmh;
+      advance += Math.floor(remainder / PHASE_SPEED);
+      remainder %= PHASE_SPEED;
+    }
     yield advance;
   }
 }
