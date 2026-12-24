@@ -1,6 +1,5 @@
 import { mountSoundControls } from './controls/sound-controls.js';
 import { createAudioScene } from '../audio/audio-scene.js';
-import type { CompiledEngineSound } from '../audio/engine-sound.js';
 import type { EngineSoundCatalog } from '../audio/engine-sound-document.js';
 import { compileVehicleEngineSound, type VehicleEngineSound } from '../audio/vehicle-engine-sound.js';
 import { resolveSurfaceSoundRecords, type CompiledSurfaceSounds, type SurfaceSound } from '../audio/surface-sounds.js';
@@ -36,8 +35,38 @@ const BUS_VOLUMES: Readonly<Partial<Record<SoundBus, VolumeName>>> = Object.free
 // Touch activation arrives on release; pointerdown activates only a mouse.
 const GESTURE_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
 
-/** DOM, permission and failure boundary. Presentation updates fail closed without stopping gameplay. */
+type AudioScene = Awaited<ReturnType<typeof createAudioScene>>;
+
+/** An open context and, once its worklets have loaded, the scene built on it. */
+interface Graph {
+  readonly status: 'open';
+  readonly context: AudioContext;
+  scene: AudioScene | null;
+}
+
 /**
+ * The audio's one graph, or why there is none: none asked for yet (`idle`), one that failed (`retry`), a browser or
+ * device without the synthesis (`unavailable`), or the page gone (`disposed`).
+ */
+type AudioState =
+  | Graph
+  | {
+      readonly status: 'idle' | 'retry' | 'unavailable' | 'disposed';
+      readonly context?: never;
+      readonly scene?: never;
+    };
+
+function disposeScene(scene: AudioScene | null): void {
+  try {
+    scene?.dispose();
+  } catch {
+    // A node or port fault must not prevent closing the context.
+  }
+}
+
+/**
+ * DOM, permission and failure boundary. Presentation updates fail closed without stopping gameplay.
+ *
  * Each competitor's engine sounds its own vehicle's engine sound, from the vehicle catalog, at the gain of its measured
  * `engineLoudness`; a sound the DEV ENGINE SOUNDS
  * panel changed is sounded as each vehicle using it sounds it (`compileVehicleEngineSound`), still at the loudness
@@ -63,19 +92,17 @@ export function createAudioLifecycle(
   player: PlayerRecord,
   recordingBytes: (id: string) => Promise<Uint8Array>,
 ) {
-  let context: AudioContext | null = null;
-  let scene: Awaited<ReturnType<typeof createAudioScene>> | null = null;
-  let loading: Promise<void> | null = null;
-  // The screen host's route sets whether the page is visible and a vehicle is driven; both start false.
-  let enabled = true,
-    visible = false,
-    live = false,
-    disposed = false;
-  let failed = false;
+  let state: AudioState = {
+    status: typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined' ? 'idle' : 'unavailable',
+  };
+  // What the screen host shows: a hidden page (`off`), or one on which no vehicle sounds (`quiet`) or one does (`live`).
+  let route: 'off' | 'quiet' | 'live' = 'off';
+  /** The SOUND switch. */
+  let enabled = true;
   // DEV: the processing listener, applied to every scene built while it is set.
   let processingListener: ((report: ProcessingReport) => void) | null = null;
   // The DEV panel's engine sounds by ID, taken at each sync; each vehicle sounds its own as its engine sounds it.
-  let engineSounds: Readonly<Record<string, CompiledEngineSound>> = sounds.engines;
+  let engineSounds: EngineSoundCatalog = sounds.engines;
   const voiced = new Map(
     vehicles.map((vehicle) => [
       vehicle.compiledVehicle.id,
@@ -100,8 +127,6 @@ export function createAudioLifecycle(
   const playerEmitter = createVehicleAudioEmitter();
   const rivalEmitters: ReturnType<typeof createVehicleAudioEmitter>[] = [];
   const presentRivals: ReturnType<typeof createVehicleAudioEmitter>[] = [];
-  // A device whose output rate the synthesis does not accept stops being supported at its first context.
-  let supported = typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined';
   const recordingFailures: string[] = [];
   const recordings = createRecordingPlayer(recordingBytes, (id, error) => {
     recordingFailures.push(id);
@@ -131,62 +156,41 @@ export function createAudioLifecycle(
     if (name === 'master') controls.showVolume(percent);
     sync();
   }
-  controls.setEnabled(supported);
+  controls.setEnabled(state.status !== 'unavailable');
   showSoundState();
   function showSoundState(): void {
-    if (disposed) return;
-    const text = !supported
-      ? 'SOUND UNAVAILABLE'
-      : failed
-        ? 'SOUND RETRY'
-        : !enabled
-          ? 'SOUND OFF'
-          : context?.state !== 'running'
-            ? 'SOUND START'
-            : scene
-              ? 'SOUND ON'
-              : 'SOUND…';
-    controls.showSoundState(text, enabled && supported);
+    const { status, context, scene } = state;
+    if (status === 'disposed') return;
+    const text =
+      status === 'unavailable'
+        ? 'SOUND UNAVAILABLE'
+        : status === 'retry'
+          ? 'SOUND RETRY'
+          : !enabled
+            ? 'SOUND OFF'
+            : context?.state !== 'running'
+              ? 'SOUND START'
+              : scene
+                ? 'SOUND ON'
+                : 'SOUND…';
+    controls.showSoundState(text, enabled && status !== 'unavailable');
   }
-  // Whether the page shows: the one condition the clock runs on. SOUND OFF only silences the output.
-  function shown(): boolean {
-    return visible && !disposed;
-  }
-  function audible(): boolean {
-    return enabled && shown();
-  }
-  function closeGraph(retired: typeof scene, closing: AudioContext | null): void {
-    try {
-      retired?.dispose();
-    } catch {
-      // A node/port fault must not prevent closing the rest of the graph.
-    }
-    if (closing) {
-      try {
-        closing.onstatechange = null;
-        void closing.close().catch(() => {});
-      } catch {
-        // A synchronous browser close failure also stays inside the audio boundary.
-      }
-    }
-  }
-  function releaseAudio(): void {
-    const retired = scene,
-      closing = context;
-    scene = null;
+  /** Give up the graph, if there is one; from here on nothing it still loads is taken. */
+  function release(status: 'retry' | 'unavailable' | 'disposed'): void {
+    const { context, scene = null } = state;
+    state = { status };
     recordings.setScene(null);
-    context = null;
-    loading = null;
-    closeGraph(retired, closing);
-  }
-  function fail(): void {
-    releaseAudio();
-    failed = true;
+    disposeScene(scene);
+    try {
+      if (context) context.onstatechange = null;
+      void context?.close().catch(() => {});
+    } catch {
+      // A synchronous browser close failure also stays inside the audio boundary.
+    }
     showSoundState();
   }
   /** DEV: whether the measured engine loudness still describes the panels' engines. */
-  function showEngineLoudness(): void {
-    const { settings: current, engines } = controls.read();
+  function showEngineLoudness(current: AudioSettings, engines: EngineSoundCatalog): void {
     const same = <T extends object>(left: T, right: T) =>
       (Object.keys(left) as (keyof T)[]).every((key) => left[key] === right[key]);
     controls.showEngineLoudness(
@@ -200,10 +204,11 @@ export function createAudioLifecycle(
   }
   function sync(): void {
     showSoundState();
-    showEngineLoudness();
-    if (!context || !scene) return;
+    const { settings: current, surfaces, engines, busVolumes, components } = controls.read();
+    showEngineLoudness(current, engines);
+    const { context, scene } = state;
+    if (!scene) return;
     try {
-      const { settings: current, surfaces, engines, busVolumes, components } = controls.read();
       engineSounds = engines;
       const { volumes } = player.settings;
       scene.configure(current, surfaceRecords(surfaces));
@@ -212,89 +217,89 @@ export function createAudioLifecycle(
         scene.setBusGain(bus, volume ? volumes[volume] / 100 : (busVolumes[bus] ?? 1));
       }
       scene.setTireComponents(components);
-      scene.setMasterGain(audible() ? volumes.master / 100 : 0);
-      scene.setLive(live);
+      scene.setMasterGain(enabled && route !== 'off' ? volumes.master / 100 : 0);
+      scene.setLive(route === 'live');
       // Only a hidden page suspends the context; SOUND OFF only silences the output.
-      if (!shown()) void context.suspend().catch(() => {});
+      if (route === 'off') void context.suspend().catch(() => {});
     } catch {
-      fail();
+      release('retry');
     }
   }
-  async function initialize(): Promise<void> {
-    let created: AudioContext | null = null;
-    let built: Awaited<ReturnType<typeof createAudioScene>> | null = null;
+  /** Create the audio, within a user gesture, so that the browser lets it run. */
+  function open(): void {
     try {
-      failed = false;
       recordings.begin();
-      created = new AudioContext();
-      if (!supportsSynthesisRate(created.sampleRate)) {
+      const context = new AudioContext();
+      const graph: Graph = { status: 'open', context, scene: null };
+      state = graph;
+      if (!supportsSynthesisRate(context.sampleRate)) {
         const { minRate, maxRate } = SYNTHESIS_RATE_DOMAIN;
-        console.error(`Audio output at ${created.sampleRate} Hz is outside the synthesis's ${minRate}–${maxRate} Hz`);
-        supported = false;
+        console.error(`Audio output at ${context.sampleRate} Hz is outside the synthesis's ${minRate}–${maxRate} Hz`);
         controls.setEnabled(false);
-        closeGraph(null, created);
-        showSoundState();
+        release('unavailable');
         return;
       }
-      context = created;
-      created.onstatechange = showSoundState;
-      // Resume may remain pending for permission; own the graph independently of that promise.
-      const resumed = created.resume().then(
+      context.onstatechange = showSoundState;
+      // Resume may remain pending for permission; the scene loads independently of that promise.
+      const resumed = context.resume().then(
         () => true,
         () => false,
       );
       const { settings: current, surfaces } = controls.read();
-      built = await createAudioScene(created, sounds.materialIds, current, surfaceRecords(surfaces));
-      if (disposed || context !== created) {
-        closeGraph(built, created);
-        return;
-      }
-      scene = built;
-      recordings.setScene(built);
+      void load(graph, createAudioScene(context, sounds.materialIds, current, surfaceRecords(surfaces)), resumed);
+    } catch {
+      release('retry');
+    }
+  }
+  // Only the present graph takes its scene or fails: one released meanwhile must not touch a newer retry's.
+  async function load(graph: Graph, built: Promise<AudioScene>, resumed: Promise<boolean>): Promise<void> {
+    try {
+      const scene = await built;
+      if (state !== graph) return disposeScene(scene);
+      graph.scene = scene;
+      recordings.setScene(scene);
       // Effects and impacts are decoded ahead, so the first of each sounds when it happens.
       for (const name of EFFECT_RECORDINGS) recordings.prepare(recordingId('effects', name));
       for (const name of IMPACT_RECORDINGS) recordings.prepare(recordingId('impacts', name));
-      if (processingListener) built.measureProcessing(processingListener);
+      if (processingListener) scene.measureProcessing(processingListener);
       if (!(await resumed)) throw new Error('audio resume failed');
-      if (context === created) sync();
+      if (state === graph) sync();
     } catch {
-      // A retired initialization must never close or clear a newer retry's graph.
-      if (context === created) fail();
-      else closeGraph(built, created);
+      if (state === graph) release('retry');
     }
+  }
+  function resume(context: AudioContext): void {
+    void context
+      .resume()
+      .then(sync)
+      .catch(() => {});
+  }
+  /**
+   * A user gesture while the page shows: any resumes the clock; only one meant for sound (`asked`), or any while a
+   * vehicle is driven, creates the audio, and SOUND OFF creates none.
+   */
+  function start(asked: boolean): void {
+    const { status, context } = state;
+    if (route === 'off') return;
+    if (context) {
+      if (context.state !== 'running') resume(context);
+    } else if (enabled && (asked || route === 'live') && (status === 'idle' || status === 'retry')) open();
   }
   function unlock(event?: Event): void {
     if (event?.type === 'pointerdown' && (event as PointerEvent).pointerType !== 'mouse') return;
-    if (controls.isSoundToggle(event?.target ?? null) || !supported || !shown()) return;
-    // Any gesture resumes the clock while the page shows; while no vehicle is driven only a gesture meant for sound
-    // creates the audio (`enable`), and SOUND OFF creates none.
-    if (context || (live && enabled)) start();
-  }
-  /** Create the audio, or resume it; within a user gesture the browser lets it run. */
-  function start(): void {
-    if (!context && !loading) {
-      const pending = initialize();
-      loading = pending;
-      void pending.finally(() => {
-        if (loading === pending) loading = null;
-      });
-    } else if (context && context.state !== 'running') {
-      void context
-        .resume()
-        .then(sync)
-        .catch(() => {});
-    }
+    if (!controls.isSoundToggle(event?.target ?? null)) start(false);
   }
   /**
    * A user gesture that asks for sound, on whatever screen: the sound toggle, or one before a run, which then
    * sounds from its start.
    */
   function enable(): void {
-    if (supported && enabled && shown()) start();
+    if (enabled) start(true);
   }
   function toggle(): void {
     // A first tap or interrupted context needs a start/resume, not a mute toggle.
-    enabled = failed || !context || (audible() && context.state !== 'running') || !enabled;
+    const { context } = state;
+    enabled = !enabled || !context || (route !== 'off' && context.state !== 'running');
     enable();
     sync();
   }
@@ -303,12 +308,10 @@ export function createAudioLifecycle(
     if (!event.persisted) dispose();
   }
   function dispose(): void {
-    if (disposed) return;
-    disposed = true;
     for (const type of GESTURE_EVENTS) window.removeEventListener(type, unlock);
     window.removeEventListener('pagehide', hide);
     controls.dispose();
-    releaseAudio();
+    release('disposed');
   }
   for (const type of GESTURE_EVENTS) window.addEventListener(type, unlock);
   window.addEventListener('pagehide', hide);
@@ -326,7 +329,8 @@ export function createAudioLifecycle(
     },
     enable,
     update(player: CompetitorObservation, rivals: readonly CompetitorObservation[]): void {
-      if (!scene || !context || context.state !== 'running' || !audible() || !live) return;
+      const { context, scene } = state;
+      if (!scene || context.state !== 'running' || !enabled || route !== 'live') return;
       try {
         readVehicleAudio(player, playerEmitter);
         while (rivalEmitters.length < rivals.length) rivalEmitters.push(createVehicleAudioEmitter());
@@ -337,15 +341,15 @@ export function createAudioLifecycle(
         }
         scene.update(playerEmitter, presentRivals, engineOf);
       } catch {
-        fail();
+        release('retry');
       }
     },
     /** DEV only: the audio timing HUD's source. */
     timing: Object.freeze<AudioTimingSource>({
-      context: () => context,
+      context: () => state.context ?? null,
       measureProcessing(listener) {
         processingListener = listener;
-        scene?.measureProcessing(listener);
+        state.scene?.measureProcessing(listener);
       },
       recordingFailures: () => recordingFailures,
     }),
@@ -353,15 +357,10 @@ export function createAudioLifecycle(
      * The screen host's route: the context runs while the page is visible and is suspended while it is hidden; the
      * live buses sound only while a vehicle is driven (`vehicleSound`): a run, or SELECT VEHICLE's ENGINE page.
      */
-    setRoute(route: InputRoute, vehicleSound: boolean): void {
-      visible = route !== 'off';
-      live = vehicleSound;
+    setRoute(input: InputRoute, vehicleSound: boolean): void {
+      route = input === 'off' ? 'off' : vehicleSound ? 'live' : 'quiet';
       sync();
-      if (shown() && context)
-        void context
-          .resume()
-          .then(sync)
-          .catch(() => {});
+      if (route !== 'off' && state.context) resume(state.context);
     },
   };
 }
