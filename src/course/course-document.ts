@@ -116,17 +116,7 @@ export interface StripDepthColors {
   readonly near: StripColor;
   readonly far: readonly { readonly beyond: number; readonly color: StripColor }[];
 }
-export type StripElementDocument = RepeatElement<
-  | StripDocument
-  | {
-      readonly kind: 'text';
-      readonly at: CoursePosition;
-      readonly lateral: Lateral;
-      readonly text: string;
-      readonly height: number;
-      readonly color: number;
-    }
->;
+export type StripElementDocument = RepeatElement<StripDocument>;
 
 /** A background: a sky picture, or one color over the whole frame, above the horizon and below it. */
 export type BackgroundDocument =
@@ -541,8 +531,6 @@ function depthColors(value: unknown, path: string): StripDepthColors {
 }
 function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, { kind: 'repeat' }> {
   const kind = value && typeof value === 'object' ? (value as Record<string, unknown>).kind : undefined;
-  const metre = (value: unknown, at: string, positive = false) =>
-    readNumber(value, at, { min: 0, max: COURSE_DOCUMENT_LIMITS.lengthMeters, exclusiveMin: positive });
   if (kind === 'strip') {
     const v = readRecord(value, path, ['kind', 'start', 'end', 'left', 'right', 'color', 'material']);
     return Object.freeze({
@@ -558,31 +546,6 @@ function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, 
             ? depthColors(v.color, `${path}/color`)
             : stripColor(v.color, `${path}/color`),
       material: v.material === null ? null : readString(v.material, `${path}/material`, ID),
-    });
-  }
-  if (kind === 'text') {
-    const v = readRecord(value, path, ['kind', 'at', 'lateral', 'text', 'height', 'color']);
-    // A wrong type is a shape error; a string outside the character set is a value error.
-    if (typeof v.text !== 'string') throw new CourseInputError('invalid_shape', `${path}/text`, 'Expected a string');
-    if (v.text.length > COURSE_DOCUMENT_LIMITS.textCodeUnits)
-      throw new CourseInputError(
-        'resource_limit',
-        `${path}/text`,
-        `Strip text exceeds ${COURSE_DOCUMENT_LIMITS.textCodeUnits} code units`,
-      );
-    if (!/^[A-Z0-9 ]+$/.test(v.text))
-      throw new CourseInputError(
-        'invalid_value',
-        `${path}/text`,
-        'Strip text supports one or more uppercase ASCII letters, digits or spaces',
-      );
-    return Object.freeze({
-      kind,
-      at: position(v.at, `${path}/at`),
-      lateral: lateral(v.lateral, `${path}/lateral`),
-      text: v.text,
-      height: metre(v.height, `${path}/height`, true),
-      color: readRgb555(v.color, `${path}/color`),
     });
   }
   throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Unknown Strip authoring construct');

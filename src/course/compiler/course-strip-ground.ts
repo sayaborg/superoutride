@@ -5,7 +5,7 @@ import { clearanceClips } from '../plan-clearance.js';
 import type { PlanPath } from '../geometry/plan-path.js';
 import type { SurfaceMaterial, SurfaceMaterialCatalog } from '../surface-material.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
-import { courseLineLookup, resolveLateralInterval, resolveCourseLateral } from './course-lateral.js';
+import { courseLineLookup, resolveLateralInterval } from './course-lateral.js';
 import type { CourseLines } from '../course-lanes.js';
 import type {
   StripColor,
@@ -20,7 +20,7 @@ import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { STRIP_ACTIVE_LIMIT, compileStripGround } from '../strip-ground.js';
 import type { StripDepthGround } from '../course-appearance.js';
 import type { WorkSlices } from '../../core/work-slices.js';
-import { stripEdgeAt, type StripPiece, type StripEdgeLine } from '../strip-slabs.js';
+import { stripEdgeAt, type StripPiece } from '../strip-slabs.js';
 
 /** A color pair's expanded piece: its stations and the Strip it expands. */
 export interface StripColorPairExtent {
@@ -42,46 +42,6 @@ function colorAt(value: PieceColor, depth: number): StripColor | null {
   for (const far of value.far) if (far.beyond <= depth) color = far.color;
   return color;
 }
-
-/** A small authored 5 by 7 block alphabet; rows expand to runs of Strips. */
-const GLYPHS: Readonly<Record<string, string>> = Object.freeze({
-  A: '01110/10001/10001/11111/10001/10001/10001',
-  B: '11110/10001/10001/11110/10001/10001/11110',
-  C: '01111/10000/10000/10000/10000/10000/01111',
-  D: '11110/10001/10001/10001/10001/10001/11110',
-  E: '11111/10000/10000/11110/10000/10000/11111',
-  F: '11111/10000/10000/11110/10000/10000/10000',
-  G: '01111/10000/10000/10111/10001/10001/01111',
-  H: '10001/10001/10001/11111/10001/10001/10001',
-  I: '11111/00100/00100/00100/00100/00100/11111',
-  J: '00111/00010/00010/00010/10010/10010/01100',
-  K: '10001/10010/10100/11000/10100/10010/10001',
-  L: '10000/10000/10000/10000/10000/10000/11111',
-  M: '10001/11011/10101/10101/10001/10001/10001',
-  N: '10001/11001/11001/10101/10011/10011/10001',
-  O: '01110/10001/10001/10001/10001/10001/01110',
-  P: '11110/10001/10001/11110/10000/10000/10000',
-  Q: '01110/10001/10001/10001/10101/10010/01101',
-  R: '11110/10001/10001/11110/10100/10010/10001',
-  S: '01111/10000/10000/01110/00001/00001/11110',
-  T: '11111/00100/00100/00100/00100/00100/00100',
-  U: '10001/10001/10001/10001/10001/10001/01110',
-  V: '10001/10001/10001/10001/10001/01010/00100',
-  W: '10001/10001/10001/10101/10101/10101/01010',
-  X: '10001/10001/01010/00100/01010/10001/10001',
-  Y: '10001/10001/01010/00100/00100/00100/00100',
-  Z: '11111/00001/00010/00100/01000/10000/11111',
-  '0': '01110/10001/10011/10101/11001/10001/01110',
-  '1': '00100/01100/00100/00100/00100/00100/01110',
-  '2': '01110/10001/00001/00010/00100/01000/11111',
-  '3': '11110/00001/00001/01110/00001/00001/11110',
-  '4': '00010/00110/01010/10010/11111/00010/00010',
-  '5': '11111/10000/10000/11110/00001/00001/11110',
-  '6': '01110/10000/10000/11110/10001/10001/01110',
-  '7': '11111/00001/00010/00100/01000/01000/01000',
-  '8': '01110/10001/10001/01110/10001/10001/01110',
-  '9': '01110/10001/10001/01111/00001/00001/01110',
-});
 
 /** Road Strip constructs. */
 export type CompiledStripElements = readonly StripElementDocument[];
@@ -106,7 +66,6 @@ async function expandCourseStrips(
   // Each color pair's expanded extent, for the appearance to hold to one change of sky.
   const pairs: StripColorPairExtent[] = [];
   const materialPieces: StripPiece<SurfaceMaterial | null>[] = [];
-  const line = (start: number, end: number, from: number, to = from): StripEdgeLine => ({ start, end, from, to });
   let sourcePath = path;
   const extents: { start: number; end: number }[] = [];
   const track = (shape: Omit<StripPiece, 'value'>) => {
@@ -135,8 +94,6 @@ async function expandCourseStrips(
     colored.push(Object.freeze(piece));
     coloredPaths.push(sourcePath);
   };
-  const rectangle = (start: number, end: number, left: number, right: number, color: number) =>
-    add({ start, end, left: line(start, end, left), right: line(start, end, right), value: color });
   const strip = (
     knots: readonly {
       s: number;
@@ -221,49 +178,16 @@ async function expandCourseStrips(
     sourcePath = at;
     const position = shiftedCoursePosition(resolve, offset, length);
     const edgePath = (side: 'left' | 'right') => `${at}/${side}`;
-    switch (element.kind) {
-      case 'strip':
-        requireCourse(
-          !repeated || element.material === null,
-          at,
-          'Repeated constructs are color-only',
-          'invalid_strip',
-        );
-        strip(
-          [
-            { s: position(element.start, `${at}/start`).s, left: element.left, right: element.right, path: edgePath },
-            { s: position(element.end, `${at}/end`).s, left: element.left, right: element.right, path: edgePath },
-          ],
-          element.color,
-          element.material,
-          at,
-        );
-        break;
-      case 'text': {
-        const station = position(element.at, `${at}/at`).s;
-        const lateral = resolveCourseLateral(element.lateral, station, lines, `${at}/lateral`);
-        const cell = element.height / 7;
-        for (let char = 0; char < element.text.length; char++) {
-          if (element.text[char] === ' ') continue;
-          const rows = GLYPHS[element.text[char]!]!.split('/');
-          rows.forEach((row, y) => {
-            for (let x = 0; x < 5; x++)
-              if (row[x] === '1') {
-                const start = x;
-                while (x + 1 < 5 && row[x + 1] === '1') x++;
-                rectangle(
-                  station + (6 - y) * cell,
-                  station + (7 - y) * cell,
-                  lateral + (char * 6 + start) * cell,
-                  lateral + (char * 6 + x + 1) * cell,
-                  element.color,
-                );
-              }
-          });
-        }
-        break;
-      }
-    }
+    requireCourse(!repeated || element.material === null, at, 'Repeated constructs are color-only', 'invalid_strip');
+    strip(
+      [
+        { s: position(element.start, `${at}/start`).s, left: element.left, right: element.right, path: edgePath },
+        { s: position(element.end, `${at}/end`).s, left: element.left, right: element.right, path: edgePath },
+      ],
+      element.color,
+      element.material,
+      at,
+    );
   };
   for (const leaf of courseElementLeaves<Parameters<typeof expand>[0]>(elements, path, budget.work)) {
     if (slices.due()) await slices.pause();

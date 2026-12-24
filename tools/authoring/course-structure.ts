@@ -59,7 +59,6 @@ type CourseElementKind =
   | 'boundary-vertex'
   | 'repeat'
   | 'strip'
-  | 'text'
   | 'sprite'
   | 'object'
   | 'environment'
@@ -593,15 +592,6 @@ function readSection(section: SectionDocument, pointer: string): SectionStructur
   };
   // Road Strips and their decorations.
   const readStrip: Parameters<typeof expanded>[1] = (v, at, copy) => {
-    if (v.kind === 'text')
-      return [
-        element('text', at, v, {
-          ...copy,
-          positions: ['at'],
-          laterals: ['lateral'],
-          values: { text: v.text, color: v.color },
-        }),
-      ];
     if (v.kind !== 'strip') return [];
     const strip = element('strip', at, v, {
       ...copy,
