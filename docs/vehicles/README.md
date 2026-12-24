@@ -183,4 +183,4 @@ referenceRadius)`, rounded to 50 Nm, keeps each station's nominal brake force pe
 flat, dry, windless 60 km straight. What it gave when vehicles were added is kept as three records, which are not
 current figures: of the [road cars](validation/road-cars/README.md), the [racing
 vehicles](validation/racing-vehicles/README.md) and the [road motorcycles](validation/road-motorcycles/README.md), each
-with its raw measurements and its review of the pictures. No figure was used to tune a hidden per-vehicle multiplier.
+with its review of the pictures. No figure was used to tune a hidden per-vehicle multiplier.
