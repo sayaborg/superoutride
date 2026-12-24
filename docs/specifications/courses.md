@@ -317,10 +317,7 @@ When an edge references a Boundary, it retains that Boundary's
 original line and adds the offset after evaluating it. With zero offset, every edge read equals
 `courseBoundaryAt` without a rounding gap, even after unrelated slab splits.
 
-Decorative constructs carry color only. Text at/lateral specifies the near/left edge of its cells;
-height covers seven cells, horizontal advance is six cells per character. Text admits uppercase
-A–Z, digits 0–9 and spaces; the text length ceiling is listed below. Glyph row runs expand
-to affine pieces. Stripes (a kerb, a striped or gradient road surface) are color Strips in a `repeat`, one Strip a
+Decorative constructs carry color only. Stripes (a kerb, a striped or gradient road surface) are color Strips in a `repeat`, one Strip a
 stripe of each color. All expanded intervals must fit the Section.
 
 The numeric and resource table below bounds each element array, repetition, expansion work,
@@ -562,7 +559,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | Each Strip array `stripElements`                                                                                  |               2048 | 21 × 30/km × 2, rounded up                                                                                                                                                            |
 | Section `crossings`                                                                                               |                 64 | Far more than an original's stage holds (CISCO HEAT's STAGE 3, two)                                                                                                                   |
 | `repeatCount`                                                                                                     |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                                                                                   |
-| `repeatDepth` / `textCodeUnits`                                                                                   |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                                                                                          |
+| `repeatDepth`                                                                                                     |                  8 | Four organizational levels × 2                                                                                                                                                        |
 | Section `stripExpansion` (pieces and visited constructs separately)                                               |             131072 | 21 × 3000/km × 2, rounded up                                                                                                                                                          |
 | Section `activeStrips`                                                                                            |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                                                                                       |
 | Section `stripSpans` (all color and material tables)                                                              |            2097152 | The most a Section holds, FINAL LAP 2 MONACO's 0.8 M spans, doubled and rounded up to a power of two                                                                                  |
@@ -615,7 +612,7 @@ resolves its joint's station plus signed offset, and is measured from the joint 
 the earlier (`invalid_position` otherwise). So a Position is written one way, and a thing near a curve moves with it
 when the road before it is edited. Stations must lie in the finite Section and intervals must be
 positively representable. Resolved Lateral values also obey the lateral ceiling.
-Palette size, RGB555 range, SHA-256 length, glyph dimensions and angle units
+Palette size, RGB555 range, SHA-256 length and angle units
 are format values, not entries in the resource table. Run rival/lap/time-margin rules remain owned by
 `RUN_RULE_LIMITS`, shared with run admission and controls rather than copied into document limits.
 

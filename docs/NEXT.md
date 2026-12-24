@@ -604,8 +604,8 @@ not yet scheduled.
 - Circuit closure: a circuit written in round lengths does not close. Before the first product circuit, decide how
   the tool solves the closing elements (the last arc's length and the last two straights' lengths) so that authors do
   not write the residual.
-- Two constructs of the format no course uses, each part of a rule every course follows: `text` Strips, the road's
-  lettering, for the product courses to write, and the environments' `repeat`, the one repeat every element list takes.
+- One construct of the format no course uses, part of a rule every course follows: the environments' `repeat`, the one
+  repeat every element list takes.
 - Oncoming lanes: a lane direction, when oncoming traffic is decided.
 - Bike grids: every course has one (K, 2026-11-05), so `bikeGrid` could become required; that changes every course's
   identity and TSUKUBA's measured products, so it waits for a format change that does so anyway.
