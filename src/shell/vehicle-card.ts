@@ -259,9 +259,9 @@ function vehicleFacts(vehicle: CompiledVehicleDefinition) {
     table: [
       pair('TRACK', [m.frontTrack, m.rearTrack], 'M'),
       pair('CG-AXLE', [m.frontAxle, m.rearAxle], 'M'),
-      pair('RIDE', [m.frontRideFrequency, m.rearRideFrequency], 'HZ'),
-      pair('DAMPING', [m.frontDampingRatio, m.rearDampingRatio]),
-      pair('TRAVEL', [m.frontQTravel, m.rearQTravel], 'M'),
+      pair('RIDE', [m.rideFrequency, m.rideFrequency], 'HZ'),
+      pair('DAMPING', [m.dampingRatio, m.dampingRatio]),
+      pair('TRAVEL', [m.qTravel, m.qTravel], 'M'),
       pair('WHL R', [m.frontWheelRadius, m.rearWheelRadius], 'M'),
       pair('WHL I', [m.frontWheelInertia, m.rearWheelInertia], 'KGM2'),
       pair('BRAKE', [m.frontBrakeTorqueMax, m.rearBrakeTorqueMax], 'NM'),

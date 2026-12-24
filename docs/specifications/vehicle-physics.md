@@ -125,8 +125,8 @@ that integration and pitch protection both evaluate.
 
 ### Suspension
 
-Each station's suspension is set by three vehicle values, `rideFrequency`, `dampingRatio` and
-`qTravel`. With the station's static load `W` and `m = W/g`, `springRate = (2*pi*rideFrequency)^2*m`,
+Both stations' suspension is set by three vehicle values, `rideFrequency`, `dampingRatio` and
+`qTravel`, one of each for front and rear. With a station's own static load `W` and `m = W/g`, `springRate = (2*pi*rideFrequency)^2*m`,
 `qStatic = W/springRate` and `damping = 2*dampingRatio*sqrt(springRate*m)`; compilation requires
 `0 < qStatic < qTravel`.
 
@@ -134,8 +134,8 @@ The spring is linear and the damper too: `springRate*q + damping*qDot`. Both ter
 contact's own compression and rate; the spring is conservative and the damper dissipative. A large
 landing ends at the bump stop below, which has no restitution.
 
-The three values are author values. While the game is being tuned every vehicle has the same ones, front and
-rear: `rideFrequency` 1.5 Hz, `dampingRatio` 0.4 and `qTravel` 0.3 m, so vehicles differ by their engines and centres
+The three values are author values. While the game is being tuned every vehicle has the same ones:
+`rideFrequency` 1.5 Hz, `dampingRatio` 0.4 and `qTravel` 0.3 m, so vehicles differ by their engines and centres
 of mass alone. Pitch is how the player controls the body's attitude, so the values are soft and lightly damped to make
 its motion visible. Each vehicle keeps its own fields, so vehicles may differ again later.
 
