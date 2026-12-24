@@ -5,7 +5,7 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export const isPointer = (text: string) => /^(?:\/(?:[^~/]|~[01])*)*$/.test(text);
 
 /** The reference tokens of a pointer. */
-export function pointerTokens(pointer: string): string[] {
+function pointerTokens(pointer: string): string[] {
   if (pointer === '') return [];
   return pointer
     .slice(1)
@@ -16,29 +16,6 @@ export function pointerTokens(pointer: string): string[] {
 /** Whether `pointer` is `ancestor` or names a value inside it (`/plan/1` holds `/plan/1/radius`, not `/plan/10`). */
 export function pointerWithin(pointer: string, ancestor: string): boolean {
   return ancestor === '' || pointer === ancestor || pointer.startsWith(`${ancestor}/`);
-}
-
-/**
- * A total order of Pointers, token by token: an array index by its number and before every other key (`/2`, `/10`,
- * `/1a`), other keys by code unit, and a Pointer before those inside it. It orders an array's items as the array
- * does; an object's keys have no order a Pointer can recover.
- */
-export function documentOrder(a: string, b: string): number {
-  const p = pointerTokens(a),
-    q = pointerTokens(b);
-  for (let i = 0; i < Math.min(p.length, q.length); i++) {
-    const order = tokenOrder(p[i]!, q[i]!);
-    if (order !== 0) return order;
-  }
-  return p.length - q.length;
-}
-
-function tokenOrder(m: string, n: string): number {
-  const [i, j] = [INDEX.test(m), INDEX.test(n)];
-  // An index has no leading zero, so the longer is the greater and those as long read as their digits do.
-  if (i && j && m.length !== n.length) return m.length - n.length;
-  if (i !== j) return i ? -1 : 1;
-  return m < n ? -1 : m > n ? 1 : 0;
 }
 
 /** The pointer of a child of `pointer`. */
