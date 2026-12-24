@@ -383,7 +383,7 @@ force. The steering asks the yaw rate `r* = a*/V` of the lateral acceleration
 `ω` 1.2 rad/s and `ζ` 0.8, `PLANNED_DRIVER`; `e` read within ±2 m), as the part `r*/w` of the yaw rate `w` full input
 asks under the driver's steering rule ([Vehicle physics](vehicle-physics.md#actuators-and-steering)).
 
-The model check (`tests/race/model-check.test.mjs`) holds the model to the mechanics for each catalog vehicle on a flat
+The model agrees with the mechanics for each catalog vehicle on a flat
 surface of unit grip and no rolling resistance, with wheel slip protection on both sides, as planned drivers drive:
 driven by this control at utilization 0.9 on a 100 m circle at the model's steady speed, the vehicle's mean radius and
 lateral acceleration lie within 5 % of the circle's and the model's;
