@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "sideways",
   "title": "SIDEWAYS",
   "description": "Every car on the grid drifts in earnest, corner after corner: DRIFT SPEC cars, three laps without a clock.",
@@ -43,8 +43,7 @@
           "color": "sunrise-red",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -53,8 +52,7 @@
           "color": "regatta-red",
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -63,8 +61,7 @@
           "color": "red-pearl",
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -73,8 +70,7 @@
           "color": "noble-white",
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -83,8 +79,7 @@
           "color": "mint-white",
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         },
@@ -93,8 +88,7 @@
           "color": "white-pearl",
           "start": {
             "from": "grid",
-            "slot": 5,
-            "stages": null
+            "slot": 5
           },
           "messages": null
         },
@@ -103,8 +97,7 @@
           "color": "brilliant-black",
           "start": {
             "from": "grid",
-            "slot": 6,
-            "stages": null
+            "slot": 6
           },
           "messages": null
         },
@@ -113,15 +106,13 @@
           "color": "thunder-black",
           "start": {
             "from": "grid",
-            "slot": 7,
-            "stages": null
+            "slot": 7
           },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "traffic": null,
       "timeMargin": null,
       "fixedColors": false

@@ -657,7 +657,7 @@ events](series-and-races.md#race-time-and-events)), typed as the race's `RaceFac
 mechanics, and the HUD the player's competitor observation and the camera's observation of its yaw limit; the race
 gives the STAGE and the LAP. It is one table of
 independent elements, each with its condition and what it writes; the table alone decides which show, from the
-Run's rules (the clock, the course type) and race facts (two or more competitors ranked, the next gate's rank limit, the
+Run's rules (the clock, the course type) and race facts (two or more competitors ranked, the
 opponent). Traffic is not counted: POS and every other count read the competitors only. The run's sound effects read
 the same race facts, their crossing events included ([Audio](audio.md#sound-effects)), and nothing else of the race. Another table holds every element's place in the 40×30 grid, so moving one changes only its numbers.
 The course's display name before GO is the course index's, centred on row 10, which holds the course texts' 40
@@ -668,13 +668,13 @@ characters.
 | 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, STAGE n                                                     |
 | 3     | Ornate small, from column 25 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                      |
 | 3–6   | Columns 18–21: the 4×4-tile road arrow, steady, pointing the side of the next parting while no gate comes before it                                  |
-| 4–5   | Ornate small: LAP x/y and the lap's time, BEST and the best lap (`-'--"---` before one), PASS n until the ending                                     |
+| 4–5   | Ornate small: LAP x/y and the lap's time, BEST and the best lap (`-'--"---` before one)                                                              |
 | 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                   |
 | 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down)) |
 | 10–11 | Ornate small WHITE, before GO: the course's display name, and `RACE` below it                                                                        |
 | 10–11 | Ornate small, centred, while a rival's message shows: its speaker in capitals with a colon (SUNSET) over its line (WHITE)                            |
 | 13–14 | Three 2×2-tile signal lamps: before GO the race's lamps lit are LAMP_RED and the rest LAMP_OFF; all LAMP_GREEN for 1 s after GO                      |
-| 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP or RANK OUT (RED) below it                                |
+| 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP (RED) below it                                            |
 | 13–16 | While the camera is held at its yaw limit: the 4×4-tile road arrow, a triple chevron, steady, in columns 0–3 or 36–39                                |
 | 22–24 | Columns 1–2: the tire gauge, 2×3 tiles                                                                                                               |
 | 26–28 | Columns 1–6: the speed, three 2×3-tile italic segment digits; columns 7–10 of row 28: `km/h` (normal font)                                           |
@@ -685,8 +685,8 @@ characters.
 Rows 1–2 hold each label with its value beside it: TIME in columns 1–4 with the seconds right-aligned to column 8,
 race time from column 11, POS from column 21 with its value from column 25, and STAGE from column 31 with its number
 right-aligned to column 38. Their styles: TIME and the seconds WHITE, the seconds RED under 10 s and SUNSET after an
-extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST, PASS and the distance WHITE. A two-row line keeps its anchor and first row, and the line under it moves
-down a row: GAME OVER's cause stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
+extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST and the distance WHITE. A two-row line keeps its anchor and first row, and the line under it moves
+down a row: GAME OVER's TIME UP stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
 large font in the race's styles (the rank SUNSET); its other lines, its items, the menus and the other screens keep
 the normal font.
 

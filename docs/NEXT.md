@@ -659,7 +659,7 @@ Suzuka's overpass is represented as a tunnel under it, with one road surface dra
 
 ### Series values
 
-Each class sets its rule values from playtests on the produced course: rank limits, ahead distances,
+Each class sets its rule values from playtests on the produced course: ahead distances,
 pace ratios, time margin, grid spacing and entry colors.
 
 A class whose player starts from another slot than its grid's last, as an ARCADE TRIBUTE's own field may (OUTRUN's
@@ -885,7 +885,7 @@ and switching is a cut.
 | Area             | Decision or future capability                                                                                                                                                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | References       | Exact editions/layout evidence, tolerances and remaster departures                                                                                                                                                                                                                                       |
-| Series values    | Rank limits, ahead distances, pace ratios, laps, grid spacing, colors and margins per class (Stage 16 playtests)                                                                                                                                                                                         |
+| Series values    | Ahead distances, pace ratios, laps, grid spacing, colors and margins per class (Stage 16 playtests)                                                                                                                                                                                                      |
 | Series values    | CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                |
 | Rivals           | Whether one-make rivals' pace ratios are shuffled each run (today each slot keeps its own)                                                                                                                                                                                                               |
 | Series content   | ARCADE TRIBUTE: each series' vehicles, field, traffic and clock, decided when it is produced, in the order K decides                                                                                                                                                                                     |

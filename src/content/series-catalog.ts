@@ -3,7 +3,6 @@ import {
   AdmissionError,
   readArray,
   readBoolean,
-  readDictionary,
   readDocument,
   readEnum,
   readIdentified,
@@ -80,7 +79,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 32;
+export const SERIES_DOCUMENT_VERSION = 33;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
 /**
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
@@ -132,7 +131,7 @@ export interface SeriesEntry {
 /**
  * Where an entry joins the run from:
  *
- * - `grid`: from GO, in the grid slot `slot`, through its stages, from the first; the whole run where they are null.
+ * - `grid`: from GO, in the grid slot `slot`, for the whole run.
  * - `road`: in the first of its stages, where it appears on the road.
  * - `course`: from the road of its own course (K, 2026-12-21: at a fork it always says goodbye, at a merge always
  *   hello): on the player's course it comes in at each joining that names that course and leaves at the parting the next
@@ -140,7 +139,7 @@ export interface SeriesEntry {
  * - `chase`: a CHASE class's rival, which passes the player on the grid from behind and takes part throughout.
  */
 export type EntryStart =
-  | { readonly from: 'grid'; readonly slot: number; readonly stages: StageInterval | null }
+  | { readonly from: 'grid'; readonly slot: number }
   | { readonly from: 'road'; readonly appears: RoadAppearance; readonly stages: StageInterval }
   | { readonly from: 'course'; readonly course: string }
   | { readonly from: 'chase' };
@@ -239,8 +238,6 @@ export interface SeriesClass {
    * entries: the player's in a grid slot, and then the rival's (`EntryStart`).
    */
   readonly chase: { readonly seconds: number } | null;
-  /** Rank limit N by race gate ID: the player fails when the N-th other competitor crosses that gate first. */
-  readonly rankLimits: Readonly<Record<string, number>>;
   /** Whether the player drives in its entry's color rather than its own chosen color. */
   readonly fixedColors: boolean;
   /** Its JSON pointer in its series document, where a diagnostic about it points. */
@@ -381,7 +378,7 @@ function readSeries(
       const entry = readRecord(
         value,
         at,
-        ['id', 'title', 'courses', 'laps', 'vehicles', 'playerSlot', 'chase', 'rankLimits', 'fixedColors'],
+        ['id', 'title', 'courses', 'laps', 'vehicles', 'playerSlot', 'chase', 'fixedColors'],
         ROAD_VALUES,
       );
       const vehicles =
@@ -414,9 +411,6 @@ function readSeries(
               }),
             });
       const playerSlot = readEnum(entry.playerSlot, PLAYER_SLOTS, `${at}/playerSlot`);
-      const rankLimits = readDictionary(entry.rankLimits, `${at}/rankLimits`, (limit, path) =>
-        readNumber(limit, path, { min: 1, max: RUN_RULE_LIMITS.rivals, integer: true }),
-      );
       const fixedColors = readBoolean(entry.fixedColors, `${at}/fixedColors`);
       requireAdmission(
         vehicles !== null || !fixedColors,
@@ -443,8 +437,8 @@ function readSeries(
         };
       };
       const own = roadValues(entry, at);
-      // Any course offered: one course of no course, its values the class's. Nothing depends on the course: no clock,
-      // no rank limits and no entry appearing on the road.
+      // Any course offered: one course of no course, its values the class's. Nothing depends on the course: no clock
+      // and no entry appearing on the road.
       const roads =
         entry.courses === null
           ? [{ course: null, values: roadValues({}, at) }]
@@ -497,17 +491,13 @@ function readSeries(
       );
       if (entry.courses === null)
         requireAdmission(
-          Object.keys(rankLimits).length === 0 &&
-            courses.every(
-              ({ timeMargin, entries }) =>
-                timeMargin === null &&
-                entries.every(
-                  ({ start }) => start.from === 'chase' || (start.from === 'grid' && start.stages === null),
-                ),
-            ),
+          courses.every(
+            ({ timeMargin, entries }) =>
+              timeMargin === null && entries.every(({ start }) => start.from === 'chase' || start.from === 'grid'),
+          ),
           'invalid_value',
           at,
-          'A class on any course has no clock, rank limits or stages',
+          'A class on any course has no clock or stages',
         );
       return Object.freeze({
         series,
@@ -518,7 +508,6 @@ function readSeries(
         vehicles,
         playerSlot,
         chase,
-        rankLimits,
         fixedColors,
         source: at,
       });
@@ -653,7 +642,7 @@ function readEntry(
     `${at}/vehicle`,
     'A rival running its own course is a named vehicle',
   );
-  const stages = start.from === 'grid' || start.from === 'road' ? start.stages : null;
+  const stages = start.from === 'road' ? start.stages : null;
   const messages = readMessages(record.messages, `${at}/messages`, {
     join: start.from === 'road' || start.from === 'course',
     fork: start.from === 'course' || (stages !== null && stages.fork !== null),
@@ -699,20 +688,13 @@ function readStart(value: unknown, at: string, courseIds: readonly string[]): En
   const from = readEnum((value as { from?: unknown } | null)?.from, ENTRY_STARTS, `${at}/from`);
   switch (from) {
     case 'grid': {
-      const record = readRecord(value, at, ['from', 'slot', 'stages']);
-      const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
-      requireAdmission(
-        stages === null || stages.first === 1,
-        'invalid_value',
-        `${at}/stages/first`,
-        'An entry from a later stage appears on the road',
-      );
+      const record = readRecord(value, at, ['from', 'slot']);
       const slot = readNumber(record.slot, `${at}/slot`, {
         min: 0,
         max: RUN_RULE_LIMITS.competitors - 1,
         integer: true,
       });
-      return Object.freeze({ from, slot, stages });
+      return Object.freeze({ from, slot });
     }
     case 'road': {
       const record = readRecord(value, at, ['from', 'stages', 'appears']);

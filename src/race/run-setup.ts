@@ -183,7 +183,6 @@ export function resolveRunSetup(
     driverOf,
     budgets: plan.timeMargin !== null ? budgets : null,
     /** Rank limit N by gate ID. */
-    rankLimits: plan.rankLimits,
     bodyContact,
   });
 }

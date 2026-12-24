@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-outrun",
   "title": "ARCADE TRIBUTE - OUTRUN",
   "description": "SEGA, 1986. A red convertible, a passenger at your side and the open road. Fifteen roads fork toward five goals, the big cabinet sways with every turn, and the radio plays three tunes.",
@@ -357,15 +357,13 @@
           "color": "rosso-corsa",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         }
       ],
       "playerSlot": "own",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": true
     }

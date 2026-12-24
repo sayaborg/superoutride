@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-turbo-outrun",
   "title": "ARCADE TRIBUTE - TURBO OUTRUN",
   "description": "SEGA, 1989. Coast to coast across America, from New York to Los Angeles in sixteen stages, against a rival's white sports car and the police, with a turbo and a tune-up between sections.",
@@ -246,8 +246,7 @@
           "color": "grand-prix-white",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -256,15 +255,13 @@
           "color": "rosso-corsa",
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         }
       ],
       "playerSlot": "own",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": true
     }

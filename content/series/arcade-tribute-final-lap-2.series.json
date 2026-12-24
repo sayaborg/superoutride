@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-final-lap-2",
   "title": "ARCADE TRIBUTE - FINAL LAP 2",
   "description": "NAMCO, 1990. The sequel to Final Lap: Formula One in Japan, Monaco, Italy and on an American speedway, with up to eight players racing at once on four linked twin cabinets.",
@@ -90,8 +90,7 @@
           "color": "race",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -100,8 +99,7 @@
           "color": "race",
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -110,8 +108,7 @@
           "color": "race-2",
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -120,8 +117,7 @@
           "color": "race-2",
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -130,8 +126,7 @@
           "color": "race-3",
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         },
@@ -140,8 +135,7 @@
           "color": "race-3",
           "start": {
             "from": "grid",
-            "slot": 5,
-            "stages": null
+            "slot": 5
           },
           "messages": null
         },
@@ -150,8 +144,7 @@
           "color": "race-4",
           "start": {
             "from": "grid",
-            "slot": 6,
-            "stages": null
+            "slot": 6
           },
           "messages": null
         },
@@ -160,15 +153,13 @@
           "color": "race",
           "start": {
             "from": "grid",
-            "slot": 7,
-            "stages": null
+            "slot": 7
           },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": true
     }

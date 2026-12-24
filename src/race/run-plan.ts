@@ -110,8 +110,6 @@ export interface RunPlan {
   readonly traffic: readonly TrafficSettings[] | null;
   /** A CHASE start (`SeriesClass.chase`); null for the field together from the grid. */
   readonly chase: SeriesClass['chase'];
-  /** Rank limit N by race gate ID. */
-  readonly rankLimits: Readonly<Record<string, number>>;
   /**
    * Every vehicle the run may drive, unique: the player's first, then the field's, its traffic's and its course's
    * crossing cars', in first-use order.
@@ -238,8 +236,7 @@ interface PlacedEntry extends FieldEntry {
  * entry naming none. Its run, laid once to its laps' finish (`layCourseRun`), places its stages, forks and appearances
  * as the race places them. Every grid entry's slot is in the grid it starts from, a CHASE rival has room beside the
  * player's, a bike candidate of a field not all bikes does not start on a course with a bike grid (whose reference run
- * starts from that grid), every entry's stages, appearance and leaving have their places on the run (`placeOnRun`), and
- * each rank limit names a race gate with N below the field size.
+ * starts from that grid), and every entry's stages, appearance and leaving have their places on the run (`placeOnRun`).
  *
  * The class's field starts as the class places it (`classGridSlots`); a reference run starts its vehicle alone in the
  * last slot (`referencePlan`).
@@ -301,21 +298,6 @@ export function planRun(
     const field = entries.map((entry) =>
       placeOnRun(entry, course, run, definitionOf(vehicleOf(entry))!.compiledVehicle.footprint),
     );
-    const gates = new Set(
-      course.gates.intervals
-        .flatMap(({ checkpoints, finish }) => [...checkpoints, ...(finish ? [finish] : [])])
-        .map((gate) => gate.id),
-    );
-    for (const [gate, limit] of Object.entries(runClass.rankLimits)) {
-      const at = `${classAt}/rankLimits/${gate.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-      requireAdmission(gates.has(gate), 'unresolved_reference', at, `${course.id} has no race gate ${gate}`);
-      requireAdmission(
-        limit < field.length,
-        'invalid_value',
-        at,
-        `Rank limit ${limit} must be below the field size ${field.length}`,
-      );
-    }
     const slots = classGridSlots(field, runClass.playerSlot, vehicleId);
     // A CHASE rival passes the player where the road beside it has room.
     const passes = (rival: string) => {
@@ -373,7 +355,6 @@ export function planRun(
       ],
       traffic,
       chase: runClass.chase,
-      rankLimits: runClass.rankLimits,
       initialSpeed,
     });
   });
@@ -409,7 +390,7 @@ function plan(values: Omit<RunPlan, 'vehicleIds'>): RunPlan {
 
 /**
  * `player` alone on `course` in the `first` or `last` slot of the grid its vehicle starts from, without rivals,
- * traffic, clock, rank limits or a start of its own, in its color.
+ * traffic, clock or a start of its own, in its color.
  */
 function alone(
   course: CompiledCourse,
@@ -428,7 +409,6 @@ function alone(
     entries: [Object.freeze({ ...player, slot: slot === 'first' ? grid[0]! : grid.at(-1)! })],
     traffic: null,
     chase: null,
-    rankLimits: Object.freeze({}),
   });
 }
 
@@ -551,8 +531,8 @@ function placeOnRun(
   width: number,
 ): PlacedEntry {
   const { start, source } = entry;
-  // A CHASE rival, and one from the grid without stages, takes part throughout.
-  if (start.from === 'chase' || start.stages === null)
+  // An entry from the grid and a CHASE rival take part throughout.
+  if (start.from === 'grid' || start.from === 'chase')
     return Object.freeze({ ...entry, place: { stages: null, appears: null, leavesAt: null } });
   const { stages } = start,
     appears = start.from === 'road' ? start.appears : null;

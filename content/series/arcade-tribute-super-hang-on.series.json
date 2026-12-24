@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-super-hang-on",
   "title": "ARCADE TRIBUTE - SUPER HANG-ON",
   "description": "SEGA, 1987. The sequel to Hang-On: a 500cc racer across four continents, from Africa's six stages to Europe's eighteen, with a turbo beyond 280 km/h and four tunes to ride to.",
@@ -90,8 +90,7 @@
           "color": "yellow-black",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -100,8 +99,7 @@
           "color": "green-yellow",
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -110,8 +108,7 @@
           "color": "black-red",
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -120,8 +117,7 @@
           "color": "sky-pink",
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -130,8 +126,7 @@
           "color": "navy-orange",
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         },
@@ -140,8 +135,7 @@
           "color": "lime-purple",
           "start": {
             "from": "grid",
-            "slot": 5,
-            "stages": null
+            "slot": 5
           },
           "messages": null
         },
@@ -150,8 +144,7 @@
           "color": "white-green",
           "start": {
             "from": "grid",
-            "slot": 6,
-            "stages": null
+            "slot": 6
           },
           "messages": null
         },
@@ -160,15 +153,13 @@
           "color": "red-blue",
           "start": {
             "from": "grid",
-            "slot": 7,
-            "stages": null
+            "slot": 7
           },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": true
     }

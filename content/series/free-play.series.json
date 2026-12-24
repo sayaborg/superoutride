@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "free-play",
   "title": "FREE PLAY",
   "description": "Any course, any machine: alone, through traffic, against a full grid of your own machine, or chasing one down.",
@@ -23,15 +23,13 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         }
       ],
       "playerSlot": "first",
       "chase": null,
-      "rankLimits": {},
       "traffic": null,
       "timeMargin": null,
       "fixedColors": false
@@ -48,15 +46,13 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         }
       ],
       "playerSlot": "first",
       "chase": null,
-      "rankLimits": {},
       "traffic": [
         {
           "density": 11.6,
@@ -85,8 +81,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -95,8 +90,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -105,8 +99,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -115,8 +108,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -125,8 +117,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         },
@@ -135,8 +126,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 5,
-            "stages": null
+            "slot": 5
           },
           "messages": null
         },
@@ -145,8 +135,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 6,
-            "stages": null
+            "slot": 6
           },
           "messages": null
         },
@@ -155,8 +144,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 7,
-            "stages": null
+            "slot": 7
           },
           "messages": null
         },
@@ -165,8 +153,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 8,
-            "stages": null
+            "slot": 8
           },
           "messages": null
         },
@@ -175,8 +162,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 9,
-            "stages": null
+            "slot": 9
           },
           "messages": null
         },
@@ -185,8 +171,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 10,
-            "stages": null
+            "slot": 10
           },
           "messages": null
         },
@@ -195,8 +180,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 11,
-            "stages": null
+            "slot": 11
           },
           "messages": null
         },
@@ -205,8 +189,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 12,
-            "stages": null
+            "slot": 12
           },
           "messages": null
         },
@@ -215,8 +198,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 13,
-            "stages": null
+            "slot": 13
           },
           "messages": null
         },
@@ -225,8 +207,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 14,
-            "stages": null
+            "slot": 14
           },
           "messages": null
         },
@@ -235,15 +216,13 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 15,
-            "stages": null
+            "slot": 15
           },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "traffic": null,
       "timeMargin": null,
       "fixedColors": false
@@ -260,8 +239,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -270,8 +248,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -280,8 +257,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -290,8 +266,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -300,8 +275,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         },
@@ -310,8 +284,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 5,
-            "stages": null
+            "slot": 5
           },
           "messages": null
         },
@@ -320,8 +293,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 6,
-            "stages": null
+            "slot": 6
           },
           "messages": null
         },
@@ -330,8 +302,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 7,
-            "stages": null
+            "slot": 7
           },
           "messages": null
         },
@@ -340,8 +311,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 8,
-            "stages": null
+            "slot": 8
           },
           "messages": null
         },
@@ -350,8 +320,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 9,
-            "stages": null
+            "slot": 9
           },
           "messages": null
         },
@@ -360,8 +329,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 10,
-            "stages": null
+            "slot": 10
           },
           "messages": null
         },
@@ -370,8 +338,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 11,
-            "stages": null
+            "slot": 11
           },
           "messages": null
         },
@@ -380,8 +347,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 12,
-            "stages": null
+            "slot": 12
           },
           "messages": null
         },
@@ -390,8 +356,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 13,
-            "stages": null
+            "slot": 13
           },
           "messages": null
         },
@@ -400,8 +365,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 14,
-            "stages": null
+            "slot": 14
           },
           "messages": null
         },
@@ -410,15 +374,13 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 15,
-            "stages": null
+            "slot": 15
           },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "traffic": [
         {
           "density": 8.7,
@@ -447,8 +409,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -465,7 +426,6 @@
       "chase": {
         "seconds": 3
       },
-      "rankLimits": {},
       "traffic": null,
       "timeMargin": null,
       "fixedColors": false
@@ -482,8 +442,7 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -500,7 +459,6 @@
       "chase": {
         "seconds": 3
       },
-      "rankLimits": {},
       "traffic": [
         {
           "density": 10.6,
