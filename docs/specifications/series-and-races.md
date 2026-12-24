@@ -34,13 +34,12 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "start": { "from": "grid", "slot": 14, "stages": null },
+          "start": { "from": "grid", "slot": 14 },
           "messages": null
         }
       ],
       "playerSlot": "last",
       "chase": null,
-      "rankLimits": {},
       "traffic": [
         {
           "density": 6,
@@ -82,15 +81,15 @@ rules and the courses it runs (K, 2026-12-19): its `id`, unique within the serie
 (at most a course name's 40 of the text tiles' characters, which break at the last space that fits into one or two
 lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its
 RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
-`playerSlot`, `chase`, `rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
+`playerSlot`, `chase`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
 vehicles; see [Traffic](driving-and-contact.md#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), or null for a
 RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
 `entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares, its
 `start` and its `messages`. A `start` is one of four forms, named by its `from`, each with its own fields alone:
 
-- `{ "from": "grid", "slot", "stages" }`, from GO: its grid `slot` index (0 through 15), grid entries in grid order with
-  strictly increasing slots, and its `stages`, from STAGE 1; null for the whole run.
+- `{ "from": "grid", "slot" }`, from GO for the whole run: its grid `slot` index (0 through 15), grid entries in grid order with
+  strictly increasing slots.
 - `{ "from": "road", "stages", "appears" }`, on the road in the first of its `stages` (K, 2026-12-07; every entry coming
   in on a lane, K 2026-12-21): `appears` is `{section, at, lane, offset}`, the ID of the Section, the point in it, `at`
   metres (0 or more) into it, from which the entry's place is where that lane first holds it, the ID of a lane of that
@@ -133,7 +132,7 @@ at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count, and 
 ([race time and
 events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, which
 starts from `chase` and takes part to the end, standing on no grid; the road
-beside the player's slot has room for it. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.
+beside the player's slot has room for it. Like any race it is won by being ahead at the goal.
 
 `courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
 the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
@@ -144,7 +143,7 @@ resolves ([Run setup](#run-setup)). For example, ARCADE TRIBUTE - OUTRUN's one c
 `"timeMargin": null`, and each of its six courses its own traffic.
 
 A class may leave its course and vehicle to the player (K, 2026-11-19: FREE PLAY's six classes). `courses: null` is any
-course the front end offers; such a class has no clock (`timeMargin: null`), no `rankLimits` and no `stages`, its laps
+course the front end offers; such a class has no clock (`timeMargin: null`) and no `stages`, its laps
 are cut to the course's lap maximum, and a course's grid takes as many of its grid entries as it holds, from the front.
 `vehicles: null` is any catalog vehicle; such a class names no vehicle and fixes no colors: each entry's `vehicle` and
 `color` are null, the player's own vehicle in a color the run's seed draws among its colors, apart from the player's
@@ -161,8 +160,7 @@ series. A class is admitted against its compiled course: `laps` within `maxLaps`
 its field uses of the grid it starts from (the bike grid when every entry is a bike and the course has one), no bike
 among the candidate vehicles of a field that is not all bikes on a course with a bike grid (below, [Measured
 products](#measured-products)), every appearing entry having its place in its first stage for its vehicle
-(`appearancePlace`, [Race time and events](#race-time-and-events)), and rank limits naming
-checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
+(`appearancePlace`, [Race time and events](#race-time-and-events)). The
 build plans every run the selection offers as run assembly plans a request (`planRun`): each class on each course it
 offers (its own, or every course), with each vehicle it offers (`classVehicles`: its candidates, or every vehicle
 standing on a grid); the player's color does not change a
@@ -173,13 +171,12 @@ The game's own series are one series a way of playing (K, 2026-12-19; [Product](
 each named by it, its ID the name in lower case. The first product series is CLUBMAN; its
 document holds its classes, with their fields. It has the title track
 `placeholder-one` until K delivers its own. CLUBMAN runs TSUKUBA in PRODUCTION 750 (VFR750R),
-GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of 1.35, without traffic or rank limits: sixteen grid entries of the
+GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of 1.35, without traffic: sixteen grid entries of the
 class's vehicle in its four colors in turn, the player last.
 
 GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
 one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN SECTION 1 to
-4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once without
-rank limits on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), without a clock (K, 2026-12-20: places alone, as CANNONBALL;
+4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), without a clock (K, 2026-12-20: places alone, as CANNONBALL;
 `timeMargin: null`), so its bikes have no reference times. Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
@@ -191,7 +188,7 @@ The bikes and their numbers and the density are for now.
 
 CANNONBALL (`cannonball`; K, 2026-12-02/03 and 2026-12-19) is the game's own series of sixteen sports cars of the
 1980s, one of each, across the open road: its one class, SPORTS CARS (ID `sports-cars`), runs TURBO OUTRUN SECTION 1
-to 4, then TOP SPEED A to D, each once without a clock or rank limits (places alone, `timeMargin: null`), on its
+to 4, then TOP SPEED A to D, each once without a clock (places alone, `timeMargin: null`), on its
 road's racing lines (`borrowed`). Its sixteen entries, one a vehicle in its listing's own color, stand on the grid by
 power to weight, the lowest in front (the curve's peak power over the mass: the FIREBIRD TRANS AM, RX-7 TURBO II,
 CORVETTE C4, 300ZX TURBO, SUPRA TURBO, CORVETTE C3, M3, TURBO ESPRIT, 928 S4, 911 TURBO, V8 VANTAGE, TESTAROSSA,
@@ -201,13 +198,12 @@ lane group, its vehicles and 90 km/h, at 1.9 to 8.5 a kilometre by road; its rac
 picture, TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
 
 SIDEWAYS (`sideways`) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
-`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock or rank limits, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
+`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
 and the Supra in turn), the player last. It borrows the racing lines and stands on a provisional picture, CLUBMAN's drawn again under its name (K, 2026-12-20).
 
 SUNDAY DRIVERS (`sunday-drivers`; K, 2026-12-19) is the game's own series of an everyday car among
 traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), runs OUTRUN A, B, C LEFT, C RIGHT, D and
-E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock), without
-rank limits. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
+E, one run each on their racing lines (`borrowed`), timed as OUTRUN's (a margin of 1.35, A without a clock). The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
 alone: its one entry names no vehicle, the player's own in its own color, in the grid's first slot (`own`). Its
 traffic is OUTRUN's lane cars at 11 to 12.6 a kilometre by road, on the racing line (K, 2026-12-20: the
 traffic may aim at the racing line too, which is simpler than its lanes) at full speed (no traffic speed; K,
@@ -217,8 +213,8 @@ W123 and MORRIS DRIFT SPEC), which drift as their drivers drive the line; OUTRUN
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
 courses POLE POSITION II FUJI and the others; K, 2026-11-11: names are written in full; K, 2026-12-19). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
-SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35,
-without rank limits. Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
+SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35.
+Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
 WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course, driving their lanes at up to 150 km/h and
 slowing for the corners as every driver does. Until POLE POSITION II's product courses are made, its classes run the
@@ -267,7 +263,7 @@ of 1986 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre 
 
 ARCADE TRIBUTE - CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
 nothing new: STAGE 1 to 5, the roads [the product](product.md#arcade-tribute) names,
-each one run without a clock or rank limits. The player drives the 928 S4 of 1987, in BLACK (`fixedColors`), from the
+each one run without a clock. The player drives the 928 S4 of 1987, in BLACK (`fixedColors`), from the
 grid's first slot, and each stage's car passes it from behind as every CHASE's rival does, GO coming 3 seconds after it
 passes in every class for now (`chase: { "seconds": 3 }`; K, 2026-11-28, each class's to be set): the Turbo Esprit of
 1984 in MONACO WHITE, the Countach 5000 QV of 1985 in GIALLO FLY, the 911 Turbo 3.3 of 1986 in SILVER, the GTO of 1984
@@ -290,7 +286,7 @@ densities and speeds are for now. The police Nova of 1975 is to chase the player
 player in main, and the rules of a chasing car are not designed. The F40's reference runs recover 4 to 10 times a section.
 
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
-USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
+USA, 4 laps each with a margin of 1.35. The player drives the MP4/4, for now, from the last of
 eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
 traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
 (provisional).
@@ -402,8 +398,8 @@ grid order; with `own` it stands in that entry's slot and every other grid entry
 the rearmost of the grid entries' slots and the other grid entries, in order, take the slots in front; with `first` it
 stands in the frontmost and they take the slots behind. Each other entry is a rival with its own vehicle, color and
 stage interval; one appearing on the road has no slot, and a CHASE rival passes on the road free beside the player's. TIME
-ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic, clock
-or rank limits: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
+ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic
+or clock: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
 finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)); DEV's
 rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A reference run stands the vehicle
 alone in the grid's last slot, a plan of no class (`referencePlan`). The player's color, in every start, is its
@@ -518,15 +514,14 @@ nothing before GO as no vehicle does, with nothing to keep it on the road at the
 through their last `READY_SECONDS`. At GO the rival joins the race's progress from where it stands, as an entry
 appearing on the road does, its crossings before GO being outside race time, and every run starts at GO with the race
 clock. Traffic runs from GO: none is on the road before it, in a standing start or a CHASE. The run
-outcome has one owner from GO: RUNNING, then GOAL or GAME_OVER with its cause, `TIME`
-(the deadline expired) or `RANK` (a rank limit failed the player). Moving the field and deciding what
+outcome has one owner from GO: RUNNING, then GOAL or GAME_OVER, as the clock's deadline
+expires. Moving the field and deciding what
 happened are separate: each running step first moves every vehicle, then takes every competitor's crossing candidates
 of the step in race-time order (the player before rivals at equal times) and decides them one at a time up to the
-earliest ending among the player's finish, a rank failure and expiry. Nothing after that ending is decided: no
-crossing, lap, finish, extension, rank judgement, departure or appearance; race time stops at the ending, and the race
+earliest ending among the player's finish and expiry. Nothing after that ending is decided: no
+crossing, lap, finish, extension, departure or appearance; race time stops at the ending, and the race
 publishes the ending's race time. A step without an ending ends with departures and appearances. The player's own
-crossing wins an exact tie with a failure, as it does with expiry; expiry wins an exact tie with a rank failure, so
-another competitor's crossing exactly at the deadline is not decided.
+crossing wins an exact tie with expiry; another competitor's crossing exactly at the deadline is not decided.
 
 After the ending the race keeps moving the field: every present competitor advances each step with recovery and
 Route loading, while race time, progress, events and judging hold, and no rival joins or parts; one that has finished
@@ -538,13 +533,8 @@ the vehicle is at the end of the step the run ended in, unless it was driving al
 station then plus that vehicle's runout distance (`speedCap² / (2*a)`), within any Route terminal. After GAME OVER the player's throttle is released: its steering and brake still
 apply and the vehicle coasts.
 
-Rank limits are RACE series settings by race gate ID ([series](#series-documents)). At a gate with limit N, each
-lap's crossing is judged once: the player fails at the race time of the N-th crossing of that gate and lap by
-another competitor before the player's own, read from the ordered event stream. Every competitor in the run
-counts; an exact tie in event time goes to the player.
-
 The race and clock publish facts only, never display text or display durations. The race exposes one run status (WAITING
-and READY from the start phase, then RUNNING, GOAL or GAME_OVER from the run outcome) and the GAME OVER cause,
+and READY from the start phase, then RUNNING, GOAL or GAME_OVER from the run outcome)
 and the countdown to GO: the seconds until GO (3 while WAITING, 0 from GO) and the signal lamps lit: one as READY begins
 and one more each second (1, 2, 3), none while WAITING or from GO, which the product HUD draws; the clock exposes race
 time, the deadline in race time (null without a time limit) and the last extension: its awarded amount and the race time
@@ -555,7 +545,7 @@ or from a FINISH line crossing to the next FINISH line crossing, both at their e
 on the road completes its first lap at its second FINISH line crossing. The race also exposes the Route, the lap count
 and the course type. One race function gives a competitor's clock: its finish time, else race time. The race also
 publishes the player's standing, its rank among the competitors present by `rankRaceProgress` and their count, which
-every display reads; the rank limit of the player's next race gate (null without one or after finishing); and, when the
+every display reads; and, when the
 only present rival takes part in a stage interval holding the player's STAGE (one rival per stage), that rival's
 progress less the player's, positive while it is ahead. The race time of every race line crossed is its event's. The run's other identities already
 exist: the compiled course's build identity and the run vehicle's identity (`runVehicleSha256`), which time budgets also
@@ -630,7 +620,7 @@ goes on as a point and tries again at every step; it never leaves for it. Over t
 anew from its place and speed, as traffic is where it appears (`createVehicleActor`), its driver with it: an explosion,
 its protection, a gear or a driver's memory ends there, and the point goes along its driver's line. One
 going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing. A competitor
-that is not present is not moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
+that is not present is not moved, ranked, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes in;
 K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
 (`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's

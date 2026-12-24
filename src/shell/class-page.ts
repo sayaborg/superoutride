@@ -129,8 +129,7 @@ function classFacts(runClass: SeriesClass, courses: readonly CardCourse[], vehic
     ];
   };
   const rules = alike(courses.map(rulesOf)),
-    rule = (...labels: readonly string[]) => rules.filter((item) => labels.includes(item.label)),
-    ranks = Object.entries(runClass.rankLimits);
+    rule = (...labels: readonly string[]) => rules.filter((item) => labels.includes(item.label));
   return [
     { label: 'COURSE', value: courses.map(({ course }) => course?.name ?? ANY).join(', ') },
     {
@@ -138,9 +137,6 @@ function classFacts(runClass: SeriesClass, courses: readonly CardCourse[], vehic
       value: runClass.vehicles === null ? ANY : [...new Set(runClass.vehicles.map(modelOf))].join(', '),
     },
     ...rule('LAPS', 'START', 'RIVALS', 'TRAFFIC'),
-    ...(ranks.length === 0
-      ? []
-      : [{ label: 'RANK', value: ranks.map(([gate, rank]) => `TOP ${rank} AT ${gate.toUpperCase()}`).join(', ') }]),
     ...rule('CLOCK'),
   ];
 }

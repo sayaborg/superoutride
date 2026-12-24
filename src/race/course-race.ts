@@ -69,7 +69,6 @@ export function createCourseRace(options: {
     lines,
     circuit: course.type === 'CIRCUIT',
     budgets: setup.budgets,
-    rankLimits: setup.rankLimits,
     playerId: player.id,
     chaseSeconds: plan.chase?.seconds ?? null,
   });
@@ -146,29 +145,16 @@ export function createCourseRace(options: {
       return { id: c.id, rank: other.rank, gap: c.progress.s - player.progress.s };
     },
     /**
-     * The rank limit N of the player's next race gate: the player fails there when N other competitors cross it first.
-     * Null when that gate has none or the player has finished.
-     */
-    get nextRankLimit(): number | null {
-      const next = player.progress.next;
-      return next && Object.hasOwn(setup.rankLimits, next.landmark.id) ? setup.rankLimits[next.landmark.id]! : null;
-    },
-    /**
      * A CHASE rival's Route station less the player's from READY until it appears, where it would be on a road reaching
      * so far back (K, 2026-11-20); null otherwise.
      */
     get approachGap(): number | null {
       return judgement.status === 'READY' ? field.approachGap : null;
     },
-    /**
-     * The run's one status (WAITING and READY before GO, then RUNNING, GOAL or GAME_OVER) and GAME OVER cause.
-     */
+    /** The run's one status: WAITING and READY before GO, then RUNNING, GOAL or GAME_OVER. */
     outcome: Object.freeze({
       get status(): RaceStatus {
         return judgement.status;
-      },
-      get cause() {
-        return judgement.cause;
       },
       /**
        * The race time of the GOAL or GAME OVER, where the race clock stopped; null before. At GOAL it is the
@@ -254,7 +240,6 @@ export type RaceFacts = Pick<
   | 'lapCount'
   | 'courseType'
   | 'standing'
-  | 'nextRankLimit'
   | 'opponent'
   | 'approachGap'
   | 'outcome'

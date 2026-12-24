@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-enduro-racer",
   "title": "ARCADE TRIBUTE - ENDURO RACER",
   "description": "SEGA, 1986. An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
@@ -29,8 +29,7 @@
           "color": "blue-white",
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         },
@@ -39,8 +38,7 @@
           "color": "white-red",
           "start": {
             "from": "grid",
-            "slot": 1,
-            "stages": null
+            "slot": 1
           },
           "messages": null
         },
@@ -49,8 +47,7 @@
           "color": "yellow-blue",
           "start": {
             "from": "grid",
-            "slot": 2,
-            "stages": null
+            "slot": 2
           },
           "messages": null
         },
@@ -59,8 +56,7 @@
           "color": "black-lime",
           "start": {
             "from": "grid",
-            "slot": 3,
-            "stages": null
+            "slot": 3
           },
           "messages": null
         },
@@ -69,15 +65,13 @@
           "color": "red-yellow",
           "start": {
             "from": "grid",
-            "slot": 4,
-            "stages": null
+            "slot": 4
           },
           "messages": null
         }
       ],
       "playerSlot": "first",
       "chase": null,
-      "rankLimits": {},
       "traffic": [
         {
           "density": 0.2,
