@@ -243,14 +243,13 @@ export function buildLimitCurtains(layout: CourseLayout): MeshBuilder {
   for (const placed of layout.sections) {
     const stations = sectionStations(placed.section, limitReach(placed), placed.limits.changes);
     for (const line of placed.section.barriers) {
-      let last: { points: number[]; ground: number } | null = null;
+      let last: number[] | null = null;
       for (const s of stations) {
         stationFrame(layout, placed, s, f);
         const points: number[] = [];
         for (const up of [0, CURTAIN_METERS]) framePoint(f, line.lateralAt(s), up, points);
-        if (last)
-          mesh.quad([...last.points, ...points], [255, 60, 60, 90], undefined, [last.ground, last.ground, f.y, f.y]);
-        last = { points, ground: f.y };
+        if (last) mesh.quad([...last, ...points], [255, 60, 60, 90]);
+        last = points;
       }
     }
   }
@@ -282,20 +281,17 @@ export function buildObjectLines(layout: CourseLayout): LineLayer {
           [-half, bottom],
         ] as const)
           framePoint(f, object.l + l, h, p);
-        return { p, ground: f.y };
+        return p;
       };
       if (object.movable) {
         const near = rectangle(object.s - half),
           far = rectangle(object.s + half);
-        for (const end of [near, far]) lines.polyline(end.p, red, end.ground);
+        for (const end of [near, far]) lines.polyline(end, red);
         for (let i = 0; i < 4; i++) {
-          const [a, b] = [near, far].map((end) => end.p.slice(3 * i, 3 * i + 3));
-          lines.segment(a!, b!, red, near.ground, far.ground);
+          const [a, b] = [near, far].map((end) => end.slice(3 * i, 3 * i + 3));
+          lines.segment(a!, b!, red);
         }
-      } else {
-        const { p, ground } = rectangle(object.s);
-        lines.polyline(p, red, ground);
-      }
+      } else lines.polyline(rectangle(object.s), red);
     }
   return { lines, labels };
 }

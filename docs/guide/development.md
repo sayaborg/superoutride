@@ -294,8 +294,7 @@ one flat board that does not bend:
 - **Color pairs.** Within a change of sky, the ground's color pairs are mixed as the game mixes them
   ([Image assets](../specifications/image-assets.md#background-transitions)): a Section with pairs is cut every metre along s from the
   change's knot and wherever an edge of its new colors crosses one of its old, and across at the edges of both, and each part takes the color the game's
-  ground (`createRouteGroundSampler`) gives at its middle, with the share at the middle of its metre. The course map's
-  terrain takes the pairs' new colors.
+  ground (`createRouteGroundSampler`) gives at its middle, with the share at the middle of its metre.
 - **One-to-one.** The compiler's clearance (where a Section's plan stops being one-to-one) is shown as a line, and the
   colored ground beyond it can be marked. The viewer finds no overlap of its own.
 - **Sky.** The sky lies on a sphere at infinity, by the game's mapping: a direction of yaw ψ shows image x
@@ -305,93 +304,15 @@ one flat board that does not bend:
   from the road's heading there within half a turn, each map at its own yaw origin, and within a change the frame's
   lines, as 240, by the game's ranks and share ([Image assets](../specifications/image-assets.md#background-transitions)).
 
-The **course map** (the Map button) draws the whole course on the land around it, a picture the game does not use.
-Each placed Section is a ribbon: its road and ground out to its course limits, at its profile's height Y(s), level
-across. The map's grid covers the ribbons' rectangle seen from above and a margin around it (100 m at first) with nodes
-a spacing apart (2 m at first); a grid of more than 4,000,000 nodes is coarsened to the finest quarter metre that holds
-no more, and a margin too small for the terrain (24 m each way, or three nodes' spacings where those are more) is
-widened to it. A node lies on each ribbon that covers it, edges included; a grid too coarse to have one draws no terrain and
-says so.
-
-1. **Terrain.** The terrain's heights H at the nodes and its walls J minimise
-   `E(H, J) = Σ [(1 − t) |∇²H|² + t |∇H|²] + λ Σ_ribbon n (Y − H) + μ Σ_sides ℓ |J|` under `H ≤ Y` on every ribbon
-   node, where `∇²H` is the Hessian (a thin plate, free at the grid's edges), Y the lowest covering ribbon's height and
-   n how many ribbons cover the node, each sum taken over the grid's area with differences between neighbouring nodes.
-   A wall stands on each grid edge a ribbon's left or right edge crosses between a node it covers and one it does not,
-   unless another ribbon covering the second carries the road on within 1 m of its height (as at a seam or a fork); ℓ
-   is the length of side the edge stands for, `spacing / (|n_x| + |n_z|)` for the side's normal n. Its J is how far the
-   ground beyond it stands above the ground before it carried across: each difference of E across the edge counts the
-   far node's height less J, so the ground beyond continues the near side's surface shifted by J, and where J is 0 the
-   ground runs on across the edge as without a wall (a difference along a line counts its nodes from its first node's
-   side; a cell's twist counts each node across from that side by its own walls there, their mean, and any other as its
-   neighbours). J may be either way: up, a cutting beside the road; down, the road on a wall above the ground. The
-   tension t (0.3 at first) weighs the membrane against the plate; λ (1 per metre at first) is how hard each covering
-   ribbon pulls the ground up to it; μ (1 at first) is each square metre of wall's cost, so a wall stands only where it
-   saves more bending, stands upright and is as high as it must be. E is convex and has one minimum. Where ribbons
-   overlap, the ground stays at or under the lower one: the lower road runs between walls under the higher one, which
-   stays on the ground and bridges only the lower road's width, and roads close beside one another at different heights
-   are parted by a wall. The terrain is solved off the page's thread, coarse to fine: at each spacing from the coarsest
-   of 8 m or less down to the grid's own (a coarser edge has a side where an odd number of its finer edges have one;
-   each finer wall starts from the nearest coarser one along its axis), the ribbon nodes the coarser solution held are held at Y, the walls it stood stand,
-   and the free nodes and standing walls are solved together by conjugate gradients (to 0.1 mm), each standing wall
-   pushing back by its cost `μ ℓ`; then a held node the ground pulls down harder than its ribbons pull it up is let go, a
-   free node above its ribbon held, a wall whose J crossed zero laid down and a laid wall the ground pushes harder than
-   `μ ℓ` stood, until neither set changes (the primal–dual active set method). The solve is preconditioned by a
-   Galerkin multigrid V-cycle of the heights with each standing wall's J counted from the heights across it (so the
-   ground beyond a wall moves with it) and each wall's own share. Ground that standing walls cut off from every held
-   node, which nothing in E holds, is first moved to where it costs least, its ribbons' pull against its walls' costs,
-   and the wall or node there laid down or held. The page shows the progress, the time and the terrain's range of
-   heights, or what failed, which touches nothing else the page shows; the same course and settings give the same terrain.
-2. **Stripes.** The terrain is striped by a phase θ: bright where `cos θ > 0`. On each side of a ribbon, the outermost
-   ground color's switches along s bound its bands: a band lies between two switches of one pair of colors (the colors
-   before and after it the same, its own the other). On a band θ runs linearly in s by π, from `−π/2` on the brighter
-   color's bands and from `π/2` on the darker's, so its switches are where `cos θ` changes sign; where the colors do not
-   switch so, nothing holds θ. Off the bands θ follows a target gradient ω: the nearby road's direction, as a line
-   field `e^{2iα}`, times `2π` over the nearby bands' period (twice a band's length along its outer edge), so the
-   stripes keep their spacing. The direction (known on every ribbon node) and the period (on every band node) are
-   carried over the grid as the membrane carries them (the terrain's energy with t = 1 and no pull, on a grid of 16 m
-   or less, each of whose nodes takes the nearest such node of the ground nearest it, so no road is too narrow for it), and `ψ = e^{iθ}` minimises `Σ_edges |ψ_j − ρ_ij ψ_i|²` over the grid's edges with ψ fixed on the bands,
-   where `ρ_ij` turns by `ω · (x_j − x_i)` (ω averaged over the edge) and conjugates across an edge where the line
-   field's chosen direction flips (Knöppel, Crane, Pinkall and Schröder, _Stripe Patterns on Surfaces_, 2015). Where the
-   directions cannot close, ψ falls to zero: a small branch point. ψ is solved coarse to fine, every other node's
-   solution carried to the next finer by ω, each by conjugate gradients with a symmetric Gauss–Seidel preconditioner to
-   10⁻³. Within each triangle of the grid the phase is the paper's: from its first corner's `arg ψ` along each edge by
-   ω and the turn left to the other corner's ψ, linear between them, so a stripe may be narrower than a cell.
-3. **Colors.** Each band's pair is its two colors. Each pair's share (1 on its bands, 0 on the others) is carried over
-   the grid as the period is (of the pairs some node lies on, no others), and every point takes the pair whose share is largest (a random walker's rule): each node
-   keeps its two largest shares, and within a triangle each pair's share runs linearly between its corners (none where
-   a corner does not keep it), so the boundaries between pairs are straight within a cell, not its edges. Without
-   bands, the terrain is drawn in one color.
-
-The course map draws the ribbons' ground as the viewer draws it, ending at the course limits (so boards repeating
-sideways stop there), and the terrain beyond, which takes the place of the ground beyond the limits and the display
-width. The terrain gives way to the ribbons where it meets them, as ground beyond its limit does, so the ribbons lie on
-top and a bridge's ground shows beneath it. A wall stands upright where its side crosses the grid: each cell a wall
-crosses is cut along the side (straight across where one side crosses it, else each corner's quarter about its centre),
-each part drawn at its own side's heights, the ground beyond a wall carried on from its top or foot, and the wall
-between them in the darker color of its ground's pair; the cut cells keep their triangles' stripes and pairs. Seen
-whole, the terrain is drawn at every second node (or fourth, …) so that no more than about a million cells are drawn
-(and the walls only at every node); where a stripe is narrower than a pixel its pair's colors blend to their mean. The
-course map's settings are the grid's spacing and margin, t, λ, μ, the height scale and the stripes (on at first; off,
-the terrain is drawn in one color, and opened off its stripes are not solved). The map belongs to the open course: it is
-solved when the Map button first shows it and again when a setting it is solved for changes, the terrain drawn staying until
-the new one is solved; closing it ends a solve
-under way and keeps a finished one, and opening another course ends it and its worker. The height scale (1 at first) stretches the heights of the ground, the ribbons and the terrain alone:
-what stands on the ground (a wall, a standing board, a curtain) keeps its height above it and a picture its size, what
-lies on it lies on the stretched ground, the lines are stretched whole, and the game's camera stands as high above the
-stretched road as above the road.
-
 **Light** is the viewer's own, read by every drawing it lights. Shading (off at first) lights the ground (in colors or
-materials, beyond the limits too) and the course map's terrain and walls: each one's color times `a +
+materials, beyond the limits too): its color times `a +
 (1 − a) · max(n · l, 0)`, where n is its facet's normal (an upright facet's toward the eye, one seen from below turned
 up), l the direction toward the sun and a the share the light gives everywhere (Ambient, 0.25 at first). The sun stands
 at an azimuth, in degrees from +z (Top's up) toward +x (Top's right) as the camera's yaw turns, 315° at first, and an
 elevation, 45° at first: from Top's upper left at 45°, as a map's relief is lit (lit from the lower left, relief reads
 inverted). Changing the light only draws again. With Cast shadows (on at first, with Shading) the light reaching a
 point, v from 0 to 1, multiplies the light's own share: `a + (1 − a) · max(n · l, 0) · v`. The ground (in colors or
-materials, beyond the limits too) and the course map's terrain and walls cast shadows and receive
-them, as they are drawn: the heights stretched, the terrain at the detail the view draws it and the course map's walls
-only where it draws every node. Lines and marks, the translucent curtains (the ground beyond the clearance, the course
+materials, beyond the limits too) casts shadows and receives them. Lines and marks, the translucent curtains (the ground beyond the clearance, the course
 limits) and the sky neither cast nor receive. A picture is not lit by its board's facing: every
 standing one faces −s, and lit so a tree with its back to the sun would be black. Standing or lying, it is lit as its
 lying plane (the road's plane at its anchor's station), `a + (1 − a) · max(n · l, 0) · v` with n that plane's normal and
@@ -410,11 +331,10 @@ the map over 3 by 3 texels, each a bilinear comparison; a cascade's last tenth b
 
 **Export PNG** draws the current view again as a picture of its own, of the screen's shape and the width the page sets
 (4096 pixels at first; a picture past what the GPU draws along either side or past 8192 × 8192 pixels in all is refused,
-and the page says so), and saves it as a PNG file named by the course, the mode (view or
-map) and the size drawn. It draws what the screen shows, by the
+and the page says so), and saves it as a PNG file named by the course and the size drawn. It draws what the screen shows, by the
 same layers and settings, with the lines and labels as wide against the picture as on the screen, before the sky (where
 its layer is shown), a solid color or nothing (transparent, each pixel its own color and share), with shadow maps as fine against its pixels as the screen's
-against the screen's (at most 4096 texels a side); the terrain may draw one cell for every two of its pixels. The same
+against the screen's (at most 4096 texels a side). The same
 course, view and settings give the same picture on one GPU.
 
 Layers turn on and off one by one: the ground (colors or materials, beyond the limits, the clearance line, the ground
@@ -438,8 +358,7 @@ it), A and D sideways, E and Q straight up and down, five times as fast while Sh
 on the right half turns it, the left half is a stick whose direction and distance from where it touched move it (its
 speed in proportion to the distance), and two or more fingers only raise or lower it, by how far their middle moves. A tap or click
 that does not move shows the board under it, among those shown and where they are drawn: a picture and its
-continuation apart, by the layers they are of, and at the height scale (the road's height stretched, what stands on it
-as high above it as ever), as the outlines are.
+continuation apart, by the layers they are of, as the outlines are.
 
 A slider moves the camera along the Route: to its station (by hand to its step, about a 4,000th of the Route; a place
 reached any other way is kept exactly, and the slider only shows it), keeping where the camera stands relative to the road (along
@@ -460,8 +379,7 @@ room for a car 1.8 m wide at first), along the line a driver that keeps that lan
 onto the lane that runs on, over `max(30 m, speed × 1.5 s)`). Its speed is set in km/h (120 at first, 0 to 400). A
 circuit's car laps on, any other stops at the Route's end; the slider and its station follow the car. Looking round and
 moving by hand while it goes change the camera's place on the car, which it then keeps; choosing a view or a place (the
-slider, Top, Side, the game's camera, "Look here") ends it. In the course map and under a height scale it rides the
-stretched road. A tap on a board shows its data (kind, position, height, image and palette, its placement and repeat,
+slider, Top, Side, the game's camera, "Look here") ends it. A tap on a board shows its data (kind, position, height, image and palette, its placement and repeat,
 its Section), and "Look here" puts it at the middle of the view, the camera looking as it does, 20 m before it. The view
 is fitted to the game's 320 by 240 frame at its focal length; touch selects no text and opens no menu.
 
