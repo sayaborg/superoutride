@@ -48,7 +48,7 @@ const NO_LANES: CompiledLanes = Object.freeze({
  * that does not resolve carries the reason.
  */
 
-export type CourseElementKind =
+type CourseElementKind =
   | 'plan'
   | 'plan-end'
   | 'tangent-point'
@@ -85,7 +85,7 @@ export interface WrittenPosition {
  * A lateral as written and as resolved at its element's station: a number, a Boundary reference plus offset, or a lane's
  * line plus offset.
  */
-export type WrittenLateral = (
+type WrittenLateral = (
   | {
       readonly form: 'absolute';
       readonly value: number;
@@ -134,11 +134,6 @@ export function referableLines(section: SectionStructure) {
             pointer: e.pointer,
           });
   return found;
-}
-
-/** The line a reference lateral reads, for people: `Boundary <id>` or `lane <id> <side>`. */
-export function lateralLineName(lateral: Exclude<WrittenLateral, { form: 'absolute' }>): string {
-  return lateral.form === 'reference' ? `Boundary ${lateral.boundary}` : `lane ${lateral.lane} ${lateral.side}`;
 }
 
 /**
@@ -246,7 +241,7 @@ export function readCourseStructure(value: unknown): CourseStructure {
     const pointer = `/sections/${i}`;
     const { exit, parting } = record(section);
     return {
-      ...readSection(record(section) as unknown as SectionDocument, pointer).structure,
+      ...readSection(record(section) as unknown as SectionDocument, pointer),
       parting: parting ? String(record(parting).side ?? '') : null,
       exit: exit ? { pointer: `${pointer}/exit`, lane: String(record(exit).lane ?? '') } : null,
     };
@@ -261,64 +256,9 @@ export function readCourseStructure(value: unknown): CourseStructure {
   };
 }
 
-/**
- * One Section's form, plan and profile, read alone: what a view redraws while an edit is pending. Through `memo`, a
- * reading `kept` (a search's original document) keeps its context in the memo for as long as the memo lasts.
- */
-export function readCourseSection(value: unknown, index: number, memo?: SectionReadingMemo, kept = false) {
-  return readSection(
-    record(list(record(value).sections)[index]) as unknown as SectionDocument,
-    `/sections/${index}`,
-    memo,
-    kept,
-  );
-}
-
-/** The Section's lists whose items read alone, each from itself and the Section's other fields. */
-const ITEM_LISTS: ReadonlySet<string> = new Set(['strips', 'sprites', 'environments', 'weather', 'gates']);
-/**
- * The contexts a memo keeps besides those it keeps for good, the latest first used: a change of a Section's other
- * fields reads it whole again.
- */
-const MEMO_CONTEXTS = 4;
-
-/**
- * Readings of Sections kept to read them again after changes (`createSectionReadingMemo`). A reading's context (its
- * plan, lanes and Boundaries, read from the Section's fields but its item lists and profile) is kept by those fields'
- * objects, its road height by the profile's, and what each item, each plan, profile, Boundary and lane part makes by
- * the context, the item's object and its place, with the height it was made at. The road height reaches an element
- * only as its `y`: a part made at another height takes each element again with its `y` at this one, the same element
- * where that is the same. A document that shares its objects with one read before (`applyCourseChanges` copies only
- * what it changes) reads again only what changed; the reading equals one made with a new memo, element for element.
- */
-export interface SectionReadingMemo {
-  /** An object's number in the memo, or a primitive value written out: two are equal only for the same input. */
-  id(value: unknown): string;
-  readonly contexts: Map<string, KeptContext>;
-  /** The contexts kept for good (`readCourseSection`'s `kept`), never given up for newer ones. */
-  readonly kept: Set<string>;
-}
-
-/** A context kept in a memo: its road heights by profile, and its parts' elements with the height they were made at. */
-interface KeptContext extends SectionContext {
-  readonly heights: Map<string, ProfileReader | null>;
-  readonly parts: Map<string, { readonly height: ProfileReader | null; readonly elements: readonly CourseElement[] }>;
-}
-
-/** A memo of Section readings, for one run of readings of documents that share their objects. */
-export function createSectionReadingMemo(): SectionReadingMemo {
-  const ids = new WeakMap<object, number>();
-  let next = 0;
-  return {
-    id(value) {
-      if (typeof value !== 'object' || value === null) return `=${JSON.stringify(value) ?? 'undefined'}`;
-      let id = ids.get(value);
-      if (id === undefined) ids.set(value, (id = next++));
-      return `#${id}`;
-    },
-    contexts: new Map(),
-    kept: new Set(),
-  };
+/** One Section's form, read alone. */
+export function readCourseSection(value: unknown, index: number): SectionStructure {
+  return readSection(record(list(record(value).sections)[index]) as unknown as SectionDocument, `/sections/${index}`);
 }
 
 /** What a Section's elements resolve against: its plan and lines. */
@@ -368,7 +308,7 @@ function readSectionContext(section: SectionDocument, pointer: string): SectionC
 
 /**
  * A Section's plan as the compiler builds it: its ruler `length`, plan segments and joint stations, the plan point and
- * heading of (s, l), and how far a plan point is from its centreline. Null with the problem when the plan does not compile.
+ * heading of (s, l). Null with the problem when the plan does not compile.
  */
 export function createSectionPlan(section: SectionDocument, pointer: string) {
   let geometry: ReturnType<typeof compileCourseGeometry>;
@@ -383,8 +323,6 @@ export function createSectionPlan(section: SectionDocument, pointer: string) {
     return out;
   });
   const sample = createPlanCoordinateSample();
-  const candidate = { s: 0, l: 0, isFoot: false, distanceSquared: 0 };
-  const candidates = reader.projectionCandidates(0, geometry.length);
   return {
     plan: Object.freeze({
       length: geometry.length,
@@ -395,83 +333,35 @@ export function createSectionPlan(section: SectionDocument, pointer: string) {
         const point = reader.toWorld(s, l, sample);
         return { x: point.x, z: point.z, heading: point.heading };
       },
-      /** The distance from `(x, z)` to the nearest point of the Section's centreline. */
-      distanceTo(x: number, z: number) {
-        let least = Infinity;
-        for (const interval of candidates) {
-          interval.project({ x, z }, interval.start, interval.end, candidate);
-          least = Math.min(least, candidate.distanceSquared);
-        }
-        return Math.sqrt(least);
-      },
     }),
     problem: null,
   };
 }
-export type SectionPlan = NonNullable<ReturnType<typeof createSectionPlan>['plan']>;
+type SectionPlan = NonNullable<ReturnType<typeof createSectionPlan>['plan']>;
 
-/** A Section's road height as the compiler builds it from the PVIs, or null with the problem. */
-export function createSectionProfile(section: SectionDocument, pointer: string, plan: SectionPlan | null) {
-  if (!plan) return { profile: null, problem: null };
+/** A Section's road height as the compiler builds it from the PVIs, or null where it does not compile. */
+function sectionProfile(
+  section: SectionDocument,
+  pointer: string,
+  { plan, resolve }: SectionContext,
+): ProfileReader | null {
+  if (!plan) return null;
   try {
-    const resolve = (at: CoursePosition, path: string) => resolveCoursePosition(at, plan.joints, path);
-    return { profile: compileCourseHeight(section, plan.length, resolve, pointer), problem: null };
+    return compileCourseHeight(section, plan.length, resolve, pointer);
   } catch (error) {
-    return { profile: null, problem: problemOf(error, `${pointer}/profile`) };
+    problemOf(error, `${pointer}/profile`);
+    return null;
   }
 }
 
-/** The context of a Section's reading, kept in the memo by the Section's fields but its item lists and profile. */
-function sectionContext(section: SectionDocument, pointer: string, memo: SectionReadingMemo, keep: boolean) {
-  const key = `${pointer} ${Object.entries(section)
-    .filter(([field]) => !ITEM_LISTS.has(field) && field !== 'profile')
-    .map(([field, value]) => `${field}${memo.id(value)}`)
-    .join(' ')}`;
-  const context: KeptContext = memo.contexts.get(key) ?? {
-    ...readSectionContext(section, pointer),
-    heights: new Map(),
-    parts: new Map(),
-  };
-  memo.contexts.delete(key);
-  memo.contexts.set(key, context);
-  if (keep) memo.kept.add(key);
-  for (const old of memo.contexts.keys())
-    if (memo.contexts.size > MEMO_CONTEXTS + memo.kept.size && !memo.kept.has(old)) memo.contexts.delete(old);
-  return context;
-}
-
 /** A Section read as its parts in document order; each part makes its own elements. */
-function readSection(
-  section: SectionDocument,
-  pointer: string,
-  memo = createSectionReadingMemo(),
-  keep = false,
-): { structure: SectionStructure; plan: SectionPlan | null; profile: ProfileReader | null } {
+function readSection(section: SectionDocument, pointer: string): SectionStructure {
   const id = String(section.id ?? '');
-  const { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines, heights, parts } =
-    sectionContext(section, pointer, memo, keep);
+  const context = readSectionContext(section, pointer);
+  const { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines } = context;
   const length = plan?.length ?? null;
-  const profileKey = memo.id(section.profile);
-  if (!heights.has(profileKey)) heights.set(profileKey, createSectionProfile(section, pointer, plan).profile);
-  const height = heights.get(profileKey)!;
+  const height = sectionProfile(section, pointer, context);
   const heightAt = (s: number | null) => (height && s !== null ? height.sample(s) : null);
-  /**
-   * The elements `read` makes, kept in the memo by `key` (the part, the place and the objects read); kept at another
-   * road height, each takes its `y` at this one.
-   */
-  const part = (key: string, read: () => readonly CourseElement[]): readonly CourseElement[] => {
-    const found = parts.get(key);
-    if (!found) {
-      const elements = read();
-      parts.set(key, { height, elements });
-      return elements;
-    }
-    if (found.height === height) return found.elements;
-    return found.elements.map((e) => {
-      const y = heightAt(e.s);
-      return Object.is(y, e.y) ? e : { ...e, y };
-    });
-  };
   const world = (s: number | null, l: number | null) => {
     if (!plan || s === null) return { x: null, z: null };
     const point = plan.toWorld(s, l ?? 0);
@@ -653,8 +543,7 @@ function readSection(
       ];
     });
   /**
-   * A list whose items may repeat: its `repeat`s, then each copy of each item, read at its own stations. A copy is a
-   * part by its place, offset, repetitions and the list's top-level item it is in.
+   * A list whose items may repeat: its `repeat`s, then each copy of each item, read at its own stations.
    */
   const expanded = (
     field: 'strips' | 'sprites' | 'environments',
@@ -673,9 +562,7 @@ function readSection(
         at,
         expansionWork(COURSE_DOCUMENT_LIMITS.stripExpansion),
         (source, offset, path, _repeated, copies) => {
-          const top = items[Number(path.slice(at.length + 1).split('/')[0])];
-          const key = `${path} ${offset} ${copies.map((copy) => `${copy.path}:${copy.index}`).join(',')} ${memo.id(top)}`;
-          elements.push(...part(key, () => read(record(source), path, { offset, copies })));
+          elements.push(...read(record(source), path, { offset, copies }));
         },
       );
     } catch (error) {
@@ -730,11 +617,7 @@ function readSection(
   const listed = (
     field: 'crossings' | 'weather' | 'gates',
     read: (v: Record<string, unknown>, at: string) => CourseElement[],
-  ) =>
-    list(section[field]).flatMap((item, i) => {
-      const at = `${pointer}/${field}/${i}`;
-      return part(`${at} ${memo.id(item)}`, () => read(record(item), at));
-    });
+  ) => list(section[field]).flatMap((item, i) => read(record(item), `${pointer}/${field}/${i}`));
   const readGate = (v: Record<string, unknown>, at: string) =>
     v.kind === 'start'
       ? (['grid', 'bikeGrid'] as const).flatMap((grid) =>
@@ -861,9 +744,9 @@ function readSection(
   };
 
   const elements = [
-    ...part('plan', readPlan),
-    ...part(`profile ${profileKey}`, readProfile),
-    ...part('boundaries', readBoundaries),
+    ...readPlan(),
+    ...readProfile(),
+    ...readBoundaries(),
     ...expanded('strips', readStrip),
     // Sprites: each placement, its body making it an object.
     ...expanded('sprites', (v, at, copy) => [
@@ -889,7 +772,9 @@ function readSection(
       element('weather', at, v, { positions: ['start', 'end'], values: { falling: v.falling } }),
     ]),
     ...listed('gates', readGate),
-    ...part('lanes', () => [...readCenter(), ...readLanes(), ...readRoads()]),
+    ...readCenter(),
+    ...readLanes(),
+    ...readRoads(),
   ];
-  return { structure: { id, pointer, length, elements }, plan, profile: height };
+  return { id, pointer, length, elements };
 }

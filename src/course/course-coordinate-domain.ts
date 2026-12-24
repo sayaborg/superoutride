@@ -11,7 +11,7 @@ export const MAXIMUM_VEHICLE_REACH = 4;
 
 /**
  * Metres: the step to which the format writes lengths, the micrometre; lengths that differ by less are the same. So
- * form and cleaning operations read a shift within it as none (`readShift`), and the plan's clearance writes its clip
+ * form operations read a shift within it as none (`readShift`), and the plan's clearance writes its clip
  * line to it.
  */
 export const FORMAT_STEP_METERS = 1e-6;

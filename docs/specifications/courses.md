@@ -735,7 +735,7 @@ a new id, or a median; `removeCourseLane` is refused while anything names the la
 centre lane; every absolute lateral keeps its number, so the lanes move across the centreline by the new centre lane's
 centre.
 `normalizeCoursePositions` measures every Position again from the joint nearest its station, the station kept and the
-offset written to 1e-9 m. Every edit, operation that changes form and applied cleaning ends with it over the Sections it changed, so a
+offset written to 1e-9 m. Every edit and operation that changes form ends with it over the Sections it changed, so a
 plan edit, whose joints move, and a move past a midpoint between joints leave each Position written the one way; the
 rewritten Positions are among the changes. An edit may produce a document admission rejects; the compile's
 diagnostics then say why.
@@ -744,8 +744,7 @@ diagnostics then say why.
 chooses them. Each returns the new document, each changed value's Pointer, before and after, and the shift: the largest
 move, in metres, of anything the Section resolves (plan points, stations, heights and lines, paired in order with the
 repeats expanded); or the reason it cannot be made, leaving the document unchanged. A move that is not known, as when
-an edge no longer resolves, is refused where it stops resolving, never told as none. An operation, and an applied
-cleaning, on a course that admits leaves one that admits: else it is refused with the format's diagnostic. Numbers an operation computes from
+an edge no longer resolves, is refused where it stops resolving, never told as none. An operation on a course that admits leaves one that admits: else it is refused with the format's diagnostic. Numbers an operation computes from
 resolved values are written to 1e-9 m, which drops floating-point noise.
 
 - `explodeCourseRepeat` replaces a repeat by the elements it stands for, in place, one level at a time: copy k is the
@@ -769,76 +768,8 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
   number it resolves to at the element's station; between knots the line then runs straight. A Boundary cannot refer
   to itself, and a lateral the format writes as a number alone (`centerLateral`'s, a crossing's) is never a reference.
 
-**Cleaning operations** ([`course-cleaning.ts`](../../tools/authoring/course-cleaning.ts)) work in two phases over a scope
-(the course, a Section, chosen elements and what they hold, or element kinds), and every operation resolves that scope
-the same way and changes nothing outside it: a run combines only list items in scope, never a sibling outside it, and
-colours merge only among those written in the scope. A Section or an element is its Pointer, and holds every value at
-or inside it (`pointerWithin`); kinds hold what is written in their elements. The first proposes candidates, each with
-the element it concerns, its changes and its own shift (one that leaves anything unresolved, its shift unknown, is not
-proposed): the change applied alone and the Section read again (whole: a
-Section compiles as one unit, its plan, joints, Positions measured from joints and Strip slabs together). The candidates
-of one search share a reading memo (`createSectionReadingMemo`), which keeps the original document's reading of each
-Section through the search: the changed document shares every object the change
-leaves, so a Section reads again only the items (and the plan, profile, Boundary and lane parts) whose objects or
-context changed, an unchanged element is the same element, which has not moved; the
-shifts are the same as without the memo. Comparing
-lines laterally along an unchanged ruler (and vertex by vertex in the plan when the ruler or the
-centreline changes), other elements by plan point and by every Position they are written at (a weather stretch's end as
-its start), and the road height. Pairing written elements by their number and
-measuring the resolved form are separate: points written in sequences (knots, vertices, PVIs) are measured through what
-they resolve to, the lines and the profile, never against a renumbered neighbour; and a plan is the same only when its
-pieces of centreline are (each line or arc where it starts, its start, heading and curvature; a radius or a turn changes
-them while keeping every length). Shapes are compared where they change, never at samples: lines run straight between
-their vertices, so they differ most at a vertex of either; the road height is straight grades joined by parabolas, so
-between two neighbouring stations where either profile changes piece (a PVI, a vertical curve's ends) the difference is
-one quadratic, greatest at an end or where its slope is 0, and only those stations are compared. Such a shift is the
-greatest move itself (`exact`). A changed plan is measured vertex by vertex in the plan, a measure at points that a
-move between them can exceed: its candidate says "at least", is never taken as moving nothing, is left out of every
-tolerance's candidates and is not chosen for K. A shift within `FORMAT_STEP_METERS` (1e-6 m), the format's step, as
-reading one form through two compilations can leave it, is none (`readShift`), for form operations too: tolerance 0
-means the same within it. The second, `applyCleaning`, applies the chosen candidates as one edit, returning the shift
-and each changed Section's centreline shift (0 for the same plan; for another, the old centreline's largest distance
-from the new one at its pieces' ends and every 2 m, a measure at points) and length change. Each candidate was made
-and measured alone, so candidates apply together only when none changes a value another changes or was made from
-(`reads`: the value a join takes), and candidates found within a tolerance only when together they move the course
-within it, exactly; otherwise nothing is applied and the reason is said. Removals from one array go in reverse
-document order, by index (`/10` before `/2`). A change of operation, scope or amount discards the candidates found.
-Every applied candidate changes the course's identity, so the measured products become stale; the driving changes only
-when the shift is not 0.
-
-- `roundCandidates` rounds written numbers of chosen kinds (plan lengths, radii, Position offsets, laterals (`centerLateral`'s among
-  them), lane and median widths, PVI heights, curve lengths, repeat spacings) to a step: each value off the step is a candidate.
-- `unneededKnotCandidates` proposes each middle knot of a Boundary, and each middle PVI, whose
-  removal moves nothing beyond a tolerance (0: the same lines and heights). A removal leaves the plan as it is and
-  moves nothing outside its reach, between its neighbours (a line runs straight between knots) and for a PVI out to
-  its neighbours' vertical curves, so it is compared there alone; a knot in a repeat, whose copies
-  each move, is compared over the whole Section, as every other operation's candidates are, whose changes reach the
-  plan or the element's whole extent. The first and last knots bound a
-  line's extent and stay.
-- `joinCandidates` proposes near things, within a distance but not the same, written as one: an absolute lateral near
-  a Boundary or lane line at an offset it is already referred to with (or 0) becomes that reference (`join-reference` when exactly
-  on it); a Position (of a knot or gate) near another element's Position takes it, either way round; a Position
-  near a joint's station is measured from that joint with offset 0; a Strip's left edge near the previous Strip's right
-  edge where it starts takes its written value.
-- `mergeCandidates` proposes each width written at Positions whose values all agree as that one number (`merge-width`),
-  and, for each list, its runs of three or more elements that combine exactly into repeats,
-  and each colour within a tolerance (in 5-bit steps) of a more used colour, which then takes its place everywhere.
-  `sameValueGroups` shows, without changing anything, the colours with their uses, the references to a line (a Boundary or a lane's) at
-  one offset and the absolute laterals of one value, each with its count.
-
-**Findings** ([`course-findings.ts`](../../tools/authoring/course-findings.ts)) list what in a course is worth tidying,
-apart from diagnostics and without changing anything; a course with findings builds and runs as any other, and the
-build does not read them. Findings are looked for over the whole course. `courseFindings` takes a step, a distance
-tolerance and a colour tolerance, and returns each finding's kind, Pointer, description, the cleaning operation that
-answers it and the candidate of that operation it was found as, the one that operation's search over the whole course
-with the same amounts finds: values off the step (`digits`, round), knots nothing needs at tolerance 0
-(`unneeded-knot`, remove knots), near things (`near`, join), absolute laterals exactly on a Boundary's or lane's line
-(`referable`, join), runs that combine into repeats (`repeatable`, merge), widths whose values all agree
-(`equal-width`, merge), near colours (`near-color`, merge), Boundaries no lateral of their Section is
-written from and its parting does not name (`unused`, no operation), and medians zero wide throughout (`zero-median`, no operation).
-Findings without an operation hold no candidate. A value off the step holds round's proposal without its shift: the
-shift is measured by reading the value's Section again, and a course has thousands of such values, each measured after
-every change.
+A shift within `FORMAT_STEP_METERS` (1e-6 m), the format's step, as reading one form through two compilations can leave
+it, is none.
 
 ## Compiled identity and project publication
 

@@ -36,19 +36,6 @@ import {
 } from '../authoring/course-edits.js';
 import { isPointer, type Json } from '../authoring/json-pointer.js';
 import {
-  applyCleaning,
-  joinCandidates,
-  mergeCandidates,
-  roundCandidates,
-  sameValueGroups,
-  ROUNDED_VALUES,
-  unneededKnotCandidates,
-  type CleaningScope,
-  type RoundedValue,
-} from '../authoring/course-cleaning.js';
-import type { CourseElementKind } from '../authoring/course-structure.js';
-import { countFindings, courseFindings } from '../authoring/course-findings.js';
-import {
   bindCourseLateral,
   combineCourseElements,
   explodeCourseRepeat,
@@ -79,35 +66,16 @@ const EDITS = [
   'remove-width',
 ];
 const FORMS = ['explode', 'combine', 'bind', 'unbind'];
-const CLEANING = ['round', 'remove-knots', 'join', 'merge'];
-const SAME = 'same';
-const FINDINGS = 'findings';
 const [verb, file, ...args] = process.argv.slice(2);
 try {
   requireInput(
-    ['compile', 'render', 'report', 'structure', ...EDITS, ...FORMS, ...CLEANING, SAME, FINDINGS].includes(verb!) &&
-      file,
+    ['compile', 'render', 'report', 'structure', ...EDITS, ...FORMS].includes(verb!) && file,
     '/arguments',
-    `Usage: npm run course -- compile|render|report|structure|${[...EDITS, ...FORMS, ...CLEANING, SAME, FINDINGS].join('|')} course.json [options]`,
+    `Usage: npm run course -- compile|render|report|structure|${[...EDITS, ...FORMS].join('|')} course.json [options]`,
   );
   if (EDITS.includes(verb!)) await editVerb(file);
   else if (FORMS.includes(verb!)) await formVerb(file);
-  else if (CLEANING.includes(verb!)) await cleaningVerb(file);
-  else if (verb === SAME) {
-    options(args, {});
-    using content = await openCourseContent();
-    console.log(JSON.stringify({ ok: true, ...sameValueGroups((await content.document(file)) as Json) }));
-  } else if (verb === FINDINGS) {
-    // Findings never fail the command: they are printed, by kind, and the exit code is 0.
-    const opts = options(args, valueOptions(['--step', '--tolerance', '--color-tolerance']));
-    using content = await openCourseContent();
-    const findings = courseFindings((await content.document(file)) as Json, {
-      step: numberOption(opts, '--step', { min: 1e-9 }, 0.001),
-      tolerance: numberOption(opts, '--tolerance', { min: 0 }, 0.1),
-      colorTolerance: numberOption(opts, '--color-tolerance', { min: 0 }, 1),
-    });
-    console.log(JSON.stringify({ ok: true, counts: countFindings(findings), findings }));
-  } else if (verb === 'structure') {
+  else if (verb === 'structure') {
     // The form of the document as saved, compiled or not: read alone, without the content.
     const opts = options(args, valueOptions(['--section']));
     using content = await openCourseContent();
@@ -256,71 +224,6 @@ async function formVerb(file: string) {
   requireInput(result.ok, result.ok ? '/operation' : (result.pointer ?? '/operation'), result.ok ? '' : result.reason);
   await content.write(result.document);
   console.log(JSON.stringify({ ok: true, shift: result.shift, changes: result.changes }));
-}
-
-/**
- * The cleaning operations, in two phases: without `--apply` the candidates are printed (each with its changes and
- * shift); `--apply all` (none found is none applied) or `--apply id,id` (each must be found, or nothing is applied)
- * applies the chosen ones as one edit, printing the shift, whether it is exact or measured at points, and each changed
- * Section's centreline shift and length change, and `--out` writes the result.
- */
-async function cleaningVerb(file: string) {
-  const own = { round: ['--step', '--values'], merge: ['--color-tolerance'] }[verb!] ?? ['--tolerance'];
-  const opts = options(args, valueOptions([...own, '--section', '--elements', '--kinds', '--apply', '--out']));
-  using content = await openCourseContent(opts.get('--out'));
-  const document = (await content.document(file)) as Json;
-  const list = (flag: string) => (opts.has(flag) ? opts.get(flag)!.split(',') : undefined);
-  requireInput(opts.has('--apply') || !opts.has('--out'), '/arguments', '--out writes what --apply applies');
-  requireInput(!(opts.has('--section') && opts.has('--elements')), '/arguments', 'Choose --section or --elements');
-  const section = opts.has('--section')
-    ? readCourseStructure(document).sections.find((s) => s.id === opts.get('--section'))
-    : null;
-  requireInput(section !== undefined, '/section', 'Unknown Section');
-  const pointers = section ? [section.pointer] : list('--elements')?.map((text) => pointerText(text, '--elements'));
-  const scope: CleaningScope = {
-    ...(pointers ? { pointers } : {}),
-    ...(opts.has('--kinds') ? { kinds: list('--kinds')! as CourseElementKind[] } : {}),
-  };
-  const tolerance = (flag: string, otherwise: number) => numberOption(opts, flag, { min: 0 }, otherwise);
-  let candidates;
-  if (verb === 'join') candidates = joinCandidates(document, { tolerance: tolerance('--tolerance', 0.1), scope });
-  else if (verb === 'merge')
-    candidates = mergeCandidates(document, { colorTolerance: tolerance('--color-tolerance', 0), scope });
-  else if (verb === 'round') {
-    const values = (list('--values') ?? [...ROUNDED_VALUES]) as RoundedValue[];
-    requireInput(
-      values.every((v) => ROUNDED_VALUES.includes(v)),
-      '/values',
-      `Values are ${ROUNDED_VALUES.join(', ')}`,
-    );
-    candidates = roundCandidates(document, { step: numberOption(opts, '--step', { min: 1e-9 }), values, scope });
-  } else candidates = unneededKnotCandidates(document, { tolerance: tolerance('--tolerance', 0), scope });
-  if (!opts.has('--apply')) {
-    console.log(JSON.stringify({ ok: true, candidates }));
-    return;
-  }
-  const ids = opts.get('--apply') === 'all' ? candidates.map((c) => c.id) : list('--apply')!;
-  const unknown = ids.filter((id) => !candidates.some((c) => c.id === id));
-  requireInput(!unknown.length, '/apply', `No such candidate: ${unknown.join(', ')}`);
-  const chosen = candidates.filter((c) => ids.includes(c.id));
-  // Candidates found within a tolerance apply together only within it.
-  const result = applyCleaning(
-    document,
-    chosen,
-    verb === 'join' || verb === 'remove-knots' ? tolerance('--tolerance', verb === 'join' ? 0.1 : 0) : null,
-  );
-  requireInput(result.ok, '/apply', result.ok ? '' : result.reason);
-  await content.write(result.document);
-  console.log(
-    JSON.stringify({
-      ok: true,
-      applied: chosen.length,
-      shift: result.shift,
-      exact: result.exact,
-      sections: result.sections,
-      changes: result.changes,
-    }),
-  );
 }
 
 /** The verbs over the compiled course: compile, render and report. */
