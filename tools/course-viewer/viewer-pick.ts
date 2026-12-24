@@ -3,28 +3,23 @@ import type { BoardQuad, BoardRecord } from './viewer-boards.js';
 
 /**
  * The board a ray from the eye meets first where its picture is opaque (its master texel's palette index is not 0):
- * each of its quads is two triangles, where the height scale draws it (the road's height stretched, what stands keeping
- * its own above it), and the hit's texel is interpolated across the triangle it meets.
+ * each of its quads is two triangles, and the hit's texel is interpolated across the triangle it meets.
  */
 export function pickBoard(
   records: readonly BoardRecord[],
   origin: readonly number[],
   direction: readonly number[],
-  heightScale: number,
   shown: (quad: BoardQuad) => boolean,
 ): { record: BoardRecord; lying: boolean; distance: number } | null {
   let best: { record: BoardRecord; lying: boolean; distance: number } | null = null;
   for (const record of records)
     for (const quad of record.quads) {
       if (!shown(quad)) continue;
-      const corners = quad.corners.map((value, i) =>
-        i % 3 !== 1 ? value : value + (heightScale - 1) * (quad.lying ? value : record.road),
-      );
       for (const [a, b, c] of [
         [0, 1, 2],
         [2, 1, 3],
       ] as const) {
-        const hit = intersect(corners, a, b, c, origin, direction);
+        const hit = intersect(quad.corners, a, b, c, origin, direction);
         if (!hit || (best && hit.t >= best.distance)) continue;
         const u = quad.texels[2 * a]! * (1 - hit.u - hit.v) + quad.texels[2 * b]! * hit.u + quad.texels[2 * c]! * hit.v,
           v =

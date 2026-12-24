@@ -9,16 +9,14 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../../', import.meta.url);
 await build({
   absWorkingDir: fileURLToPath(root),
-  entryPoints: ['tools/course-viewer/course-viewer.ts', 'tools/course-viewer/map-worker.ts'],
+  entryPoints: ['tools/course-viewer/course-viewer.ts'],
   outbase: 'tools',
   outdir: 'dist/tools',
   bundle: true,
-  splitting: true,
   format: 'esm',
   platform: 'browser',
   target: 'es2022',
   tsconfig: 'tsconfig.tools.json',
-  chunkNames: 'shared/[name]-[hash]',
 });
 for (const name of ['course-viewer.html', 'course-viewer.css'])
   await copyFile(new URL(`tools/course-viewer/${name}`, root), new URL(`dist/tools/course-viewer/${name}`, root));

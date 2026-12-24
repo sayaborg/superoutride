@@ -54,8 +54,6 @@ export interface BoardRecord {
   readonly base: readonly number[];
   readonly movable: boolean;
   readonly form: BoardForm;
-  /** The road's height at its station, which the height scale stretches: what stands keeps its own height above it. */
-  readonly road: number;
   readonly quads: BoardQuad[];
 }
 
@@ -312,13 +310,10 @@ export function buildBoards(
         else for (let c = 0; c < 3; c++) p[c] = p[c]! - ((v - fold) / TEXELS) * planes.along[c]!;
         return p;
       };
-      // Standing rows stand on the road at the anchor's station; lying rows lie on the ground they draw on.
-      const road = section.height.sample(s) + placed.occurrence.heightOrigin;
       const quad = (mesh: PictureMesh, corners: number[][], texels: number[], lying: boolean) => {
         for (const i of [0, 1, 2, 2, 1, 3])
           meshes[mesh].vertex(
             corners[i]!,
-            lying ? corners[i]![1]! : road,
             texels[2 * i]!,
             texels[2 * i + 1]!,
             table,
@@ -337,7 +332,7 @@ export function buildBoards(
           [2, 3, folds && !lying],
         ] as const) {
           const [p, q] = [corners[a]!, corners[b]!];
-          outlines[mesh].segment(p, q, fold ? FOLD : OUTLINE, lying ? p[1]! : road, lying ? q[1]! : road);
+          outlines[mesh].segment(p, q, fold ? FOLD : OUTLINE);
         }
       };
       // The columns drawn: the picture's own, and on each side it continues, those from its edge to the drawn ground's at
@@ -377,7 +372,7 @@ export function buildBoards(
           b = [...base];
         a[axis] = a[axis]! - 0.3;
         b[axis] = b[axis]! + 0.3;
-        anchors.segment(a, b, FOLD, road, road);
+        anchors.segment(a, b, FOLD);
       }
       // A picture with a shadow casts it, as in the game: the shadow's anchor where the game's placement puts it (on the
       // road beneath the base point), flat on the lying plane, up toward +s.
@@ -395,7 +390,6 @@ export function buildBoards(
         for (const i of [0, 1, 2, 2, 1, 3])
           meshes.shadows.vertex(
             corners[i]!,
-            corners[i]![1]!,
             texels[2 * i]!,
             texels[2 * i + 1]!,
             shadowTable,
@@ -417,7 +411,6 @@ export function buildBoards(
         base,
         movable,
         form,
-        road,
         quads,
       });
     });

@@ -1,7 +1,4 @@
 import { GpuHoldings, GpuRefusal, makePart, type GpuPart } from './gpu-holdings.js';
-import type { Stripes } from './map-stripes.js';
-import type { MapGrid } from './map-terrain.js';
-import type { WallMesh } from './map-walls.js';
 
 /**
  * The course viewer's GPU drawing: a true perspective (or parallel) projection with a depth buffer. Depth is written
@@ -22,8 +19,6 @@ export interface ViewParameters {
   readonly width: number;
   readonly height: number;
   readonly pixelRatio: number;
-  /** How much the ground's heights are stretched: every height above it stays as it is. */
-  readonly heightScale: number;
 }
 
 const DEPTH_GLSL = `
@@ -53,23 +48,20 @@ float viewDepth() {
 const MESH_VERTEX = `#version 300 es
 uniform mat4 uView;
 uniform mat4 uProjection;
-uniform float uHeightScale;
 // At fixed places, so that the shadow maps' programs read the same vertex arrays.
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec4 aColor;
 layout(location = 2) in float aBeyond;
-layout(location = 3) in float aGround;
 out vec4 vColor;
 out float vDistance;
 out float vBeyond;
 out vec3 vWorld;
 void main() {
-  vec3 position = vec3(aPosition.x, aGround * uHeightScale + aPosition.y - aGround, aPosition.z);
-  vec4 eye = uView * vec4(position, 1.0);
+  vec4 eye = uView * vec4(aPosition, 1.0);
   vDistance = -eye.z;
   vColor = aColor;
   vBeyond = aBeyond;
-  vWorld = position;
+  vWorld = aPosition;
   gl_Position = uProjection * eye;
 }`;
 
@@ -155,204 +147,14 @@ void main() {
   gl_FragDepth = viewDepth();
 }`;
 
-/** Texels a row of the terrain's height texture holds. */
-const HEIGHTS_WIDTH = 2048;
-
-/**
- * The course map's terrain: a grid of heights (`uHeights`, row after row, wrapped at `HEIGHTS_WIDTH` texels), each
- * cell of every `uStride`th node two triangles drawn from `gl_VertexID` alone, behind the ribbons where it meets them;
- * at full detail the cells a wall cuts (`uCut`) are left to their pieces (`TERRAIN_PIECES_VERTEX`). With stripes, each
- * node's ψ and ω (`uStripes`) give each triangle's phase at its corners by the stripe patterns' interpolation: from its
- * first corner's `arg ψ`, along each edge by ω and the turn left to the other corner's ψ; the phase runs linearly
- * between them. Each corner's two largest pairs and their shares (`uPairs`) pass to the whole triangle.
- */
-const TERRAIN_COMMON = `
-uniform mat4 uView;
-uniform mat4 uProjection;
-uniform highp sampler2D uHeights;
-uniform highp sampler2D uStripes;
-uniform highp sampler2D uPairs;
-uniform float uHasStripes;
-uniform int uColumns;
-uniform int uRows;
-uniform vec3 uGrid;
-uniform float uBehind;
-uniform float uHeightScale;
-out float vDistance;
-out float vBeyond;
-out vec3 vWorld;
-out float vPhase;
-out vec3 vWeights;
-out float vWall;
-flat out vec4 vPairs[3];
-const int CORNER_X[6] = int[6](0, 1, 0, 1, 1, 0);
-const int CORNER_Z[6] = int[6](0, 0, 1, 0, 1, 1);
-ivec2 texel(int k) {
-  return ivec2(k % ${HEIGHTS_WIDTH}, k / ${HEIGHTS_WIDTH});
-}
-float angleOf(vec2 v) {
-  return dot(v, v) > 0.0 ? atan(v.y, v.x) : 0.0;
-}
-// A triangle's phase at its corner own.
-float phaseAt(ivec2 nodes[3], int keys[3], int own) {
-  vec4 a = texelFetch(uStripes, texel(keys[0]), 0);
-  float start = angleOf(a.xy);
-  if (own == 0) return start;
-  vec4 m = texelFetch(uStripes, texel(keys[own]), 0);
-  // Where the two corners' directions disagree, the other's phase runs the other way.
-  float sign = dot(a.zw, m.zw) < 0.0 ? -1.0 : 1.0;
-  vec2 step = vec2(nodes[own] - nodes[0]) * uGrid.z;
-  float turn = 0.5 * dot(a.zw + sign * m.zw, step);
-  vec2 other = vec2(m.x, sign * m.y);
-  vec2 expected = vec2(cos(start + turn), sin(start + turn));
-  return start + turn + angleOf(vec2(dot(other, expected), expected.x * other.y - expected.y * other.x));
-}
-void place(vec3 world) {
-  vec4 eye = uView * vec4(world, 1.0);
-  vDistance = -eye.z;
-  vBeyond = uBehind;
-  vWorld = world;
-  gl_Position = uProjection * eye;
-}`;
-
-const TERRAIN_VERTEX = `#version 300 es
-${TERRAIN_COMMON}
-uniform int uStride;
-uniform highp usampler2D uCut;
-void main() {
-  int cell = gl_VertexID / 6, corner = gl_VertexID - cell * 6;
-  int cells = (uColumns - 2) / uStride + 1;
-  int first = corner < 3 ? 0 : 3, own = corner - first;
-  ivec2 nodes[3];
-  int keys[3];
-  for (int t = 0; t < 3; t++) {
-    nodes[t] = ivec2(
-      min((cell % cells + CORNER_X[first + t]) * uStride, uColumns - 1),
-      min((cell / cells + CORNER_Z[first + t]) * uStride, uRows - 1));
-    keys[t] = nodes[t].y * uColumns + nodes[t].x;
-  }
-  vWall = 0.0;
-  int origin = (cell / cells) * uStride * uColumns + (cell % cells) * uStride;
-  if (uStride == 1 && texelFetch(uCut, texel(origin), 0).r != 0u) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
-  float height = texelFetch(uHeights, texel(keys[own]), 0).r * uHeightScale;
-  vWeights = vec3(own == 0 ? 1.0 : 0.0, own == 1 ? 1.0 : 0.0, own == 2 ? 1.0 : 0.0);
-  vPhase = 0.0;
-  for (int t = 0; t < 3; t++) vPairs[t] = vec4(0.0);
-  if (uHasStripes > 0.5) {
-    vPhase = phaseAt(nodes, keys, own);
-    for (int t = 0; t < 3; t++) vPairs[t] = texelFetch(uPairs, texel(keys[t]), 0);
-  }
-  place(vec3(uGrid.x + float(nodes[own].x) * uGrid.z, height, uGrid.y + float(nodes[own].y) * uGrid.z));
-}`;
-
-/**
- * The pieces of the cells a wall cuts (`buildWallMesh`): each vertex in a cell's triangle (`aTriangle`, `2k` or
- * `2k + 1`) by its weights on the triangle's corners, at its own height, its phase and pairs the triangle's.
- */
-const TERRAIN_PIECES_VERTEX = `#version 300 es
-${TERRAIN_COMMON}
-layout(location = 0) in int aTriangle;
-layout(location = 1) in vec3 aWeights;
-layout(location = 2) in float aHeight;
-layout(location = 3) in float aWall;
-void main() {
-  int k = aTriangle / 2, first = (aTriangle % 2) * 3;
-  ivec2 nodes[3];
-  int keys[3];
-  vec2 at = vec2(0.0);
-  for (int t = 0; t < 3; t++) {
-    nodes[t] = ivec2(k % uColumns + CORNER_X[first + t], k / uColumns + CORNER_Z[first + t]);
-    keys[t] = nodes[t].y * uColumns + nodes[t].x;
-    at += aWeights[t] * vec2(nodes[t]);
-  }
-  vWeights = aWeights;
-  vWall = aWall;
-  vPhase = 0.0;
-  for (int t = 0; t < 3; t++) vPairs[t] = vec4(0.0);
-  if (uHasStripes > 0.5) {
-    for (int t = 0; t < 3; t++) {
-      vPhase += aWeights[t] * phaseAt(nodes, keys, t);
-      vPairs[t] = texelFetch(uPairs, texel(keys[t]), 0);
-    }
-  }
-  place(vec3(uGrid.x + at.x * uGrid.z, aHeight * uHeightScale, uGrid.y + at.y * uGrid.z));
-}`;
-
-/**
- * The terrain's color: its pair's brighter color where `cos θ > 0` and the darker elsewhere (blending to their mean
- * where a stripe is narrower than a pixel), a wall's always the darker; without stripes, one color. The pair is the
- * one whose share, linear across the triangle from its corners' (a pair a corner does not keep has none there), is
- * largest.
- */
-const TERRAIN_FRAGMENT = `#version 300 es
-precision highp float;
-${DEPTH_GLSL}
-${SHADE_GLSL}
-uniform vec4 uColor;
-uniform float uHasStripes;
-uniform sampler2D uPairColors;
-in float vPhase;
-in vec3 vWeights;
-in float vWall;
-flat in vec4 vPairs[3];
-out vec4 outColor;
-float shareOf(float pair) {
-  float share = 0.0;
-  for (int t = 0; t < 3; t++)
-    share += vWeights[t] * (vPairs[t].x == pair ? vPairs[t].z : vPairs[t].y == pair ? vPairs[t].w : 0.0);
-  return share;
-}
-void main() {
-  vec4 color = uColor;
-  if (uHasStripes > 0.5) {
-    float pair = vPairs[0].x, most = -1.0;
-    for (int t = 0; t < 3; t++)
-      for (int c = 0; c < 2; c++) {
-        float candidate = c == 0 ? vPairs[t].x : vPairs[t].y;
-        float share = shareOf(candidate);
-        if (share > most) {
-          most = share;
-          pair = candidate;
-        }
-      }
-    vec4 bright = texelFetch(uPairColors, ivec2(0, int(pair + 0.5)), 0);
-    vec4 dark = texelFetch(uPairColors, ivec2(1, int(pair + 0.5)), 0);
-    vec4 mean = mix(bright, dark, 0.5);
-    float blur = clamp(fwidth(vPhase) / 3.14159 - 0.5, 0.0, 1.0);
-    color = vWall > 0.5 ? dark : mix(cos(vPhase) > 0.0 ? bright : dark, mean, blur);
-  }
-  outColor = shaded(color);
-  gl_FragDepth = viewDepth();
-}`;
-
-/** The walls' cut cells' pieces on the GPU: their vertex array and vertex count. */
-interface TerrainPieces {
-  readonly vao: WebGLVertexArrayObject;
-  readonly count: number;
-}
-
-/** Rows of the terrain's cells drawn or skipped together, by whether their box meets the view: a power of two. */
-const TERRAIN_BLOCK_ROWS = 32;
-/**
- * The most cells the terrain draws at once, or one for every two pixels of a larger view: beyond it, every second node
- * (or fourth, …) is drawn instead.
- */
-const TERRAIN_CELLS = 1 << 20;
-/** The terrain gives way to the ribbons as ground this far beyond its course limit would. */
-const TERRAIN_BEHIND = 200;
-
 /** Lines a few pixels wide: each segment a quad widened across the screen. */
 const LINE_VERTEX = `#version 300 es
 uniform mat4 uView;
 uniform mat4 uProjection;
 uniform vec2 uViewport;
 uniform float uWidth;
-uniform float uHeightScale;
-in vec4 aPosition;
-in vec4 aOther;
+in vec3 aPosition;
+in vec3 aOther;
 in float aSide;
 in vec4 aColor;
 out vec4 vColor;
@@ -361,10 +163,9 @@ out float vBeyond;
 out vec3 vWorld;
 void main() {
   vBeyond = 0.0;
-  // Each end's ground is stretched, and its own height above it kept.
-  vWorld = aPosition.xyz + vec3(0.0, (uHeightScale - 1.0) * aPosition.w, 0.0);
+  vWorld = aPosition;
   vec4 eye = uView * vec4(vWorld, 1.0);
-  vec4 otherEye = uView * vec4(aOther.xyz + vec3(0.0, (uHeightScale - 1.0) * aOther.w, 0.0), 1.0);
+  vec4 otherEye = uView * vec4(aOther, 1.0);
   // Clip the segment at the near plane so its screen direction stays defined.
   float near = 0.02;
   if (eye.z > -near && otherEye.z < -near) eye = mix(otherEye, eye, (otherEye.z + near) / (otherEye.z - eye.z));
@@ -439,14 +240,12 @@ uniform mat4 uView;
 uniform mat4 uProjection;
 uniform vec3 uEye;
 uniform usampler2D uFrameTable;
-uniform float uHeightScale;
 layout(location = 0) in vec3 aPosition;
-layout(location = 1) in float aGround;
-layout(location = 2) in vec2 aTexel;
-layout(location = 3) in vec2 aIds;
-layout(location = 4) in vec3 aFacing;
-layout(location = 5) in vec4 aTint;
-layout(location = 6) in vec3 aLie;
+layout(location = 1) in vec2 aTexel;
+layout(location = 2) in vec2 aIds;
+layout(location = 3) in vec3 aFacing;
+layout(location = 4) in vec4 aTint;
+layout(location = 5) in vec3 aLie;
 out vec2 vTexel;
 out vec3 vWorld;
 out vec3 vLie;
@@ -459,17 +258,16 @@ out float vDistance;
 out float vBeyond;
 void main() {
   vBeyond = 0.0;
-  vec3 position = vec3(aPosition.x, aGround * uHeightScale + aPosition.y - aGround, aPosition.z);
-  vec4 eye = uView * vec4(position, 1.0);
+  vec4 eye = uView * vec4(aPosition, 1.0);
   vDistance = -eye.z;
   uvec4 place = texelFetch(uFrameTable, ivec2(0, int(aIds.x)), 0);
   uvec4 size = texelFetch(uFrameTable, ivec2(1, int(aIds.x)), 0);
   vTexel = aTexel;
   vFrame = ivec4(place.xy, size.xy);
   vPicture = ivec4(int(place.z), int(aIds.y), size.zw);
-  vFacing = dot(aFacing, uEye - position);
+  vFacing = dot(aFacing, uEye - aPosition);
   vTint = aTint;
-  vWorld = position;
+  vWorld = aPosition;
   vLie = aLie;
   gl_Position = uProjection * eye;
 }`;
@@ -586,7 +384,7 @@ class Grow<T extends Float32Array | Uint8Array> {
 const CHUNK_VERTICES = 12000;
 
 /** A range of a mesh's vertices and the box holding them. */
-export interface Chunk {
+interface Chunk {
   readonly first: number;
   count: number;
   readonly min: [number, number, number];
@@ -613,16 +411,14 @@ class Chunks {
 }
 
 /**
- * Triangles of one color each vertex: positions (3 floats), RGBA bytes, for the ground how far beyond its course limit a
- * vertex lies (0 within), and the ground's height under it (its own height unless given), which the height scale
- * stretches.
+ * Triangles of one color each vertex: positions (3 floats), RGBA bytes, and for the ground how far beyond its course
+ * limit a vertex lies (0 within).
  */
 export class MeshBuilder {
   readonly chunks = new Chunks();
   readonly positions = new Grow((n) => new Float32Array(n));
   readonly colors = new Grow((n) => new Uint8Array(n));
   readonly beyond = new Grow((n) => new Float32Array(n));
-  readonly grounds = new Grow((n) => new Float32Array(n));
   /** One triangle. */
   triangle(
     p: readonly number[],
@@ -631,7 +427,6 @@ export class MeshBuilder {
     c: number,
     color: readonly number[],
     beyond?: readonly number[],
-    grounds?: readonly number[],
   ) {
     for (const i of [a, b, c]) {
       this.chunks.add(this.vertexCount, p[3 * i]!, p[3 * i + 1]!, p[3 * i + 2]!);
@@ -640,13 +435,12 @@ export class MeshBuilder {
       this.positions.push(p[3 * i + 2]!);
       for (let k = 0; k < 4; k++) this.colors.push(color[k]!);
       this.beyond.push(beyond?.[i] ?? 0);
-      this.grounds.push(grounds?.[i] ?? p[3 * i + 1]!);
     }
   }
   /** A quad of corners 0, 1 (one side) and 2, 3 (the other), as two triangles. */
-  quad(p: readonly number[], color: readonly number[], beyond?: readonly number[], grounds?: readonly number[]) {
-    this.triangle(p, 0, 1, 2, color, beyond, grounds);
-    this.triangle(p, 2, 1, 3, color, beyond, grounds);
+  quad(p: readonly number[], color: readonly number[], beyond?: readonly number[]) {
+    this.triangle(p, 0, 1, 2, color, beyond);
+    this.triangle(p, 2, 1, 3, color, beyond);
   }
   get vertexCount() {
     return this.positions.length / 3;
@@ -655,37 +449,28 @@ export class MeshBuilder {
 
 /** Segments, each two points with a color. */
 export class LineBuilder {
-  /** Each point's place and the ground's height under it (4 values), two points a segment. */
+  /** Each point's place (3 values), two points a segment. */
   points: number[] = [];
   colors: number[] = [];
-  /** A segment, each end over ground of its own height: at first its own, a line on the ground. */
-  segment(
-    a: readonly number[],
-    b: readonly number[],
-    color: readonly number[],
-    groundA: number = a[1]!,
-    groundB: number = b[1]!,
-  ) {
-    this.points.push(a[0]!, a[1]!, a[2]!, groundA, b[0]!, b[1]!, b[2]!, groundB);
+  segment(a: readonly number[], b: readonly number[], color: readonly number[]) {
+    this.points.push(a[0]!, a[1]!, a[2]!, b[0]!, b[1]!, b[2]!);
     this.colors.push(...color, ...color);
   }
-  /** A polyline through `p` (3 values a point), on the ground or over ground of one height. */
-  polyline(p: readonly number[], color: readonly number[], ground?: number) {
-    for (let i = 0; i + 5 < p.length; i += 3)
-      this.segment(p.slice(i, i + 3), p.slice(i + 3, i + 6), color, ground, ground);
+  /** A polyline through `p` (3 values a point). */
+  polyline(p: readonly number[], color: readonly number[]) {
+    for (let i = 0; i + 5 < p.length; i += 3) this.segment(p.slice(i, i + 3), p.slice(i + 3, i + 6), color);
   }
 }
 
 /**
- * One board vertex: position, the ground's height under it (which the height scale stretches), texel, its picture's
- * frame table row, its palette row, facing, tint and the normal of its picture's lying plane, by which it is lit.
+ * One board vertex: position, texel, its picture's frame table row, its palette row, facing, tint and the normal of its
+ * picture's lying plane, by which it is lit.
  */
 export class BoardBuilder {
   readonly chunks = new Chunks();
   readonly values = new Grow((n) => new Float32Array(n));
   vertex(
     p: readonly number[],
-    ground: number,
     u: number,
     v: number,
     table: number,
@@ -695,7 +480,7 @@ export class BoardBuilder {
     lie: readonly number[],
   ) {
     this.chunks.add(this.vertexCount, p[0]!, p[1]!, p[2]!);
-    for (const value of [p[0]!, p[1]!, p[2]!, ground, u, v, table, palette, facing[0]!, facing[1]!, facing[2]!])
+    for (const value of [p[0]!, p[1]!, p[2]!, u, v, table, palette, facing[0]!, facing[1]!, facing[2]!])
       this.values.push(value);
     for (let k = 0; k < 4; k++) this.values.push(tint[k]! / 255);
     for (let k = 0; k < 3; k++) this.values.push(lie[k]!);
@@ -704,7 +489,7 @@ export class BoardBuilder {
     return this.values.length / BOARD_STRIDE;
   }
 }
-const BOARD_STRIDE = 18;
+const BOARD_STRIDE = 17;
 
 export interface GpuMesh {
   readonly vao: WebGLVertexArrayObject;
@@ -732,16 +517,6 @@ export interface GpuSky {
   readonly height: number;
 }
 
-/** A course map's terrain: its grid, the textures of its nodes' values, its blocks of rows and its walls' pieces. */
-export interface GpuTerrain {
-  readonly grid: MapGrid;
-  readonly textures: readonly WebGLTexture[];
-  readonly striped: boolean;
-  /** Blocks of rows of cells, each with the box of its heights. */
-  readonly blocks: readonly { readonly rows: number; readonly box: Chunk }[];
-  readonly pieces: TerrainPieces | null;
-}
-
 /** The view's six clip planes, from its projection and view: a box wholly outside one is not drawn. */
 function frustumPlanes(view: ViewParameters): number[][] {
   const m = new Array<number>(16).fill(0);
@@ -759,24 +534,11 @@ function frustumPlanes(view: ViewParameters): number[][] {
   });
 }
 
-/**
- * Metres: the most a vertex stands above the ground under it, which the height scale leaves as it is (a wall's or a
- * board's top), so a box stretched by it still holds them.
- */
-const STANDING_METERS = 100;
-
-/** Whether a box (its heights stretched by `heightScale`, what stands on its ground kept) meets the view. */
-function boxVisible(
-  planes: readonly number[][],
-  chunk: Chunk,
-  heightScale: number,
-  standing = STANDING_METERS,
-): boolean {
-  const low = heightScale * chunk.min[1] - Math.max(0, heightScale - 1) * standing,
-    high = heightScale * chunk.max[1] + Math.max(0, 1 - heightScale) * standing;
+/** Whether a box meets the view. */
+function boxVisible(planes: readonly number[][], chunk: Chunk): boolean {
   for (const p of planes) {
     const x = p[0]! >= 0 ? chunk.max[0] : chunk.min[0],
-      y = p[1]! >= 0 ? high : low,
+      y = p[1]! >= 0 ? chunk.max[1] : chunk.min[1],
       z = p[2]! >= 0 ? chunk.max[2] : chunk.min[2];
     if (p[0]! * x + p[1]! * y + p[2]! * z + p[3]! < 0) return false;
   }
@@ -814,13 +576,11 @@ interface Cascade {
   readonly projection: Float32Array;
 }
 
-/** A box's eight corners, its heights stretched as `boxVisible` stretches them. */
-function boxCorners(chunk: Chunk, heightScale: number): number[][] {
-  const low = heightScale * chunk.min[1] - Math.max(0, heightScale - 1) * STANDING_METERS,
-    high = heightScale * chunk.max[1] + Math.max(0, 1 - heightScale) * STANDING_METERS;
+/** A box's eight corners. */
+function boxCorners(chunk: Chunk): number[][] {
   const corners: number[][] = [];
   for (const x of [chunk.min[0], chunk.max[0]])
-    for (const y of [low, high]) for (const z of [chunk.min[2], chunk.max[2]]) corners.push([x, y, z]);
+    for (const y of [chunk.min[1], chunk.max[1]]) for (const z of [chunk.min[2], chunk.max[2]]) corners.push([x, y, z]);
   return corners;
 }
 
@@ -844,8 +604,8 @@ function lightCascades(
   let near = Infinity,
     far = -Infinity;
   for (const chunk of receivers) {
-    if (!boxVisible(planes, chunk, view.heightScale)) continue;
-    for (const corner of boxCorners(chunk, view.heightScale)) {
+    if (!boxVisible(planes, chunk)) continue;
+    for (const corner of boxCorners(chunk)) {
       const depth = depthOf(corner);
       near = Math.min(near, depth);
       far = Math.max(far, depth);
@@ -870,8 +630,7 @@ function lightCascades(
   const dot = (a: readonly number[], b: readonly number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
   // How far toward the light any caster lies.
   let lightward = -Infinity;
-  for (const chunk of casters)
-    for (const corner of boxCorners(chunk, view.heightScale)) lightward = Math.max(lightward, dot(corner, z));
+  for (const chunk of casters) for (const corner of boxCorners(chunk)) lightward = Math.max(lightward, dot(corner, z));
   // The view's world point at view coordinates (u, v, −depth).
   const world = (u: number, v: number, depth: number) =>
     [0, 1, 2].map((c) => m[c * 4]! * (u - m[12]!) + m[c * 4 + 1]! * (v - m[13]!) + m[c * 4 + 2]! * (-depth - m[14]!));
@@ -981,15 +740,11 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
   const sky = compile(gl, SKY_VERTEX, SKY_FRAGMENT);
   const board = compile(gl, BOARD_VERTEX, BOARD_FRAGMENT);
   const shadow = compile(gl, BOARD_VERTEX, SHADOW_FRAGMENT);
-  const terrain = compile(gl, TERRAIN_VERTEX, TERRAIN_FRAGMENT);
-  const pieces = compile(gl, TERRAIN_PIECES_VERTEX, TERRAIN_FRAGMENT);
   // The same shapes drawn into the shadow maps.
   const meshDepth = compile(gl, MESH_VERTEX, DEPTH_ONLY_FRAGMENT);
-  const terrainDepth = compile(gl, TERRAIN_VERTEX, DEPTH_ONLY_FRAGMENT);
-  const piecesDepth = compile(gl, TERRAIN_PIECES_VERTEX, DEPTH_ONLY_FRAGMENT);
   const boardDepth = compile(gl, BOARD_VERTEX, BOARD_DEPTH_FRAGMENT);
   // Every lit program reads the shadow maps from their own unit.
-  for (const p of [mesh, line, terrain, pieces, board]) {
+  for (const p of [mesh, line, board]) {
     gl.useProgram(p.program);
     gl.uniform1i(p.uniforms.get('uShadowMap')!, SHADOW_UNIT);
   }
@@ -1037,8 +792,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.bindVertexArray(m.vao);
     if (!m.chunks) return gl.drawArrays(gl.TRIANGLES, 0, m.count);
     const planes = frustumPlanes(view);
-    for (const chunk of m.chunks)
-      if (boxVisible(planes, chunk, view.heightScale)) gl.drawArrays(gl.TRIANGLES, chunk.first, chunk.count);
+    for (const chunk of m.chunks) if (boxVisible(planes, chunk)) gl.drawArrays(gl.TRIANGLES, chunk.first, chunk.count);
   };
   // The frame's light, or none: each lit drawing reads it, and its shadow maps where it casts shadows.
   let light: Light | null = null;
@@ -1099,62 +853,6 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       }
     return shadows;
   };
-  /**
-   * The terrain's cells every `stride`th node that meet `within`'s view (and at full detail its cut cells' pieces) with
-   * `programs` (the grid's and the pieces'), each set up by `setUp` after the grid's own uniforms.
-   */
-  const drawTerrainIn = (
-    { grid, textures, blocks, pieces: cut }: GpuTerrain,
-    within: ViewParameters,
-    view: ViewParameters,
-    stride: number,
-    programs: readonly [Program, Program],
-    setUp: (program: Program) => void,
-  ) => {
-    const uniforms = (program: Program) => {
-      gl.useProgram(program.program);
-      gl.uniform1f(program.uniforms.get('uBehind')!, TERRAIN_BEHIND);
-      gl.uniform1i(program.uniforms.get('uColumns')!, grid.nx);
-      gl.uniform1i(program.uniforms.get('uRows')!, grid.nz);
-      gl.uniform3f(program.uniforms.get('uGrid')!, grid.x0, grid.z0, grid.spacing);
-      ['uHeights', 'uStripes', 'uPairs', 'uPairColors', 'uCut'].forEach((name, unit) => {
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, textures[unit]!);
-        const at = program.uniforms.get(name);
-        if (at) gl.uniform1i(at, unit);
-      });
-      setUp(program);
-    };
-    uniforms(programs[0]);
-    gl.bindVertexArray(emptyVao);
-    const planes = frustumPlanes(within);
-    gl.uniform1i(programs[0].uniforms.get('uStride')!, stride);
-    const cells = Math.floor((grid.nx - 2) / stride) + 1;
-    const rows = Math.floor((grid.nz - 2) / stride) + 1;
-    for (const { box } of blocks) {
-      if (!boxVisible(planes, box, view.heightScale, 0)) continue;
-      const first = box.first / stride,
-        last = Math.min(rows, (box.first + TERRAIN_BLOCK_ROWS) / stride);
-      gl.drawArrays(gl.TRIANGLES, first * cells * 6, (last - first) * cells * 6);
-    }
-    // At full detail, the cut cells' pieces and the walls.
-    if (stride === 1 && cut) {
-      uniforms(programs[1]);
-      gl.bindVertexArray(cut.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, cut.count);
-    }
-  };
-  /** The terrain's detail for a view: one stride for the whole of it, so neighbouring blocks meet without a crack. */
-  const terrainStride = ({ grid, blocks }: GpuTerrain, view: ViewParameters) => {
-    const planes = frustumPlanes(view);
-    const shown =
-      blocks.reduce((sum, block) => sum + (boxVisible(planes, block.box, view.heightScale, 0) ? block.rows : 0), 0) *
-      (grid.nx - 1);
-    let stride = 1;
-    const budget = Math.max(TERRAIN_CELLS, (view.width * view.height) / 2);
-    while (shown / (stride * stride) > budget && stride < TERRAIN_BLOCK_ROWS) stride *= 2;
-    return stride;
-  };
   const setDepthUniforms = (p: Program, view: ViewParameters, bias: boolean) => {
     gl.uniformMatrix4fv(p.uniforms.get('uView')!, false, view.view);
     gl.uniformMatrix4fv(p.uniforms.get('uProjection')!, false, view.projection);
@@ -1162,7 +860,6 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.uniform1f(p.uniforms.get('uNear')!, view.near);
     gl.uniform1f(p.uniforms.get('uFar')!, view.far);
     gl.uniform1f(p.uniforms.get('uBias')!, bias ? 1 : 0);
-    gl.uniform1f(p.uniforms.get('uHeightScale')!, view.heightScale);
   };
 
   /** Refuse a texture the GPU holds none of the size of, before anything is made for it. */
@@ -1204,16 +901,14 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       attribute(mesh, 'aColor', 4, gl.UNSIGNED_BYTE, true);
       buffer(part, builder.beyond.data);
       attribute(mesh, 'aBeyond', 1, gl.FLOAT, false);
-      buffer(part, builder.grounds.data);
-      attribute(mesh, 'aGround', 1, gl.FLOAT, false);
       gl.bindVertexArray(null);
       return { vao, count: builder.vertexCount, chunks: builder.chunks.list };
     },
     linesFrom(part: GpuPart, builder: LineBuilder): GpuMesh {
       // Each segment a quad of two triangles: its own end, the other end and the side.
-      const n = builder.points.length / 8;
-      const positions = new Float32Array(n * 6 * 4),
-        others = new Float32Array(n * 6 * 4),
+      const n = builder.points.length / 6;
+      const positions = new Float32Array(n * 6 * 3),
+        others = new Float32Array(n * 6 * 3),
         sides = new Float32Array(n * 6),
         colors = new Uint8Array(n * 6 * 4);
       const corners = [
@@ -1227,11 +922,11 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       for (let i = 0; i < n; i++)
         corners.forEach(([end, side], k) => {
           const v = i * 6 + k,
-            own = end === 0 ? 0 : 4,
-            other = end === 0 ? 4 : 0;
-          for (let c = 0; c < 4; c++) {
-            positions[4 * v + c] = builder.points[8 * i + own + c]!;
-            others[4 * v + c] = builder.points[8 * i + other + c]!;
+            own = end === 0 ? 0 : 3,
+            other = end === 0 ? 3 : 0;
+          for (let c = 0; c < 3; c++) {
+            positions[3 * v + c] = builder.points[6 * i + own + c]!;
+            others[3 * v + c] = builder.points[6 * i + other + c]!;
           }
           // The far end's side is mirrored so both ends widen to the same side of the segment.
           sides[v] = end === 0 ? side : -side;
@@ -1239,9 +934,9 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         });
       const vao = vertexArray(part);
       buffer(part, positions);
-      attribute(line, 'aPosition', 4, gl.FLOAT, false);
+      attribute(line, 'aPosition', 3, gl.FLOAT, false);
       buffer(part, others);
-      attribute(line, 'aOther', 4, gl.FLOAT, false);
+      attribute(line, 'aOther', 3, gl.FLOAT, false);
       buffer(part, sides);
       attribute(line, 'aSide', 1, gl.FLOAT, false);
       buffer(part, colors);
@@ -1254,12 +949,11 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       buffer(part, builder.values.data);
       const stride = BOARD_STRIDE * 4;
       attribute(board, 'aPosition', 3, gl.FLOAT, false, stride, 0);
-      attribute(board, 'aGround', 1, gl.FLOAT, false, stride, 12);
-      attribute(board, 'aTexel', 2, gl.FLOAT, false, stride, 16);
-      attribute(board, 'aIds', 2, gl.FLOAT, false, stride, 24);
-      attribute(board, 'aFacing', 3, gl.FLOAT, false, stride, 32);
-      attribute(board, 'aTint', 4, gl.FLOAT, false, stride, 44);
-      attribute(board, 'aLie', 3, gl.FLOAT, false, stride, 60);
+      attribute(board, 'aTexel', 2, gl.FLOAT, false, stride, 12);
+      attribute(board, 'aIds', 2, gl.FLOAT, false, stride, 20);
+      attribute(board, 'aFacing', 3, gl.FLOAT, false, stride, 28);
+      attribute(board, 'aTint', 4, gl.FLOAT, false, stride, 40);
+      attribute(board, 'aLie', 3, gl.FLOAT, false, stride, 56);
       gl.bindVertexArray(null);
       return { vao, count: builder.vertexCount, chunks: builder.chunks.list, atlas };
     },
@@ -1319,123 +1013,6 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           paletteRows.length ? paletteRows : new Uint8Array(64),
         ),
       };
-    },
-    /**
-     * The course map's terrain: `heights` at `grid`'s nodes (`x0`, `z0` relative to the layout's origin), its walls'
-     * cut cells and their pieces, and its stripes with each pair's brighter and darker RGBA colors, or none.
-     */
-    terrainFrom(
-      part: GpuPart,
-      grid: MapGrid,
-      heights: Float32Array,
-      walls: WallMesh,
-      stripes: Stripes | null,
-      pairColors: Uint8Array,
-    ): GpuTerrain {
-      const rows = Math.ceil(heights.length / HEIGHTS_WIDTH);
-      /** A value (or `width` values) for each node, row after row, padded to whole rows of the texture. */
-      const nodes = <T extends Float32Array | Uint8Array>(values: T, width: number, make: (n: number) => T) => {
-        const data = make(rows * HEIGHTS_WIDTH * width);
-        data.set(values);
-        return data;
-      };
-      const textures = [
-        texture(
-          part,
-          gl.R32F,
-          gl.RED,
-          gl.FLOAT,
-          HEIGHTS_WIDTH,
-          rows,
-          nodes(heights, 1, (n) => new Float32Array(n)),
-        ),
-      ];
-      if (stripes) {
-        // ψ and ω side by side at each node.
-        const values = new Float32Array(4 * heights.length);
-        for (let k = 0; k < heights.length; k++) {
-          values[4 * k] = stripes.psi[2 * k]!;
-          values[4 * k + 1] = stripes.psi[2 * k + 1]!;
-          values[4 * k + 2] = stripes.omega[2 * k]!;
-          values[4 * k + 3] = stripes.omega[2 * k + 1]!;
-        }
-        textures.push(
-          texture(
-            part,
-            gl.RGBA32F,
-            gl.RGBA,
-            gl.FLOAT,
-            HEIGHTS_WIDTH,
-            rows,
-            nodes(values, 4, (n) => new Float32Array(n)),
-          ),
-          texture(
-            part,
-            gl.RGBA32F,
-            gl.RGBA,
-            gl.FLOAT,
-            HEIGHTS_WIDTH,
-            rows,
-            nodes(stripes.pairs, 4, (n) => new Float32Array(n)),
-          ),
-          texture(part, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 2, pairColors.length / 8, pairColors),
-        );
-      } else
-        // Without stripes, a texel of each kind the shaders' samplers take.
-        textures.push(
-          texture(part, gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
-          texture(part, gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
-          texture(part, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 1, 1, new Uint8Array(4)),
-        );
-      textures.push(
-        texture(
-          part,
-          gl.R8UI,
-          gl.RED_INTEGER,
-          gl.UNSIGNED_BYTE,
-          HEIGHTS_WIDTH,
-          rows,
-          nodes(walls.cut, 1, (n) => new Uint8Array(n)),
-        ),
-      );
-      let cut: TerrainPieces | null = null;
-      if (walls.heights.length) {
-        const vao = vertexArray(part);
-        buffer(part, walls.triangles);
-        const at = gl.getAttribLocation(pieces.program, 'aTriangle');
-        gl.enableVertexAttribArray(at);
-        gl.vertexAttribIPointer(at, 1, gl.INT, 0, 0);
-        buffer(part, walls.weights);
-        attribute(pieces, 'aWeights', 3, gl.FLOAT, false);
-        buffer(part, walls.heights);
-        attribute(pieces, 'aHeight', 1, gl.FLOAT, false);
-        buffer(part, Float32Array.from(walls.walls));
-        attribute(pieces, 'aWall', 1, gl.FLOAT, false);
-        gl.bindVertexArray(null);
-        cut = { vao, count: walls.heights.length };
-      }
-      // Blocks of rows of cells, each with the box of its heights.
-      const blocks: { rows: number; box: Chunk }[] = [];
-      const cells = grid.nx - 1;
-      for (let j0 = 0; j0 + 1 < grid.nz; j0 += TERRAIN_BLOCK_ROWS) {
-        const j1 = Math.min(grid.nz - 1, j0 + TERRAIN_BLOCK_ROWS);
-        let low = Infinity,
-          high = -Infinity;
-        for (let k = j0 * grid.nx; k < (j1 + 1) * grid.nx; k++) {
-          low = Math.min(low, heights[k]!);
-          high = Math.max(high, heights[k]!);
-        }
-        blocks.push({
-          rows: j1 - j0,
-          box: {
-            first: j0,
-            count: j1 - j0,
-            min: [grid.x0, low, grid.z0 + j0 * grid.spacing],
-            max: [grid.x0 + cells * grid.spacing, high, grid.z0 + j1 * grid.spacing],
-          },
-        });
-      }
-      return { grid, textures, striped: !!stripes, blocks, pieces: cut };
     },
     /**
      * Clear to `background` (RGB, or RGBA where it is to be see-through) and set the state every drawing starts from,
@@ -1515,43 +1092,25 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.depthMask(true);
     },
     /**
-     * The terrain, in its stripes' colors or, without `stripes` or having none, in `color`, lit by the frame's light, marking the ground's stencil (for the shadows) as the ground does.
-     */
-    drawTerrain(terrainShown: GpuTerrain, view: ViewParameters, color: readonly number[], stripes: boolean) {
-      gl.enable(gl.STENCIL_TEST);
-      gl.stencilFunc(gl.ALWAYS, 1, 0xff);
-      gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      drawTerrainIn(terrainShown, view, view, terrainStride(terrainShown, view), [terrain, pieces], (program) => {
-        setDepthUniforms(program, view, false);
-        setLight(program, true);
-        gl.uniform4f(program.uniforms.get('uColor')!, color[0]! / 255, color[1]! / 255, color[2]! / 255, 1);
-        gl.uniform1f(program.uniforms.get('uHasStripes')!, stripes && terrainShown.striped ? 1 : 0);
-      });
-      gl.disable(gl.STENCIL_TEST);
-    },
-    /**
      * The light's shadow maps for this frame, `size` texels a side: the cascades over the view (`lightCascades`), each
-     * drawn from the light with the shown ground, walls (`meshes`), the course map's terrain at the view's own detail and
-     * the standing boards (`boards`). Without a light, none. False where the GPU cannot hold any maps, so none are drawn.
+     * drawn from the light with the shown ground (`meshes`) and the standing boards (`boards`). Without a light, none.
+     * False where the GPU cannot hold any maps, so none are drawn.
      */
     drawShadowMaps(
       view: ViewParameters,
       meshes: readonly (GpuMesh | null)[],
-      ground: GpuTerrain | null,
       boards: readonly GpuBoards[],
       size: number,
     ): boolean {
       shadowsDrawn = null;
       if (!light) return true;
       const casters = [...meshes, ...boards].flatMap((m) => (m?.count ? (m.chunks ?? []) : []));
-      if (ground) casters.push(...ground.blocks.map((block) => block.box));
       const bound = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
       const maps = shadowMaps(size);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bound);
       if (!maps) return false;
       const found = lightCascades(view, light, casters, casters, maps.size);
       if (!found) return true;
-      const stride = ground ? terrainStride(ground, view) : 1;
       gl.viewport(0, 0, maps.size, maps.size);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LESS);
@@ -1565,19 +1124,10 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         gl.useProgram(meshDepth.program);
         gl.uniformMatrix4fv(meshDepth.uniforms.get('uView')!, false, cascade.view);
         gl.uniformMatrix4fv(meshDepth.uniforms.get('uProjection')!, false, cascade.projection);
-        gl.uniform1f(meshDepth.uniforms.get('uHeightScale')!, view.heightScale);
         for (const m of meshes) if (m?.count) drawChunks(m, lightView);
-        if (ground)
-          drawTerrainIn(ground, lightView, view, stride, [terrainDepth, piecesDepth], (program) => {
-            gl.uniformMatrix4fv(program.uniforms.get('uView')!, false, cascade.view);
-            gl.uniformMatrix4fv(program.uniforms.get('uProjection')!, false, cascade.projection);
-            gl.uniform1f(program.uniforms.get('uHeightScale')!, view.heightScale);
-            gl.uniform1f(program.uniforms.get('uHasStripes')!, 0);
-          });
         gl.useProgram(boardDepth.program);
         gl.uniformMatrix4fv(boardDepth.uniforms.get('uView')!, false, cascade.view);
         gl.uniformMatrix4fv(boardDepth.uniforms.get('uProjection')!, false, cascade.projection);
-        gl.uniform1f(boardDepth.uniforms.get('uHeightScale')!, view.heightScale);
         for (const m of boards) {
           bindAtlas(boardDepth, m.atlas);
           drawChunks(m, lightView);
