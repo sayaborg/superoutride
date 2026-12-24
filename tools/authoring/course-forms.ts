@@ -47,13 +47,13 @@ const refusedBy = (
  * Why `edited`, made from `document` by an operation, is not taken: a course that admits stays one that admits, else the
  * format's diagnostic. A draft that does not admit is changed as it is.
  */
-export function admissionLost(document: Json, edited: Json): CourseFormRefusal | null {
+function admissionLost(document: Json, edited: Json): CourseFormRefusal | null {
   const read = readCourseDocument(edited);
   return read.ok || !readCourseDocument(document).ok ? null : refusedBy(read.diagnostics, '');
 }
 
 /** The Section list a list's Pointer is, or is a repeat's elements within, where elements may repeat; else null. */
-export function repeatedList(pointer: string): keyof typeof REPEATED_LISTS | null {
+function repeatedList(pointer: string): keyof typeof REPEATED_LISTS | null {
   const [, name] = /^\/sections\/\d+\/(\w+)(?:\/\d+\/elements)*$/.exec(pointer) ?? [];
   return name !== undefined && Object.hasOwn(REPEATED_LISTS, name) ? (name as keyof typeof REPEATED_LISTS) : null;
 }
@@ -121,14 +121,11 @@ function itemOf(document: Json, pointer: string) {
     : null;
 }
 
-/** The stations a change can move anything at, as `[from, to]`. */
-export type Reach = readonly [number, number];
-
 /**
- * The greatest lateral difference of two lines along one ruler, at either's vertices (within `reach`); a line that starts
+ * The greatest lateral difference of two lines along one ruler, at either's vertices; a line that starts
  * or ends elsewhere moves by at least that distance.
  */
-export function lineShift(a: ResolvedLine, b: ResolvedLine, reach: Reach | null = null): number {
+function lineShift(a: ResolvedLine, b: ResolvedLine): number {
   if (!a.length || !b.length) return a.length === b.length ? 0 : Infinity;
   let shift = Math.max(Math.abs(a[0]!.at.s - b[0]!.at.s), Math.abs(a.at(-1)!.at.s - b.at(-1)!.at.s));
   for (const [from, to] of [
@@ -136,7 +133,6 @@ export function lineShift(a: ResolvedLine, b: ResolvedLine, reach: Reach | null 
     [b, a],
   ] as const)
     for (const vertex of from) {
-      if (reach && (vertex.at.s < reach[0] || vertex.at.s > reach[1])) continue;
       const l = lineAt(to, vertex.at.s);
       if (l !== null) shift = Math.max(shift, Math.abs(l - vertex.l));
     }
@@ -144,31 +140,27 @@ export function lineShift(a: ResolvedLine, b: ResolvedLine, reach: Reach | null 
 }
 
 /**
- * A measured shift as form and cleaning operations report it: one within `FORMAT_STEP_METERS`, the format's step,
+ * A measured shift as a form operation reports it: one within `FORMAT_STEP_METERS`, the format's step,
  * is none: lengths that differ by less are the same.
  */
-export const readShift = (shift: number) => (shift <= FORMAT_STEP_METERS ? 0 : shift);
+const readShift = (shift: number) => (shift <= FORMAT_STEP_METERS ? 0 : shift);
 
 /**
  * How far one element's written Positions move along the road between two readings, every one of them (a weather
- * stretch's end as its start), by `distance` between two stations: along the one ruler, unless told otherwise.
+ * stretch's end as its start).
  */
-export function stationShift(
-  a: CourseElement,
-  b: CourseElement,
-  distance = (s: number, other: number) => Math.abs(s - other),
-): number {
+function stationShift(a: CourseElement, b: CourseElement): number {
   let shift = 0;
   for (const [field, { s }] of Object.entries(a.positions)) {
     const other = b.positions[field]?.s ?? null;
-    if (s !== null && other !== null) shift = Math.max(shift, distance(s, other));
+    if (s !== null && other !== null) shift = Math.max(shift, Math.abs(s - other));
     else if (s !== other) return Infinity;
   }
   return shift;
 }
 
 /** Whether two readings of an element resolve the same of it: where one lacks what the other has, its move is unknown. */
-export function resolveAlike(a: CourseElement, b: CourseElement): boolean {
+function resolveAlike(a: CourseElement, b: CourseElement): boolean {
   const lines = Object.keys(a.lines);
   return (
     (a.x === null) === (b.x === null) &&
@@ -184,7 +176,7 @@ export function resolveAlike(a: CourseElement, b: CourseElement): boolean {
  * expanded): plan points, stations, heights of the profile and resolved lines. Infinity when it is unknown: the readings
  * do not pair up (an element is added or removed), or one resolves what the other does not (`resolveAlike`).
  */
-export function sectionShift(before: SectionStructure, after: SectionStructure): number {
+function sectionShift(before: SectionStructure, after: SectionStructure): number {
   const leaves = (s: SectionStructure) => s.elements.filter((e) => e.kind !== 'repeat');
   const a = leaves(before),
     b = leaves(after);
@@ -209,8 +201,8 @@ function measured(document: Json, edited: Json, section: number, edits: CourseCh
   const { document: next, changes } = withNormalizedPositions(document, edited, edits);
   const lost = admissionLost(document, next);
   if (lost) return lost;
-  const before = readCourseSection(document, section).structure,
-    after = readCourseSection(next, section).structure;
+  const before = readCourseSection(document, section),
+    after = readCourseSection(next, section);
   const shift = sectionShift(before, after);
   if (!Number.isFinite(shift)) {
     const had = new Set(before.elements.map((e) => e.problem?.pointer));
@@ -373,9 +365,9 @@ export function combineCourseElements(document: Json, pointers: readonly string[
 function elementAt(document: Json, pointer: string) {
   const section = sectionOf(pointer);
   if (!section) return null;
-  const read = readCourseSection(document, section.index);
-  const element = read.structure.elements.find((e) => e.pointer === pointer && e.point === 'authored');
-  return element ? { section, read, element } : null;
+  const structure = readCourseSection(document, section.index);
+  const element = structure.elements.find((e) => e.pointer === pointer && e.point === 'authored');
+  return element ? { section, structure, element } : null;
 }
 
 /**
@@ -393,7 +385,7 @@ export function bindCourseLateral(
   if (!found || !lateral) return { ok: false, reason: `${pointer} has no lateral ${field}` };
   if (lateral.form !== 'absolute') return { ok: false, reason: `${pointer}/${field} is already a reference` };
   if (!lateral.referable) return { ok: false, reason: `${pointer}/${field} is written as a number alone` };
-  const line = referableLines(found.read.structure).find((candidate) =>
+  const line = referableLines(found.structure).find((candidate) =>
     'boundary' in target
       ? 'boundary' in candidate.target && candidate.target.boundary === target.boundary
       : 'lane' in candidate.target && candidate.target.lane === target.lane && candidate.target.side === target.side,

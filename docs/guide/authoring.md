@@ -46,8 +46,7 @@ A course made by hand, as TSUKUBA is. An original's course is never written by h
 
 1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](../specifications/courses.md#coursedocument)):
    its Sections in the order they are driven, begun from another course's document or by hand. [The course
-   commands](development.md#course-commands) edit it, check it alone, draw a frame of it (`render`) and list what to
-   clean (`findings`).
+   commands](development.md#course-commands) edit it, check it alone and draw a frame of it (`render`).
 2. **Its images**, by name: one that is there, shared, or one of its own from a source and recipe under
    `content/sprite-sources/` ([Sprite operations](../specifications/image-assets.md#sprite-operations)). A name ending `-mirrored` is the
    reflection made with the image it reflects, never a source's.

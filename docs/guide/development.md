@@ -117,7 +117,6 @@ npm run course -- structure content/courses/tsukuba.course.json --section sector
 npm run course -- move content/courses/tsukuba.course.json --element /sections/0/sprites/0 --ds 5 --step 0.5
 npm run course -- set content/courses/tsukuba.course.json --values /sections/0/plan/1/radius=420 --out /tmp/tsukuba.course.json
 npm run course -- unbind content/courses/tsukuba.course.json --lateral /sections/0/boundaries/1/knots/0/lateral
-npm run course -- remove-knots content/courses/tsukuba.course.json --section sector-1 --tolerance 0 --apply all --out /tmp/tsukuba.course.json
 ```
 
 `compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics. `structure`
@@ -134,16 +133,7 @@ to look at, as above, or to the course itself. A Pointer that is not one (its fi
 anything is read into it. `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`),
 `bind` (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind`
 (`--lateral`) make the [operations that change form](../specifications/courses.md#course-authoring-operations), printing
-the shift with the changed values. `round` (`--step`, `--values` from
-`length,radius,offset,lateral,width,height,curveLength,every`), `remove-knots` (`--tolerance`, default 0), `join`
-(`--tolerance`, default 0.1 m) and `merge` (`--color-tolerance`, default 0) run the [cleaning
-operations](../specifications/courses.md#course-authoring-operations) over the course or a scope (`--section` id or
-`--elements` Pointers, and `--kinds`): they print the candidates, and `--apply all` or `--apply id,...` applies the
-chosen ones as one edit, printing the shift, whether it is exact or measured at points (`exact`), and each changed
-Section's centreline shift and length change. An id that is no candidate applies nothing. `same` prints the colours,
-reference groups and absolute values written alike, with their counts. `findings` prints the course's
-[findings](../specifications/courses.md#course-authoring-operations) and their counts by kind (`--step`, default 0.001
-m; `--tolerance`, default 0.1 m; `--color-tolerance`, default 1); findings never make it fail. `report` and `render`
+the shift with the changed values. `report` and `render`
 write what two core functions in [`course-views.ts`](../../tools/authoring/course-views.ts) return from the compiled
 course: `courseReport` (a Section's plan position, curvature, height and Boundary positions at regular
 (`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and plan segments) and

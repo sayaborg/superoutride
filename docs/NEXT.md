@@ -820,8 +820,7 @@ How the vehicles land from ENDURO RACER's jumps K decides later; until then no s
 
 ### Inspection and art
 
-The course viewer is the human inspection view over the file/CLI workflow. Decide the default rounding steps and joining tolerances of the course command's cleaning operations while producing the first product courses, and which findings
-become build rules once those defaults hold. Show anchor displacement after geometry changes if producing courses needs it. Before master-course
+The course viewer is the human inspection view over the file/CLI workflow. Show anchor displacement after geometry changes if producing courses needs it. Before master-course
 production, document/compiler versions can advance without migration readers; replace development inputs with the
 corresponding version.
 

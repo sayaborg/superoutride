@@ -606,7 +606,7 @@ are saved files.
 Courses, images and definitions are saved documents. Files and commands alone write them, and one authoring core compiles them. Beside the game each build serves one page, the course viewer, which shows a course in true perspective and edits nothing. [Development](../guide/development.md) owns the commands.
 
 The course commands' edits keep how a course is written, its repeats and single elements, references and absolute values; changing it
-is always a named operation an author chooses. Cleaning operations and a list of findings keep course data tidy.
+is always a named operation an author chooses.
 
 ## 16. Ground
 
