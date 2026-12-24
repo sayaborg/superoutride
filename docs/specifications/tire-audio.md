@@ -151,10 +151,9 @@ coupled stochastic system at the native rate. The displacement pickup uses the `
 ## Settings replacement
 
 `resolveUnifiedSettings` and `resolveRollingSettings` admit frozen snapshots using the acoustic ranges, where settings
-are admitted ([Audio](audio.md#audio-document)); the tire voice's configuration is those, the surface records, `observationSeconds` and `componentSeconds`, compared by
+are admitted ([Audio](audio.md#audio-document)); the tire voice's configuration is those, the surface records and `observationSeconds`, compared by
 value in the voice alone. A changed one
 uses a tire-only fade, whose end is set once, and installs fresh kernels at silence with the values asked for by then;
 returning to active values cancels replacement, and equal values preserve synthesis state.
 
-Vehicle changes, mute and sound retry retain settings and mix. Reload restores defaults. R/Q switches (`rolling`/`friction` components) fade (`componentSeconds`) only their
-output taps for both axles; synthesis and the other component continue at their own levels.
+Vehicle changes, mute and sound retry retain settings and mix. Reload restores defaults.

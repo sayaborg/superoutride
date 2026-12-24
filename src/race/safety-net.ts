@@ -39,14 +39,9 @@ export interface SafetyNetStep {
  * end it waits to merge at, the takeover's stop) waits by design, so neither count runs. With no free place behind it,
  * a driver that asked asks again the next step, its counts still full.
  */
-export function countSafetyNet(
-  net: SafetyNet,
-  vehicle: VehicleState,
-  step: SafetyNetStep,
-  progressSeconds: number = PLANNED_DRIVER.progressSeconds,
-): boolean {
+export function countSafetyNet(net: SafetyNet, vehicle: VehicleState, step: SafetyNetStep): boolean {
   const { s } = vehicle.course;
-  const { terminalClearance, spacing, speedDeadzone, standingSeconds } = PLANNED_DRIVER;
+  const { terminalClearance, spacing, speedDeadzone, standingSeconds, progressSeconds } = PLANNED_DRIVER;
   if (step.recovered) {
     placeSafetyNet(net, s);
     return false;

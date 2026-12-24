@@ -21,7 +21,6 @@ const TIMING_LABELS = {
   mixSeconds: ['Bus and MASTER volume smoothing', 's'],
   panSeconds: ['Rival pan smoothing', 's'],
   fadeSeconds: ['Fade to silence', 's'],
-  componentSeconds: ['R/Q switch smoothing', 's'],
   transitionSeconds: ['Wait before heard after waking', 's'],
   musicFadeSeconds: ['Music fade at GOAL and GAME OVER', 's'],
 } as const satisfies Record<keyof ControlSettings, readonly [string, string]>;
