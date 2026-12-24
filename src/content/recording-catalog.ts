@@ -69,13 +69,12 @@ export function compileRecordings(sources: readonly RecordingSource[]): Admissio
 }
 
 /**
- * Admit the music documents. Each document compiles alone; then the tracks' selection orders are unique, there is at
- * least one track and each title fits one menu line of `titleColumns`. With `recordings`, each track has its
+ * Admit the music documents. Each document compiles alone; then the tracks' selection orders are unique and there is at
+ * least one track. With `recordings`, each track has its
  * recording, each music recording has its document and each loop ends within its recording.
  */
 export function compileMusicCatalog(
   sources: readonly DocumentSource[],
-  titleColumns: number,
   recordings?: RecordingCatalog,
 ): AdmissionResult<MusicCatalog> {
   const tracks: MusicTrack[] = [];
@@ -90,9 +89,7 @@ export function compileMusicCatalog(
     const track = compileMusicDocument(source.value, source.id, source.path);
     if (!track.ok) return track;
     const checked = admit(source.path, () => {
-      const { title, selectionOrder, loop } = track.value;
-      if (title.length > titleColumns)
-        throw new AdmissionError('resource_limit', '/title', `The title exceeds one menu line (${titleColumns})`);
+      const { selectionOrder, loop } = track.value;
       if (tracks.some((other) => other.selectionOrder === selectionOrder))
         throw new AdmissionError('duplicate_id', '/selectionOrder', `Duplicate selection order ${selectionOrder}`);
       if (recordings) {
@@ -117,7 +114,7 @@ export function compileMusicCatalog(
 }
 
 /** The delivered tracks: their documents admitted again, as other delivered documents are. */
-export async function loadMusic(content: ContentDelivery, titleColumns: number): Promise<MusicCatalog> {
+export async function loadMusic(content: ContentDelivery): Promise<MusicCatalog> {
   const sources = await content.documents('music');
-  return requireLoaded(compileMusicCatalog(sources, titleColumns));
+  return requireLoaded(compileMusicCatalog(sources));
 }
