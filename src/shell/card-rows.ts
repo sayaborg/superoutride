@@ -137,22 +137,26 @@ export interface MainWorld {
 /** How a row is reached: line thinning, the zoom into or out of a series, or at once. */
 export type RowChange = 'thin' | 'zoom-in' | 'zoom-out' | 'cut';
 
-type View = { readonly row: CardRow; index: number; item: number } | null;
+type View = { readonly row: CardRow; index: number; item: number };
 const viewOf = (row: CardRow): View => ({ row, index: row.initial, item: row.initialItem ?? 0 });
 /** What rests in focus in `view`: a list card's chosen entry, else the card. */
 const unitOf = (view: View): Card | undefined => {
-  if (!view) return undefined;
   const card = view.row.cards[view.index];
   return card?.items ? card.items[view.item] : card;
 };
-/** A motion that takes `CARD_STEPS` of its kind. */
-type Motion =
-  | { readonly kind: 'slide' | 'shake'; readonly direction: -1 | 1; steps: number }
-  | { readonly kind: 'thin'; readonly from: View; steps: number }
-  | { readonly kind: 'zoom'; readonly row: CardRow; readonly index: number; readonly to: number; steps: number }
-  | { readonly kind: 'hold'; steps: number };
-/** What the screen turns to at once, before the motion queued after it. */
-type Turn = { readonly kind: 'set'; readonly world: World; readonly view: View };
+/**
+ * A stretch of the screen's time: the row shown, none while the screen goes over between two, on its world, for
+ * `CARD_STEPS` of its kind; a row at rest stays until a command moves it.
+ */
+type Phase = { readonly world: World; steps: number } & (
+  | { readonly kind: 'rest'; readonly view: View }
+  | { readonly kind: 'slide' | 'shake'; readonly view: View; readonly direction: -1 | 1 }
+  | { readonly kind: 'thin'; readonly view: View | null; readonly from: View | null }
+  | { readonly kind: 'hold'; readonly view: null }
+  /** The series row `of` zooming until its picture stands at the scale `to`. */
+  | { readonly kind: 'zoom'; readonly view: View | null; readonly of: View; readonly to: number }
+);
+const restOn = (view: View): Phase => ({ kind: 'rest', view, world: view.row.world, steps: 0 });
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -177,46 +181,31 @@ export function createCardRows(
   sound: (engine: CompetitorObservation) => void,
   pause: () => MenuResponse | null,
 ) {
-  let world: World = initial.world,
-    view: View = viewOf(initial),
-    // The motion under way, and what waits behind it.
-    motion: Motion | null = null,
-    queue: (Motion | Turn)[] = [],
+  // The phase under way, always ending in a row at rest after those that wait behind it.
+  let phase = restOn(viewOf(initial)),
+    coming: Phase[] = [],
     pending: MenuCommand | null = null,
-    rest = 0,
-    release: (() => void) | null = null,
-    focused: Card | null = null,
+    focus: { readonly card: Card; readonly release: (() => void) | undefined } | null = null,
     blink = 0;
   const scratch = new Uint16Array(frame.pixels.length);
   // What is heard of the card in focus at rest: its page's sound.
   const heard = () => {
-    const page = motion === null && rest > 0 ? unitOf(view)?.page?.() : undefined;
+    const page = phase.kind === 'rest' && phase.steps > 0 ? unitOf(phase.view)?.page?.() : undefined;
     return page?.sound?.bind(page);
   };
-  const settle = () => {
-    const card = motion === null ? unitOf(view) : undefined;
-    if (card === focused) return;
-    release?.();
-    [release, focused] = [card?.focus?.() ?? null, card ?? null];
-  };
   const unfocus = () => {
-    release?.();
-    [release, focused] = [null, null];
+    focus?.release?.();
+    focus = null;
   };
-  const begin = (...next: (Motion | Turn)[]) => {
-    queue.push(...next);
-    rest = 0;
+  const settle = (view: View) => {
+    const card = unitOf(view);
+    if (card === focus?.card) return;
     unfocus();
-    if (!motion) advance();
+    if (card) focus = { card, release: card.focus?.() };
   };
-  // The motion that waits next, the turns before it taken at once; none when nothing waits.
-  const advance = () => {
-    motion = null;
-    while (!motion && queue.length > 0) {
-      const next = queue.shift()!;
-      if (next.kind === 'set') [world, view] = [next.world, next.view];
-      else motion = next;
-    }
+  const begin = (first: Phase, ...next: Phase[]) => {
+    unfocus();
+    [phase, coming] = [first, next];
   };
   // What each command does on the row in view, a table per kind of row: a command absent does nothing.
   type Commands = Partial<Record<MenuCommand, () => MenuResponse | null>>;
@@ -230,7 +219,7 @@ export function createCardRows(
     DOWN: steer('DOWN'),
   });
   // A list card takes every command: LEFT and RIGHT change the chosen entry, UP and DOWN choose another.
-  const listCommands = (shown: NonNullable<View>, card: Card, items: readonly Card[]): Commands => {
+  const listCommands = (shown: View, card: Card, items: readonly Card[]): Commands => {
     const item = items[shown.item]!;
     const change = (by: -1 | 1) => () => (item.change?.(by) ? 'move' : null);
     const choose = (by: -1 | 1) => () => {
@@ -250,18 +239,18 @@ export function createCardRows(
   };
   // A row of cards: LEFT and RIGHT choose a card, wrapping a row of three or more and shaking one of one or two at its
   // ends; UP and DOWN change the card's value; CONFIRM is the card's, denied on one that offers nothing.
-  const rowCommands = (shown: NonNullable<View>, card: Card | undefined): Commands => {
+  const rowCommands = (shown: View, card: Card | undefined): Commands => {
     const { row } = shown;
     const move = (direction: -1 | 1) => () => {
       const count = row.cards.length,
         next = shown.index + direction;
       if (count < 3 && (next < 0 || next >= count)) {
-        begin({ kind: 'shake', direction, steps: 0 });
+        begin({ kind: 'shake', direction, view: shown, world: row.world, steps: 0 }, restOn(shown));
         return null;
       }
       shown.index = (next + count) % count;
       row.moved?.();
-      begin({ kind: 'slide', direction, steps: 0 });
+      begin({ kind: 'slide', direction, view: shown, world: row.world, steps: 0 }, restOn(shown));
       return row.kind === 'series' ? 'slide' : 'move';
     };
     const change = (by: -1 | 1) => () => (card?.change?.(by) ? 'move' : null);
@@ -274,8 +263,7 @@ export function createCardRows(
       BACK: () => row.back?.() ?? null,
     };
   };
-  const act = (command: MenuCommand): MenuResponse | null => {
-    if (!view) return null;
+  const act = (view: View, command: MenuCommand): MenuResponse | null => {
     // PAUSE opens SETTINGS from any row, and closes it again (K, 2026-11-19).
     if (command === 'PAUSE') return pause();
     const card = view.row.cards[view.index];
@@ -297,8 +285,6 @@ export function createCardRows(
     target.clear(ground);
     if (at === null) main.picture.draw(target, 0, 0);
   };
-  // The world a row shown in a motion stands on: its own, or the screen's while none is shown.
-  const under = (shown: View) => (shown ? shown.row.world : world);
   const planeRow = (row: CardRow): PlaneRow => ({
     pictures: row.cards.map((card) => card.picture ?? main.picture),
     pitch: SERIES_PITCH,
@@ -306,15 +292,15 @@ export function createCardRows(
     dim: (index) => row.cards[index]!.dim === true,
   });
   // The shift of the row in whole pixels from a slide or shake under way.
-  const shiftOf = (moving: Motion | null, pitch: number) => {
-    if (moving?.kind === 'slide')
-      return Math.round(moving.direction * pitch * (1 - easeOut(moving.steps / CARD_STEPS.slide)));
-    if (moving?.kind === 'shake')
-      return Math.round(-moving.direction * SHAKE * pitch * Math.sin((Math.PI * moving.steps) / CARD_STEPS.shake));
+  const shiftOf = (pitch: number) => {
+    if (phase.kind === 'slide')
+      return Math.round(phase.direction * pitch * (1 - easeOut(phase.steps / CARD_STEPS.slide)));
+    if (phase.kind === 'shake')
+      return Math.round(-phase.direction * SHAKE * pitch * Math.sin((Math.PI * phase.steps) / CARD_STEPS.shake));
     return 0;
   };
   // A row over its world, as it stands or slides.
-  const drawRow = (target: SoftwareSurface, shown: View, moving: Motion | null) => {
+  const drawRow = (target: SoftwareSurface, shown: View | null) => {
     if (!shown) return;
     const { row, index } = shown;
     if (row.kind === 'title') {
@@ -325,23 +311,15 @@ export function createCardRows(
       return text.draw(target);
     }
     if (row.kind === 'series') {
-      drawPlaneRow(
-        target,
-        planeRow(row),
-        index,
-        SERIES_SCALE,
-        ZOOM_CENTRE,
-        shiftOf(moving, SERIES_PITCH * SERIES_SCALE),
-      );
+      drawPlaneRow(target, planeRow(row), index, SERIES_SCALE, ZOOM_CENTRE, shiftOf(SERIES_PITCH * SERIES_SCALE));
       return drawPath(target, shown);
     }
-    const shift = shiftOf(moving, CARD.pitch),
+    const shift = shiftOf(CARD.pitch),
       count = row.cards.length;
     for (let offset = -2; offset <= 2; offset++) {
       let at = index + offset;
       if (count >= 3) at = ((at % count) + count) % count;
       else if (at < 0 || at >= count) continue;
-      if (count >= 3 && Math.abs(offset) > (count - 1) / 2 + 1) continue;
       const card = row.cards[at]!;
       faces.draw(
         target,
@@ -361,16 +339,16 @@ export function createCardRows(
         },
         CARD.x + offset * CARD.pitch + shift,
         CARD.y,
-        // The card in focus has rested this long; any motion holds it at none.
-        offset === 0 ? rest : 0,
+        // How long the card in focus has rested.
+        offset === 0 && phase.kind === 'rest' ? phase.steps : 0,
       );
     }
     drawPath(target, shown);
   };
   // The path's row: a plain band across the frame, the path over it, the card in focus last in YELLOW.
   const drawPath = (target: SoftwareSurface, shown: View) => {
-    const levels = shown?.row.path;
-    if (!shown || !levels) return;
+    const levels = shown.row.path;
+    if (!levels) return;
     target.pixels.fill(
       PATH_GROUND,
       PATH_ROW * TEXT_TILE_SIZE * target.width,
@@ -401,70 +379,67 @@ export function createCardRows(
       return heard() !== undefined;
     },
     get wallpaper() {
-      return motion === null && pictured(world) ? world : null;
+      return phase.kind === 'rest' && pictured(phase.world) ? phase.world : null;
     },
     get row() {
-      return view?.row ?? null;
+      return phase.view?.row ?? null;
     },
     get index() {
-      return view?.index ?? 0;
+      return phase.view?.index ?? 0;
     },
     /** A list card's chosen entry. */
     get item() {
-      return view?.item ?? 0;
+      return phase.view?.item ?? 0;
     },
     /** Whether no motion runs. */
     get resting() {
-      return motion === null;
+      return phase.kind === 'rest';
     },
     command(command: MenuCommand): MenuResponse | null {
-      if (motion) {
-        pending = command;
-        return null;
-      }
-      return act(command);
+      if (phase.kind === 'rest') return act(phase.view, command);
+      pending = command;
+      return null;
     },
     tick(): MenuResponse | null {
       blink++;
       // The main world's demo runs while it shows.
-      if (!pictured(world) || motion?.kind === 'zoom') main.tick();
-      if (motion) {
-        if (++motion.steps >= CARD_STEPS[motion.kind]) advance();
-        if (motion) return null;
+      if (!pictured(phase.world)) main.tick();
+      if (phase.kind !== 'rest') {
+        if (++phase.steps < CARD_STEPS[phase.kind]) return null;
+        phase = coming.shift()!;
+        if (phase.kind !== 'rest') return null;
         // The motion has ended: the card in focus settles, and the command held over it acts.
-        settle();
+        settle(phase.view);
         const command = pending;
         pending = null;
-        return command ? act(command) : null;
+        return command ? act(phase.view, command) : null;
       }
-      settle();
-      if (view && ++rest === CARD_STEPS.rest) view.row.rested?.(view.index);
+      settle(phase.view);
+      if (++phase.steps === CARD_STEPS.rest) phase.view.row.rested?.(phase.view.index);
       const engine = heard();
-      if (engine) sound(engine(rest));
+      if (engine) sound(engine(phase.steps));
       return null;
     },
     render() {
+      const { world } = phase;
+      const from = phase.kind === 'thin' && phase.from ? phase.from.row.world : world;
       // The demo is drawn once, whatever stands on it this frame.
-      const worlds: readonly World[] =
-        motion?.kind === 'zoom' ? [DEMO] : [under(view), ...(motion?.kind === 'thin' ? [under(motion.from)] : [])];
-      const ground = !worlds.every(pictured) && main.draw() ? UNWRITTEN : SCREEN_BACKGROUND;
-      if (motion?.kind === 'zoom') {
-        drawWorld(frame, DEMO, ground);
-        const t = easeInOut(motion.steps / CARD_STEPS.zoom),
-          scale = motion.to === 1 ? SERIES_SCALE + (1 - SERIES_SCALE) * t : 1 - (1 - SERIES_SCALE) * t;
-        drawPlaneRow(frame, planeRow(motion.row), motion.index, scale, ZOOM_CENTRE, 0);
-        drawPath(frame, { row: motion.row, index: motion.index, item: 0 });
-      } else if (motion?.kind === 'thin') {
-        drawWorld(frame, under(motion.from), ground);
-        drawRow(frame, motion.from, null);
+      const ground = !(pictured(world) && pictured(from)) && main.draw() ? UNWRITTEN : SCREEN_BACKGROUND;
+      if (phase.kind === 'thin') {
+        drawWorld(frame, from, ground);
+        drawRow(frame, phase.from);
         scratch.set(frame.pixels);
-        drawWorld(frame, under(view), ground);
-        drawRow(frame, view, null);
-        thinLines(frame.pixels, scratch, frame.width, frame.height, motion.steps / CARD_STEPS.thin);
-      } else {
-        drawWorld(frame, under(view), ground);
-        drawRow(frame, view, motion);
       }
+      drawWorld(frame, world, ground);
+      if (phase.kind === 'zoom') {
+        const { of, to, steps } = phase;
+        const t = easeInOut(steps / CARD_STEPS.zoom),
+          scale = to === 1 ? SERIES_SCALE + (1 - SERIES_SCALE) * t : 1 - (1 - SERIES_SCALE) * t;
+        drawPlaneRow(frame, planeRow(of.row), of.index, scale, ZOOM_CENTRE, 0);
+        drawPath(frame, of);
+      } else drawRow(frame, phase.view);
+      if (phase.kind === 'thin')
+        thinLines(frame.pixels, scratch, frame.width, frame.height, phase.steps / CARD_STEPS.thin);
       present();
     },
     leave() {
@@ -473,30 +448,30 @@ export function createCardRows(
     },
     /** Show `row` at once, as the selection is entered from outside: from a run, or the page's start. */
     enter(row: CardRow) {
-      [world, view, motion, queue, pending, rest] = [row.world, viewOf(row), null, [], null, 0];
+      [phase, coming, pending] = [restOn(viewOf(row)), [], null];
       unfocus();
       main.enter();
     },
     /** Go on to `row`: by line thinning within a world, by the zoom into or out of a series, or at once. */
     go(row: CardRow, change: RowChange) {
-      const next: View = viewOf(row);
-      if (change === 'cut') return begin({ kind: 'set', world: row.world, view: next });
-      if (change === 'thin')
-        return begin({ kind: 'set', world: row.world, view: next }, { kind: 'thin', from: view, steps: 0 });
+      const view = phase.view!,
+        next = viewOf(row),
+        { world } = row;
+      if (change === 'cut') return begin(restOn(next));
+      if (change === 'thin') return begin({ kind: 'thin', from: view, view: next, world, steps: 0 }, restOn(next));
+      // Into a series: its picture grows from SELECT SERIES' row, stands alone, and the row thins in over it.
       if (change === 'zoom-in')
         return begin(
-          { kind: 'zoom', row: view!.row, index: view!.index, to: 1, steps: 0 },
-          { kind: 'set', world: row.world, view: null },
-          { kind: 'hold', steps: 0 },
-          { kind: 'set', world: row.world, view: next },
-          { kind: 'thin', from: null, steps: 0 },
+          { kind: 'zoom', of: view, to: 1, view, world: DEMO, steps: 0 },
+          { kind: 'hold', view: null, world, steps: 0 },
+          { kind: 'thin', from: null, view: next, world, steps: 0 },
+          restOn(next),
         );
       // Out of a series: the row thins away to its picture, which shrinks back into SELECT SERIES.
       return begin(
-        { kind: 'set', world, view: null },
-        { kind: 'thin', from: view, steps: 0 },
-        { kind: 'zoom', row, index: row.initial, to: SERIES_SCALE, steps: 0 },
-        { kind: 'set', world: row.world, view: next },
+        { kind: 'thin', from: view, view: null, world: view.row.world, steps: 0 },
+        { kind: 'zoom', of: next, to: SERIES_SCALE, view: null, world: DEMO, steps: 0 },
+        restOn(next),
       );
     },
   };
