@@ -61,6 +61,7 @@ geometry and acoustics still require better primary evidence.
 | [Pontiac Firebird Trans Am of 1979](PONTIAC_FIREBIRD_TRANS_AM_1979.md)             | `PONTIAC_FIREBIRD_TRANS_AM_1979`     |
 | [BMW M3 of 1987](BMW_M3_1987.md)                                                   | `BMW_M3_1987`                        |
 | [Aston Martin V8 Vantage of 1987](ASTON_MARTIN_V8_VANTAGE_1987.md)                 | `ASTON_MARTIN_V8_VANTAGE_1987`       |
+| [Peugeot 205 Turbo 16 of 1984](PEUGEOT_205_TURBO_16_1984.md)                       | `PEUGEOT_205_TURBO_16_1984`          |
 
 ## Evidence
 

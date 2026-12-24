@@ -314,6 +314,7 @@ it reads small and far away):
   the black's brightest step near white.
 - **M3 of 1987**: the brake lamps; the tyres' upper halves inside the fenders; the windows ringed in matte black.
 - **V8 Vantage of 1987**: the brake lamps and fog lamps; the lettering made body colour and silver; the bright trim.
+- **205 Turbo 16 of 1984**: its first gears' shortness and fifth's pull; its sound. Not decided: the series it joins.
 - **Corvette C4 of 1984**: the brake lamps inside the four round rear lamps; the rear plate's trace; the sound at the
   5,000 rpm redline; the overdrive `o`.
 - **F40 of 1988**: acceleration, top speed and fifth's pull in TURBO OUTRUN; the back (four lamps, the mesh panel), the

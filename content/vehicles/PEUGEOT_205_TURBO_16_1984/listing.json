@@ -1,0 +1,31 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 67,
+  "visuals": {
+    "spriteSet": "peugeot-205-turbo-16-1984",
+    "palette": "winchester-grey",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "winchester-grey": "WINCHESTER GREY"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Peugeot",
+    "model": "205 Turbo 16",
+    "period": "1984",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "205 T16",
+    "selectedSpecification": [
+      "XU8T 1.8 L Turbo",
+      "5MT",
+      "4WD"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1984",
+      "market": "France"
+    }
+  }
+}

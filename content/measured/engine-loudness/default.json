@@ -297,6 +297,11 @@
       "vehicleId": "ASTON_MARTIN_V8_VANTAGE_1987",
       "inputsSha256": "8d7c042eafe0770896850cc106157a377ba55024a3022fd4902dc7e42cdfade9",
       "lufs": -36.02843942662338
+    },
+    {
+      "vehicleId": "PEUGEOT_205_TURBO_16_1984",
+      "inputsSha256": "480e05bf6d27847c2e759afcff2fac4992fce8b799e4c8b9dad9e4cd896e9a93",
+      "lufs": -34.89336408955689
     }
   ]
 }

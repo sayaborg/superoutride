@@ -1,0 +1,48 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 3,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0424,
+      "open": 0.3472
+    },
+    "diameter": 0.0484,
+    "tubes": [
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.45
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.35
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.45
+      },
+      {
+        "from": null,
+        "to": 0,
+        "length": 0.35
+      },
+      {
+        "from": 0,
+        "to": null,
+        "length": 2.5
+      }
+    ]
+  },
+  "metadata": {
+    "note": "1984 French Peugeot 205 Turbo 16 (Série 200), XU8T (1,775 cc, 200 PS DIN at 6,750 rpm), 5-speed manual: a transverse in-line four behind the seats with one KKK K26 turbocharger, firing 1-3-4-2 at even intervals (an in-line four's order as the M3's; not read for the XU8T); the tubes from the valves in that order, all to junction 0, where the turbocharger stands. Valve: two exhaust valves a cylinder of 30 mm (FIA homologation form B-262, item 328), written as one of their combined area, 30 x sqrt(2) = 42.4 mm; open 250 / 720 = 0.3472 (Peugeot Talbot Sport's engine notice: exhaust opens 50 degrees before and closes 20 degrees after; the notice is the competition kit's, taken for the road car). Diameter 0.0484 m: the valve times 1.14 (an estimate, as the Supra's). No drawing read for the pipes, every length is an estimate: the manifold's branches of cylinders 1 and 4 0.45 m, of 3 and 2 0.35 m; one tube of 2.5 m from the turbocharger to the mouth (about 1.0 m of pipe and 1.5 m within the silencer, three times a 0.5 m body, counted in the tube's length as for the Supra Turbo). The number of tail pipes is to be checked on K's model. No expansion chamber is written."
+  }
+}
