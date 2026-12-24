@@ -1,6 +1,6 @@
 # Measured validation
 
-A record, not a current figure: the ten vehicles' observations as last made, with the Corvette C4 of 1984's fourth gear (Stage C4O), through the solver of that time and the fixed conditions embedded in [measurements.json](measurements.json). `npm run vehicle-validation` observes them today into `dist/vehicle-validation/`.
+A record, not a current figure: the ten vehicles' observations as last made, with the Corvette C4 of 1984's fourth gear (Stage C4O), through the solver of that time. `npm run vehicle-validation` observes them today into `dist/vehicle-validation/`.
 They are game outcomes from provisional vehicle data, not measured performance of real examples. The acceleration run lasts 240 s; its final speed is not asserted as an equilibrium unless the final samples support that conclusion.
 
 | Vehicle                    | 0–100 s |     0–200 s | Final km/h | Final gear | 100–0 m | 100–0 s |

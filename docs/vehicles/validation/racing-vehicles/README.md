@@ -3,8 +3,7 @@
 A record, not a current figure: each row as it was measured, the YZR500, MP4/4, 640 and Lotus 79 when they were added
 (Stage RV-4), the M23 and the NSR500 of 1984 after the brush tire, every one before the common tire and suspension
 values (Stage VT-1), through the solver of its time ([Vehicle physics](../../../specifications/vehicle-physics.md)).
-`npm run vehicle-validation` measures the vehicles of today into `dist/vehicle-validation/`. [Machine-readable
-summary](measurements.json) and [all 1-second samples](measured-samples.csv) keep that record's unrounded output.
+`npm run vehicle-validation` measures the vehicles of today into `dist/vehicle-validation/`.
 
 ## Conditions
 
