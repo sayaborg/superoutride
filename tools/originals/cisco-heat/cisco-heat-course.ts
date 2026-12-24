@@ -33,12 +33,19 @@ import {
   PARTED_STEP,
   type BoardCourseRoads,
   type BoardSprite,
+  type BoardCourseContext,
 } from '../jaleco/board-stage.js';
 import { boardScenes, boardSkies, skyRamp } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
-import { roadTables, type HeldStretch, type RoadNumber, type RoadProfileRecord } from '../jaleco/road-tables.js';
+import {
+  roadTables,
+  type HeldStretch,
+  type RoadNumber,
+  type RoadPlanRecord,
+  type RoadProfileRecord,
+} from '../jaleco/road-tables.js';
 import { ciscoHeatSkies, STAGES } from './cisco-heat-backgrounds.js';
 import {
   carUnits,
@@ -460,12 +467,16 @@ export function ciscoHeatCourses(set: RomSet) {
   const pictureOf = (o: CiscoHeatObject) =>
     drawnName(`ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}`, o.mirrored);
   // Each stage's objects before its end, those standing, which its boards draw, and its sprites' colors.
+  const usesBoard = (o: CiscoHeatObject) => motion(o) === 'standing' || starts(o) !== null;
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, stage);
     const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
     return {
+      stage,
+      end,
+      taxis: all.filter((o) => taxi(o)),
       all,
-      plain: all.filter((o) => motion(o) === 'standing' || starts(o)),
+      plain: all.filter(usesBoard),
       colors: ciscoHeatSpritePalette(main, stage),
     };
   });
@@ -490,16 +501,14 @@ export function ciscoHeatCourses(set: RomSet) {
   };
   const uses = boardUses();
   const vehicles = boardUses();
-  // Its read account, a row a table: the sky's rows, then each stage's.
-  const ramp = skyRamp(programOf(2), board, stagePalettes(main, 0)[1]).rows.length;
-  const account: AccountRow[] = [wholeTable("the sky's rows", 'R2 0x1B80', ramp)];
-  objects.forEach(({ plain, colors }, stage) => {
+  const usesOf = (o: CiscoHeatObject) => (VEHICLES.has(o.descriptor) ? vehicles : uses);
+  objects.forEach(({ plain, colors, stage }) => {
     for (const o of plain) {
       if (o.face) continue;
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
-      (VEHICLES.has(o.descriptor) ? vehicles : uses).add(boardOf(o), stage, o.color, entry);
+      usesOf(o).add(boardOf(o), stage, o.color, entry);
     }
   });
   const boards = new Map(
@@ -508,8 +517,6 @@ export function ciscoHeatCourses(set: RomSet) {
       ...zoomBoards(sprites, vehicles.uses(), pixel * VEHICLE_ACROSS, 1 / PIXEL_ASPECT),
     ].map((b) => [b.name, b]),
   );
-  const paletteOf = (o: CiscoHeatObject, stage: number) =>
-    (VEHICLES.has(o.descriptor) ? vehicles : uses).paletteOf(boardOf(o).name, stage, o.color);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
   // Its pictures between the roads (flags' bit 11): each its descriptor's sprite at its record's scale across, stretched
   // down to `height` metres without mixing colors, one a descriptor, scale, height and mirroring, named by its height in
@@ -522,10 +529,31 @@ export function ciscoHeatCourses(set: RomSet) {
     const name = drawnName(`${reflectedOf(picture) ?? picture}-face-${Math.round(height * 100)}cm`, o.mirrored);
     return { ...board, name, yScale: height / metres };
   };
-  const courses = Array.from({ length: STAGES }, (_, stage) => {
+  // Its read account, a row a table: the sky's rows, then each stage's.
+  const ramp = skyRamp(programOf(2), board, stagePalettes(main, 0)[1]).rows.length;
+  const account: AccountRow[] = [wholeTable("the sky's rows", 'R2 0x1B80', ramp)];
+  const courses = objects.map(convertStage);
+  // Its pictures between the roads' boards, baked from every course's.
+  const faceBoards = zoomBoards(sprites, faceUses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT, { terrain: true });
+  for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
+  skyBands.write(outputs);
+  return {
+    outputs,
+    report: {
+      positionMetres: Number(positionMetres(main).toPrecision(6)),
+      carUnits: round1(CAR_UNITS),
+      acrossMetres: Number(ACROSS.toPrecision(6)),
+      skies: skies.size,
+      skyBands: skyBands.bands,
+      skyBelow: skyBands.below,
+      skyStacked: skyBands.stacked,
+      courses,
+      account: readAccount(account),
+    },
+  };
+  function convertStage({ stage, end, all, plain, colors, taxis }: (typeof objects)[number]) {
     const [id, name] = [idOf(stage), nameOf(stage)];
     const goal = stageGoal(main, stage);
-    const end = stageEnd(main, stage);
     const roads = [
       roadTables(programOf(1), CISCO_HEAT_TABLES, 1, stage, end),
       roadTables(programOf(2), CISCO_HEAT_TABLES, 2, stage, end),
@@ -553,12 +581,14 @@ export function ciscoHeatCourses(set: RomSet) {
     // The road the original puts its car on, as its course's road: its car at its road's centre at its top speed.
     // A stage's right angles, to its tables' end: its colour changes count those past the course's.
     const marks = ciscoHeatRightAngles(main, stage);
+    const positions = marks.map((a) => a.at);
+    const speed = topSpeed(main);
     const held = ciscoHeatCarRoads(
       main,
       stage,
       end,
-      topSpeed(main),
-      marks.map((a) => a.at),
+      speed,
+      positions,
       roadsTogether(roads[0].plan, roads[1].plan, end),
     );
     // Its own car on that road at its start, at the centre of the lane right of the road's middle.
@@ -567,37 +597,24 @@ export function ciscoHeatCourses(set: RomSet) {
     // that street, with no arrow board, is a T, no street drawn ahead of it.
     const angles = marks.filter((a) => a.at < end);
     const widthOf = (o: CiscoHeatObject) => ciscoHeatPlace(main, o, pixel).width;
-    const stands = angles.map((a, i) =>
-      aheadOfCorner(objects[stage]!.plain, a.at, angles[i + 1]?.at ?? Infinity, widthOf, LIMIT_UNITS),
-    );
+    const corners = angles.map((a, i) => {
+      const stand = aheadOfCorner(plain, a.at, angles[i + 1]?.at ?? Infinity, widthOf, LIMIT_UNITS);
+      return { ...a, degrees: CORNER_DEGREES, ahead: stand.row.length === 0, stand };
+    });
     // Its road colors: its colour changes' steps at the car's top speed, each from where it stands.
-    const colours = colourSteps(
-      main,
-      stage,
-      marks.map((a) => a.at),
-      topSpeed(main),
-      end,
-    );
+    const colours = colourSteps(main, stage, positions, speed, end);
     const paletteAt = (p: number) => colours.steps.filter((step) => step.at <= p).at(-1)?.palettes ?? palettes[0];
-    const corners = angles.map((a, i) => ({
-      ...a,
-      degrees: CORNER_DEGREES,
-      ahead: !(stands[i]!.boards.length === 0 && stands[i]!.row.length > 0),
-    }));
     // Where each corner's board and row stand, filled as its sprites are placed.
     const across: { at: number; boards: (number | null)[]; row: [number, number] }[] = [];
     // Why each of its standing objects its sprites do not place is not placed.
     const unplaced = new Map<CiscoHeatObject, NotPlacedReason>();
-    // Its heights as laid, and its pictures between the roads: the heights of those hanging and standing, those at
-    // their own size where the roads lie at one height, and where one is held at its most; its objects at their own
-    // road's height apart from the course's.
-    const [hanging, standing, ownSize, capped]: [number[], number[], number[], number[]] = [[], [], [], []];
+    // How many of its objects stand at their own road's height apart from the course's; and those on the road the course
+    // does not take, each whether it stands within the course's road's limits where that road lies apart from it, across
+    // or in height. One of its shadow alone counts here though no board draws it.
     let atOwnHeight = 0;
-    // Its objects on the road the course does not take, at that road's centre and height: how many, and those standing
-    // within the course's road's limits where that road lies apart from it, across or in height.
-    let otherRoad = 0,
-      started = 0;
-    const onCourse: (string | number)[][] = [];
+    const other: { o: CiscoHeatObject; p: number; rise: number; overlaps: boolean }[] = [];
+    // Its pictures between the roads as laid.
+    const faces: { p: number; height: number; face: ReturnType<typeof faceHeight> }[] = [];
     const {
       laid,
       plan,
@@ -633,321 +650,10 @@ export function ciscoHeatCourses(set: RomSet) {
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
       laneGround: CITY,
-      // A road's picture at `p` across: its painted runs, each run's colors over a stripe's period, its material.
-      runsOf: (road, r, p) => {
-        const palette = paletteAt(p)[road - 1]!;
-        const runs = ciscoHeatPaints(rom, nearestLine(programOf(road), r.kind));
-        const one = runs.filter((x) => x.pen !== null).length === 1;
-        const entries = Array.from({ length: STRIPE_PERIOD }, (_, phase) => entryOf[road - 1]!(r, phase));
-        const colorsOf = (run: (typeof runs)[number], colours = palette) =>
-          entries.map((entry) => {
-            if (run.pen === null) return null;
-            const color = colours[entry]![run.pen];
-            if (color === undefined)
-              throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks at ${p}`);
-            return color;
-          });
-        const distinct = (colors: readonly (number | null)[]) => [
-          ...new Set(colors.filter((c): c is number => c !== null)),
-        ];
-        // Its materials by its stage's first colors, whatever its colour changes make of them: its ground's by its
-        // colors (`groundMaterial`), its edge bands outside its lanes kerbs against its surface (`isKerb`).
-        const first = palettes[0][road - 1]!;
-        const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x, first)));
-        const colored = runs.map((run) => {
-          const colors = colorsOf(run);
-          const kerb =
-            run.paint === 'edge' &&
-            isKerb(distinct(colorsOf(run, first)), surface, run.from < lanes.inside && run.to > -lanes.inside);
-          const material: Material | null =
-            run.pen === null
-              ? null
-              : one || run.paint === 'outside'
-                ? groundMaterial(distinct(colorsOf(run, first)))
-                : kerb
-                  ? 'KERB'
-                  : 'ASPHALT';
-          return { run, colors, material };
-        });
-        // Neighbouring runs of one paint, one color along the stripe and one material are one: its picture's runs laid
-        // as they are, its thin rails among them.
-        const laid: typeof colored = [];
-        for (const c of colored) {
-          const last = laid.at(-1);
-          if (
-            last &&
-            last.run.paint === c.run.paint &&
-            last.material === c.material &&
-            last.colors.every((color, k) => color === c.colors[k])
-          )
-            laid[laid.length - 1] = { ...last, run: { ...last.run, to: c.run.to } };
-          else laid.push(c);
-        }
-        // A picture of more runs than `PICTURE_RUNS` (its rails, kind 12) takes each run's most common color along its
-        // stripe alone, so that its runs keep within the format's active strips.
-        if (laid.length <= PICTURE_RUNS) return laid;
-        return laid.map(({ run, colors, material }) => {
-          const counts = new Map<number | null, number>();
-          for (const c of colors) counts.set(c, (counts.get(c) ?? 0) + 1);
-          const most = [...counts].sort((x, y) => y[1] - x[1])[0]![0];
-          return { run, colors: colors.map(() => most), material };
-        });
-      },
+      runsOf,
       skies: (context) => skiesOf(context, skyBands, skies),
-      // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's bottom
-      // edge over its road, at its own road's height, and none past the road not taken; a hit where its
-      // program meets the car with it, within its picture. Where two streets cross, what stands across the street
-      // ahead stands beyond the course's limit (K, 2026-11-27): its arrow board on the street ahead where its picture
-      // first lies wholly beyond it; a T's row along the far side of the street taken, each object as far from the
-      // corner as it stands from the road's middle, on the course's road past the corner on the side it turns to and
-      // on the street back on the other, across as the next object of its picture past it stands, none within the
-      // course's limits.
-      // Each taxi a crossing car (`TAXI`), its two halves (0x5A, 0x5B) one, about the middle of its halves' pictures,
-      // from where its routine starts it, across at its speed
-      // over its span.
-      crossings: ({ station, shown1, roads: on, bend }) => {
-        const halves = new Map<number, CiscoHeatObject[]>();
-        for (const o of objects[stage]!.all)
-          if (taxi(o)) halves.set(o.position, [...(halves.get(o.position) ?? []), o]);
-        return [...halves].map(([p, pair]) => {
-          if (pair.length !== 2 || pair[0]!.kind === pair[1]!.kind)
-            throw new Error(`${name}: the taxi at ${p} is not one front and one back half`);
-          const { from, across, span } = taxi(pair[0]!)!;
-          const centre = on.original(2, p) === pair[0]!.road ? 0 : shown1.at(p);
-          const left = Math.min(...pair.map((o) => o.lateral)),
-            right = Math.max(...pair.map((o) => o.lateral + widthOf(o)));
-          const middle = centre + (left + right) / 2;
-          return {
-            s: station(p),
-            ...TAXI,
-            lateral: round3(bend(p, middle) * ACROSS),
-            to: round3(bend(p, middle + Math.sign(across) * span) * ACROSS),
-            near: { meters: round3(from * ACROSS), along: 0, across: round3((across * ACROSS) / TICK_SECONDS), up: 0 },
-          };
-        });
-      },
-      sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, heights, streets, limit, bend, street }) => {
-        const centreOf = (road: RoadNumber, p: number) => (on.original(2, p) === road ? 0 : shown1.at(p));
-        const moved = new Map<CiscoHeatObject, { p: number; lateral: number } | null>();
-        const clear = (p: number, left: number, right: number) => left > limit(p, 1) || right < limit(p, -1);
-        corners.forEach((c, i) => {
-          const { boards, row } = stands[i]!;
-          const street = (side: 'ahead' | 'back') => streets.find((t) => t.corner.at === c.at && t.side === side);
-          const stood = boards.map((board) => {
-            const ahead = street('ahead');
-            let place: { p: number; lateral: number } | null = null;
-            for (let p = c.at; ahead && p <= ahead.to && !place; p += BOARD_STEP) {
-              if (p < ahead.from) continue;
-              const left = ahead.lateral(p, board.lateral);
-              if (clear(p, left, ahead.lateral(p, board.lateral + widthOf(board)))) place = { p, lateral: left };
-            }
-            moved.set(board, place);
-            return place ? round1((place.p - c.at) * ACROSS) : null;
-          });
-          let placed = 0;
-          const later = (o: CiscoHeatObject) =>
-            objects[stage]!.plain.find((q) => q.descriptor === o.descriptor && q.position > o.position);
-          for (const o of row) {
-            // Across as the next object of its picture past it stands, or where none does, just beyond the course's
-            // limit on the far side of the street taken, the side away from its turn.
-            const next = later(o);
-            const farSide = c.side === 'left' ? 1 : -1;
-            const across = next
-              ? { road: next.road, lateral: next.lateral }
-              : { road: o.road, lateral: farSide > 0 ? LIMIT_UNITS + 1 : -(LIMIT_UNITS + 1) - widthOf(o) };
-            const far = Math.abs(o.lateral);
-            const turning = c.side === 'right' ? o.lateral >= 0 : o.lateral <= 0;
-            const back = street('back');
-            const p = turning ? c.at + far : c.at - far * Math.cos((c.degrees * Math.PI) / 180);
-            // Its picture's edges across P, along its street.
-            const along = turning
-              ? (x: number) => bend(p, (next ? centreOf(across.road, p) : 0) + x)
-              : back && back.from <= p && p <= back.to
-                ? (x: number) => back.lateral(p, x)
-                : null;
-            const lateral = along ? along(across.lateral) : null;
-            const place =
-              along && lateral !== null && clear(p, lateral, along(across.lateral + widthOf(o)))
-                ? { p, lateral }
-                : null;
-            moved.set(o, place);
-            if (place) placed++;
-          }
-          across.push({ at: c.at, boards: stood, row: [placed, row.length - placed] });
-        });
-        // Around each crossing its objects keep the original's blocks (CHF-11b): the original crosses its streets at 90°,
-        // its crossing street a band of kind CROSSING_KIND records across its road, the last starting at the corner; we
-        // cross at 45°. Each object before the corner keeps how far along its street it stands from the near edge of
-        // that band, set as far from the near edge of the street taken's carriageway (its lanes' outer edges) where its
-        // own middle's line meets it; each after the corner, as far from the far edge of the band and of the street
-        // left's carriageway. So the blocks of 45° open and those of 135° close up, as the 45° draws them; one past the
-        // corner on its own street's line stays on it. Its arrow boards and a T's row stand as above, and nothing after
-        // a T moves.
-        const block = new Map<CiscoHeatObject, { p: number; line: (p: number, x: number) => number }>();
-        corners.forEach((c) => {
-          const plan = roads[1].plan;
-          const k = plan.findIndex((r) => r.start === c.at && r.kind === CROSSING_KIND);
-          if (k < 0) return;
-          let first = k;
-          while (first > 0 && plan[first - 1]!.kind === CROSSING_KIND) first--;
-          const band = { from: plan[first]!.start, to: plan[k + 1]?.start ?? c.at };
-          for (const [half, sign] of [
-            ['back', -1],
-            ['ahead', 1],
-          ] as const) {
-            const other = streets.find((t) => t.corner.at === c.at && t.side === half);
-            if (!other) continue;
-            // Its own street and the one it meets, each drawn on the far side of the corner where its half is.
-            const [leaves, takes] = [street(c.at, 'leaves'), street(c.at, 'takes')];
-            const [own, meets] = sign < 0 ? [leaves, takes] : [takes, leaves];
-            const crosses = (x: number, p: number) => {
-              if (!own.taken(p) || !meets.taken(p)) return false;
-              const [a, b] = [meets.lateral(p, -lanes.inside), meets.lateral(p, lanes.inside)];
-              const at = own.lateral(p, x);
-              return at >= Math.min(a, b) && at <= Math.max(a, b);
-            };
-            // Where its line `x` first meets the other street's carriageway, coming from the far end of its half.
-            const [far, near] = sign < 0 ? [other.from, 2 * c.at - other.from] : [other.to, 2 * c.at - other.to];
-            const edgeOf = (x: number) => {
-              if (crosses(x, far)) return null;
-              for (let out = far, p = far - sign * BLOCK_STEP; sign * (p - near) >= 0; p -= sign * BLOCK_STEP) {
-                if (!crosses(x, p)) {
-                  out = p;
-                  continue;
-                }
-                let inn = p;
-                while (Math.abs(inn - out) > 1) {
-                  const m = (inn + out) / 2;
-                  if (crosses(x, m)) inn = m;
-                  else out = m;
-                }
-                return inn;
-              }
-              return null;
-            };
-            for (const o of objects[stage]!.plain) {
-              if (o.face || moved.has(o) || sign * (o.position - c.at) <= 0) continue;
-              if (o.position < other.from || o.position > other.to) continue;
-              const edge = edgeOf(centreOf(o.road, o.position) + o.lateral + widthOf(o) / 2);
-              if (edge === null) continue;
-              const p = sign < 0 ? edge - (band.from - o.position) : edge + (o.position - band.to);
-              block.set(o, { p, line: sign * (p - c.at) < 0 ? own.lateral : bend });
-            }
-          }
-        });
-        // A picture between the roads at its road's centre and its lateral, from the course's height to the other
-        // road's, their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height:
-        // hanging from the course's road where the other lies lower, standing on it where higher; at its own size, as
-        // the original draws it where the two roads' rows meet, where it rounds to nothing (K, 2026-12-12). It has
-        // no body.
-        const faceAt = (o: CiscoHeatObject) => {
-          const p = o.position;
-          const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
-          const apart = heights.rise(1, p) + heights.rise(2, p);
-          const place = ciscoHeatPlace(main, o, pixel);
-          const size = place.drawnHeight * upOf(o);
-          const face = faceHeight(apart, size);
-          const height = face.height === 0 ? size : face.height;
-          if (face.height === 0) ownSize.push(p);
-          if (face.capped) capped.push(p);
-          (face.hanging ? hanging : standing).push(height);
-          const sprite = faceOf(o, height);
-          faceUses.add(sprite, stage, o.color, objects[stage]!.colors[o.color]!);
-          return {
-            s: station(p),
-            image: sprite.name,
-            palette: faceUses.paletteOf(sprite.name, stage, o.color),
-            lateral: bend(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral) * ACROSS,
-            groundOffset: face.hanging ? -height : 0,
-            body: null,
-          };
-        };
-        return objects[stage]!.plain.flatMap((o): BoardSprite[] => {
-          if (o.face) return [faceAt(o)];
-          const to = moved.get(o);
-          // On the street ahead of a corner, which the course does not take, where no place beyond its limit is.
-          if (to === null) {
-            unplaced.set(o, 'off-course');
-            return [];
-          }
-          const blocked = block.get(o);
-          const p = to?.p ?? blocked?.p ?? o.position;
-          const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
-          // Past the road not taken's end.
-          if (!to && road === 1 && p >= leavesAt && p >= notTakenEnd) {
-            unplaced.set(o, 'off-course');
-            return [];
-          }
-          const place = ciscoHeatPlace(main, o, pixel);
-          // At its own road's height: the course's where the course takes it, the other road's where it lies apart
-          // from it (K, 2026-12-11).
-          const rise = heights.rise(o.road, p);
-          if (Math.abs(rise) > PARTED) atOwnHeight++;
-          const lift = place.bottom * upOf(o) + rise;
-          const scale = acrossOf(o);
-          if (!to && o.road !== on.course(p)) {
-            otherRoad++;
-            const centre = road === 2 ? 0 : shown1.at(p);
-            const driven = on.original(2, p) === on.course(p) ? 0 : shown1.at(p);
-            const [left, right] = [centre + o.lateral, centre + o.lateral + place.width];
-            if (
-              (Math.abs(centre - driven) > 1 || Math.abs(rise) > PARTED) &&
-              left < driven + LIMIT_UNITS &&
-              right > driven - LIMIT_UNITS
-            )
-              onCourse.push([p, `0x${o.descriptor.toString(16)}`, o.road, o.lateral, round1(rise)]);
-          }
-          const board = boards.get(boardOf(o).name);
-          // A sprite of its shadow alone, which draws no board.
-          if (!board) {
-            unplaced.set(o, 'empty');
-            return [];
-          }
-          // A hit within its picture's columns, as the course format holds a solid part, where the original meets it:
-          // where it stands, as it meets the car where it draws it (M 0xE824), but on a road that lies apart in height
-          // from the car's, which it meets only on the car's road (M 0xE83C: STAGE 5's 421,908 to 492,700); none
-          // where K's table passes the car through it.
-          const meets = (to || o.road === on.course(p) || Math.abs(rise) <= PARTED) &&
-            !spriteTable().get(tableKey(board.name))?.noBody &&
-            place.meets && {
-              from: Math.max(place.meets.from, 0),
-              to: Math.min(place.meets.to, place.width),
-            };
-          // One that sets off by itself is a movable body on its lateral as wide as its picture, level at its
-          // routine's speeds from where its routine starts it.
-          const start = starts(o);
-          if (start) started++;
-          return [
-            {
-              s: station(p),
-              image: board.name,
-              palette: paletteOf(o, stage),
-              // A vehicle at its own scale about its picture's middle, laid at the scale across.
-              lateral:
-                (to ? to.lateral : (blocked?.line ?? bend)(p, (road === 2 ? 0 : shown1.at(p)) + o.lateral)) * ACROSS +
-                (place.width / 2) * (ACROSS - scale),
-              groundOffset: lift,
-              body: start
-                ? Math.min(place.width * scale, board.width)
-                : meets && meets.to > meets.from
-                  ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
-                  : null,
-              // A puddle (0x55B0, 0x55BC) is water or oil a tire treads.
-              ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(paletteOf(o, stage))! }),
-              ...(start && {
-                thrown: true as const,
-                near: {
-                  meters: start.from * ACROSS,
-                  // A speed along at its speed's reading of a position, as its car's (K, 2026-12-17).
-                  along: (start.along * positionMetres(main)) / TICK_SECONDS,
-                  across: (start.across * ACROSS) / TICK_SECONDS,
-                  up: 0,
-                },
-              }),
-            },
-          ];
-        });
-      },
+      crossings,
+      sprites: placeSprites,
     });
     outputs.course(id, laid.document);
     // Its read account: its objects, each standing placed but where its sprites leave it, those its kind's routine
@@ -955,12 +661,10 @@ export function ciscoHeatCourses(set: RomSet) {
     const objectRow = accountRow({
       table: `objects, ${name}`,
       read: 'M 0xDDFE',
-      ...tally(objects[stage]!.all, (o) =>
-        motion(o) === 'moving' && !starts(o) && !taxi(o) ? 'moving' : (unplaced.get(o) ?? 'placed'),
-      ),
+      ...tally(all, (o) => (!usesBoard(o) && !taxi(o) ? 'moving' : (unplaced.get(o) ?? 'placed'))),
     });
     // A taxi's two halves are placed as one crossing car.
-    if (objectRow.placed !== placed.length + objects[stage]!.all.filter((o) => taxi(o)).length)
+    if (objectRow.placed !== placed.length + taxis.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     // Its colour changes along it, each placed where the car takes it before the end, its steps where any changes a
     // color.
@@ -970,10 +674,11 @@ export function ciscoHeatCourses(set: RomSet) {
       ...tally(colours.changes, (c) => (colours.taken.includes(c) ? 'placed' : 'off-course')),
     });
     account.push(objectRow, ...skyAccount(main, board, stage, end), colourRow);
+    const hanging = faces.filter((f) => f.face.hanging).length;
     // Where its two roads part, how far apart in height their tables lay them, metres.
     const apartOver = (from: number, to: number) => {
       let most = 0;
-      for (let p = from; p <= to; p += 64) most = Math.max(most, heights.apart(p) * 1);
+      for (let p = from; p <= to; p += 64) most = Math.max(most, heights.apart(p));
       return round1(most);
     };
     return {
@@ -1030,11 +735,13 @@ export function ciscoHeatCourses(set: RomSet) {
       objects: {
         placed: placed.length,
         hits: placed.filter((t) => t.body).length,
-        bottoms: bottoms(objects[stage]!.plain.map((o) => o.height * upOf(o))),
+        bottoms: bottoms(plain.map((o) => o.height * upOf(o))),
         atOwnHeight,
-        otherRoad,
-        started,
-        onCourse,
+        otherRoad: other.length,
+        started: placed.filter((t) => t.thrown).length,
+        onCourse: other
+          .filter((x) => x.overlaps)
+          .map(({ o, p, rise }) => [p, `0x${o.descriptor.toString(16)}`, o.road, o.lateral, round1(rise)]),
       },
       // Where its roads part in height, and the road the course does not take is not pictured: from, to, the road the
       // course takes, the other road's height over it least and most, metres, and how far apart their centres lie
@@ -1053,34 +760,336 @@ export function ciscoHeatCourses(set: RomSet) {
       // Its pictures between the roads: how many, those hanging and standing, their heights least, median and most,
       // where one is at its own size and where one is held at its most.
       faces: {
-        count: objects[stage]!.plain.filter((o) => o.face).length,
-        hanging: hanging.length,
-        standing: standing.length,
-        heights: spread([...hanging, ...standing]),
-        ownSize,
-        capped,
+        count: faces.length,
+        hanging,
+        standing: faces.length - hanging,
+        heights: spread(faces.map((f) => f.height)),
+        ownSize: faces.filter((f) => f.face.height === 0).map((f) => f.p),
+        capped: faces.filter((f) => f.face.capped).map((f) => f.p),
       },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
     };
-  });
-  // Its pictures between the roads' boards, baked from every course's.
-  const faceBoards = zoomBoards(sprites, faceUses.uses(), pixel * ACROSS, 1 / PIXEL_ASPECT, { terrain: true });
-  for (const b of faceBoards) outputs.file(b.image.path, b.image.bytes);
-  skyBands.write(outputs);
-  return {
-    outputs,
-    report: {
-      positionMetres: Number(positionMetres(main).toPrecision(6)),
-      carUnits: round1(CAR_UNITS),
-      acrossMetres: Number(ACROSS.toPrecision(6)),
-      skies: skies.size,
-      skyBands: skyBands.bands,
-      skyBelow: skyBands.below,
-      skyStacked: skyBands.stacked,
-      courses,
-      account: readAccount(account),
-    },
-  };
+    // A road's picture at `p` across: its painted runs, each run's colors over a stripe's period, its material.
+    function runsOf(road: RoadNumber, r: RoadPlanRecord, p: number) {
+      const palette = paletteAt(p)[road - 1]!;
+      const runs = ciscoHeatPaints(rom, nearestLine(programOf(road), r.kind));
+      const one = runs.filter((x) => x.pen !== null).length === 1;
+      const entries = Array.from({ length: STRIPE_PERIOD }, (_, phase) => entryOf[road - 1]!(r, phase));
+      const colorsOf = (run: (typeof runs)[number], colours = palette) =>
+        entries.map((entry) => {
+          if (run.pen === null) return null;
+          const color = colours[entry]![run.pen];
+          if (color === undefined) throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks at ${p}`);
+          return color;
+        });
+      const distinct = (colors: readonly (number | null)[]) => [
+        ...new Set(colors.filter((c): c is number => c !== null)),
+      ];
+      // Its materials by its stage's first colors, whatever its colour changes make of them: its ground's by its
+      // colors (`groundMaterial`), its edge bands outside its lanes kerbs against its surface (`isKerb`).
+      const first = palettes[0][road - 1]!;
+      const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x, first)));
+      const colored = runs.map((run) => {
+        const colors = colorsOf(run);
+        const kerb =
+          run.paint === 'edge' &&
+          isKerb(distinct(colorsOf(run, first)), surface, run.from < lanes.inside && run.to > -lanes.inside);
+        const material: Material | null =
+          run.pen === null
+            ? null
+            : one || run.paint === 'outside'
+              ? groundMaterial(distinct(colorsOf(run, first)))
+              : kerb
+                ? 'KERB'
+                : 'ASPHALT';
+        return { run, colors, material };
+      });
+      // Neighbouring runs of one paint, one color along the stripe and one material are one: its picture's runs laid
+      // as they are, its thin rails among them.
+      const laid: typeof colored = [];
+      for (const c of colored) {
+        const last = laid.at(-1);
+        if (
+          last &&
+          last.run.paint === c.run.paint &&
+          last.material === c.material &&
+          last.colors.every((color, k) => color === c.colors[k])
+        )
+          laid[laid.length - 1] = { ...last, run: { ...last.run, to: c.run.to } };
+        else laid.push(c);
+      }
+      // A picture of more runs than `PICTURE_RUNS` (its rails, kind 12) takes each run's most common color along its
+      // stripe alone, so that its runs keep within the format's active strips.
+      if (laid.length <= PICTURE_RUNS) return laid;
+      return laid.map(({ run, colors, material }) => {
+        const counts = new Map<number | null, number>();
+        for (const c of colors) counts.set(c, (counts.get(c) ?? 0) + 1);
+        const most = [...counts].sort((x, y) => y[1] - x[1])[0]![0];
+        return { run, colors: colors.map(() => most), material };
+      });
+    }
+    // Each taxi a crossing car (`TAXI`), its two halves (0x5A, 0x5B) one, about the middle of its halves' pictures,
+    // from where its routine starts it, across at its speed
+    // over its span.
+    function crossings({ station, shown1, roads: on, bend }: BoardCourseContext) {
+      const halves = Map.groupBy(taxis, (o) => o.position);
+      return [...halves].map(([p, pair]) => {
+        if (pair.length !== 2 || pair[0]!.kind === pair[1]!.kind)
+          throw new Error(`${name}: the taxi at ${p} is not one front and one back half`);
+        const { from, across, span } = taxi(pair[0]!)!;
+        const centre = on.original(2, p) === pair[0]!.road ? 0 : shown1.at(p);
+        const left = Math.min(...pair.map((o) => o.lateral)),
+          right = Math.max(...pair.map((o) => o.lateral + widthOf(o)));
+        const middle = centre + (left + right) / 2;
+        return {
+          s: station(p),
+          ...TAXI,
+          lateral: round3(bend(p, middle) * ACROSS),
+          to: round3(bend(p, middle + Math.sign(across) * span) * ACROSS),
+          near: { meters: round3(from * ACROSS), along: 0, across: round3((across * ACROSS) / TICK_SECONDS), up: 0 },
+        };
+      });
+    }
+    // Each object's place: its road's centre, its lateral its picture's left edge, its height its picture's bottom
+    // edge over its road, at its own road's height, and none past the road not taken; a hit where its
+    // program meets the car with it, within its picture. Where two streets cross, what stands across the street
+    // ahead stands beyond the course's limit (K, 2026-11-27): its arrow board on the street ahead where its picture
+    // first lies wholly beyond it; a T's row along the far side of the street taken, each object as far from the
+    // corner as it stands from the road's middle, on the course's road past the corner on the side it turns to and
+    // on the street back on the other, across as the next object of its picture past it stands, none within the
+    // course's limits.
+    function placeSprites({
+      station,
+      shown1,
+      leavesAt,
+      notTakenEnd,
+      roads: on,
+      heights,
+      streets,
+      limit,
+      bend,
+      street,
+    }: BoardCourseContext) {
+      const centreOf = (road: RoadNumber, p: number) => (on.original(2, p) === road ? 0 : shown1.at(p));
+      // Where the corners have an object stand, its left edge across at `p`: `ahead` across the street ahead, beyond the
+      // course's limit (null: no place there), else its block's. Any other stands where its record says.
+      const places = new Map<CiscoHeatObject, { p: number; lateral: number; ahead: boolean } | null>();
+      const clear = (p: number, left: number, right: number) => left > limit(p, 1) || right < limit(p, -1);
+      // Every corner's street ahead before any block: a block moves none that stands across one.
+      corners.forEach(placeAcross);
+      corners.forEach(placeBlock);
+      return plain.flatMap((o) => (o.face ? [faceAt(o)] : roadSprite(o)));
+
+      function placeAcross(c: (typeof corners)[number]) {
+        const { boards, row } = c.stand;
+        const street = (side: 'ahead' | 'back') => streets.find((t) => t.corner.at === c.at && t.side === side);
+        const ahead = street('ahead');
+        function boardPlace(board: CiscoHeatObject) {
+          for (let p = c.at; ahead && p <= ahead.to; p += BOARD_STEP) {
+            if (p < ahead.from) continue;
+            const left = ahead.lateral(p, board.lateral);
+            if (clear(p, left, ahead.lateral(p, board.lateral + widthOf(board))))
+              return { p, lateral: left, ahead: true };
+          }
+          return null;
+        }
+        const stood = boards.map((board) => {
+          const place = boardPlace(board);
+          places.set(board, place);
+          return place ? round1((place.p - c.at) * ACROSS) : null;
+        });
+        const later = (o: CiscoHeatObject) =>
+          plain.find((q) => q.descriptor === o.descriptor && q.position > o.position);
+        const back = street('back');
+        const placements = row.map((o) => {
+          // Across as the next object of its picture past it stands, or where none does, just beyond the course's
+          // limit on the far side of the street taken, the side away from its turn.
+          const next = later(o);
+          const farSide = c.side === 'left' ? 1 : -1;
+          const across = next
+            ? { road: next.road, lateral: next.lateral }
+            : { road: o.road, lateral: farSide > 0 ? LIMIT_UNITS + 1 : -(LIMIT_UNITS + 1) - widthOf(o) };
+          const far = Math.abs(o.lateral);
+          const turning = c.side === 'right' ? o.lateral >= 0 : o.lateral <= 0;
+          const p = turning ? c.at + far : c.at - far * Math.cos((c.degrees * Math.PI) / 180);
+          // Its picture's edges across P, along its street.
+          const along = turning
+            ? (x: number) => bend(p, (next ? centreOf(across.road, p) : 0) + x)
+            : back && back.from <= p && p <= back.to
+              ? (x: number) => back.lateral(p, x)
+              : null;
+          const lateral = along?.(across.lateral);
+          const place =
+            along && lateral !== undefined && clear(p, lateral, along(across.lateral + widthOf(o)))
+              ? { p, lateral, ahead: true }
+              : null;
+          places.set(o, place);
+          return place !== null;
+        });
+        const placed = placements.filter(Boolean).length;
+        across.push({ at: c.at, boards: stood, row: [placed, row.length - placed] });
+      }
+      // Around each crossing its objects keep the original's blocks (CHF-11b): the original crosses its streets at 90°,
+      // its crossing street a band of kind CROSSING_KIND records across its road, the last starting at the corner; we
+      // cross at 45°. Each object before the corner keeps how far along its street it stands from the near edge of
+      // that band, set as far from the near edge of the street taken's carriageway (its lanes' outer edges) where its
+      // own middle's line meets it; each after the corner, as far from the far edge of the band and of the street
+      // left's carriageway. So the blocks of 45° open and those of 135° close up, as the 45° draws them; one past the
+      // corner on its own street's line stays on it. Its arrow boards and a T's row stand as above, and nothing after
+      // a T moves.
+      function placeBlock(c: (typeof corners)[number]) {
+        const plan = roads[1].plan;
+        const k = plan.findIndex((r) => r.start === c.at && r.kind === CROSSING_KIND);
+        if (k < 0) return;
+        let first = k;
+        while (first > 0 && plan[first - 1]!.kind === CROSSING_KIND) first--;
+        const band = { from: plan[first]!.start, to: plan[k + 1]?.start ?? c.at };
+        for (const [half, sign] of [
+          ['back', -1],
+          ['ahead', 1],
+        ] as const) {
+          const other = streets.find((t) => t.corner.at === c.at && t.side === half);
+          if (!other) continue;
+          // Its own street and the one it meets, each drawn on the far side of the corner where its half is.
+          const [leaves, takes] = [street(c.at, 'leaves'), street(c.at, 'takes')];
+          const [own, meets] = sign < 0 ? [leaves, takes] : [takes, leaves];
+          const crosses = (x: number, p: number) => {
+            if (!own.taken(p) || !meets.taken(p)) return false;
+            const [a, b] = [meets.lateral(p, -lanes.inside), meets.lateral(p, lanes.inside)];
+            const at = own.lateral(p, x);
+            return at >= Math.min(a, b) && at <= Math.max(a, b);
+          };
+          // Where its line `x` first meets the other street's carriageway, coming from the far end of its half.
+          const [far, near] = sign < 0 ? [other.from, 2 * c.at - other.from] : [other.to, 2 * c.at - other.to];
+          const edgeOf = (x: number) => {
+            if (crosses(x, far)) return null;
+            for (let out = far, p = far - sign * BLOCK_STEP; sign * (p - near) >= 0; p -= sign * BLOCK_STEP) {
+              if (!crosses(x, p)) {
+                out = p;
+                continue;
+              }
+              let inn = p;
+              while (Math.abs(inn - out) > 1) {
+                const m = (inn + out) / 2;
+                if (crosses(x, m)) inn = m;
+                else out = m;
+              }
+              return inn;
+            }
+            return null;
+          };
+          for (const o of plain) {
+            const place = places.get(o);
+            if (o.face || place === null || place?.ahead || sign * (o.position - c.at) <= 0) continue;
+            if (o.position < other.from || o.position > other.to) continue;
+            const edge = edgeOf(centreOf(o.road, o.position) + o.lateral + widthOf(o) / 2);
+            if (edge === null) continue;
+            const p = sign < 0 ? edge - (band.from - o.position) : edge + (o.position - band.to);
+            const line = sign * (p - c.at) < 0 ? own.lateral : bend;
+            places.set(o, { p, lateral: line(p, centreOf(o.road, p) + o.lateral), ahead: false });
+          }
+        }
+      }
+      // A picture between the roads at its road's centre and its lateral, from the course's height to the other
+      // road's, their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height:
+      // hanging from the course's road where the other lies lower, standing on it where higher; at its own size, as
+      // the original draws it where the two roads' rows meet, where it rounds to nothing (K, 2026-12-12). It has
+      // no body.
+      function faceAt(o: CiscoHeatObject): BoardSprite {
+        const p = o.position;
+        const apart = heights.rise(1, p) + heights.rise(2, p);
+        const place = ciscoHeatPlace(main, o, pixel);
+        const size = place.drawnHeight * upOf(o);
+        const face = faceHeight(apart, size);
+        const height = face.height === 0 ? size : face.height;
+        faces.push({ p, height, face });
+        const sprite = faceOf(o, height);
+        faceUses.add(sprite, stage, o.color, colors[o.color]!);
+        return {
+          s: station(p),
+          image: sprite.name,
+          palette: faceUses.paletteOf(sprite.name, stage, o.color),
+          lateral: bend(p, centreOf(o.road, p) + o.lateral) * ACROSS,
+          groundOffset: face.hanging ? -height : 0,
+          body: null,
+        };
+      }
+      function roadSprite(o: CiscoHeatObject): BoardSprite[] {
+        const moved = places.get(o);
+        const p = moved?.p ?? o.position;
+        // No place ahead of its corner, or past the end of the road not taken.
+        if (moved === null || (!moved?.ahead && on.original(2, p) !== o.road && p >= leavesAt && p >= notTakenEnd)) {
+          unplaced.set(o, 'off-course');
+          return [];
+        }
+        const place = ciscoHeatPlace(main, o, pixel);
+        // At its own road's height: the course's where the course takes it, the other road's where it lies apart
+        // from it (K, 2026-12-11).
+        const rise = heights.rise(o.road, p);
+        if (Math.abs(rise) > PARTED) atOwnHeight++;
+        const lift = place.bottom * upOf(o) + rise;
+        const scale = acrossOf(o);
+        const centre = centreOf(o.road, p);
+        const otherRoad = !moved?.ahead && o.road !== on.course(p);
+        if (otherRoad) {
+          const driven = centreOf(on.course(p), p);
+          const [left, right] = [centre + o.lateral, centre + o.lateral + place.width];
+          const overlaps =
+            (Math.abs(centre - driven) > 1 || Math.abs(rise) > PARTED) &&
+            left < driven + LIMIT_UNITS &&
+            right > driven - LIMIT_UNITS;
+          other.push({ o, p, rise, overlaps });
+        }
+        const board = boards.get(boardOf(o).name);
+        // A sprite of its shadow alone, which draws no board.
+        if (!board) {
+          unplaced.set(o, 'empty');
+          return [];
+        }
+        // A hit within its picture's columns, as the course format holds a solid part, where the original meets it:
+        // where it stands, as it meets the car where it draws it (M 0xE824), but on a road that lies apart in height
+        // from the car's, which it meets only on the car's road (M 0xE83C: STAGE 5's 421,908 to 492,700); none
+        // where K's table passes the car through it.
+        const meets = (!otherRoad || Math.abs(rise) <= PARTED) &&
+          !spriteTable().get(tableKey(board.name))?.noBody &&
+          place.meets && {
+            from: Math.max(place.meets.from, 0),
+            to: Math.min(place.meets.to, place.width),
+          };
+        // One that sets off by itself is a movable body on its lateral as wide as its picture, level at its
+        // routine's speeds from where its routine starts it.
+        const start = starts(o);
+        const palette = usesOf(o).paletteOf(board.name, stage, o.color);
+        return [
+          {
+            s: station(p),
+            image: board.name,
+            palette,
+            // A vehicle at its own scale about its picture's middle, laid at the scale across.
+            lateral: (moved?.lateral ?? bend(p, centre + o.lateral)) * ACROSS + (place.width / 2) * (ACROSS - scale),
+            groundOffset: lift,
+            body: start
+              ? Math.min(place.width * scale, board.width)
+              : meets && meets.to > meets.from
+                ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
+                : null,
+            // A puddle (0x55B0, 0x55BC) is water or oil a tire treads.
+            ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(palette)! }),
+            ...(start && {
+              thrown: true as const,
+              near: {
+                meters: start.from * ACROSS,
+                // A speed along at its speed's reading of a position, as its car's (K, 2026-12-17).
+                along: (start.along * positionMetres(main)) / TICK_SECONDS,
+                across: (start.across * ACROSS) / TICK_SECONDS,
+                up: 0,
+              },
+            }),
+          },
+        ];
+      }
+    }
+  }
 }
 
 export const CISCO_HEAT_CONVERSION: Conversion = (set) => {
