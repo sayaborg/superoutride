@@ -1,7 +1,7 @@
 import { romDiffers } from '../shared/conversion-errors.js';
 import { programImage } from '../cpu/program-words.js';
 import { tilePlanes } from '../sega-16/rom-images.js';
-import { romRecords, type RomSet, type RomSource } from '../shared/rom-set.js';
+import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /** Where SUPER HANG-ON's ROMs come from: MAME's `shangon` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const SUPER_HANG_ON_ROMS: RomSource = Object.freeze({
@@ -20,7 +20,7 @@ const ROAD_ROM_SIZE = 0x8000;
  * HANG-ON road data](../../../docs/originals/super-hang-on/road-data.md)): for each CPU, pairs of 64 KiB ROMs, one
  * holding the even bytes and one the odd bytes of a 128 KiB half of its program.
  */
-export const SUPER_HANG_ON_PROGRAM_ROMS = Object.freeze({
+const SUPER_HANG_ON_PROGRAM_ROMS = Object.freeze({
   main: [
     {
       even: { name: 'epr-10886.133', size: PROGRAM_ROM_SIZE, crc: 0x8be3cd36 },
@@ -43,7 +43,7 @@ export const SUPER_HANG_ON_PROGRAM_ROMS = Object.freeze({
   ],
 } as const);
 /** The sprite ROMs: four 256 KiB pairs of 16-bit words, each two ROMs of its even (high) and odd (low) bytes. */
-export const SUPER_HANG_ON_SPRITE_ROMS = Object.freeze([
+const SUPER_HANG_ON_SPRITE_ROMS = Object.freeze([
   {
     even: { name: 'mpr-10798.16', size: SPRITE_ROM_SIZE, crc: 0x7d58f807 },
     odd: { name: 'mpr-10794.8', size: SPRITE_ROM_SIZE, crc: 0x7c958e63 },
@@ -62,13 +62,13 @@ export const SUPER_HANG_ON_SPRITE_ROMS = Object.freeze([
   },
 ] as const);
 /** The tile ROMs: three bit planes, the lowest first, 8 bytes a tile. */
-export const SUPER_HANG_ON_TILE_ROMS = Object.freeze([
+const SUPER_HANG_ON_TILE_ROMS = Object.freeze([
   { name: 'epr-10652.54', size: TILE_ROM_SIZE, crc: 0x260286f9 },
   { name: 'epr-10651.55', size: TILE_ROM_SIZE, crc: 0xc609ee7b },
   { name: 'epr-10650.56', size: TILE_ROM_SIZE, crc: 0xb236a403 },
 ] as const);
 /** The road ROM: 256 lines of 512 pixels, two bit planes of 64 bytes a line one after the other. */
-export const SUPER_HANG_ON_ROAD_ROM = Object.freeze({ name: 'epr-10642.47', size: ROAD_ROM_SIZE, crc: 0x7836bcc3 });
+const SUPER_HANG_ON_ROAD_ROM = Object.freeze({ name: 'epr-10642.47', size: ROAD_ROM_SIZE, crc: 0x7836bcc3 });
 
 /** The main CPU's 0x30000–0x3FFFF holds what 0x10000–0x1FFFF holds: the tables are read at the latter. */
 const MIRROR = { from: 0x30000, of: 0x10000, length: 0x10000 } as const;
@@ -107,13 +107,3 @@ export const assembleSuperHangOnTiles = (set: RomSet): readonly Uint8Array[] =>
 
 /** The road ROM's bytes. */
 export const superHangOnRoadRom = (set: RomSet) => set.data(SUPER_HANG_ON_ROAD_ROM);
-
-/** Every ROM the tool reads, the dump's record of them. */
-export const superHangOnRoms = (): Record<string, string> =>
-  romRecords([
-    ...[...SUPER_HANG_ON_PROGRAM_ROMS.main, ...SUPER_HANG_ON_PROGRAM_ROMS.sub, ...SUPER_HANG_ON_SPRITE_ROMS].flatMap(
-      ({ even, odd }) => [even, odd],
-    ),
-    ...SUPER_HANG_ON_TILE_ROMS,
-    SUPER_HANG_ON_ROAD_ROM,
-  ]);

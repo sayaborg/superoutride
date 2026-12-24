@@ -140,7 +140,7 @@ export interface EntryRead {
 const FLAG_WAVER_SLOT = 92;
 
 /** What a road's objects are run by (`roadObjects`). */
-export interface RoadObjectsOptions {
+interface RoadObjectsOptions {
   readonly go: number;
   readonly end: number;
   readonly resets: readonly number[];
@@ -149,18 +149,6 @@ export interface RoadObjectsOptions {
   readonly startRoad: number;
   readonly ahead: (line: number) => number;
   readonly clock: ProgramClock;
-}
-
-/**
- * A run of a road's objects, which a stepping drives tick by tick: a stretch's end (`switchPast`, the stretches whose
- * reset `passed`), a tick's control at road position `road` (whether it took a point or turned a pattern), every
- * object's approach by an advance, and the road positions of the next point, pattern turn and reset.
- */
-export interface RoadObjectsRun {
-  readonly switchPast: (passed: (reset: number) => boolean) => void;
-  readonly control: (road: number) => boolean;
-  readonly approach: (road: number, advance: number) => void;
-  readonly events: () => { readonly point: number; readonly turn: number; readonly reset: number };
 }
 
 /**
@@ -186,41 +174,9 @@ export interface RoadObjectsRun {
  * is the road width (units) at road position p, straight between the original's points, which an object's lateral
  * follows and by which the roads are apart for an object, where it was wider than 280 as it appeared.
  */
-export function roadObjects(scenery: SceneryReads, points: readonly SceneryPoint[], options: RoadObjectsOptions) {
-  const unit = phaseUnit(options.clock);
-  return runRoadObjects(
-    scenery,
-    points,
-    ({ switchPast, control, approach, events }) => {
-      // GO's ticks, then the road position's next event after `road`: its next unit of advance, the next point, or the
-      // next turn or reset.
-      while (control(options.go));
-      for (let road = options.go, units = 1; ;) {
-        const advances = options.go + units * unit;
-        const { point, turn, reset } = events();
-        road = Math.min(advances, ...[point, turn, reset].filter((p) => p > road));
-        if (road > options.end) break;
-        // A tick reaching `road`: its control, and where a unit of advance comes, every object's approach by it.
-        switchPast((r) => r < road);
-        control(road);
-        if (road === advances) {
-          units++;
-          approach(road, 1);
-        }
-        // The ticks on from it, as the road position passes it.
-        switchPast((r) => r <= road);
-        while (control(road));
-      }
-    },
-    options,
-  );
-}
-
-/** The objects a road shows as `roadObjects` and its tick versions run them, whatever their `stepping`. */
-export function runRoadObjects(
+export function roadObjects(
   scenery: SceneryReads,
   points: readonly SceneryPoint[],
-  stepping: (run: RoadObjectsRun) => void,
   options: RoadObjectsOptions,
 ): {
   placements: ObjectPlacement[];
@@ -453,27 +409,43 @@ export function runRoadObjects(
     }
     return acted;
   };
-  // 4. Every object approaches by `advance`; one reaching line 512 passes the car at `road`.
-  const approach = (road: number, advance: number) => {
+  // 4. Every object approaches by an advance of 1; one reaching line 512 passes the car at `road`.
+  const approach = (road: number) => {
     for (let i = live.length - 1; i >= 0; i--) {
       const o = live[i]!;
-      o.depth = approached(main, APPROACH, o.depth, advance, o.half);
+      o.depth = approached(main, APPROACH, o.depth, 1, o.half);
       if (o.depth >>> 16 < passes) continue;
       o.stands(road);
       if (!o.ownSlot) held.delete(o.slot);
       live.splice(i, 1);
     }
   };
-  stepping({
-    switchPast,
-    control,
-    approach,
-    events: () => ({
-      point: taken[next]?.position ?? Infinity,
-      turn: running && running.count > 0 ? stretchStart(stretch) + Math.ceil(running.cursor - 1e-9) : Infinity,
-      reset: options.resets[stretch] ?? Infinity,
-    }),
+  // The road positions of the next point, pattern turn and reset.
+  const events = () => ({
+    point: taken[next]?.position ?? Infinity,
+    turn: running && running.count > 0 ? stretchStart(stretch) + Math.ceil(running.cursor - 1e-9) : Infinity,
+    reset: options.resets[stretch] ?? Infinity,
   });
+  // GO's ticks, then the road position's next event after `road`: its next unit of advance, the next point, or the
+  // next turn or reset.
+  const unit = phaseUnit(options.clock);
+  while (control(options.go));
+  for (let road = options.go, units = 1; ;) {
+    const advances = options.go + units * unit;
+    const { point, turn, reset } = events();
+    road = Math.min(advances, ...[point, turn, reset].filter((p) => p > road));
+    if (road > options.end) break;
+    // A tick reaching `road`: its control, and where a unit of advance comes, every object's approach by it.
+    switchPast((r) => r < road);
+    control(road);
+    if (road === advances) {
+      units++;
+      approach(road);
+    }
+    // The ticks on from it, as the road position passes it.
+    switchPast((r) => r <= road);
+    while (control(road));
+  }
   return {
     // Objects at one station written as the sprite list draws them, by their slots.
     placements: placements.sort((a, b) => a.position - b.position || a.slot - b.slot),

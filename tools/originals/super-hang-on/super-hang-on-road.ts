@@ -27,7 +27,7 @@ const SECTION_COUNTS = 0x8870;
 const STAGE_COUNTS = 0x8874;
 const COURSE_NAMES = 0x586e;
 const COURSE_NAME = { stride: 9, length: 7 } as const;
-export const COURSE_COUNT = 4;
+const COURSE_COUNT = 4;
 const SCENERY_TYPES = 0x13f04;
 const GOAL_TABLES = 0x1801a;
 /** Sub CPU: the sections' road paths, the goal's and the height tables. */

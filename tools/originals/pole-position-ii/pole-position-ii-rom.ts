@@ -13,7 +13,7 @@ export const POLE_POSITION_II_ROMS: RomSource = Object.freeze({
 });
 
 /** The Z8002s' programs: each a pair of ROMs of its words' even (high) and odd (low) bytes, one after another. */
-export const POLE_POSITION_II_PROGRAM_ROMS = Object.freeze({
+const POLE_POSITION_II_PROGRAM_ROMS = Object.freeze({
   first: [
     {
       even: { name: 'pp4_2.8l', size: 0x2000, crc: 0x51b9a669 },
@@ -32,7 +32,7 @@ export const POLE_POSITION_II_PROGRAM_ROMS = Object.freeze({
   ],
 } as const);
 /** The color PROMs: the palette's red, green and blue, the background's and the road's palettes. */
-export const POLE_POSITION_II_COLOR_PROMS = Object.freeze({
+const POLE_POSITION_II_COLOR_PROMS = Object.freeze({
   red: { name: 'pp4-7.8l', size: 0x100, crc: 0x16d69c31 },
   background: { name: 'pp4-11.4d', size: 0x100, crc: 0x7880c5af },
   green: { name: 'pp4-8.9l', size: 0x100, crc: 0x07340311 },
@@ -44,7 +44,7 @@ export const POLE_POSITION_II_COLOR_PROMS = Object.freeze({
  * The sprites' ROMs: the small (16 × 16) sprites' and the big (32 × 32) sprites' images, each the first half its
  * planes 3 and 2 and the second its planes 1 and 0, in order (`spritePixels`); and the sprites' color PROM.
  */
-export const POLE_POSITION_II_SPRITE_ROMS = Object.freeze({
+const POLE_POSITION_II_SPRITE_ROMS = Object.freeze({
   small: [
     { name: 'pp4_25.1n', size: 0x2000, crc: 0xfd098e65 },
     { name: 'pp4_26.1m', size: 0x2000, crc: 0x35ac62b3 },
@@ -62,17 +62,7 @@ export const POLE_POSITION_II_SPRITE_ROMS = Object.freeze({
   colors: { name: 'pp4-6.6m', size: 0x400, crc: 0x647212b5 },
 } as const);
 /** The background's tiles, 2 bits a pixel. */
-export const POLE_POSITION_II_TILE_ROM = Object.freeze({ name: 'pp4_29.1e', size: 0x2000, crc: 0xec3ec6e6 });
-
-/** Every ROM the conversion reads, in its order. */
-export const POLE_POSITION_II_READ_ROMS = Object.freeze([
-  ...[...POLE_POSITION_II_PROGRAM_ROMS.first, ...POLE_POSITION_II_PROGRAM_ROMS.second].flatMap((p) => [p.even, p.odd]),
-  ...Object.values(POLE_POSITION_II_COLOR_PROMS),
-  ...POLE_POSITION_II_SPRITE_ROMS.small,
-  ...POLE_POSITION_II_SPRITE_ROMS.big,
-  POLE_POSITION_II_SPRITE_ROMS.colors,
-  POLE_POSITION_II_TILE_ROM,
-]);
+const POLE_POSITION_II_TILE_ROM = Object.freeze({ name: 'pp4_29.1e', size: 0x2000, crc: 0xec3ec6e6 });
 
 /** ROMs one after another. */
 const joined = (set: RomSet, roms: readonly Parameters<RomSet['data']>[0][]) => {

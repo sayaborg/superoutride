@@ -1,6 +1,6 @@
 # SUPER HANG-ON road data
 
-How SUPER HANG-ON's ROMs are read (its ROM set, programs, tables, dump and conversion). The rules every original is
+How SUPER HANG-ON's ROMs are read (its ROM set, programs, tables and conversion). The rules every original is
 raised by and the parts the originals share are [Original road data](../README.md)'s; its programs' routines,
 RAM, checkpoints, other sets and what is open are its [research notes](research.md)'.
 
@@ -155,23 +155,13 @@ in screen order:
   above the horizon to the sub CPU (0x8568, from 0x87C0: 0x8D0 to 0x8EF, each twice), which lays them up from the
   horizon and fills the rows above with 0x8D0 (S 0x14BA to 0x151A; `readRampRows`).
 
-## SUPER HANG-ON's dump
-
-`npm run research -- super-hang-on-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads
-the ROM zip and writes `superoutride.super-hang-on-road-data`, `super-hang-on.json` in its dump directory (or `--out`):
-the ROMs' names and CRCs; the sections' positions; the courses; every section (number, block, sky, colors as words and
-RGB555, curves, heights, scenery, road path); the goal; the height tables and scenery types the points name; the
-stripes; the sprites the scenery shows (size list, sizes, hit width); the gates' parts with their sizes and how each
-comes out; the palettes these use; the grids; and each section's background (number, palettes, tile map). It refuses a
-section that runs in more than one course and a sprite past the table.
-
 ## SUPER HANG-ON's plan
 
 The road is the road path P itself: one road, no width points. A course's heading table is its sections' road paths'
 headings (each its vector's direction) in running order, section k's position p at 2049k + p, then the goal's, straight
 ahead, the original's 200 positions past the finish. It becomes P by the [plan from a heading
 table](../README.md#plan-from-a-heading-table), its lanes a lane either side (8.97 m); no turn is widened.
-The curves are only recorded in the dump: they follow the path roughly (radii 0.79 to 1.56 times the
+The curves are not used: they follow the path roughly (radii 0.79 to 1.56 times the
 path's, their joints up to 13 positions off), so nothing is checked against them.
 
 How far each course's plan lies from its table's line, each position a step along its ends' mean heading, the

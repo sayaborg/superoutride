@@ -1,9 +1,9 @@
 # OUTRUN road data
 
-How OUTRUN's ROMs are read (the ROM set, its programs, the tables' format and addresses, the dump the road data tool
-writes, and how the tables become course documents). The rules every original is raised by and the parts the originals
-share are [Original road data](../README.md)'s; its programs' routines, RAM, scale's evidence and what is open
-are its [research notes](research.md)'.
+How OUTRUN's ROMs are read (the ROM set, its programs, the tables' format and addresses, and how the tables become
+course documents). The rules every original is raised by and the parts the originals share are [Original road
+data](../README.md)'s; its programs' routines, RAM, scale's evidence and what is open are its [research
+notes](research.md)'.
 
 ## ROM set
 
@@ -93,8 +93,7 @@ fork leads to the next row's stage at the same place and the right road to the o
   positions and lines up with its curves (`pathOffset`), but for stage 0x38's, which runs 48 positions ahead of them
   (0x2A's by 1). At a join the path turns over a position or two by more than its curves' rates (up to 5° on 0x2A,
   most of whose join vectors also differ in length), a turn the original draws. The plan follows the path alone, the
-  road the original draws; the read (`outrun-read`) prints the path's offset against the curves and their radii, and
-  nothing else uses the curves. Widths, heights and scenery keep their positions: the original draws them at the
+  road the original draws; nothing uses the curves. Widths, heights and scenery keep their positions: the original draws them at the
   same road positions as the path. The original's curves push the car outward, so on stage 0x38 the curves the player
   sees and the curves that push the car lie 48 positions apart.
 - **Height tables.** The long at 0x220A + number × 4 is a height table: {u8 kind, u8 step}, then by kind:
@@ -536,21 +535,6 @@ Each recording is its command's first sample played once at its step; a crash's 
 softer, which is left out. The other effects (the jingles, menus and lamps) are the FM chip's, not PCM, and stay this
 game's.
 
-## Dump
-
-`npm run research -- outrun-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads the
-ROM zip and writes `superoutride.outrun-road-data`, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
-stage (number, block, colors as words and RGB555, its sky's and ground's numbers, curves, widths and heights, scenery,
-road path); the fork stretch and the goal stretches with their paths; the height tables and scenery types their points
-name. It refuses a stage whose path does not turn 0° or ±360° over its length, and prints each stage's counts, points
-past its end, its path's offset against its curves, and each curve's radius against the one its aligned path measures,
-positions over its heading change two positions in from either end (a join spreads its turn over a position or two).
-`npm run research -- outrun-hills` writes each stage's road top by the [hills](../README.md#hills) at every quarter
-position, `hills-<stage>.json` beside the dump, the holds counted at `--kmh` (the top speed unless told), and prints
-each height point's highest and lowest top: under kind 4's raised base some of stage 0x3B's tables put the road's top at
-or above the screen's top. It is OUTRUN's alone: TURBO OUTRUN draws its hills by the same procedure, which its
-conversion runs from its ROMs as OUTRUN's does, without a dump.
-
 ## Course documents
 
 The conversion ([Development](../../guide/development.md#road-data-commands)) reads the ROM set above and makes
@@ -799,7 +783,7 @@ and are not committed.
   the stage. Through the others, a join is predicted within 0.6 to 17 positions (median 9; the last, 30), not 2: the
   original advances its position by `(R + car_x/40) / R` on a curve, which the integral does not follow.
 - **Hills.** `k1`'s road top, climbed from the bottom, against the [hills](../README.md#hills)' extremes over
-  each table's span, as `outrun-hills` gives them (no fit; `k1`'s position is the displayed speed's integral, which lags
+  each table's span (no fit; `k1`'s position is the displayed speed's integral, which lags
   the original's later in the stage):
 
   | Table at | Kind | Rule's top   | `k1`'s   |
