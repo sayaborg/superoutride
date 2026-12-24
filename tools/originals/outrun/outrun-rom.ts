@@ -1,6 +1,6 @@
 import { programImage } from '../cpu/program-words.js';
 import { spriteWordSets, tilePlanes } from '../sega-16/rom-images.js';
-import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';
+import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /** Where OUTRUN's ROMs come from: MAME's `outrun` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const OUTRUN_ROMS: RomSource = Object.freeze({ original: 'outrun', sets: Object.freeze(['outrun']) });
@@ -17,7 +17,7 @@ export const SOUND_ROM_SIZE = 0x8000;
  * data](../../../docs/originals/outrun/road-data.md)): for each CPU, pairs of 64 KiB ROMs, one holding the even bytes
  * and one the odd bytes of a 128 KiB half of its program.
  */
-export const OUTRUN_PROGRAM_ROMS = Object.freeze({
+const OUTRUN_PROGRAM_ROMS = Object.freeze({
   main: [
     {
       even: { name: 'epr-10380b.133', size: ROM_SIZE, crc: 0x1f6cadad },
@@ -39,11 +39,6 @@ export const OUTRUN_PROGRAM_ROMS = Object.freeze({
     },
   ],
 } as const);
-
-/** The ROMs the dump records: the programs', even before odd. */
-export const OUTRUN_DUMP_ROMS: readonly Rom[] = Object.freeze(
-  [...OUTRUN_PROGRAM_ROMS.main, ...OUTRUN_PROGRAM_ROMS.sub].flatMap(({ even, odd }) => [even, odd]),
-);
 
 /** The two CPUs' programs as each CPU addresses them. */
 export interface OutrunPrograms {

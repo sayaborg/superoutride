@@ -1,6 +1,6 @@
 # FINAL LAP 2 road data
 
-How FINAL LAP 2's ROMs are read (its ROM set, hardware, tables, dump and conversion). The rules every original is raised
+How FINAL LAP 2's ROMs are read (its ROM set, hardware, tables and conversion). The rules every original is raised
 by and the parts the originals share are [Original road data](../README.md)'s.
 
 FINAL LAP 2's courses are raised from MAME's `finalap2` (Final Lap 2 (World, Rev B), Namco, 1990), its parent set, whose
@@ -519,11 +519,6 @@ FINAL LAP 2 has no passages but its underpass.
 | `FRONT_ROWS`   | face 1's rows 8 to 15                             | the front band, the rows the slave's 0x2030 writes a column of                                                                                                   |
 
 How wide its own car is at this scale is in its [research notes](research.md#scale-across).
-
-## FINAL LAP 2's dump
-
-`final-lap-2-read` writes the names, curve tables, line, laps, GO and interval to
-`reference-media/final-lap-2/rom-data/final-lap-2.json`, with the ROMs read.
 
 ## FINAL LAP 2's conversion
 

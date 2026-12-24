@@ -12,7 +12,7 @@ import { readSceneryType, type SceneryItem } from './super-hang-on-road.js';
 /** Main CPU: its first scenery object's template. */
 const SCENERY_COUNTER = 0x6ab4 + 0x2e;
 /** Main CPU: the depth an object gains a tick by speed, a word for each speed. */
-export const DEPTH_STEPS = 0xc5ea;
+const DEPTH_STEPS = 0xc5ea;
 
 /**
  * What the program's scenery runs by: the top speed without the turbo (`cmpi.w #$F1, ($260078).l` at 0x64BC) and with
@@ -128,6 +128,23 @@ export interface ScenerySpot {
 }
 
 /**
+ * A scenery point's run: whether object 11 took it, how many of the items it brought out stood, and how many it brought
+ * out with no object free, which the original drops.
+ */
+export interface PointRun {
+  taken: boolean;
+  stood: number;
+  dropped: number;
+}
+
+/** A course's scenery: its spots, the items no free object took, and each point's run, by section (`PointRun`). */
+interface CourseScenery {
+  readonly spots: ScenerySpot[];
+  readonly dropped: number;
+  readonly runs: readonly (readonly PointRun[])[];
+}
+
+/**
  * The scenery a course's sections (`points` by section, in the order the course runs them) bring out, run from the
  * course's start by the program's ticks in the limit of a speed falling to 0 ([Original road
  * data](../../../docs/originals/README.md#time-made-into-position)), with the items no free object took. A section's
@@ -146,78 +163,6 @@ export function courseScenery(
   main: Uint8Array,
   points: readonly (readonly SceneryPoint[])[],
   length: number,
-): CourseScenery {
-  const { passing } = sceneryRules(main);
-  return runCourseScenery(main, points, ({ objects, control, stand, nextSection, events, done }) => {
-    // The travel from the course's start, and where the section's position 0 lies on it; an object counts by its travel
-    // from the course's start where it passes the bike.
-    let [travel, begins] = [0, 0];
-    while (control(0, travel + passing));
-    for (;;) {
-      // The next place on: the section's end, the next point or step, or an object passing the bike.
-      const { point, turn } = events();
-      const candidates = [
-        begins + length,
-        begins + point,
-        begins + turn,
-        ...objects.flatMap((o) => (o ? [o.count] : [])),
-      ].filter((t) => t > travel);
-      travel = Math.min(...candidates);
-      const at = () => Math.floor(travel - begins + 1e-9);
-      // Objects 11, then 12 to 19: those that reach the bike stand where it is.
-      control(at(), travel + passing);
-      objects.forEach((o, k) => {
-        if (o && o.count <= travel) stand(k, travel - begins);
-      });
-      // Object 7: past the section's last position, the next section.
-      if (travel - begins >= length) {
-        nextSection();
-        begins = travel;
-      }
-      if (done()) break;
-      while (control(at(), travel + passing));
-    }
-  });
-}
-
-/**
- * A course's scenery as `courseScenery` and its tick version run it (`runCourseScenery`), which a stepping drives: the
- * scenery objects, each with what its stepping counts it by (where it passes the bike, or its depth); object 11 at the
- * section's position `at` (a point taken, then a step: whether it did either), an item brought out counted from
- * `count`; an object standing at the section's position `position`; the next section begun; the section's positions
- * of the next point and step; and whether the course's last section has ended and every object stood.
- */
-export interface CourseSceneryRun {
-  readonly objects: readonly ({ count: number; readonly item: SceneryItem } | null)[];
-  readonly control: (at: number, count: number) => boolean;
-  readonly stand: (k: number, position: number) => void;
-  readonly nextSection: () => void;
-  readonly events: () => { readonly point: number; readonly turn: number };
-  readonly done: () => boolean;
-}
-
-/**
- * A scenery point's run: whether object 11 took it, how many of the items it brought out stood, and how many it brought
- * out with no object free, which the original drops.
- */
-export interface PointRun {
-  taken: boolean;
-  stood: number;
-  dropped: number;
-}
-
-/** A course's scenery: its spots, the items no free object took, and each point's run, by section (`PointRun`). */
-export interface CourseScenery {
-  readonly spots: ScenerySpot[];
-  readonly dropped: number;
-  readonly runs: readonly (readonly PointRun[])[];
-}
-
-/** A course's scenery spots, the items no free object took and its points' runs, as a `stepping` drives its run. */
-export function runCourseScenery(
-  main: Uint8Array,
-  points: readonly (readonly SceneryPoint[])[],
-  stepping: (run: CourseSceneryRun) => void,
 ): CourseScenery {
   const rules = sceneryRules(main);
   const types = new Map<number, ReturnType<typeof readSceneryType>>();
@@ -265,27 +210,42 @@ export function runCourseScenery(
     }
     return acted;
   };
-  stepping({
-    objects,
-    control,
-    stand: (k, position) => {
-      const run = origins[k]!;
-      spots.push({ section, position, item: objects[k]!.item, run });
-      objects[k] = null;
-      run.stood++;
-      origins[k] = undefined;
-    },
-    nextSection: () => {
+  // An object standing where it passes the bike, at the section's position `position`.
+  const stand = (k: number, position: number) => {
+    const run = origins[k]!;
+    spots.push({ section, position, item: objects[k]!.item, run });
+    objects[k] = null;
+    run.stood++;
+    origins[k] = undefined;
+  };
+  // The travel from the course's start, and where the section's position 0 lies on it; an object counts by its travel
+  // from the course's start where it passes the bike.
+  let [travel, begins] = [0, 0];
+  while (control(0, travel + rules.passing));
+  for (;;) {
+    // The next place on: the section's end, the next point or step, or an object passing the bike.
+    const point = points[section]?.[next]?.position ?? Infinity;
+    const turn = section < points.length && count > 0 ? cursor : Infinity;
+    const candidates = [
+      begins + length,
+      begins + point,
+      begins + turn,
+      ...objects.flatMap((o) => (o ? [o.count] : [])),
+    ].filter((t) => t > travel);
+    travel = Math.min(...candidates);
+    const at = () => Math.floor(travel - begins + 1e-9);
+    // Objects 11, then 12 to 19: those that reach the bike stand where it is.
+    control(at(), travel + rules.passing);
+    objects.forEach((o, k) => {
+      if (o && o.count <= travel) stand(k, travel - begins);
+    });
+    // Object 7: past the section's last position, the next section.
+    if (travel - begins >= length) {
       [section, next] = [section + 1, 0];
-    },
-    events: () => {
-      const own = points[section] ?? [];
-      return {
-        point: next < own.length ? own[next]!.position : Infinity,
-        turn: section < points.length && count > 0 ? cursor : Infinity,
-      };
-    },
-    done: () => section === points.length && objects.every((o) => o === null),
-  });
+      begins = travel;
+    }
+    if (section === points.length && objects.every((o) => o === null)) break;
+    while (control(at(), travel + rules.passing));
+  }
   return { spots, dropped, runs };
 }

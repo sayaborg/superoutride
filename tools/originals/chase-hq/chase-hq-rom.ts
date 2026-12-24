@@ -12,7 +12,7 @@ const ROM_SIZE = 0x20000;
  * The main CPU's program ROMs of MAME's `chasehq` (World): pairs of 128 KiB ROMs, one holding the even bytes and one the
  * odd bytes of a 256 KiB half of its program, the halves one after another from address 0.
  */
-export const CHASE_HQ_MAIN_ROMS = Object.freeze([
+const CHASE_HQ_MAIN_ROMS = Object.freeze([
   {
     even: { name: 'b52-130.36', size: ROM_SIZE, crc: 0x4e7beb46 },
     odd: { name: 'b52-136.29', size: ROM_SIZE, crc: 0x2f414df0 },

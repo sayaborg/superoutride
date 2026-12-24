@@ -26,7 +26,7 @@ export interface SizeRecord {
  * The size set at `address`: five sizes of 10 bytes, {word height, word words a row, word (height − 1) × words a row,
  * word 0x80 | bank, word offset}.
  */
-export function readSizeSet(main: Uint8Array, address: number): SizeRecord[] {
+function readSizeSet(main: Uint8Array, address: number): SizeRecord[] {
   return Array.from({ length: SIZES }, (_, k) => {
     const a = address + 10 * k;
     const size = {
@@ -56,13 +56,6 @@ export const sizeSetPixels = (main: Uint8Array, words: Uint32Array, address: num
   const size = drawnSize(main, address);
   return { width: size.width, height: size.height, pixels: spritePixels(words, size, SPACE_HARRIER_SPRITES) };
 };
-
-/** The colored pixels of a set's unscaled last row, which the hardware never draws. */
-export function undrawnPixels(main: Uint8Array, words: Uint32Array, address: number): number {
-  const { height, stride, bank, offset } = readSizeSet(main, address)[0]!;
-  const last = spritePixels(words, { width: 8 * stride, height, stride, bank, offset }, SPACE_HARRIER_SPRITES);
-  return last.subarray((height - 1) * 8 * stride).filter((v) => v > 0).length;
-}
 
 /** Palette `palette`: the 16 words at 0x9F08 + 32 × palette, with their RGB555 (pixels 0 and 15 transparent). */
 export const readSpritePalette = (main: Uint8Array, palette: number) =>

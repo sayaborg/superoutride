@@ -5,7 +5,7 @@ import type { RomSet, RomSource } from '../shared/rom-set.js';
 export const TOP_SPEED_ROMS: RomSource = Object.freeze({ original: 'top-speed', sets: Object.freeze(['topspeed']) });
 
 /** The main CPU's program ROMs of MAME's `topspeed` (World): one pair of 64 KiB ROMs, its even and its odd bytes from 0. */
-export const TOP_SPEED_PROGRAM_ROMS = Object.freeze([
+const TOP_SPEED_PROGRAM_ROMS = Object.freeze([
   {
     even: { name: 'b14-67-1.9', size: 0x10000, crc: 0x23f17616 },
     odd: { name: 'b14-68-1.11', size: 0x10000, crc: 0x835659d9 },
@@ -37,7 +37,7 @@ export function assembleTopSpeedMain(set: RomSet): Uint8Array {
 }
 
 /** The sub CPU's program ROMs: one pair of 64 KiB ROMs, its even and its odd bytes from address 0. */
-export const TOP_SPEED_SUB_ROMS = Object.freeze([
+const TOP_SPEED_SUB_ROMS = Object.freeze([
   {
     even: { name: 'b14-69.80', size: 0x10000, crc: 0xd652e300 },
     odd: { name: 'b14-70.81', size: 0x10000, crc: 0xb720592b },

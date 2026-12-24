@@ -82,7 +82,7 @@ function programAmounts(main: Uint8Array) {
 }
 
 /** The km/h the display shows a speed unit as: v × 0x117 / 0xF0 (the `mulu.w #$117` and `divu.w #$F0` at 0x15DA). */
-export function displayKmh(main: Uint8Array): number {
+function displayKmh(main: Uint8Array): number {
   const [multiplier] = instruction(main, 0x15da, [0xc0fc, null], "the speed display's factor");
   const [divisor] = instruction(main, 0x15de, [0x80fc, null], "the speed display's divisor");
   return multiplier! / divisor!;

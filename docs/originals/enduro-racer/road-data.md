@@ -1,6 +1,6 @@
 # ENDURO RACER road data
 
-How ENDURO RACER's ROMs are read (its ROM set, programs, tables, dump and conversion). The rules every original is
+How ENDURO RACER's ROMs are read (its ROM set, programs, tables and conversion). The rules every original is
 raised by and the parts the originals share are [Original road data](../README.md)'s.
 
 ENDURO RACER's course is raised from MAME's `enduror` (Enduro Racer, Rev A, YM2151, FD1089B 317-0013A), whose graphics
@@ -204,16 +204,6 @@ at 16 positions and hill 1 at every position from 1530 to 1959.
   phase 4), or to stage 3's start (4096) where that comes first (hill 4, 3840–4096); within, the original's words are
   the hill's while it runs and the normal path's elsewhere, level outside; its frames from 22 cells (176 positions,
   208.6 m) before its stretch to its end. No hill's stretch shares a cycle with another's.
-
-## ENDURO RACER's dump
-
-`npm run research -- enduro-racer-read` ([Development](../../guide/development.md#road-data-commands)) reads both zips
-and writes `superoutride.enduro-racer-road-data`, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
-ROMs' names and CRCs; the bike's place; where and how each stage's background comes in; the stages' ends; the road
-paths; each stage's road and ground colors; the fords; the stripes' pattern; the scenery table, its types and the scaled
-x; the jumps and their kinds; the start's templates; the size sets these name, each with its undrawn row's colored
-pixels; their palettes; each stage's layers (records, columns' tables, tile words), back layer's offset and sky; and the
-tile palettes.
 
 ## ENDURO RACER's course
 

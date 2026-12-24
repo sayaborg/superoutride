@@ -207,7 +207,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
 };
 
 /** The scenery types OUTRUN's roads bring out: its stages' points' to their length, its fork and goal stretches'. */
-export function sceneryTypes(programs: OutrunPrograms, { stages, fork, goals }: RouteInputs): number[] {
+function sceneryTypes(programs: OutrunPrograms, { stages, fork, goals }: RouteInputs): number[] {
   const length = stageLength(programs.main);
   const points = [
     ...[...stages.values()].flatMap((stage) => stage.scenery.filter((p) => p.position < length)),
