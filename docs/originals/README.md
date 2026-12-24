@@ -139,38 +139,7 @@ says what it holds and links the section here that states its rule; this is thei
   aspect (`gx602-display`).
 - **Each original** (`outrun/`, `super-hang-on/`, `turbo-outrun/`, `enduro-racer/`, `pole-position-ii/`, `final-lap-2/`,
   `chase-hq/`, `top-speed/`, `continental-circus/`, `big-run/`, `cisco-heat/`, `wec-le-mans-24/`): its modules, one role a suffix ([An original's
-  modules](#an-originals-modules)). CHASE H.Q.'s (`chase-hq/`) are its main and sub programs' and tile, road and sprite
-  ROMs (`chase-hq-rom`), its things' pieces and a pixel's laterals at their full size (`chase-hq-things`), its things'
-  places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
-  (`chase-hq-road`), its heights (`chase-hq-heights`), its plan (`chase-hq-plan`), its road's picture at its nearest row
-  (`chase-hq-road-picture`), its road across, its lanes, limits, bands and materials (`chase-hq-road-across`), its
-  road's and the road not taken's Strips (`chase-hq-road-strips`), its
-  skies' bands and their changes (`chase-hq-backgrounds`), its conversion (`chase-hq-course`) and its top
-  speed run on its code (`chase-hq-goals`). TOP
-  SPEED's (`top-speed/`) are its programs' and tile ROMs (`top-speed-rom`), its course tables, paths, courses and road
-  position (`top-speed-road`), its heights (`top-speed-heights`), its plan (`top-speed-plan`), its road across, its
-  lanes, limits and ground (`top-speed-road-across`), its road's picture at its nearest line (`top-speed-road-picture`),
-  its skies' bands, color sets and changes (`top-speed-backgrounds`), its sprites' tiles and map (`top-speed-sprites`),
-  its things' descriptors (`top-speed-things`), places and hits (`top-speed-objects`) and pictures (`top-speed-boards`),
-  and its conversion (`top-speed-course`) in stages: what its records put out (`top-speed-spawned`), their pictures
-  (`top-speed-pictures`), its road laid along (`top-speed-road-laid`), its things' places (`top-speed-placed`), its
-  colors and skies (`top-speed-looks`) and its Sections (`top-speed-sections`). CONTINENTAL
-  CIRCUS's (`continental-circus/`) are its programs' and tile ROM (`continental-circus-rom`), its skies' bands
-  (`continental-circus-backgrounds`), its courses' laps and clock (`continental-circus-road`), its road's picture and
-  scale across and its car's limits (`continental-circus-road-picture`), its road's colors
-  (`continental-circus-road-colors`), its heights (`continental-circus-heights`), its sprites' ROMs and colors
-  (`continental-circus-sprites`), its things' descriptions and hits (`continental-circus-things`) and pictures
-  (`continental-circus-boards`) and its conversion (`continental-circus-course`). BIG RUN's (`big-run/`) are its programs' and tile, road and sprite ROMs
-  (`big-run-rom`), its course tables, tick, road position, goals, checkpoints, grids and held stretches
-  (`big-run-road`), its skies (`big-run-backgrounds`), its road's picture (`big-run-road-picture`), its objects
-  (`big-run-objects`) and its conversion (`big-run-course`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
-  sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
-  its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
-  (`cisco-heat-road-colours`), its objects and its stages' ends (`cisco-heat-objects`) and its conversion (`cisco-heat-course`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
-  (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
-  (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
-  (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`) and its
-  conversion (`wec-le-mans-24-course`).
+  modules](#an-originals-modules)).
 - **The commands**, at the tool's root: the entry (`road-data`), the register of the originals (`originals-register`:
   each original's ROM source and conversion, in the order they are raised; the one list of them), what the commands
   share (`road-data-commands`), a conversion's outputs (`original-outputs`), each conversion's command, every original

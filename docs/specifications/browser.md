@@ -515,8 +515,7 @@ A run is requested as a typed run request ([`run-request.ts`](../../src/shell/ru
 one of its classes and its session (RACE from the rows, TIME ATTACK only from a URL; K, 2026-11-09), and the class
 names the course, or the request does for a class of any course, and gives the laps, field and traffic. It carries the
 vehicle,
-the player's color and the track, which every request leaves at MUSIC OFF until it is decided which of a course's
-tracks plays (K, 2026-11-08). There is no front-end mode: a request's session is RACE or TIME ATTACK, and FREE PLAY is a series. No class setting is
+the player's color and the track ([Audio](audio.md)). There is no front-end mode: a request's session is RACE or TIME ATTACK, and FREE PLAY is a series. No class setting is
 looked up from a course. The run's assembly resolves the request once, against the course, its class and the vehicle
 catalog, into the run's plan (`planRun`, [Run setup](series-and-races.md#run-setup)); a request from the URL, the
 selection screens or RETRY is resolved the same way, and a DEV rebuild drives its plan's player alone.
