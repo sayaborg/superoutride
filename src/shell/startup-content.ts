@@ -16,7 +16,6 @@ import { loadSurfaceSounds } from '../content/surface-sound-catalog.js';
 import { TEXT_TILES_ID } from '../content/text-tiles-catalog.js';
 import { loadVehicleDefinitions } from '../content/vehicle-catalog.js';
 import type { WorkSlices } from '../core/work-slices.js';
-import { TEXT_COLUMNS } from '../view/text-layer.js';
 
 /**
  * The kinds the page reads whole at startup, in the order it reads them; courses, their products, the vehicle sprite
@@ -65,7 +64,7 @@ export async function readStartupCatalogs(reading: CountedReading, slices: WorkS
   const { vehicles, driving } = await reading.read((delivery) => loadVehicleDefinitions(delivery, engineSounds));
   const courses = await reading.read(loadCourseIndex);
   const screenPictures = await reading.read((delivery) => loadScreenPictures(delivery, slices));
-  const music = await reading.read((delivery) => loadMusic(delivery, TEXT_COLUMNS));
+  const music = await reading.read((delivery) => loadMusic(delivery));
   const series = await reading.read((delivery) => loadSeriesCatalog(delivery, vehicles, screenPictures, music));
   const frontEnd = await reading.read((delivery) => loadFrontEndSelection(delivery, series, screenPictures, music));
   const explosion = await reading.read((delivery) => loadContactExplosion(delivery, slices));
