@@ -2,7 +2,6 @@ import { TIRE_SOUND_INPUT_KEYS, tireSoundParameters } from './tire-sound-transpo
 import { fadeToSilence, follow } from './audio-parameter.js';
 import type { ControlSettings } from './audio-settings.js';
 import type { TireConfiguration } from './tire-processor.js';
-import { TIRE_COMPONENTS, type TireComponents } from './tire-sound-components.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
 import type { ProcessingReport } from './processing-meter.js';
 import { watchProcessor } from './processor-failure.js';
@@ -33,8 +32,8 @@ export function createTireVoice(
   output.gain.value = 0;
   node.connect(output).connect(destination);
   const identified = ({ unified, rolling, surfaces, control }: TireVoiceSettings) => {
-    const { observationSeconds, componentSeconds } = control;
-    const configuration: TireConfiguration = { unified, rolling, surfaces, observationSeconds, componentSeconds };
+    const { observationSeconds } = control;
+    const configuration: TireConfiguration = { unified, rolling, surfaces, observationSeconds };
     return { configuration, identity: JSON.stringify(configuration) };
   };
   let { control } = initial;
@@ -50,12 +49,6 @@ export function createTireVoice(
       control = value.control;
       const next = identified(value);
       wanted = next.identity === active?.identity ? active : next;
-    },
-    setComponents(value: TireComponents): void {
-      if (disposed) return;
-      for (const key of TIRE_COMPONENTS)
-        if (typeof value[key] !== 'boolean') throw new RangeError('invalid tire component state');
-      for (const key of TIRE_COMPONENTS) node.parameters.get(`mix_${key}`)!.value = value[key] ? 1 : 0;
     },
     update(state: VehicleAudioObservation): void {
       if (disposed) return;

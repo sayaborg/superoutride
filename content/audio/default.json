@@ -1,6 +1,6 @@
 {
   "format": "superoutride.audio",
-  "version": 10,
+  "version": 11,
   "unified": {
     "feedbackMaximumPerSecond": 8500,
     "noiseForcePerSecond": 7450,
@@ -46,7 +46,6 @@
     "mixSeconds": 0.015,
     "panSeconds": 0.06,
     "fadeSeconds": 0.01,
-    "componentSeconds": 0.005,
     "transitionSeconds": 0.09,
     "musicFadeSeconds": 2
   },

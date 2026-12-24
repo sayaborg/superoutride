@@ -204,7 +204,7 @@ export function createAudioLifecycle(
   }
   function sync(): void {
     showSoundState();
-    const { settings: current, surfaces, engines, busVolumes, components } = controls.read();
+    const { settings: current, surfaces, engines, busVolumes } = controls.read();
     showEngineLoudness(current, engines);
     const { context, scene } = state;
     if (!scene) return;
@@ -216,7 +216,6 @@ export function createAudioLifecycle(
         const volume = BUS_VOLUMES[bus];
         scene.setBusGain(bus, volume ? volumes[volume] / 100 : (busVolumes[bus] ?? 1));
       }
-      scene.setTireComponents(components);
       scene.setMasterGain(enabled && route !== 'off' ? volumes.master / 100 : 0);
       scene.setLive(route === 'live');
       // Only a hidden page suspends the context; SOUND OFF only silences the output.

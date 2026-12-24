@@ -1,6 +1,6 @@
 /**
  * Transport of tire audio observations to the worklet: bounded domains, the one validation and the AudioParam ranges.
- * Kernels own smoothing; component switching is in tire-sound-components.
+ * Kernels own smoothing.
  */
 import { SURFACE_SOUND_LIMIT } from './surface-sounds.js';
 import type { TireAudioObservation } from './vehicle-audio-observation.js';

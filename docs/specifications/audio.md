@@ -407,9 +407,9 @@ gains, bus and master gains and the rival pan follow only through AudioParam aut
 `mixSeconds`, `panSeconds`). The silence fade (`fadeToSilence`, over `fadeSeconds`) ramps linearly to zero and
 reaches it at a known time; every discontinuity (a kernel replaced, a source stopped, a worklet resting) happens at
 that time, in silence. `transitionSeconds` is the time woken kernels follow the observations before the live gate
-opens. The main thread reads these values when it schedules each change; the kernel
-values (`observationSeconds`, and the tires' `componentSeconds`) travel with the worklet's configuration, so a change to
-one of them replaces the kernels that read it, and no other TIMING change does. The voice alone decides whether its
+opens. The main thread reads these values when it schedules each change; the kernels'
+`observationSeconds` travels with the worklet's configuration, so a change to
+it replaces the kernels, and no other TIMING change does. The voice alone decides whether its
 configuration changed; its worklet installs what it is sent. Engine replacement fades to silence before installing a new kernel. A source that ends, a rival gone out of hearing too, takes
 its kernel with it the moment it is silent, so an engine nobody hears computes nothing. The values as they are once it is silent are
 installed. Tire replacement is specified in

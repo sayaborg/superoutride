@@ -14,7 +14,7 @@ import { createRaceObservation } from './race-observation.js';
 import type { RecoveryState } from './recovery.js';
 import type { createRouteRuntime } from './route-runtime.js';
 import type { RunSetup } from './run-setup.js';
-import { createSlowDown, type SlowDownUtilizations } from './slow-down.js';
+import { createSlowDown } from './slow-down.js';
 
 type RouteRuntime = ReturnType<typeof createRouteRuntime>;
 
@@ -31,10 +31,6 @@ export function createCourseRace(options: {
    * absent. A driver, the player's run driver included, drives by its own rule.
    */
   readonly playerSteering?: SteeringRule;
-  /** The player's SLOW DOWN stages' utilizations; the owner's (`SLOW_DOWN.utilizations`) when absent. */
-  readonly slowDownUtilizations?: SlowDownUtilizations;
-  /** The safety net's progress count in seconds; the owner's (`PLANNED_DRIVER.progressSeconds`) when absent. */
-  readonly progressSeconds?: number;
 }) {
   const { setup, runtime } = options;
   const { course, plan, entries } = setup;
@@ -56,7 +52,6 @@ export function createCourseRace(options: {
     laneField,
     road,
     playerSteering,
-    progressSeconds: options.progressSeconds,
   });
   const { placement, laneDriving } = driving;
   const field = createRaceField({
@@ -84,12 +79,7 @@ export function createCourseRace(options: {
     knocked: driving.knocked,
     crossings: driving.crossings,
     route: runtime.route,
-    slowDown: createSlowDown(
-      runtime.readers,
-      runtime.route,
-      setup.mechanicsOf(playerVehicle),
-      options.slowDownUtilizations,
-    ),
+    slowDown: createSlowDown(runtime.readers, runtime.route, setup.mechanicsOf(playerVehicle)),
   });
 
   return Object.freeze({
