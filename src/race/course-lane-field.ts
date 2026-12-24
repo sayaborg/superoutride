@@ -35,15 +35,17 @@ export const laneMoveLength = (speed: number, size: number, lateral = Infinity):
 
 /**
  * A stretch of a lane line: a lane from the occurrence numbered `from`, which begins at route station `start`, its
- * index in each occurrence it runs through, and where it ends, if it does as far as the Route is laid: at route station
- * `s`, the line having moved onto the line's next stretch over the `length` metres before.
+ * index in each occurrence it runs through, and where it ends: at route station `s`, the line having moved onto the
+ * line's next stretch over the `length` metres before; `OPEN` for the last, which does not end as far as the Route is
+ * laid.
  */
 interface LaneStretch {
   readonly from: number;
   readonly start: number;
   readonly lanes: number[];
-  end: { readonly s: number; readonly length: number } | null;
+  end: { readonly s: number; readonly length: number };
 }
+const OPEN = Object.freeze({ s: Infinity, length: 0 });
 
 /**
  * Where a lane of width `width` first leaves no room for a vehicle `vehicle` wide after native station `from` through
@@ -202,19 +204,18 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       from,
       start: route.numbered(from)!.start,
       lanes,
-      end: null,
+      end: OPEN,
     });
-    // The stretches in order, each but the last ending no sooner than the one before.
+    // The stretches in order, each ending no sooner than the one before.
     const stretches = [stretch(begin.occurrence.ordinal, [lane])];
     let last = stretches[0]!,
       read = begin.occurrence,
       laid: DrivingLine['at'] = (s) => along(s);
+    const here = () => last.lanes.at(-1)!;
     // The last stretch ends at native station `end` of the occurrence read, the line moving onto lane `next` there.
     const endAt = (end: number, next: number) => {
       const lanes = lanesOf(read.section),
-        size = Math.abs(
-          courseBoundaryAt(lanes[last.lanes.at(-1)!]!.center, end) - courseBoundaryAt(lanes[next]!.center, end),
-        ),
+        size = Math.abs(courseBoundaryAt(lanes[here()]!.center, end) - courseBoundaryAt(lanes[next]!.center, end)),
         s = routePosition(read, end, 0).s,
         length = moveLength(size);
       // The next lane as far back as the move onto it begins.
@@ -230,7 +231,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     };
     const readNarrowing = (from: number) => {
       for (;;) {
-        const end = narrows(read, last.lanes.at(-1)!, from, vehicle);
+        const end = narrows(read, here(), from, vehicle);
         if (!end || routePosition(read, end.at, 0).s > until) return;
         endAt(end.at, end.lane);
         from = end.at;
@@ -239,16 +240,15 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     readNarrowing(begin.at);
     const readOn = () => {
       for (let next = route.numbered(read.ordinal + 1); next; next = route.numbered(read.ordinal + 1)) {
-        const here = last.lanes.at(-1)!;
-        if (across(next, here, true) === null && read.end <= until) {
+        if (across(next, here(), true) === null && read.end <= until) {
           const lanes = lanesOf(read.section),
             seam = read.section.coordinates.domain.end;
           const runOn = lanes.flatMap((_, i) => (across(next!, i, true) === null ? [] : [i]));
           const fitting = runOn.filter((i) => roomy(courseBoundaryAt(lanes[i]!.width, seam), vehicle));
-          const l = courseBoundaryAt(lanes[here]!.center, seam) - read.lateralOrigin;
+          const l = courseBoundaryAt(lanes[here()]!.center, seam) - read.lateralOrigin;
           endAt(seam, nearestLane(read, seam, l, fitting.length ? fitting : runOn));
         }
-        last.lanes.push(carryAcross(next, last.lanes.at(-1)!, true, vehicle));
+        last.lanes.push(carryAcross(next, here(), true, vehicle));
         read = next;
         readNarrowing(0);
       }
@@ -264,7 +264,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         high = stretches.length - 1;
       while (low < high) {
         const mid = (low + high) >>> 1;
-        if (stretches[mid]!.end!.s > s) high = mid;
+        if (stretches[mid]!.end.s > s) high = mid;
         else low = mid + 1;
       }
       return low;
@@ -273,11 +273,11 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     const along = (s: number): number => {
       const own = stretchAt(s);
       let k = own;
-      for (let { end } = stretches[k]!; end && s > end.s - end.length; { end } = stretches[k]!) k++;
+      while (s > stretches[k]!.end.s - stretches[k]!.end.length) k++;
       let l = centre(stretches[k]!, s);
       while (k-- > own) {
         const from = stretches[k]!,
-          end = from.end!;
+          { end } = from;
         l += ((centre(from, s) - l) * (1 - Math.cos((Math.PI * (s - end.s)) / end.length))) / 2;
       }
       return l;
