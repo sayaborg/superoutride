@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "sunday-drivers",
   "title": "SUNDAY DRIVERS",
   "description": "A Sunday drive in an everyday car, at an everyday pace, and every car on the road around you drifting in earnest, corner after corner. Nobody says why.",
@@ -269,15 +269,13 @@
           "color": null,
           "start": {
             "from": "grid",
-            "slot": 0,
-            "stages": null
+            "slot": 0
           },
           "messages": null
         }
       ],
       "playerSlot": "own",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": false
     }

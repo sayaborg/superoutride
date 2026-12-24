@@ -16,7 +16,6 @@ import {
 import { tachometerLitBars, tachometerTiles } from '../image/tachometer.js';
 import { TIRE_GAUGE, tireGaugeStep } from '../image/tire-gauge.js';
 import type { RaceFacts } from '../race/course-race.js';
-import type { GameOverCause } from '../race/run-outcome.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { TEXT_COLUMNS, type TextLayer } from '../view/text-layer.js';
 import { formatRaceTime, raceMilliseconds } from './race-time.js';
@@ -65,7 +64,6 @@ export const HUD_DURATIONS = Object.freeze({
   /** A rival's message shows, each in turn (simulation time; K, 2026-12-07 and 2026-12-16). */
   message: 10,
 });
-const CAUSE_NAMES: Readonly<Record<GameOverCause, string>> = { TIME: 'TIME UP', RANK: 'RANK OUT' };
 /** The style of each SLOW DOWN stage; stage 0 shows nothing. */
 const SLOW_DOWN_STYLES: Readonly<Record<SlowDownStage, OrnateStyle | null>> = {
   0: null,
@@ -93,7 +91,6 @@ export const HUD_LAYOUT = deepFreeze({
   bestLabel: [1, 5],
   bestTime: [10, 5],
   parting: [18, 3],
-  pass: [27, 4],
   extend: ['center', 7],
   slowDown: ['center', 8],
   roadLeft: [0, 13],
@@ -246,7 +243,6 @@ const formatGap = (metres: number) => {
   return `${rounded > 0 ? '+' : rounded < 0 ? '-' : ''}${Math.abs(rounded)}M`;
 };
 const beforeGo = ({ outcome }: RaceFacts) => outcome.status === 'WAITING' || outcome.status === 'READY';
-const ended = ({ outcome }: RaceFacts) => outcome.status === 'GOAL' || outcome.status === 'GAME_OVER';
 
 /**
  * One HUD element: it writes what it shows, and nothing while the run's rules and the race's facts give it nothing to
@@ -328,13 +324,6 @@ const HUD_ELEMENTS: readonly HudElement[] = [
       write(text, 'bestLabel', 'BEST', small('WHITE'));
       const best = race.player.tally.bestLapSeconds;
       write(text, 'bestTime', best === null ? `-'--"---` : formatRaceTime(best), small('WHITE'));
-    },
-  },
-  {
-    // Until the run ends: an ended run has no next gate to pass.
-    draw({ race }, text) {
-      if (!ended(race) && race.nextRankLimit !== null)
-        write(text, 'pass', `PASS ${race.nextRankLimit}`, small('WHITE'));
     },
   },
   {
@@ -502,12 +491,13 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
-    // From the ending until RESULT: GOAL, or GAME OVER and its cause.
+    // From the ending until RESULT: GOAL, or GAME OVER as the clock expires.
     middle: true,
     draw({ race: { outcome } }, text) {
       if (outcome.status === 'GOAL') write(text, 'outcome', 'GOAL', large('SUNSET'));
-      if (outcome.status === 'GAME_OVER') write(text, 'outcome', 'GAME OVER', large('RED'));
-      if (outcome.cause) write(text, 'cause', CAUSE_NAMES[outcome.cause], large('RED'));
+      if (outcome.status !== 'GAME_OVER') return;
+      write(text, 'outcome', 'GAME OVER', large('RED'));
+      write(text, 'cause', 'TIME UP', large('RED'));
     },
   },
 ];

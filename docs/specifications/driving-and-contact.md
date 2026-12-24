@@ -396,7 +396,7 @@ integer-millisecond budgets. [Development](../guide/development.md#build-outputs
 
 ## Traffic
 
-Traffic vehicles are not competitors: they have no rank, rank limit, progress, events, record or pace, and the HUD does
+Traffic vehicles are not competitors: they have no rank, progress, events, record or pace, and the HUD does
 not count them. Each is an ordinary vehicle (its own mechanics, recovery and the same driver as rivals, except that it
 keeps its lane: behind a slower vehicle it follows at that vehicle's speed) whose role in the run is traffic; no vehicle
 document marks it. Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from

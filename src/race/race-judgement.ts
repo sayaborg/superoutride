@@ -5,7 +5,7 @@ import { createCheckpointClock } from './checkpoint-clock.js';
 import type { PresentVehicle } from './present-vehicle.js';
 import { rankRaceProgress } from './race-ranking.js';
 import { createRouteProgress, type RouteRaceEvent } from './route-progress.js';
-import { createRankLimitJudge, createRunOutcome, type GameOverCause, type RunStatus } from './run-outcome.js';
+import { createRunOutcome, type RunStatus } from './run-outcome.js';
 import { createStartPhase, type StartStatus } from './start-phase.js';
 
 /** The one run status: the start phase's WAITING or READY before GO, then the run outcome's. */
@@ -75,7 +75,6 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
   readonly lines: RaceLines;
   readonly circuit: boolean;
   readonly budgets: CourseTimeBudgets | null;
-  readonly rankLimits: Readonly<Record<string, number>>;
   readonly playerId: string;
   /** The seconds a CHASE start counts once its rival has passed; null for a standing start. */
   readonly chaseSeconds: number | null;
@@ -84,8 +83,6 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
   const startPhase = createStartPhase();
   const clock = createCheckpointClock(options.budgets);
   const outcome = createRunOutcome();
-  // RACE rank limits judge the player against every other competitor's crossings.
-  const rankJudge = createRankLimitJudge(options.rankLimits, playerId);
   // The race gates the player has crossed since GO, across laps: the player is in STAGE playerGates + 1.
   let playerGates = 0;
   // One ordered stream per step: every competitor's accepted crossings at their race time.
@@ -117,16 +114,11 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     });
   };
   type Present = Competitor & { readonly body: NonNullable<Competitor['body']> };
-  type Ending = { readonly seconds: number; readonly end: Parameters<typeof outcome.end>[0] };
-  const failure = (seconds: number, cause: GameOverCause): Ending => ({
-    seconds,
-    end: { status: 'GAME_OVER', cause },
-  });
+  type Ending = { readonly seconds: number; readonly end: Exclude<RunStatus, 'RUNNING'> };
   // Accepts the candidates in time order into `accepted` up to the earliest ending, and none after it: the player's
-  // finish, a rank failure, or expiry. The clock decides the player's candidates against its deadline (one exactly at
+  // finish or expiry. The clock decides the player's candidates against its deadline (one exactly at
   // it is accepted, and a checkpoint's award extends it at once); any other crossing at or after the deadline follows
-  // the expiry, so expiry wins an exact tie with a rank failure. The player's own crossing is ordered first among equal
-  // times, so it wins an exact tie with either failure.
+  // the expiry.
   const settle = (
     candidates: readonly { c: Competitor; crossing: RouteRaceEvent; timeSeconds: number }[],
     accepted: RaceEvent[],
@@ -135,14 +127,13 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
       const player = c.id === playerId;
       const deadline = clock.deadlineSeconds;
       if (player ? !clock.admit(crossing) : deadline !== null && deadline <= timeSeconds)
-        return failure(deadline!, 'TIME');
+        return { seconds: deadline!, end: 'GAME_OVER' };
       const event = accept(c, crossing, timeSeconds);
       accepted.push(event);
-      if (rankJudge.observe([event]) !== null) return failure(timeSeconds, 'RANK');
-      if (player && event.finish) return { seconds: timeSeconds, end: { status: 'GOAL' } };
+      if (player && event.finish) return { seconds: timeSeconds, end: 'GOAL' };
     }
     const expiry = clock.expirySeconds;
-    return expiry === null ? null : failure(expiry, 'TIME');
+    return expiry === null ? null : { seconds: expiry, end: 'GAME_OVER' };
   };
   const judge = (competitors: readonly Present[]) => {
     clock.beginStep();
@@ -165,10 +156,6 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
   return Object.freeze({
     get status() {
       return status();
-    },
-    /** The GAME OVER cause; null otherwise. */
-    get cause() {
-      return outcome.cause;
     },
     clock,
     /** The countdown to GO: the seconds until GO and the signal lamps lit, both 0 from GO. */

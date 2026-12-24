@@ -6,7 +6,7 @@ games, remastered into one shared world, on one shared set of vehicle mechanics.
 
 This document is the product target. [NEXT](../NEXT.md) schedules the parts that are not yet implemented;
 the topic specifications describe the current implementation. Values that depend on a produced course
-(rank limits, spawn distances, time margins, grid spacing) are set during course production
+(spawn distances, time margins, grid spacing) are set during course production
 from playtests; [NEXT](../NEXT.md#pending-product-decisions) lists every open decision.
 
 ## 1. Concept
@@ -73,7 +73,6 @@ runs ([Series and races](series-and-races.md) owns their definitions).
 | Component          | Values                                                                      |
 | ------------------ | --------------------------------------------------------------------------- |
 | Clock              | On or off. On: the checkpoint clock with per-checkpoint time extensions     |
-| Rank limits        | Per race gate: a limit N, or none                                           |
 | Competitor entries | Vehicle, color, stage interval and appearance (grid slot or ahead distance) |
 | Player slot        | The player's own entry position, or the last grid slot                      |
 | Laps               | Circuits only                                                               |
@@ -100,10 +99,6 @@ first stage stands in its grid slot. An entry joining later appears on the road 
 where its lane first holds it in its first stage, a little faster than the player. After its
 last stage ends for the player, the entry leaves as soon as it is out of view. Whole-race rivals, one
 rival per stage and a final all-rival stage are all entries with different intervals.
-
-**Rank limits.** A gate with rank limit N fails the player at the moment the N-th other competitor
-crosses it before the player. An exact tie in event time goes to the player. Rank limits count the
-competitors present in the run at that moment.
 
 **Clock.** The clock starts at GO; each newly earned checkpoint extends it once, and expiry ends the
 run in GAME OVER. The time allowance derives from the player's selected vehicle: the standard driver's time for
@@ -382,11 +377,10 @@ elements, each reading one observation; the active run rules determine which app
 | READY                          | Signal lamps, course name and RACE                                          |
 | Clock on                       | TIME remaining, EXTEND                                                      |
 | Two or more competitors ranked | POS n/m and the distance to the opponent                                    |
-| Next gate has a rank limit     | PASS n                                                                      |
 | LINEAR                         | STAGE n                                                                     |
 | CIRCUIT                        | LAP x/y, lap time, BEST lap                                                 |
 | An opponent                    | ▼ RIVAL (DUEL) or its rank, `2nd` (RACE), over the opponent while it shows  |
-| Ended                          | GOAL, or GAME OVER with TIME UP or RANK OUT, until RESULT                   |
+| Ended                          | GOAL, or GAME OVER with TIME UP, until RESULT                               |
 | Camera held at its yaw limit   | An arrow at the screen's edge pointing the way the road goes                |
 | A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
 | Slowing needed (SETTINGS)      | SLOW DOWN                                                                   |

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "arcade-tribute-chase-hq",
   "title": "ARCADE TRIBUTE - CHASE H.Q.",
   "description": "TAITO, 1988. Two undercover cops in a black turbo sports car, a call from headquarters, and sixty seconds to run a criminal down and ram his car to a stop. Five cases in all.",
@@ -23,8 +23,7 @@
               "color": "black",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -79,8 +78,7 @@
               "color": "black",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -135,8 +133,7 @@
               "color": "black",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -191,8 +188,7 @@
               "color": "black",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -247,8 +243,7 @@
               "color": "black",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -304,7 +299,6 @@
       "chase": {
         "seconds": 3
       },
-      "rankLimits": {},
       "timeMargin": null,
       "fixedColors": true
     }

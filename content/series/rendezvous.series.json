@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 32,
+  "version": 33,
   "id": "rendezvous",
   "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -23,8 +23,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -292,8 +291,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -560,8 +558,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -828,8 +825,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -1096,8 +1092,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -1364,8 +1359,7 @@
               "color": "rosso-corsa",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -1631,7 +1625,6 @@
       ],
       "playerSlot": "own",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": 1.35,
       "fixedColors": true
     },
@@ -1644,7 +1637,6 @@
       ],
       "playerSlot": "own",
       "chase": null,
-      "rankLimits": {},
       "timeMargin": null,
       "fixedColors": true,
       "courses": [
@@ -1656,8 +1648,7 @@
               "color": "sunrise-red",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -1783,8 +1774,7 @@
               "color": "sunrise-red",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -1910,8 +1900,7 @@
               "color": "sunrise-red",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
@@ -2037,8 +2026,7 @@
               "color": "sunrise-red",
               "start": {
                 "from": "grid",
-                "slot": 0,
-                "stages": null
+                "slot": 0
               },
               "messages": null
             },
