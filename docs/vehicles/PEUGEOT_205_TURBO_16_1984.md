@@ -90,9 +90,14 @@ Its set, `peugeot-205-turbo-16-1984`, is to be baked from K's model. In that mod
 forward, the origin on the road halfway between the axles) the wheels' centres are (±0.715, 0.3105, ±1.27) m, their
 radius 0.3105 and width 0.21, the rims' 390 mm across, and the overhangs 680 mm front and 600 mm rear (K).
 
-The road cars were painted Winchester grey with red stripes and bumper inserts, and a very few otherwise (D;
-[Aguttes](https://www.aguttes.com/lot/111255/14499594) sold one in pearl white), so the listing's color is
-`winchester-grey`, WINCHESTER GREY.
+It has one livery, in the model's two key colors: A, the body, grey, and B, the side lines, red (K, 2026-12-25). The grey
+is the road cars' Gris Winchester, a metallic grey ([ColorNDrive](https://colorndrive.com/en/touch-up-paint/peugeot-205-gris-winchester-metallic-1652,114756/details),
+code 1652), which nearly all of them wore with red stripes and bumper inserts (D). The base colors are provisional, not
+measured from paint samples, and the metallic is a flat color:
+
+| Palette           | Name            | A, the body | B, the side lines |
+| ----------------- | --------------- | ----------- | ----------------- |
+| `winchester-grey` | WINCHESTER GREY | 84, 87, 92  | 200, 20, 26       |
 
 ## Not read
 
