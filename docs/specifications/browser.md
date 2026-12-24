@@ -117,7 +117,7 @@ input suspension; otherwise input is suspended (which resets it). The same proce
 visible and whether a vehicle is driven ([Audio](audio.md#mix-and-lifetime)).
 
 The PRE-RACE card stands while a run is assembled, doubling as its loading screen; `prerace` sounds as it appears. For
-a class (RACE and TIME ATTACK) it shows the series image with rows 16–29 (y 128–240) at quarter brightness; FREE PLAY
+a class it shows the series image with rows 16–29 (y 128–240) at quarter brightness; FREE PLAY
 shows it on black. On row 16, above the map, it writes the course's display name from the course index (the [course
 texts'](courses.md#course-texts)) centred in WHITE.
 Inside x 8–136, y 136–232 it draws the course map the [course index](courses.md#course-index) delivers,
@@ -127,11 +127,10 @@ bar across the start line (the entry Section's origin), a 3×3 GREEN dot at each
 YELLOW arrowhead outlined in black, 14 pixels along the path from the start, pointing the way the route runs; the map is
 drawn into the frame, not as text. From column 17 it writes
 the class title (YELLOW; `FREE PLAY` in FREE PLAY) on row 18, in full: longer than its 23 columns it breaks at the
-last space that fits onto row 19; a class run's session (WHITE) on row 20,
+last space that fits onto row 19; `RACE` (WHITE) on row 20,
 `<length>KM  <n> LAPS`
-on row 21 (the route's length to 0.001 km, laps only on a circuit with a lap count), `<field> CARS|BIKES  START P<slot>`
-on row 23 and `BEST <time>` (GREEN) on row 25, the record READY would show, `--'--"--` when there is none (TIME ATTACK
-only).
+on row 21 (the route's length to 0.001 km, laps only on a circuit), `<field> CARS|BIKES  START P<slot>`
+on row 23.
 On
 row 28, columns 17–37, a progress bar 4 pixels high in the row's middle fills YELLOW over dark gray as the run loads:
 the course's files to 70 % (by their bytes, each counted once fetched whole), its compilation to 80 % (Section by Section), the run to 90 %, the assembled run
@@ -152,8 +151,7 @@ and driving input and sound stop, so no touch indicator is drawn. Every
 frame still draws the scene. While paused, the PAUSE menu is drawn over the stopped frame, which is first halved to
 half brightness while the text layer, the HUD included, stays at full brightness: the title `PAUSED` and
 RESUME, RETRY and QUIT, starting on RESUME at every PAUSE. RESUME, BACK and PAUSE resume; RETRY requests the same run again, which passes the PRE-RACE card with a
-new seed; QUIT ends a running run without a finish (the race's `endable`), which shows RESULT at once, and otherwise
-ends the run and shows TITLE.
+new seed; QUIT ends the run and shows TITLE.
 
 The screens outside the rows use one menu part, a carousel: PAUSE, RESULT and LOAD FAILED. It writes a title,
 information lines and one item, centred in the text grid without shortening; the title and any information lines keep
@@ -197,10 +195,9 @@ the changes outside them. The rows ([selection flow](../../src/shell/selection-f
   apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
   [grid](../originals/README.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
-  world, and BACK or PAUSE on it, or PAUSE on CONTROLS or its CLEAR RECORDS? row, returns to that row with its card
+  world, and BACK or PAUSE on it, or PAUSE on CONTROLS, returns to that row with its card
   and entry in focus as they were. It is one list card of the settings (below); CONTROLS shows the
-  picture of the controls alone, the one LOADING stands on, and CLEAR RECORDS opens a row of NO and YES; BACK leaves
-  each for SETTINGS.
+  picture of the controls alone, the one LOADING stands on, which BACK leaves for SETTINGS.
 
 A row is shown even with one card. BACK returns to the row before, CONFIRM on SELECT VEHICLE requests the run
 (`menu-entry`), which shows the PRE-RACE card and then starts. Each row starts from the current choice, else the player
@@ -217,10 +214,9 @@ another. A card's page and picture go with its row, so the selection holds no mo
 row it shows. Every other row's card shows, on every card's one dark ground, its name in the
 ornate large font, in two lines when it is longer than 26 characters, and one line in WHITE (K, 2026-11-09):
 
-| Row            | Name                  | Line                                                              |
-| -------------- | --------------------- | ----------------------------------------------------------------- |
-| SETTINGS       | SETTINGS, a list card | each setting with its value (none for CONTROLS and CLEAR RECORDS) |
-| CLEAR RECORDS? | NO, YES               | `CLEAR RECORDS?`                                                  |
+| Row      | Name                  | Line                                            |
+| -------- | --------------------- | ----------------------------------------------- |
+| SETTINGS | SETTINGS, a list card | each setting with its value (none for CONTROLS) |
 
 A list card (K, 2026-11-11: settings are completed within one card) writes its name centred on rows 1–2 and an entry
 a row from row 5: the label from column 1 in DARK and the value centred between columns 18 and 26 in WHITE, the chosen
@@ -369,8 +365,8 @@ motion ends. The attract demo runs from TITLE until a run starts (K, 2026-11-08)
 covers the frame. It is drawn once a frame, however many rows stand on it. Its one line of text, written on TITLE alone, is its ticker on row 27 (below; K, 2026-11-14: no fixed
 text).
 
-The [attract demo](../../src/shell/attract-demo.ts) is the one owner of the demo runs and their turns. It runs the RACE
-sessions of the product series (never DEV ones), a turn each, every turn's series drawn at random other than the one
+The [attract demo](../../src/shell/attract-demo.ts) is the one owner of the demo runs and their turns. It runs the classes
+of the product series (never DEV ones), a turn each, every turn's series drawn at random other than the one
 before (K, 2026-12-16; it was the class, K, 2026-11-14). A turn shows a reel of [films](../../src/shell/demo-director.ts) in order (K, 2026-11-12): the
 course film, a camera travelling the course with no vehicle on it, then the race film, a watched run seen through its
 director's shots. A film steps, draws through its camera, says when it has ended and gives the words the ticker runs
@@ -468,10 +464,9 @@ rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW D
 (BOARD, the course pictures drawn as boards in the road's section, or NORMAL, every picture at its full width;
 [Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX; [Display and
 scheduling](#display-and-scheduling)), the choices
-wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
+wrapping, then CONTROLS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS shows the picture of the keyboard, touch and gamepad controls.
-CLEAR RECORDS? offers NO (first) and YES: YES empties the records (`clearRecords`), the settings untouched,
-and returns to SETTINGS, as NO and BACK do. The player record is the one owner of every volume. Each change, from
+The player record is the one owner of every volume. Each change, from
 SETTINGS or the DEV MASTER stepper, goes through the audio lifetime's one path (`setVolume`): the record keeps it, the
 stepper shows MASTER, and every volume applies at once; LEFT and RIGHT on EFFECTS sound `menu-move` at the new volume,
 which is its audition. While the MUSIC entry rests chosen, the first track plays
@@ -489,14 +484,7 @@ persisted), which the shell counts in fixed simulation steps after the step that
 the field, rendering and sound continue and PAUSE stays available; a pause stops the count with the simulation.
 At RESULT the run finishes: the race stops and the RESULT menu
 is drawn over the stopped frame at half brightness and takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
-SUNSET or GAME OVER in RED; its lines are RANK n/m (ornate large, SUNSET) when two or more competitors are ranked (the POS rule), TIME (race time), RECORD (the record before the run) when
-a TIME ATTACK run was judged and one existed, NEW RECORD in yellow when the run (on a circuit, one of its laps) beat it
-or set the first (with `NOT SAVED` when the page's [player record](#player-record) is its own), or JUDGING RECORD in its
-place until the stored records have answered, and, on a circuit, BEST LAP. The line follows the answer, with which NEW
-RECORD sounds; an answer to a run already left is only stored.
-A run without a finish, which QUIT ended, has RESULT (SUNSET) as its title and `LAPS <n>`, its completed laps, instead of
-TIME, and BEST LAP once it completed one. The race facts give the rank (by the race's standing) and times; the run's one
-record judgement ([Player record](#player-record)) gives the record lines. Its items are RETRY (the same run again, through the PRE-RACE card with
+SUNSET or GAME OVER in RED; its lines are RANK n/m (ornate large, SUNSET) when two or more competitors are ranked (the POS rule), TIME (race time) and, on a circuit, BEST LAP. Its items are RETRY (the same run again, through the PRE-RACE card with
 a new seed), CHANGE VEHICLE (SELECT VEHICLE with the run's selection), SELECT (the course's row: SELECT CLASS in the
 series' world, or SELECT COURSE in the course's group) and TITLE (K, 2026-11-09); the rows above are rebuilt from the
 run's request, for a run the URL or a DEV control requested too, and a request whose rows are not offered leads to
@@ -511,11 +499,11 @@ The composition root reads the delivered [course index](courses.md#course-index)
 [front end selection](series-and-races.md#front-end-selection-document) once and passes them to the rows, the
 index with its display names.
 
-A run is requested as a typed run request ([`run-request.ts`](../../src/shell/run-request.ts)): a class run names a series,
-one of its classes and its session (RACE from the rows, TIME ATTACK only from a URL; K, 2026-11-09), and the class
+A run is requested as a typed run request ([`run-request.ts`](../../src/shell/run-request.ts)): a class run names a series
+and one of its classes, and the class
 names the course, or the request does for a class of any course, and gives the laps, field and traffic. It carries the
 vehicle,
-the player's color and the track ([Audio](audio.md)). There is no front-end mode: a request's session is RACE or TIME ATTACK, and FREE PLAY is a series. No class setting is
+the player's color and the track ([Audio](audio.md)). There is no front-end mode: FREE PLAY is a series. No class setting is
 looked up from a course. The run's assembly resolves the request once, against the course, its class and the vehicle
 catalog, into the run's plan (`planRun`, [Run setup](series-and-races.md#run-setup)); a request from the URL, the
 selection screens or RETRY is resolved the same way, and a DEV rebuild drives its plan's player alone.
@@ -531,22 +519,19 @@ Run parameters are case-sensitive:
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `series`  | Series ID; with `class`, names a run of that class                                                                                                                                         |
 | `class`   | Class ID within `series`                                                                                                                                                                   |
-| `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                                                             |
 | `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                                    |
 | `vehicle` | Exact catalog vehicle ID, such as `TESTAROSSA`: one the class offers, in a class of any vehicle one that stands on a grid; absent, the class's first, or the first such in selection order |
 
-RACE runs the named [class](series-and-races.md#series-documents): `vehicle` or the class's first, its entries and laps
-on `course`, one of its courses, which may be left out for a class of one course, with its clock; TIME ATTACK runs that
-vehicle alone on that course, and a class of any course has none. `series` without `class` or the reverse, a course the
+A URL runs the named [class](series-and-races.md#series-documents): `vehicle` or the class's first, its entries and laps
+on `course`, one of its courses, which may be left out for a class of one course, with its clock. `series` without `class` or the reverse, a course the
 class does not run, none for a class of several or of any, a vehicle the class does not offer, and an unknown class,
-course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or `traffic`
+course or vehicle are errors. Other parameters, an old `mode`, `session`, `clock`, `rivals`, `laps`, `pool` or `traffic`
 among them, are other URL data and ignored. A class whose course's reference times are missing from delivery fails to
 load.
 
 ```text
 ?series=clubman&class=gti-cup
 ?series=arcade-tribute-outrun&class=outrun&course=outrun-c-left
-?series=clubman&class=911-cup&session=attack
 ?series=free-play&class=race&course=tsukuba&vehicle=TESTAROSSA
 ?course=tsukuba&vehicle=TESTAROSSA
 ```
@@ -680,31 +665,29 @@ the same race facts, their crossing events included ([Audio](audio.md#sound-effe
 The course's display name before GO is the course index's, centred on row 10, which holds the course texts' 40
 characters.
 
-| Rows  | Elements                                                                                                                                                                    |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, STAGE n                                                                            |
-| 3     | Ornate small, from column 25 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                                             |
-| 3–6   | Columns 18–21: the 4×4-tile road arrow, steady, pointing the side of the next parting while no gate comes before it                                                         |
-| 4–5   | Ornate small: LAP x/y (LAP x without a lap count) and the lap's time, BEST and the best lap (`-'--"---` before one), PASS n until the ending                                |
-| 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                                          |
-| 7     | Ornate small: TIME ATTACK with a record, the difference from the record run for 2 s after each compared crossing                                                            |
-| 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down))                        |
-| 10–12 | Ornate small WHITE, before GO: the course's display name, the session (or FREE PLAY) and, in TIME ATTACK when one exists, `RECORD 1'23"456`, its time alone (K, 2026-12-21) |
-| 10–11 | Ornate small, centred, while a rival's message shows: its speaker in capitals with a colon (SUNSET) over its line (WHITE)                                                   |
-| 13–14 | Three 2×2-tile signal lamps: before GO the race's lamps lit are LAMP_RED and the rest LAMP_OFF; all LAMP_GREEN for 1 s after GO                                             |
-| 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP or RANK OUT (RED) below it                                                       |
-| 13–16 | While the camera is held at its yaw limit: the 4×4-tile road arrow, a triple chevron, steady, in columns 0–3 or 36–39                                                       |
-| 22–24 | Columns 1–2: the tire gauge, 2×3 tiles                                                                                                                                      |
-| 26–28 | Columns 1–6: the speed, three 2×3-tile italic segment digits; columns 7–10 of row 28: `km/h` (normal font)                                                                  |
-| 23–28 | Columns 17–22: the steering picture (6×6 tiles)                                                                                                                             |
-| 26–28 | Columns 26–35: the tachometer; columns 37–38: the gear, a segment digit                                                                                                     |
-| 29    | Meters 6 tiles (48 pixels) long: steering in columns 17–22, throttle in 26–31 and brake in 33–38                                                                            |
+| Rows  | Elements                                                                                                                                             |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, STAGE n                                                     |
+| 3     | Ornate small, from column 25 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                      |
+| 3–6   | Columns 18–21: the 4×4-tile road arrow, steady, pointing the side of the next parting while no gate comes before it                                  |
+| 4–5   | Ornate small: LAP x/y and the lap's time, BEST and the best lap (`-'--"---` before one), PASS n until the ending                                     |
+| 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                   |
+| 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down)) |
+| 10–11 | Ornate small WHITE, before GO: the course's display name, and `RACE` below it                                                                        |
+| 10–11 | Ornate small, centred, while a rival's message shows: its speaker in capitals with a colon (SUNSET) over its line (WHITE)                            |
+| 13–14 | Three 2×2-tile signal lamps: before GO the race's lamps lit are LAMP_RED and the rest LAMP_OFF; all LAMP_GREEN for 1 s after GO                      |
+| 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP or RANK OUT (RED) below it                                |
+| 13–16 | While the camera is held at its yaw limit: the 4×4-tile road arrow, a triple chevron, steady, in columns 0–3 or 36–39                                |
+| 22–24 | Columns 1–2: the tire gauge, 2×3 tiles                                                                                                               |
+| 26–28 | Columns 1–6: the speed, three 2×3-tile italic segment digits; columns 7–10 of row 28: `km/h` (normal font)                                           |
+| 23–28 | Columns 17–22: the steering picture (6×6 tiles)                                                                                                      |
+| 26–28 | Columns 26–35: the tachometer; columns 37–38: the gear, a segment digit                                                                              |
+| 29    | Meters 6 tiles (48 pixels) long: steering in columns 17–22, throttle in 26–31 and brake in 33–38                                                     |
 
 Rows 1–2 hold each label with its value beside it: TIME in columns 1–4 with the seconds right-aligned to column 8,
 race time from column 11, POS from column 21 with its value from column 25, and STAGE from column 31 with its number
 right-aligned to column 38. Their styles: TIME and the seconds WHITE, the seconds RED under 10 s and SUNSET after an
-extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST, PASS and the distance WHITE; the
-difference from the record run GREEN or RED. A two-row line keeps its anchor and first row, and the line under it moves
+extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST, PASS and the distance WHITE. A two-row line keeps its anchor and first row, and the line under it moves
 down a row: GAME OVER's cause stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
 large font in the race's styles (the rank SUNSET); its other lines, its items, the menus and the other screens keep
 the normal font.
@@ -728,7 +711,7 @@ A rival's messages (K, 2026-12-07; its entry's `messages`, [Series documents](se
 show as the race publishes its joins and forks (`presenceEvents`), at a fork the one for which of the rival and the
 player passed there first (K, 2026-12-08): each for 10 s of fixed steps
 (`HUD_DURATIONS.message`; K, 2026-12-16), one at a time in the order they came (`createRunMessages`), on rows 10 and 11,
-which READY's course name and session leave once the race runs and no other line takes while it runs.
+which READY's course name and `RACE` leave once the race runs and no other line takes while it runs.
 
 The steering picture, in the middle of the frame's width, is the one the player vehicle's listing names
 ([Image assets](image-assets.md#text-tiles)) and shows where the front wheel actually points: the player
@@ -780,8 +763,7 @@ Durations come from race facts, never from wall-clock time or HUD timers, so a p
 while race time is at most 2 s after an extension's race time, and RED otherwise under 10 s remaining; a finished
 lap's time holds for 2 s of race time after the lap, in the lap time's SUNSET; the gear is SEG_YELLOW for 0.3 s of the
 race's simulation time (every advanced step, READY and after the ending included) after the shift the race stamped.
-The signal lamps are green for 1 s of race time after GO. The difference from the record run shows for 2 s of race
-time after each crossing, GREEN when faster (`-0"312`) and RED otherwise (`+0"312`; `-1'02"312` from one minute on).
+The signal lamps are green for 1 s of race time after GO.
 These lengths sit in one constant.
 
 ### SLOW DOWN
@@ -839,13 +821,11 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 
 ## Player record
 
-[`src/shell/player-record.ts`](../../src/shell/player-record.ts) owns the browser's one player record: its settings and its
-records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
-`{ "version": …, …settings }` and `super-outride-time-attack` holding `{ "version": …, "generation": …, "timeAttack": { … } }`.
-The composition root opens it once at page load; shell controls read the admitted settings and records and change them
+[`src/shell/player-record.ts`](../../src/shell/player-record.ts) owns the browser's one player record: its settings, one
+localStorage entry that every page of the site shares, `super-outride-settings` holding `{ "version": …, …settings }`.
+The composition root opens it once at page load; shell controls read the admitted settings and change them
 only through the record. Every change is a function of the latest stored entry, read again as it is made, which sets its
-own value (one volume, one form's camera, one vehicle's color) and passes on the rest; it is written back at once and touches
-only its own entry: saving a setting never writes a record, and a record never writes a setting.
+own value (one volume, one form's camera, one vehicle's color) and passes on the rest; it is written back at once.
 
 | Setting            | Shape and default                                                                                                                                                                               |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -858,54 +838,19 @@ only its own entry: saving a setting never writes a record, and a record never w
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
 | `resolution`       | `320x240`, `640x480`, `960x720`, `1280x960` or `MAX`: how finely the scene is drawn; default `320x240`                                                                                          |
 
-The records hold `generation`, how many times they have been cleared, and `timeAttack`, an object of TIME ATTACK times
-by key: the fastest time of each vehicle on each course of a class. A key is the JSON array
-`[series ID, class ID, course ID, courseSha256, vehicle ID, vehicleSha256]`, made in one place (`timeAttackKey`): all
-that the time was set against. A time's value is `timeMs` (on a CIRCUIT the fastest lap, else the fastest completion
-time) and `splitsMs` (its run's times at its gates in crossing order: from GO, or on a CIRCUIT from the start of the
-lap, its last the lap's own time). The record of a class on a course is the fastest of its vehicles' times
-(`timeAttackRecord`).
-
-Times are whole milliseconds by the one rule displays use (`raceMilliseconds`: floored after the display tolerance).
-`courseSha256` is the course's build identity and `vehicleSha256` the identity of the vehicle's delivered definitions
-(`runVehicleSha256`), the identities time budgets carry. A page looks up only the identities of the build it runs, so
-the times of another build count as none and stay as they are: pages open on two builds each keep their own, whichever
-saves last. The times of builds gone by are small and stay until CLEAR RECORDS. The player record publishes
-its records read-only down to every record and its splits, loaded or set alike.
-
-The records change in two ways only, each reading and writing them within the site's one lock on them (Web Locks), so
-no page writes back records that another has cleared or beaten since it read them. A run offers a candidate record for its course with the generation it read when it
-was assembled (`offerTimeAttack`): against the latest stored records, the candidate becomes the record unless the
-records have been cleared since (another generation) or the record there is as fast or faster. CLEAR
-RECORDS empties them and starts the next generation, so no run that read them before is recorded after. Another page
-of the site, open meanwhile, is judged against what this one stored, never against what it read when it opened.
-
-[`src/shell/run-records.ts`](../../src/shell/run-records.ts) alone decides what a run compares with and offers. Only a TIME
-ATTACK run records (`createRunRecords`); RACE, FREE PLAY, the attract demo and a DEV-tuned rebuilt Run record and
-compare nothing, and a run requested by URL records as one requested from the menus. On a CIRCUIT each completed lap is
-offered when it completes, with its gate times within the lap, and `new-record` sounds when it becomes the record, so
-ending the run, or leaving it any other way, never loses it. On a LINEAR course the run is offered once, at its finish,
-with its gate times. An equal time keeps the earlier record. While driven, each of the player's crossings is compared with the record run's crossing of the
-same index (within the lap on a CIRCUIT). What a run compares with is its own: the record it read when it was assembled,
-then the latest it has set, whatever another page stores meanwhile. READY, the PRE-RACE card and RESULT show the record
-as it stood before the run. The judgement and the HUD's record belong to the run they were made for.
-
-Reading admits each entry's own version with exactly these keys and value types. There are no
-migration readers (K, 2026-12-21: no compatibility with earlier records): an absent, unreadable, unparsable or
-other-version entry, or settings that are malformed, read as the defaults (no records, generation 0) and are replaced by
-the next save. A record whose key or value is malformed is dropped alone: its times rise to the last, its own,
-at most 999'59"999, which every screen that shows a record has room for. Where localStorage or the locks are missing, or
-once they refuse, the page has a record of its own until it is reloaded, starting from what the
-storage still reads: it never writes to the shared entries again, so it undoes nothing other pages write there. The game
-continues, SETTINGS says `NOT SAVED: THIS PAGE ONLY` under its name and RESULT `NEW RECORD, NOT SAVED`. SETTINGS and the DEV
+Reading admits the entry's version with exactly these keys and value types. There are no
+migration readers (K, 2026-12-21): an absent, unreadable, unparsable or
+other-version entry, or settings that are malformed, read as the defaults and are replaced by
+the next save. Where localStorage is missing, or
+once it refuses, the page has a record of its own until it is reloaded, starting from what the
+storage still reads: it never writes to the shared entry again, so it undoes nothing other pages write there. The game
+continues, SETTINGS says `NOT SAVED: THIS PAGE ONLY` under its name. SETTINGS and the DEV
 volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves the cameras, steering, SLOW DOWN, COURSE
 PICTURES and RESOLUTION, which the frame follows from its next presented frame, and a run reads its vehicle form's
 camera and steering rule, SLOW DOWN and COURSE PICTURES when it is assembled, as the attract demo reads COURSE PICTURES.
 The race applies the player's steering rule only while the player's own input reaches the player's vehicle; whenever a
 driver drives it (the run driver on request, the takeover after GOAL) it drives by that driver's rule, switching at
-once. Steering is no record condition: it changes no record key or identity, and a run with any steering choice is a
-product run that records; SELECT VEHICLE saves colors, the selection screens save their latest selections, a run
-reaching GOAL saves records and CLEAR RECORDS empties them. A run reads the player's vehicle color from `vehicleColors`,
+once. SELECT VEHICLE saves colors, and the selection screens save their latest selections. A run reads the player's vehicle color from `vehicleColors`,
 falling back to the vehicle's default color when the record has none or names a color its sprite set lacks. DEV tuning
 and DEV sound settings are not stored.
 

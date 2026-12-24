@@ -56,9 +56,7 @@ export async function drive(runClass, vehicleId, seconds) {
   const courseId = runsAnyCourse(runClass) ? 'tsukuba' : runClass.courses[0].course;
   const course = await loadDeliveredCourse(content, courseId, materials);
   const entry = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
-  const plan = requireLoaded(
-    planRun({ runClass, session: 'RACE', vehicleId, color: null }, course, vehicles, runClass.series.id),
-  );
+  const plan = requireLoaded(planRun({ runClass, vehicleId, color: null }, course, vehicles, runClass.series.id));
   const prepared = await prepareRun(content, { vehicles, driving, materials }, plan);
   const scene = createCourseScene(course.sections[0], course.gates, vehicles);
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });

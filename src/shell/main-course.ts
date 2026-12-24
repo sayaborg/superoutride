@@ -1,4 +1,3 @@
-import { createRunVehicle, runVehicleSha256 } from '../content/run-vehicle.js';
 import { createCountedReading, type ContentDelivery } from '../content/content-delivery.js';
 import { CONTROLS_PICTURE, loadScreenPicture, mainPicture } from '../content/screen-picture-catalog.js';
 import { loadTextTiles } from '../content/text-tiles-catalog.js';
@@ -104,9 +103,6 @@ async function openGame(content: ContentDelivery, frame: PageFrame): Promise<voi
       (id) => content.bytes('recording', id),
     ),
   );
-  const vehicleSha256 = new Map<string, string>();
-  for (const vehicle of vehicles)
-    vehicleSha256.set(vehicle.compiledVehicle.id, await runVehicleSha256(createRunVehicle(vehicle, driving)));
   const page: RunPage = {
     content,
     materials,
@@ -127,7 +123,6 @@ async function openGame(content: ContentDelivery, frame: PageFrame): Promise<voi
     performanceHud: dev?.mountHuds(shell.audioTiming) ?? null,
     ...(dev ? mountRunSettings(puffs) : productRunSettings(puffs)),
     player,
-    vehicleSha256,
     drawSeed: () => crypto.getRandomValues(new Uint32Array(1))[0]!,
     workSlices,
   };

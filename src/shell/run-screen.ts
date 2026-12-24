@@ -1,6 +1,6 @@
 import type { TextLayer } from '../view/text-layer.js';
 import { createMenu, type Menu, type MenuDefinition, type MenuLine } from './menu.js';
-import { formatMilliseconds, formatRaceTime } from './race-time.js';
+import { formatRaceTime } from './race-time.js';
 import type { RunResult } from './run-result.js';
 import { ornatePalette, TEXT_PALETTES } from '../image/text-tiles.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
@@ -63,12 +63,8 @@ export interface RunFrame {
   tick(): void;
   /** Draw the scene, at half brightness when `dim`, under a logical layer left unwritten for the HUD and menus. */
   draw(dim: boolean): { writeHud(text: TextLayer, menu: boolean): void; present(): void };
-  /** The ended run's result as it stands: its record is judged after the ending, in its own time. */
+  /** The ended run's result. */
   result(): RunResult;
-  /** Each step while RESULT shows: the record it has come to show sounds. */
-  showResult(): void;
-  /** QUIT ends a running run without a finish, which RESULT then shows: false when the run cannot end so. */
-  end(): boolean;
 }
 
 /** What the PAUSE menu and RESULT lead to; RESUME and BACK on the PAUSE menu resume the run. */
@@ -82,12 +78,8 @@ export interface RunScreenActions {
   title(): void;
 }
 
-/**
- * RESULT's lines: the rank when there were rivals, race time, the record before the run and NEW RECORD when it was
- * beaten, saying so when it is not saved, or JUDGING RECORD until that is known, and a circuit's best lap. A run without a finish has its completed laps instead of a time.
- */
+/** RESULT's lines: the rank when there were rivals, race time and a circuit's best lap. */
 function resultLines(result: RunResult): readonly MenuLine[] {
-  const { record } = result;
   return [
     ...(result.standing
       ? [
@@ -100,21 +92,17 @@ function resultLines(result: RunResult): readonly MenuLine[] {
           ],
         ]
       : []),
-    result.raceSeconds === null ? `LAPS ${result.laps}` : `TIME ${formatRaceTime(result.raceSeconds)}`,
-    ...(record?.previous ? [`RECORD ${formatMilliseconds(record.previous.timeMs)}`] : []),
-    ...(record?.newRecord === null ? ['JUDGING RECORD'] : []),
-    ...(record?.newRecord
-      ? [[{ text: record.saved ? 'NEW RECORD' : 'NEW RECORD, NOT SAVED', palette: TEXT_PALETTES.YELLOW }]]
-      : []),
+    `TIME ${formatRaceTime(result.raceSeconds)}`,
     ...(result.bestLapSeconds === null
       ? []
       : [[{ text: `BEST LAP ${formatRaceTime(result.bestLapSeconds)}`, palette: TEXT_PALETTES.WHITE }]]),
   ];
 }
 
-/** RESULT: the outcome as its title, RESULT itself for a run without a finish, over the result as it stands. */
+/** RESULT: the outcome as its title, over the result. */
 function resultMenu(run: RunFrame, actions: RunScreenActions): MenuDefinition {
-  const { outcome } = run.result();
+  const result = run.result(),
+    lines = resultLines(result);
   const items = Object.freeze([
     { label: 'RETRY', confirm: () => actions.retry() },
     { label: 'CHANGE VEHICLE', confirm: () => actions.changeVehicle() },
@@ -122,10 +110,10 @@ function resultMenu(run: RunFrame, actions: RunScreenActions): MenuDefinition {
     { label: 'TITLE', confirm: () => actions.title() },
   ]);
   return {
-    title: outcome ?? 'RESULT',
-    titlePalette: ornatePalette('ornateLarge', outcome === 'GAME OVER' ? 'RED' : 'SUNSET'),
+    title: result.outcome,
+    titlePalette: ornatePalette('ornateLarge', result.outcome === 'GAME OVER' ? 'RED' : 'SUNSET'),
     titleFont: 'ornateLarge',
-    lines: () => resultLines(run.result()),
+    lines: () => lines,
     items: () => items,
   };
 }
@@ -133,7 +121,7 @@ function resultMenu(run: RunFrame, actions: RunScreenActions): MenuDefinition {
 /**
  * The run screen: the race advances only while running, and every frame draws the scene. While paused, the PAUSE menu
  * (RESUME / RETRY / QUIT) is drawn over the stopped frame, dimmed to half brightness, and takes the menu commands;
- * PAUSE and BACK resume, and QUIT ends a run without a finish into RESULT and leaves any other run for TITLE. Once finished, RESULT is drawn over the dimmed stopped frame and takes
+ * PAUSE and BACK resume, and QUIT leaves the run for TITLE. Once finished, RESULT is drawn over the dimmed stopped frame and takes
  * the menu commands.
  */
 export function createRunScreen(
@@ -147,7 +135,7 @@ export function createRunScreen(
   const pauseItems = Object.freeze([
     { label: 'RESUME', confirm: resume },
     { label: 'RETRY', confirm: () => actions.retry() },
-    { label: 'QUIT', confirm: () => (run.end() ? state.finish() : actions.title()) },
+    { label: 'QUIT', confirm: () => actions.title() },
   ]);
   // The menu over the stopped frame, RESULT's once finished, else PAUSE's: it goes, and its choice with it, when the
   // stop it stands for ends.
@@ -167,7 +155,6 @@ export function createRunScreen(
     },
     tick() {
       if (state.live) run.tick();
-      if (state.finished) run.showResult();
     },
     /** PAUSE opening the PAUSE menu confirms, and PAUSE closing it goes back; the menus say what theirs did. */
     command(command: MenuCommand): MenuResponse | null {

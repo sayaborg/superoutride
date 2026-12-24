@@ -19,7 +19,6 @@ import { openPlayerRecord } from '../src/shell/player-record.js';
 import { createPreRaceScreen, preRaceCardOf } from '../src/shell/prerace-screen.js';
 import { createRunScreen, createRunScreenState } from '../src/shell/run-screen.js';
 import { COURSE_DOCUMENT_LIMITS, COURSE_TEXT_LIMITS } from '../src/course/course-limits.js';
-import { SESSION_NAMES } from '../src/race/run-address.js';
 import { RUN_RULE_LIMITS } from '../src/course/run-rules.js';
 import { createScreenHost, TRANSITION_STEPS } from '../src/shell/screen-host.js';
 import { SIM_DT } from '../src/race/fixed-step.js';
@@ -122,7 +121,7 @@ test('the front end screens render from the delivered content', async () => {
   send('CONFIRM');
   await capture('select-vehicle');
   send('CONFIRM');
-  assert.equal(requested?.session, 'RACE');
+  assert.ok(requested);
   // The run requests its course's first race track.
   assert.equal(requested.track, courses.find((c) => c.id === requested.courseId).raceTracks[0] ?? null);
 
@@ -184,10 +183,7 @@ test('the front end screens render from the delivered content', async () => {
         raceSeconds: 291.234,
         laps: null,
         bestLapSeconds: 57.123,
-        recordMs: null,
       }),
-      showResult() {},
-      end: () => false,
     },
     frame,
     text,
@@ -208,16 +204,6 @@ test('the front end screens render from the delivered content', async () => {
   await capture('free-play-vehicle');
   send('PAUSE');
   await capture('settings');
-  // Down SETTINGS' list to CLEAR RECORDS by its name, whatever stands before it, and into its question.
-  const entries = screen.row.cards[screen.index].items.map((item) => item.name);
-  assert.ok(entries.includes('CLEAR RECORDS'), `SETTINGS lists ${entries}`);
-  for (let i = 0; i < entries.length && entries[screen.item] !== 'CLEAR RECORDS'; i++) send('DOWN');
-  send('CONFIRM');
-  assert.deepEqual(
-    screen.row.cards.map((card) => card.name),
-    ['NO', 'YES'],
-  );
-  await capture('clear-records');
 });
 
 // The PRE-RACE card writes its lines from column 17 and the course name centred above the map: the longest names and
@@ -248,11 +234,9 @@ test('the PRE-RACE card holds the longest names and facts the readers admit', as
     shown.facts({ ...facts, best: 99 * 60_000 + 59_999 });
     shown.screen.render();
   };
-  const session = Object.values(SESSION_NAMES).reduce((a, b) => (b.length > a.length ? b : a));
   draw({
     background: null,
     title: `${'W'.repeat(CLASS_TITLE.columns)} ${'W'.repeat(CLASS_TITLE.columns)}`.slice(0, 40),
-    session,
     courseName: 'W'.repeat(COURSE_TEXT_LIMITS.nameCodeUnits),
     laps: RUN_RULE_LIMITS.laps,
     map,
@@ -262,7 +246,6 @@ test('the PRE-RACE card holds the longest names and facts the readers admit', as
     draw({
       background: null,
       title: 'CHASE + TRAFFIC',
-      session: SESSION_NAMES.RACE,
       courseName: course.name,
       laps: RUN_RULE_LIMITS.laps,
       map: course.map,

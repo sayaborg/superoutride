@@ -19,9 +19,8 @@ import type { RaceFacts } from '../race/course-race.js';
 import type { GameOverCause } from '../race/run-outcome.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { TEXT_COLUMNS, type TextLayer } from '../view/text-layer.js';
-import { formatMilliseconds, formatRaceTime, formatTimeDifference, raceMilliseconds } from './race-time.js';
+import { formatRaceTime, raceMilliseconds } from './race-time.js';
 import { shownStanding } from './run-result.js';
-import type { RecordSplit } from './run-records.js';
 import type { RunMessage } from '../race/run-plan.js';
 import type { CameraState } from '../view/camera.js';
 import { SIM_DT } from '../race/fixed-step.js';
@@ -30,8 +29,8 @@ import { gearName, type GearNames } from '../vehicle/definition-document.js';
 
 /**
  * What the HUD reads in one frame: the race's facts, the player's observation, the camera's observation, the run's
- * course, the name of its rules and the player vehicle's engine speeds, steering picture and gear names from its
- * definitions, and the record the run compares against.
+ * course and the player vehicle's engine speeds, steering picture and gear names from its
+ * definitions.
  */
 export interface HudFacts {
   readonly race: RaceFacts;
@@ -40,8 +39,6 @@ export interface HudFacts {
   readonly camera: Pick<CameraState, 'heldAtLimit'>;
   readonly run: {
     readonly courseName: string;
-    /** The name of the run's rules: its session, or FREE PLAY. */
-    readonly rules: string;
     /** The tachometer's redline; its full scale is `TACHOMETER.fullScale` times it. */
     readonly redlineRpm: number;
     /** The picture of the player vehicle's steering wheel or top bridge, which its listing names. */
@@ -51,12 +48,6 @@ export interface HudFacts {
     /** Whether the player's SETTINGS show SLOW DOWN. */
     readonly slowDown: boolean;
   };
-  /**
-   * The time of the TIME ATTACK record READY shows, from the records before the run, in milliseconds; null without one.
-   */
-  readonly recordMs: number | null;
-  /** The difference from the record at the latest compared crossing (`createRunRecords`); null before one. */
-  readonly split: RecordSplit | null;
   /** The rival's message showing (`createRunMessages`); null for none. */
   readonly message: RunMessage | null;
 }
@@ -71,8 +62,6 @@ export const HUD_DURATIONS = Object.freeze({
   shift: 0.3,
   /** The signal lamps stay green after GO (race time). */
   go: 1,
-  /** The difference from the record run shows after each gate and lap crossing (race time). */
-  split: 2,
   /** A rival's message shows, each in turn (simulation time; K, 2026-12-07 and 2026-12-16). */
   message: 10,
 });
@@ -106,7 +95,6 @@ export const HUD_LAYOUT = deepFreeze({
   parting: [18, 3],
   pass: [27, 4],
   extend: ['center', 7],
-  split: ['center', 7],
   slowDown: ['center', 8],
   roadLeft: [0, 13],
   roadRight: [36, 13],
@@ -114,7 +102,6 @@ export const HUD_LAYOUT = deepFreeze({
   messageSpeaker: ['center', 10],
   messageText: ['center', 11],
   rules: ['center', 11],
-  record: ['center', 12],
   lamp1: [15, 13],
   lamp2: [19, 13],
   lamp3: [23, 13],
@@ -325,7 +312,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
       if (race.courseType !== 'CIRCUIT') return;
       const { clock, lap, lapCount } = race,
         { lapStartSeconds, lastLapSeconds } = race.player.tally;
-      write(text, 'lapLabel', lapCount === null ? `LAP ${lap}` : `LAP ${lap}/${lapCount}`, small('SUNSET'));
+      write(text, 'lapLabel', `LAP ${lap}/${lapCount}`, small('SUNSET'));
       const lapSeconds = clock.elapsedSeconds - (lapStartSeconds ?? 0);
       write(
         text,
@@ -479,23 +466,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     draw({ race, run }, text) {
       if (!beforeGo(race)) return;
       write(text, 'courseName', run.courseName, small('WHITE'));
-      write(text, 'rules', run.rules, small('WHITE'));
-    },
-  },
-  {
-    middle: true,
-    draw({ race, recordMs }, text) {
-      if (beforeGo(race) && recordMs !== null)
-        write(text, 'record', `RECORD ${formatMilliseconds(recordMs)}`, small('WHITE'));
-    },
-  },
-  {
-    // The difference from the record run at the latest compared crossing: green when faster, red otherwise.
-    middle: true,
-    draw({ race, split }, text) {
-      if (!split || race.clock.elapsedSeconds - split.atSeconds >= HUD_DURATIONS.split) return;
-      const { differenceMs } = split;
-      write(text, 'split', formatTimeDifference(differenceMs), small(differenceMs < 0 ? 'GREEN' : 'RED'));
+      write(text, 'rules', 'RACE', small('WHITE'));
     },
   },
   {
@@ -521,7 +492,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
-    // A rival's message (K, 2026-12-07), centred on two rows READY's course name and session leave while the race runs:
+    // A rival's message (K, 2026-12-07), centred on two rows READY's course name and RACE leave while the race runs:
     // its speaker in capitals with a colon, SUNSET, over its line as written, WHITE.
     middle: true,
     draw({ message }, text) {

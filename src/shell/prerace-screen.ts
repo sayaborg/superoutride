@@ -8,10 +8,9 @@ import type { SoftwareSurface } from '../view/software-surface.js';
 import type { TextLayer } from '../view/text-layer.js';
 import type { Screen } from './screen-host.js';
 import { SCREEN_BACKGROUND, writeCentred } from './menu.js';
-import { formatMilliseconds, NO_TIME } from './race-time.js';
 import { courseLength } from './course-page.js';
+import { runLaps } from '../race/run-plan.js';
 import { courseOffer, classTitleLines } from '../content/series-catalog.js';
-import { SESSION_NAMES } from '../race/run-address.js';
 import type { RunRequest } from './run-request.js';
 import type { SeriesCatalog } from '../content/series-catalog.js';
 import type { CourseIndex } from '../content/course-index.js';
@@ -36,18 +35,16 @@ export interface PreRaceCard {
   readonly background: TilePicture | null;
   /** The class title. */
   readonly title: string;
-  /** The run's session name. */
-  readonly session: string;
   readonly courseName: string;
-  /** The laps of a circuit's run; null on other courses and for a run without a finish. */
+  /** The laps of a circuit's run; null on other courses. */
   readonly laps: number | null;
   /** The course's map, from the course index. */
   readonly map: CourseMap;
 }
 
 /**
- * The card a request shows: its series image (black for a series without one), class title and session; its course's
- * display name and map from the course index, and its laps on a circuit (TIME ATTACK has none there). An unknown class
+ * The card a request shows: its series image (black for a series without one), class title; its course's
+ * display name and map from the course index, and its laps on a circuit . An unknown class
  * or course is a `RangeError`.
  */
 export function preRaceCardOf(request: RunRequest, series: SeriesCatalog, courses: CourseIndex): PreRaceCard {
@@ -60,10 +57,9 @@ export function preRaceCardOf(request: RunRequest, series: SeriesCatalog, course
   return Object.freeze({
     background: named.series.image,
     title: named.title,
-    session: SESSION_NAMES[request.session],
     courseName: course.name,
-    // A class of any course runs at most the course's laps (`planRun`); TIME ATTACK has none on a circuit.
-    laps: course.type === 'CIRCUIT' && request.session === 'RACE' ? Math.min(named.laps, course.maxLaps) : null,
+    // A class of any course runs at most the course's laps (`runLaps`).
+    laps: course.type === 'CIRCUIT' ? runLaps(named, course.maxLaps) : null,
     map: course.map,
   });
 }
@@ -75,13 +71,11 @@ export interface PreRaceFacts {
   readonly bikes: boolean;
   /** The player's grid slot, 1 at the front. */
   readonly slot: number;
-  /** The record READY shows, in milliseconds; null when there is none yet, undefined when the run keeps none. */
-  readonly best: number | null | undefined;
 }
 
 /**
- * The PRE-RACE card, which stands while a run loads: its class and session or FREE PLAY, course, its map, length and
- * laps, and once the run is prepared its field and start slot and the record READY will show, with a progress bar of
+ * The PRE-RACE card, which stands while a run loads: its class, RACE, course, its map, length and
+ * laps, and once the run is prepared its field and start slot, with a progress bar of
  * the run's loading. It stays at least `PRE_RACE_SECONDS` (counted in fixed steps) and until the run is loaded; then
  * `ready` is called once.
  */
@@ -120,7 +114,7 @@ export function createPreRaceScreen(
       } else frame.clear(SCREEN_BACKGROUND);
       text.clear();
       classTitleLines(card.title).forEach((line, i) => text.write(COLUMN, 18 + i, line, TEXT_PALETTES.YELLOW));
-      text.write(COLUMN, 20, card.session, TEXT_PALETTES.WHITE);
+      text.write(COLUMN, 20, 'RACE', TEXT_PALETTES.WHITE);
       writeCentred(text, NAME_ROW, card.courseName, TEXT_PALETTES.WHITE);
       drawCourseMap(frame, card.map, MAP_BOX, mapColors);
       const length = courseLength(card.map);
@@ -132,13 +126,6 @@ export function createPreRaceScreen(
           `${facts.field} ${facts.bikes ? 'BIKES' : 'CARS'}  START P${facts.slot}`,
           TEXT_PALETTES.WHITE,
         );
-        if (facts.best !== undefined)
-          text.write(
-            COLUMN,
-            25,
-            `BEST ${facts.best === null ? NO_TIME : formatMilliseconds(facts.best)}`,
-            TEXT_PALETTES.GREEN,
-          );
       }
       const left = BAR.column * TEXT_TILE_SIZE,
         width = BAR.columns * TEXT_TILE_SIZE,
