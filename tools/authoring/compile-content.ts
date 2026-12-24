@@ -56,7 +56,6 @@ import { COURSE_SOUNDS_DIRECTORY, courseRaceTracks, readCourseSounds } from '../
 import { compileFrontEndSelectionSources, FRONT_END_DIRECTORY } from '../../src/content/front-end-selection.js';
 import { RECORDING_GROUPS, recordingId } from '../../src/audio/recordings.js';
 import { compileMusicCatalog, compileRecordings, type RecordingSource } from '../../src/content/recording-catalog.js';
-import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { courseImageReader } from './compile-course-images.js';
 import { courseFileSha256 } from './course-file-id.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
@@ -380,7 +379,7 @@ async function recordingStep(from: ContentStore) {
   const admitted = requireLoaded(compileRecordings(recordingSources));
   const music = await documents(from, 'music');
   return {
-    tracks: requireLoaded(compileMusicCatalog(music, TEXT_COLUMNS, admitted)),
+    tracks: requireLoaded(compileMusicCatalog(music, admitted)),
     files: [
       ...recordingSources.map((source) => deliveredFile('recording', source.id, source.bytes)),
       ...delivered('music', music),

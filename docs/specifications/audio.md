@@ -274,7 +274,7 @@ balance between recordings is authored in the files: the game keeps no per-recor
 
 Each track has a music document, `content/music/<id>.json`: one `superoutride.music` document (manifest
 kind `music`, ID `<id>`, its file name without `.json`; the document carries none) with exactly `format`, `version`,
-`title` (the track's name, in characters the text tiles draw), `selectionOrder` (a positive integer, unique
+`selectionOrder` (a positive integer, unique
 among tracks, ordering the list) and `loop` (`start` and `end` in seconds from the start of the decoded recording,
 `0 <= start < end`). [`compileMusicDocument`](../../src/audio/music-document.ts) admits one document. Loop points are set by ear.
 
@@ -285,8 +285,7 @@ description whose decoder configuration is MPEG-4 audio with audio object type 2
 within its own box or descriptor, and one too short for its fields is a malformed file. The track's duration is
 its edit list's playable span when it has one, which excludes the encoder's priming, else its media duration. The effect
 and impact groups must hold exactly the listed names; every track's document has its `music/<id>` recording and every
-music recording its document; there is at least one track; selection orders are unique; a title fits one menu line
-(the text grid's 40 columns); and `loop.end` is within the recording's duration. Whether a browser can decode a
+music recording its document; there is at least one track; selection orders are unique; and `loop.end` is within the recording's duration. Whether a browser can decode a
 recording is known only when it decodes it. The game admits delivered music documents again when it loads them.
 
 ## Recording playback

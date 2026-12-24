@@ -15,7 +15,6 @@ import { planRun } from '../../src/race/run-plan.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
-import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
@@ -62,12 +61,7 @@ export async function runField(job: FieldRunJob) {
     throw new RangeError(`No catalog vehicle ${job.vehicle}`);
   const course = await loadDeliveredCourse(content, job.course, materials);
   const pictures = await loadScreenPictures(content);
-  const series = await loadSeriesCatalog(
-    content,
-    definitions.vehicles,
-    pictures,
-    await loadMusic(content, TEXT_COLUMNS),
-  );
+  const series = await loadSeriesCatalog(content, definitions.vehicles, pictures, await loadMusic(content));
   // FREE PLAY's RACE on the course with as many rivals as asked that its grid holds, the player behind them.
   const free = series.seriesClass('free-play', job.traffic ? 'race-traffic' : 'race')!;
   const offer = free.courses[0]!;
