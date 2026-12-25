@@ -868,7 +868,7 @@ Its plan follows the centreline of the circuit's own survey drawing, as straight
 1.6 m of the drawn line, closed by solving the last arc and the two straights around the control line; the lap is
 2,044.96 m. Its profile follows the drawing's longitudinal section, scaled against 5 m elevation samples of the
 Geospatial Information Authority of Japan (5.1 m from lowest to highest). Lane widths follow the drawing's stations. The
-road has no cant. Its three Sections are the circuit's timing sectors, whose ends are the checkpoints and the finish;
+road has no cant. Its three Sections are the circuit's timing sectors; its one race gate is the finish (K, 2026-12-25);
 the grid stands after the control line, since a circuit's finish is the seam returning to its entry. The car grid
 is 16 slots in two staggered columns 8 m apart, the pole in lane a (the left lane); the bike grid is 16 slots, three a
 row in lanes a, b and c from the left, each slot 3 m behind the one before (9 m a row, 45 m from the first to the
