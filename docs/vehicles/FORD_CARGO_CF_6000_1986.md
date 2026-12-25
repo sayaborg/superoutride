@@ -1,13 +1,12 @@
 # Ford Cargo CF6000 of 1986
 
-K takes a cab-over van truck for OUT RUN's and TURBO OUTRUN's traffic, the Ford Cargo CF6000 of 1986 (K, 2026-11-30);
-nothing here claims either original says so. `FORD_CARGO_CF_6000_1986` is the 1986 US Cargo CF6000 on the 153 in
-wheelbase, the shortest of the three, with Ford's 6.6 L turbocharged direct-injection diesel inline six, a five-speed
-manual with a direct top and a single-speed 4.88 axle, and a 16 ft × 96 in Morgan dry van body, the F-700's of 1980
-lengthened by 2 ft. Its listing selects the 6.6L turbo diesel, the 153 in / 5MT and the 16 ft van body; its engine is
-shown as `I6`, its name as `Cargo CF6000`. FREE PLAY's classes offer it through catalog membership, as every vehicle.
-Its numbers follow the [road cars' conventions](README.md#road-cars); the estimates among
-them add no formula or rule and no exception for this truck.
+K takes a cab-over van truck for OUT RUN's traffic, the Ford Cargo CF6000 of 1986 (K, 2026-11-30); nothing here claims
+the original says so. `FORD_CARGO_CF_6000_1986` is the 1986 US Cargo CF6000 on the 153 in wheelbase, the shortest of the
+three, with Ford's 6.6 L turbocharged direct-injection diesel inline six, a five-speed manual with a direct top and a
+single-speed 4.88 axle, and a 16 ft × 96 in Morgan dry van body, the F-700's of 1980 lengthened by 2 ft. Its listing
+selects the 6.6L turbo diesel, the 153 in / 5MT and the 16 ft van body; its engine is shown as `I6`, its name as `Cargo
+CF6000`. FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow the [road cars'
+conventions](README.md#road-cars); the estimates among them add no formula or rule and no exception for this truck.
 
 The source column is the stage auditor's reading (2026-11-30) of Ford's 1986 Cargo catalogue (**C**,
 [PDF](https://xr793.com/wp-content/uploads/2022/09/1986-Ford-Cargo-Trucks.pdf)), not read for the PR that wrote this
