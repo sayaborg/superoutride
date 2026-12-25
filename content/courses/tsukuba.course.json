@@ -6449,11 +6449,6 @@
               "lateral": { "lane": "a", "side": "center", "offset": 0 }
             }
           ]
-        },
-        {
-          "kind": "checkpoint",
-          "id": "tsukuba-SECTOR-1",
-          "at": { "joint": "end", "offset": 0 }
         }
       ],
       "parting": null,
@@ -10265,13 +10260,7 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "checkpoint",
-          "id": "tsukuba-SECTOR-2",
-          "at": { "joint": "end", "offset": 0 }
-        }
-      ],
+      "gates": [],
       "parting": null,
       "exit": { "lane": "b" }
     },

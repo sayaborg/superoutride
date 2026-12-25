@@ -209,8 +209,8 @@ classes, courses, field and traffic are in [Series documents](series-and-races.m
 - **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
   is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
   the GSX-R750 is in the catalog), GTI CUP for the Golf GTI 16V and 911 CUP for the 911 Turbo. Each class is one-make:
-  sixteen of its vehicle, in their four colors, with the player last on the grid. The clock extends at each of the three
-  sector lines; colors are not fixed.
+  sixteen of its vehicle, in their four colors, with the player last on the grid. The clock extends once a lap,
+  at the finish line (K, 2026-12-25), so that a lap's margin holds the crowd at the first corners; colors are not fixed.
 - **RENDEZVOUS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is roads that fork and join without end: at
   each stage's head a road joins, bringing a rival who drives with the player until the stage's fork parts them, after
   the manner of a series with one rival a stage, and at the last stage every rival comes back to drive to the goal
