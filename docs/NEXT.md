@@ -313,6 +313,9 @@ it reads small and far away):
 - **Firebird Trans Am of 1979**: the bird and TRANS AM in gold; the brake lamps, a red band under the black rear lamps;
   the black's brightest step near white.
 - **M3 of 1987**: the brake lamps; the tyres' upper halves inside the fenders; the windows ringed in matte black.
+- **814 of 1986**: its colors; its sound; how it sits in the lanes. When its pictures are in, it takes the Cargo CF6000's
+  place on OUTRUN's roads, in ARCADE TRIBUTE - OUTRUN, RENDEZVOUS and GHOST RIDERS (K, 2026-12-26); no series then runs
+  the Cargo, and whether it stays in the catalog is K's.
 - **V8 Vantage of 1987**: the brake lamps and fog lamps; the lettering made body colour and silver; the bright trim.
 - **Corvette C4 of 1984**: the brake lamps inside the four round rear lamps; the rear plate's trace; the sound at the
   5,000 rpm redline; the overdrive `o`.
