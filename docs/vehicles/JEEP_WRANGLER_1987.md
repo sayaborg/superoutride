@@ -5,8 +5,7 @@ four-wheel drive, added there; TURBO OUTRUN's Jeep and ENDURO RACER's, in place 
 hand-drawn provisional car this one replaces; nothing here claims the originals say so. `JEEP_WRANGLER_1987` is the
 standard car: the AMC 2.5 L four, the Aisin M-5 five-speed manual and P215/75R15 tyres, with a bikini top over the front
 seats alone, the rear open, its driver kept and no spare tyre on the rear (K). It is driven by its rear wheels: the
-part-time four-wheel drive's front axle is not represented, the paved road's two-wheel drive alone. Its listing selects
-the US car, the 2.5L / 5MT and the bikini top; its engine is shown as `I4`, its identifier and name as `YJ`. FREE PLAY's
+part-time four-wheel drive's front axle is not represented, the paved road's two-wheel drive alone. Its listing selects the 2.5L / 5MT and the bikini top; its engine is shown as `I4`, its identifier and name as `YJ`. FREE PLAY's
 classes offer it through catalog membership, as every vehicle. Its numbers follow the [road cars'
 conventions](README.md#road-cars); the estimates among them add no formula or rule and no exception for this car.
 

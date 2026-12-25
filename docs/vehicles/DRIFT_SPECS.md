@@ -33,7 +33,7 @@ guide](https://fastcar.co.uk/tuning/mazda-rx-7-fc-tuning-guide/)), so FC3S's is 
 2,800 rpm for the larger turbocharger's later boost; E is its base's E/D ratio of D. SUNDAY DRIVERS' traffic is boosted
 until it drifts: every point of its base's curve but A times one factor, so its peak power stays at its base's engine
 speed: C3 3.2 (747 hp, a blown small block of the 750 hp a Greenwood C3 drifted at Daytona, [LSX
-Magazine](https://www.lsxmag.com/?p=911928); K: "twice is not enough"), E30 2.1 (353 hp, a turbocharged M20), Beetle 5.4
+Magazine](https://www.lsxmag.com/?p=911928); K: "twice is not enough"), E30 2.1 (355 hp, a turbocharged M20), Beetle 5.4
 (234 hp), SJ410 6.0 (266 hp), 240D 5.9 (380 hp) and the Cargo 6.7 (1,106 hp, a racing truck's 1,100 bhp, [Top
 Gear](https://www.topgear.com/car-news/speed-week-2022/anatomy-1100bhp-racing-truck)): at about 2.5 times less power for
 its weight than the A70's, a drift driver did not spin the rear wheels loose (Beetle at 130 hp drifted 26 m of TSUKUBA,

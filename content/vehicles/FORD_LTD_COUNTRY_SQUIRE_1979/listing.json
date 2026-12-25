@@ -19,7 +19,7 @@
     "engine": "V8",
     "engineKind": "4-stroke",
     "officialLabel": "Country Squire",
-    "selectedSpecification": ["USA", "5.0L V8", "3AT"],
-    "physicsAnchor": { "modelYear": "1979", "market": "USA" }
+    "selectedSpecification": ["5.0L V8", "3AT"],
+    "physicsAnchor": { "modelYear": "1979", "market": "US" }
   }
 }

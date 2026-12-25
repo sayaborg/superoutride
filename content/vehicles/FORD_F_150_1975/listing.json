@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "F-150",
     "selectedSpecification": ["300 Six", "Regular Cab Styleside 4x2", "133 in / 3MT"],
-    "physicsAnchor": { "modelYear": "1975", "market": "USA" }
+    "physicsAnchor": { "modelYear": "1975", "market": "US" }
   }
 }

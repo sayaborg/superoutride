@@ -22,6 +22,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "Type 82",
     "selectedSpecification": ["5MT"],
-    "physicsAnchor": { "modelYear": "1984", "market": "UK" }
+    "physicsAnchor": { "modelYear": "1984", "market": "Europe" }
   }
 }

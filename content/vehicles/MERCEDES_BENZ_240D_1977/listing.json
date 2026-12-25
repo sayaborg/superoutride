@@ -25,7 +25,7 @@
     "engine": "I4",
     "engineKind": "4-stroke",
     "officialLabel": "W123",
-    "selectedSpecification": ["USA", "2.4L diesel", "4MT"],
-    "physicsAnchor": { "modelYear": "1977", "market": "USA" }
+    "selectedSpecification": ["2.4L diesel", "4MT"],
+    "physicsAnchor": { "modelYear": "1977", "market": "Europe" }
   }
 }

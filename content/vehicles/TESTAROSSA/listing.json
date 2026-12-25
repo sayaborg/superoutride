@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "Tipo F110",
     "selectedSpecification": ["single mirror", "centre-lock wheels", "TRX tyres"],
-    "physicsAnchor": { "modelYear": "1984", "market": "European/ROW" }
+    "physicsAnchor": { "modelYear": "1984", "market": "Europe" }
   }
 }

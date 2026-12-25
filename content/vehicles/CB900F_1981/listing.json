@@ -16,7 +16,7 @@
   },
   "metadata": {
     "manufacturer": "Honda",
-    "model": "CB900F Super Sport",
+    "model": "CB900F Bol d'Or",
     "period": "1981",
     "engine": "I4",
     "engineKind": "4-stroke",
@@ -24,7 +24,7 @@
     "selectedSpecification": ["AIR-COOLED / 5-SPEED"],
     "physicsAnchor": {
       "modelYear": "1981",
-      "market": "USA standard"
+      "market": "Europe"
     }
   }
 }

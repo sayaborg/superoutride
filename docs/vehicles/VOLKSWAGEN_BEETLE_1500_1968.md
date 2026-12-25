@@ -1,9 +1,8 @@
 # Volkswagen Beetle 1500 of 1968
 
 K takes OUT RUN's traffic Beetle for the Volkswagen Beetle 1500 of 1968 (K, 2026-11-24); nothing here claims the
-original says so. `VOLKSWAGEN_BEETLE_1500_1968` is the 1968 model year's Type 1 / 113 Deluxe Sedan as sold in the US:
-left-hand drive, the air-cooled 1,493 cc flat four, a four-speed manual and rear drive with the swing axle, without a
-sunroof, with the upright "iron" tail lamps. Its listing selects the US car and the 4MT; its engine is shown as `F4`.
+original says so. `VOLKSWAGEN_BEETLE_1500_1968` is the 1968 model year's Type 1 / 113 Deluxe Sedan as sold in Europe ([Markets](README.md#markets)): left-hand drive, the air-cooled 1,493 cc flat four, a four-speed manual and rear drive with the swing axle, without a
+sunroof, with the upright "iron" tail lamps. Its listing selects the 4MT; its engine is shown as `F4`.
 FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow the [road cars'
 conventions](README.md#road-cars); the estimates among them add no formula or rule and no exception for this car.
 
@@ -37,12 +36,11 @@ read.
 
 - Its four forward gears are shifted by the existing automatic shifts, as every car's. The swing axle's camber change
   and the rear engine's other effects beyond its mass share are not represented; its tire is the default tire.
-- The torque curve is drawn from the DIN figures (K, 2026-11-24), not the US car's SAE gross ones.
+- The torque curve is drawn from the DIN figures (K, 2026-11-24).
 - The valve's opening, 0.3174, is the cam's opening at 1 mm lift, so it is shorter than the other sounds' openings,
   which are taken seat to seat; the nominal opening was not found.
 - Its pictures are baked from K's model in seven 1968 Beetle colors, SAVANNA BEIGE the default; the wheels drawn are the
-  tyre's nominal size, 0.326 m, while its driving keeps 0.31 m. The rear indicators above the tail lamps are amber, as
-  the model has them (K); the 1968 US car's were red, amber from 1973.
+  tyre's nominal size, 0.326 m, while its driving keeps 0.31 m. The rear indicators above the tail lamps are amber, as the model has them (K) and as the European car's were.
 
 ## On the flat
 

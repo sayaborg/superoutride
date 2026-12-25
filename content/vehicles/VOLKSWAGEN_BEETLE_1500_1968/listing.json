@@ -24,7 +24,7 @@
     "engine": "F4",
     "engineKind": "4-stroke",
     "officialLabel": "Type 1 / 113",
-    "selectedSpecification": ["USA", "4MT"],
-    "physicsAnchor": { "modelYear": "1968", "market": "USA" }
+    "selectedSpecification": ["4MT"],
+    "physicsAnchor": { "modelYear": "1968", "market": "Europe" }
   }
 }

@@ -1,5 +1,5 @@
 file,field,classification,source,basis
-mechanics.json,overallLength,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
+mechanics.json,overallLength,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 European dimension, mm converted to m."
 mechanics.json,overallWidth,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
 mechanics.json,overallHeight,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
 mechanics.json,frontTrack,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US owner's manual transcription, 1,549 mm (a specification list gives 1,551 mm)."
@@ -26,12 +26,12 @@ mechanics.json,powertrain.cycle,source verified,https://www.jenniskens.eu/Techni
 mechanics.json,powertrain.compressionRatio,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
 mechanics.json,powertrain.idleRpm,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 675 +/- 25 rpm in the owner's manual and Porsche's specification booklet transcription."
 mechanics.json,powertrain.redlineRpm,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
-mechanics.json,powertrain.finalDriveRatio,source verified,https://www.928gt.com/t-928trans.aspx,US manual final drive for the selected model year; does not verify individual gear ratios.
-mechanics.json,powertrain.gearRatios.0,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
-mechanics.json,powertrain.gearRatios.1,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
-mechanics.json,powertrain.gearRatios.2,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
-mechanics.json,powertrain.gearRatios.3,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
-mechanics.json,powertrain.gearRatios.4,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.finalDriveRatio,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US: 2.6363, rounded."
+mechanics.json,powertrain.gearRatios.0,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US, rounded; the ratios already include the countershaft pair."
+mechanics.json,powertrain.gearRatios.1,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US, rounded; the ratios already include the countershaft pair."
+mechanics.json,powertrain.gearRatios.2,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US, rounded; the ratios already include the countershaft pair."
+mechanics.json,powertrain.gearRatios.3,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US, rounded; the ratios already include the countershaft pair."
+mechanics.json,powertrain.gearRatios.4,source verified,https://members.rennlist.com/pirtle/s4mtrans.htm,"G28/12, the manual outside the US, rounded; the ratios already include the countershaft pair."
 mechanics.json,powertrain.torqueCurve.0.rpm,calculated,,The idle speed: the curve runs from idleRpm to redlineRpm.
 mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
 mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.

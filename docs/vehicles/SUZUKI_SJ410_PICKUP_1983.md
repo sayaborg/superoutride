@@ -5,7 +5,7 @@ standing for the original's pick-up "like a Jimny", added to the others, not in 
 original says so. OUT RUN's traffic is European, so `SUZUKI_SJ410_PICKUP_1983` is the West German market's
 long-wheelbase pick-up (SJ410K, left-hand drive), not Japan's SJ40T, with the F10A 963 cc inline four and the four-speed
 manual. 1983 is the earliest year a primary source confirms for it in Europe; whether it was sold there in 1982 was not
-found. Its listing selects West Germany, the LWB pick-up and the 4MT; its engine is shown as `I4`, its identifier as
+found. Its listing selects the LWB pick-up and the 4MT; its engine is shown as `I4`, its identifier as
 Suzuki's parts type `SJ410K`, its name as `SJ 410`. It is driven by its rear wheels alone: the selectable front drive is
 not represented (the stage auditor's choice for road traffic). FREE PLAY's classes offer it through catalog membership,
 as every vehicle. Its numbers follow the [road cars' conventions](README.md#road-cars); the

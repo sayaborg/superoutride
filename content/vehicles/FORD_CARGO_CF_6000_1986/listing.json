@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "Cargo CF6000",
     "selectedSpecification": ["6.6L turbo diesel", "153 in / 5MT", "16 ft van body"],
-    "physicsAnchor": { "modelYear": "1986", "market": "USA" }
+    "physicsAnchor": { "modelYear": "1986", "market": "US" }
   }
 }
