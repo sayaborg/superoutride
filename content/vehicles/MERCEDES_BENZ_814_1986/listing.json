@@ -1,0 +1,38 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 69,
+  "visuals": {
+    "spriteSet": "mercedes-benz-814-1986",
+    "palette": "white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "white": "WHITE",
+      "ivory": "IVORY",
+      "aluminum": "ALUMINUM",
+      "yellow": "YELLOW",
+      "orange": "ORANGE",
+      "light-blue": "LIGHT BLUE",
+      "dark-green": "DARK GREEN",
+      "navy": "NAVY"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Mercedes-Benz",
+    "model": "814",
+    "period": "1986",
+    "engine": "I6",
+    "engineKind": "4-stroke",
+    "officialLabel": "LN2",
+    "selectedSpecification": [
+      "6.0L diesel",
+      "3,700 mm / 5MT",
+      "5.0 m van body"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1986",
+      "market": "Europe"
+    }
+  }
+}

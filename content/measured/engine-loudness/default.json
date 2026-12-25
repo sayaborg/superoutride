@@ -297,6 +297,11 @@
       "vehicleId": "ASTON_MARTIN_V8_VANTAGE_1987",
       "inputsSha256": "8d7c042eafe0770896850cc106157a377ba55024a3022fd4902dc7e42cdfade9",
       "lufs": -36.02843942662338
+    },
+    {
+      "vehicleId": "MERCEDES_BENZ_814_1986",
+      "inputsSha256": "ee1d1325611308c5b57e54c9b2001bab9629948b426edc2722707f7360a6ecdb",
+      "lufs": -40.086070122718404
     }
   ]
 }
