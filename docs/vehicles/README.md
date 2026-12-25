@@ -90,6 +90,16 @@ segment is checked too. Mechanical horsepower uses 0.7457 kW/hp, metric horsepow
 1.355817948 Nm/lb-ft. `frontAxle + rearAxle` is the wheelbase, and the static front fraction is `rearAxle / wheelbase`.
 Drag is `quadraticDrag = 0.5*1.225*CdA`.
 
+## Markets
+
+A European vehicle is the one sold in Europe, and an American one the one sold in the US. A Japanese car is the US one,
+but for the Pajero and the SJ 410 Pick-up, and a Japanese motorcycle the European one, but for the VMAX, made for the US
+(K, 2026-12-25). The market is the vehicle's, not its series': a European car stays the European one in TURBO OUTRUN, TOP
+SPEED, CHASE H.Q. and CISCO HEAT (K, 2026-12-25). A listing's market is `Europe` or `US`; a racing vehicle's names its setup instead.
+
+The pictures of the 325i Convertible, the 240D and the 928 S4 are baked from K's models of the US cars, until K's
+models of the European ones; every new model follows the market.
+
 ## Road cars
 
 - **Mass.** One fixed 75 kg driver, no passengers or cargo. Fuel and fluids already in a published curb or ready mass

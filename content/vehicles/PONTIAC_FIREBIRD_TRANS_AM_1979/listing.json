@@ -25,7 +25,7 @@
     "engine": "V8",
     "engineKind": "4-stroke",
     "officialLabel": "Trans Am",
-    "selectedSpecification": ["USA", "T/A 6.6 V8", "4MT"],
-    "physicsAnchor": { "modelYear": "1979", "market": "USA" }
+    "selectedSpecification": ["T/A 6.6 V8", "4MT"],
+    "physicsAnchor": { "modelYear": "1979", "market": "US" }
   }
 }

@@ -21,7 +21,7 @@
     "engine": "V12",
     "engineKind": "4-stroke",
     "officialLabel": "5000 QV",
-    "selectedSpecification": ["Europe carburettors", "rear wing", "5MT"],
+    "selectedSpecification": ["carburettors", "rear wing", "5MT"],
     "physicsAnchor": { "modelYear": "1985", "market": "Europe" }
   }
 }

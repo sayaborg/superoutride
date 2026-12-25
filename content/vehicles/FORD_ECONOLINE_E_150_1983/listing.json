@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "E-150",
     "selectedSpecification": ["4.9L I-6", "Regular Van / 138 in", "4-speed overdrive MT"],
-    "physicsAnchor": { "modelYear": "1983", "market": "USA" }
+    "physicsAnchor": { "modelYear": "1983", "market": "US" }
   }
 }

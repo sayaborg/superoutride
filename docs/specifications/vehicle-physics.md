@@ -838,7 +838,8 @@ vehicle that is this project's own specification of a real model, rather than on
 the model, `<purpose> SPEC`: `DRIFT SPEC` for a car tuned for its drift driver, `ARCADE SPEC` for a car set up
 to an arcade original's rules (two gears, exploding on contact). A police car adds `Police Car`. Each specification
 entry is a plain phrase of what the vehicle is (`5MT`, `SHAFT DRIVE`, `EXPLODES ON CONTACT`), never where a value came
-from, and the market is where the vehicle was sold or how it was set up (`USA`, `1976 setup`, `Stock`). A color is its
+from, and the market is where the vehicle was sold, `Europe` or `US` ([Markets](../vehicles/README.md#markets)), or a racing
+vehicle's setup (`1976 setup`). A color is its
 period paint name; a color this project made is a plain color word (`RED`), and two colors of one vehicle never share
 a name. Vehicle IDs are not names: they stay as authored, since records and settings keep them.
 

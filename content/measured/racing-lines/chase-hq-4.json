@@ -8,9 +8,9 @@
   "vehicles": [
     {
       "vehicleId": "PORSCHE_928_S4_1987",
-      "vehicleSha256": "f213d0c107ad22e7b94430ca019c89f7819b8cb5eb1ee651460c5bc4ff570d56",
-      "seconds": 206.762,
-      "minimumCurvatureSeconds": 206.762
+      "vehicleSha256": "be0d7969173d9c521f876fb86dfda5ad8da4de0952df762d7ad391d9e2ebbfbb",
+      "seconds": 206.353,
+      "minimumCurvatureSeconds": 206.353
     }
   ],
   "lines": [

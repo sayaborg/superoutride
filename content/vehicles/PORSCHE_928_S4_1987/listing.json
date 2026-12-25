@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "928 S4",
     "selectedSpecification": ["5MT"],
-    "physicsAnchor": { "modelYear": "1987", "market": "US" }
+    "physicsAnchor": { "modelYear": "1987", "market": "Europe" }
   }
 }

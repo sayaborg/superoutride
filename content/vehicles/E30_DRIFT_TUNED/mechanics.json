@@ -6,11 +6,11 @@
   "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {
     "torqueCurve": [
-      { "rpm": 760, "torqueNewtonMeters": 128.965403 },
-      { "rpm": 2530, "torqueNewtonMeters": 396.9 },
-      { "rpm": 4300, "torqueNewtonMeters": 466.94 },
-      { "rpm": 5800, "torqueNewtonMeters": 433.14 },
-      { "rpm": 6400, "torqueNewtonMeters": 355.17 }
+      { "rpm": 760, "torqueNewtonMeters": 131.08 },
+      { "rpm": 2380, "torqueNewtonMeters": 403.41 },
+      { "rpm": 4000, "torqueNewtonMeters": 474.6 },
+      { "rpm": 5800, "torqueNewtonMeters": 435.65 },
+      { "rpm": 6500, "torqueNewtonMeters": 357.23 }
     ]
   }
 }

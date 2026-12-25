@@ -26,6 +26,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "F-700",
     "selectedSpecification": ["370-4V", "4x2 / 171 in / 5MT", "14 ft van body"],
-    "physicsAnchor": { "modelYear": "1980", "market": "USA" }
+    "physicsAnchor": { "modelYear": "1980", "market": "US" }
   }
 }

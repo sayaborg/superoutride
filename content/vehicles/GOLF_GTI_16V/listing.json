@@ -17,6 +17,6 @@
     "engineKind": "4-stroke",
     "officialLabel": "Mk2",
     "selectedSpecification": ["small bumpers"],
-    "physicsAnchor": { "modelYear": "1988", "market": "European/ROW" }
+    "physicsAnchor": { "modelYear": "1988", "market": "Europe" }
   }
 }

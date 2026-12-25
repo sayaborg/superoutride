@@ -16,7 +16,7 @@
     "engine": "V8",
     "engineKind": "4-stroke",
     "officialLabel": "Tipo F120",
-    "selectedSpecification": ["Europe non-cat", "fixed ride height", "5MT"],
+    "selectedSpecification": ["no catalyst", "fixed ride height", "5MT"],
     "physicsAnchor": { "modelYear": "1988", "market": "Europe" }
   }
 }

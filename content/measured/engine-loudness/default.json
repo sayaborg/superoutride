@@ -75,8 +75,8 @@
     },
     {
       "vehicleId": "E30_DRIFT_TUNED",
-      "inputsSha256": "e3151d1c9baaea3408bdf273829137206201daed405314778e7b192a26e17551",
-      "lufs": -35.92400760882368
+      "inputsSha256": "75d1e1a3617554a2790ee92f671c572c70e6ddc723235a530956dba9448ad121",
+      "lufs": -35.84919174557799
     },
     {
       "vehicleId": "SJ410_DRIFT_TUNED",
@@ -220,8 +220,8 @@
     },
     {
       "vehicleId": "BMW_325I_CONVERTIBLE_1987",
-      "inputsSha256": "e3151d1c9baaea3408bdf273829137206201daed405314778e7b192a26e17551",
-      "lufs": -35.92400760882368
+      "inputsSha256": "75d1e1a3617554a2790ee92f671c572c70e6ddc723235a530956dba9448ad121",
+      "lufs": -35.84919174557799
     },
     {
       "vehicleId": "NISSAN_300ZX_TURBO_1987",

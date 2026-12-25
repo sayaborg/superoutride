@@ -20,7 +20,7 @@
     "engine": "I4",
     "engineKind": "4-stroke",
     "officialLabel": "ADO15",
-    "selectedSpecification": ["USA", "4MT"],
-    "physicsAnchor": { "modelYear": "1960", "market": "USA" }
+    "selectedSpecification": ["4MT"],
+    "physicsAnchor": { "modelYear": "1960", "market": "Europe" }
   }
 }

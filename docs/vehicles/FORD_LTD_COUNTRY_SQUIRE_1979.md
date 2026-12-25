@@ -3,7 +3,7 @@
 K takes a woodgrain family wagon for TOP SPEED's and CHASE H.Q.'s traffic, the Ford LTD Country Squire of 1979 (K,
 2026-11-30), added to the others; nothing here claims either original says so. `FORD_LTD_COUNTRY_SQUIRE_1979` is the
 1979 US LTD Country Squire with the 5.0 L (302 CID) V8 and the SelectShift three-speed automatic, driven by its rear
-wheels. Its listing selects the US car, the 5.0L V8 and the 3AT; its engine is shown as `V8`, its identifier as `Country
+wheels. Its listing selects the 5.0L V8 and the 3AT; its engine is shown as `V8`, its identifier as `Country
 Squire` (`LTD Country Squire` with the year passes the 20-character limit by four) and its name as `SQUIRE`. FREE PLAY's
 classes offer it through catalog membership, as every vehicle. Its numbers follow the [road cars'
 conventions](README.md#road-cars); the estimates among them add no formula or rule and no exception for this car. It is

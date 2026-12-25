@@ -20,7 +20,7 @@
     "engine": "I4",
     "engineKind": "4-stroke",
     "officialLabel": "SJ410K",
-    "selectedSpecification": ["West Germany", "LWB pick-up", "4MT"],
-    "physicsAnchor": { "modelYear": "1983", "market": "West Germany" }
+    "selectedSpecification": ["LWB pick-up", "4MT"],
+    "physicsAnchor": { "modelYear": "1983", "market": "Europe" }
   }
 }

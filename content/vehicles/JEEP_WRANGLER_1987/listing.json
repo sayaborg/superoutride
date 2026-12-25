@@ -25,7 +25,7 @@
     "engine": "I4",
     "engineKind": "4-stroke",
     "officialLabel": "YJ",
-    "selectedSpecification": ["USA", "2.5L / 5MT", "bikini top"],
-    "physicsAnchor": { "modelYear": "1987", "market": "USA" }
+    "selectedSpecification": ["2.5L / 5MT", "bikini top"],
+    "physicsAnchor": { "modelYear": "1987", "market": "US" }
   }
 }

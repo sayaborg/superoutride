@@ -3,8 +3,7 @@
 K takes the Pontiac Firebird Trans Am of 1979 in its fastest form as a vehicle of its own (K, 2026-12-01), for TURBO
 OUTRUN's hard-driving traffic and CISCO HEAT's traffic once traffic is of two kinds; nothing here claims an original
 says so. `PONTIAC_FIREBIRD_TRANS_AM_1979` is the 1979 US Trans Am with the T/A 6.6 (the Pontiac 400), the four-speed
-manual, the 3.23 axle, the WS6 handling package and the standard roof, driven by its rear wheels. Its listing selects
-the US car, the T/A 6.6 V8 and the 4MT; its engine is shown as `V8`, its identifier as `Trans Am` and its name as `TRANS
+manual, the 3.23 axle, the WS6 handling package and the standard roof, driven by its rear wheels. Its listing selects the T/A 6.6 V8 and the 4MT; its engine is shown as `V8`, its identifier as `Trans Am` and its name as `TRANS
 AM`. FREE PLAY's classes offer it through catalog membership, as every vehicle. Its numbers follow the [road cars'
 conventions](README.md#road-cars); the estimates among them add no formula or rule and no exception for this car. Its
 selection order is 64. It is longer than 5 m, by 32 mm.
