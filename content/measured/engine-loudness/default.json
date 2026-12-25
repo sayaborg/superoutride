@@ -297,6 +297,11 @@
       "vehicleId": "ASTON_MARTIN_V8_VANTAGE_1987",
       "inputsSha256": "8d7c042eafe0770896850cc106157a377ba55024a3022fd4902dc7e42cdfade9",
       "lufs": -36.02843942662338
+    },
+    {
+      "vehicleId": "MITSUBISHI_PAJERO_2600_1983",
+      "inputsSha256": "0488b28a0dfc019291fa869794c6b860dcda3300cab6b43de69faa20d7f3ce60",
+      "lufs": -37.89186175853099
     }
   ]
 }

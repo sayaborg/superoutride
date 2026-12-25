@@ -1,0 +1,31 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 68,
+  "visuals": {
+    "spriteSet": "mitsubishi-pajero-2600-1983",
+    "palette": "polar-white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "polar-white": "POLAR WHITE"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Mitsubishi",
+    "model": "Pajero 2600",
+    "period": "1983",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "L042G",
+    "selectedSpecification": [
+      "SWB metal top",
+      "2.6 L / 5MT",
+      "4WD"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1983",
+      "market": "Europe"
+    }
+  }
+}
