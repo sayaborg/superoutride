@@ -313,6 +313,8 @@ it reads small and far away):
 - **Firebird Trans Am of 1979**: the bird and TRANS AM in gold; the brake lamps, a red band under the black rear lamps;
   the black's brightest step near white.
 - **M3 of 1987**: the brake lamps; the tyres' upper halves inside the fenders; the windows ringed in matte black.
+- **Pajero 2600 of 1983**: its slow pull and fourth held at the top; its sound. Not decided: its colors and the series it
+  joins.
 - **V8 Vantage of 1987**: the brake lamps and fog lamps; the lettering made body colour and silver; the bright trim.
 - **Corvette C4 of 1984**: the brake lamps inside the four round rear lamps; the rear plate's trace; the sound at the
   5,000 rpm redline; the overdrive `o`.
