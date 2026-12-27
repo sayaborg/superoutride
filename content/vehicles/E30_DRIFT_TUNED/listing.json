@@ -18,11 +18,11 @@
       "salmon-silver-metallic": "SALMON SILVER METALLIC"
     }
   },
-  "sound": "BMW_325I_CONVERTIBLE_1987",
+  "sound": "BMW_325I_CONVERTIBLE_1986",
   "metadata": {
     "manufacturer": "BMW",
     "model": "325i Convertible DRIFT SPEC",
-    "period": "1987",
+    "period": "1986",
     "engine": "I6",
     "engineKind": "4-stroke",
     "officialLabel": "E30",
@@ -31,7 +31,7 @@
       "5MT"
     ],
     "physicsAnchor": {
-      "modelYear": "1987",
+      "modelYear": "1986",
       "market": "Europe"
     }
   }

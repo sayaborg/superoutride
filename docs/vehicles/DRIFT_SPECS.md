@@ -7,7 +7,7 @@ slip protection, rear brake, final drive and torque curve and takes the rest fro
 `FC3S_DRIFT_TUNED` from `RX_7_TURBO_II_1987` (K, 2026-12-19); and, for SUNDAY DRIVERS' traffic, each of OUTRUN's lane
 traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`, `CARGO_DRIFT_TUNED`,
 `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,
-`CORVETTE_C3_1970`, `FORD_CARGO_CF_6000_1986`, `BMW_325I_CONVERTIBLE_1987`, `SUZUKI_SJ410_PICKUP_1983`,
+`CORVETTE_C3_1970`, `FORD_CARGO_CF_6000_1986`, `BMW_325I_CONVERTIBLE_1986`, `SUZUKI_SJ410_PICKUP_1983`,
 `MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`.
 
 It keeps its base's body, gears, redline, pictures and engine sound, and gives `wheelSlip` with its drive side (TCS and
