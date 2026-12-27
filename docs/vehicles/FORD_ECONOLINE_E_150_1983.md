@@ -65,7 +65,7 @@ It launches, shifts through all four gears and restarts from rest (73 km/h 8 s a
 
 Its set, `ford-econoline-e-150-1983`, is baked from K's model of the 1983 US Econoline E-150 Regular Van on the 138 in
 wheelbase, a converted van with a roof rack, a ladder and a spare tyre on the rear doors and a guard on the front
-bumper, by the [325i Convertible's recipe](BMW_325I_CONVERTIBLE_1987.md#pictures) (K, 2026-11-27): the same light,
+bumper, by the [325i Convertible's recipe](BMW_325I_CONVERTIBLE_1986.md#pictures) (K, 2026-11-27): the same light,
 reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004 m), 64
 directions and brake lamp colors, none moved for this van. It differs in its one key color, the body's red (200, 20, 26)
 within 8. K asked for the wipers to be taken off, the debris on the right side (two boxes and a plate) levelled and

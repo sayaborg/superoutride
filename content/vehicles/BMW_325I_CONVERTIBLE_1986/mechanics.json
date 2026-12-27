@@ -29,7 +29,7 @@
     "compressionRatio": 9.7,
     "idleRpm": 760,
     "redlineRpm": 6500,
-    "finalDriveRatio": 3.64,
+    "finalDriveRatio": 3.91,
     "gearRatios": [3.83, 2.2, 1.4, 1, 0.81],
     "torqueCurve": [
       { "rpm": 760, "torqueNewtonMeters": 131.08 },

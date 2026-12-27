@@ -21,11 +21,11 @@
   "metadata": {
     "manufacturer": "BMW",
     "model": "325i Convertible",
-    "period": "1987",
+    "period": "1986",
     "engine": "I6",
     "engineKind": "4-stroke",
     "officialLabel": "325i",
-    "selectedSpecification": ["M20B25 2.5 L", "5MT", "3.64 axle"],
-    "physicsAnchor": { "modelYear": "1987", "market": "Europe" }
+    "selectedSpecification": ["M20B25 2.5 L", "5MT", "3.91 axle"],
+    "physicsAnchor": { "modelYear": "1986", "market": "Europe" }
   }
 }

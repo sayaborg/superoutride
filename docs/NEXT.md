@@ -289,9 +289,10 @@ it reads small and far away):
   brake lamps (the Cargo's two low on the box); how they sit in the lanes.
 - **Nova of 1975 and its police car**: the V8 through one crossover; the doors' star, a few pixels. K's plans not built:
   the police car as CISCO HEAT's own car and TURBO OUTRUN's police, the Nova in CHASE H.Q.'s traffic.
-- **325i Convertible of 1987, 240D of 1977 and 928 S4 of 1987**: they wear the US cars' bumpers and lamps until K's
+- **325i Convertible of 1986, 240D of 1977 and 928 S4 of 1987**: they wear the US cars' bumpers and lamps until K's
   models of the European cars ([Markets](vehicles/README.md#markets)).
-- **325i Convertible of 1987**: the two blues told apart; the rear indicators' amber, barely shown; the brake lamps.
+- **325i Convertible of 1986**: its pictures' set is named for the 1987 car until K's model of the 1986 one; on the
+  present pictures, the two blues told apart; the rear indicators' amber, barely shown; the brake lamps.
 - **Econoline E-150 of 1983**: the chrome in the greys; its length with the guard and spare (5.488 m against the
   definition's 5.253 m); the rack's top at 2.085 m.
 - **Morris 850 of 1960**: idling at 500 rpm; the three colors' order; the wipers' posts, bumps of about 3 cm; the amber

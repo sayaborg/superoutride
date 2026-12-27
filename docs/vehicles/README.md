@@ -45,7 +45,7 @@ geometry and acoustics still require better primary evidence.
 | [Ford F-150 of 1975](FORD_F_150_1975.md)                                           | `FORD_F_150_1975`                    |
 | [Chevrolet Corvette Stingray of 1970](CORVETTE_C3_1970.md)                         | `CORVETTE_C3_1970`                   |
 | [Ford F-700 of 1980](FORD_F_700_1980.md)                                           | `FORD_F_700_1980`                    |
-| [BMW 325i Convertible of 1987](BMW_325I_CONVERTIBLE_1987.md)                       | `BMW_325I_CONVERTIBLE_1987`          |
+| [BMW 325i Convertible of 1986](BMW_325I_CONVERTIBLE_1986.md)                       | `BMW_325I_CONVERTIBLE_1986`          |
 | [Nissan 300ZX Turbo of 1987](NISSAN_300ZX_TURBO_1987.md)                           | `NISSAN_300ZX_TURBO_1987`            |
 | [The police Nissan 300ZX Turbo of 1987](NISSAN_300ZX_TURBO_POLICE_1987.md)         | `NISSAN_300ZX_TURBO_POLICE_1987`     |
 | [Ford Econoline E-150 of 1983](FORD_ECONOLINE_E_150_1983.md)                       | `FORD_ECONOLINE_E_150_1983`          |
