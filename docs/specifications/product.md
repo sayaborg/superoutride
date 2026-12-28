@@ -233,9 +233,10 @@ classes, courses, field and traffic are in [Series documents](series-and-races.m
   now.
 - **SIDEWAYS** (K, 2026-12-19) is a field in which every car drifts in earnest: DRIFT SPEC cars on the grid, three laps
   without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It stands on a copy of CLUBMAN's picture for now.
-- **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast, alone on OUTRUN's roads, while
+- **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast (on trial, also in the TESTAROSSA
+  or the F40; K, 2026-12-29), alone on OUTRUN's roads, while
   every car of the traffic around it drifts in earnest, a mystery nobody explains. Its traffic is OUTRUN's lane cars
-  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); its clock is OUTRUN's. It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
+  in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); it has no clock (K, 2026-12-29). It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
 
 ## 6. Flow and screens
 

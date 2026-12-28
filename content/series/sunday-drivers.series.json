@@ -19,7 +19,7 @@
           "course": "outrun-a",
           "traffic": [
             {
-              "density": 11,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -53,14 +53,13 @@
               ],
               "speedKilometersPerHour": null
             }
-          ],
-          "timeMargin": null
+          ]
         },
         {
           "course": "outrun-b",
           "traffic": [
             {
-              "density": 11.1,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -100,7 +99,7 @@
           "course": "outrun-c-left",
           "traffic": [
             {
-              "density": 11,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -140,7 +139,7 @@
           "course": "outrun-c-right",
           "traffic": [
             {
-              "density": 12,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -180,7 +179,7 @@
           "course": "outrun-d",
           "traffic": [
             {
-              "density": 11.8,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -220,7 +219,7 @@
           "course": "outrun-e",
           "traffic": [
             {
-              "density": 12.6,
+              "density": 30,
               "path": "line",
               "vehicles": [
                 {
@@ -261,7 +260,9 @@
       "vehicles": [
         "VOLKSWAGEN_BEETLE_1500_1968",
         "CHEVROLET_NOVA_1975",
-        "FORD_LTD_COUNTRY_SQUIRE_1979"
+        "FORD_LTD_COUNTRY_SQUIRE_1979",
+        "TESTAROSSA",
+        "FERRARI_F40_1988"
       ],
       "entries": [
         {
@@ -276,7 +277,7 @@
       ],
       "playerSlot": "own",
       "chase": null,
-      "timeMargin": 1.35,
+      "timeMargin": null,
       "fixedColors": false
     }
   ]

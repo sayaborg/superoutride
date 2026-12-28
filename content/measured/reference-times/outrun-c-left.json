@@ -16,39 +16,6 @@
         ["OLD CAPITAL-CP", [89.95768268351719]],
         ["DESOLATION HILL-CP", [94.79941487932257]]
       ]
-    },
-    {
-      "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "c0b5b44a12c7c2db27410224eeee8765c03f6c2259c9440edd6c82ef56fbf342",
-      "initialSeconds": 120.87308182445041,
-      "after": [
-        ["GATEWAY-CP", [128.79986728361786]],
-        ["DESERT-CP", [142.57291970997758]],
-        ["OLD CAPITAL-CP", [105.59547568818874]],
-        ["DESOLATION HILL-CP", [118.34103318980851]]
-      ]
-    },
-    {
-      "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "adb1761ee4351ff17b7c0285f63126b545f5376dd4b6e063d0f330f58d2d5cff",
-      "initialSeconds": 159.92802300815598,
-      "after": [
-        ["GATEWAY-CP", [208.8493930680107]],
-        ["DESERT-CP", [205.34443042164537]],
-        ["OLD CAPITAL-CP", [142.6320662973253]],
-        ["DESOLATION HILL-CP", [178.35038321154707]]
-      ]
-    },
-    {
-      "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "5861d9d75255016f9397cbb4eb17ea341cecb1007bbec39dac0967ebebe8aa4e",
-      "initialSeconds": 135.36713106841145,
-      "after": [
-        ["GATEWAY-CP", [155.12889422269942]],
-        ["DESERT-CP", [148.63085571031098]],
-        ["OLD CAPITAL-CP", [118.74197632283409]],
-        ["DESOLATION HILL-CP", [126.52650286685002]]
-      ]
     }
   ]
 }
