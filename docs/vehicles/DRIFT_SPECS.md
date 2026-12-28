@@ -8,10 +8,11 @@ slip protection, rear brake, final drive and torque curve and takes the rest fro
 traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`, `CARGO_DRIFT_TUNED`,
 `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,
 `CORVETTE_C3_1970`, `FORD_CARGO_CF_6000_1986`, `BMW_325I_CONVERTIBLE_1986`, `SUZUKI_SJ410_PICKUP_1983`,
-`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`.
+`MERCEDES_BENZ_240D_1977` and `MORRIS_850_1960`; and, for that traffic too, one as fast as the supercars it is among,
+`TESTAROSSA_DRIFT_TUNED` from `TESTAROSSA` (K, 2026-12-29).
 
 It keeps its base's body, gears, redline, pictures and engine sound, and gives `wheelSlip` with its drive side (TCS and
-MSR) off and ABS on, a drift tire, the same on both axles as today's competition drift cars run (G=1.1, C=33, so its
+MSR) off and ABS on, a drift tire (but for [the Testarossa](#the-testarossa)), the same on both axles as today's competition drift cars run (G=1.1, C=33, so its
 peak is at the slip 0.1 on unit grip, and SR=0.8; K, 2026-12-19; third gear's thrust, about 9.5 kN on A70, passes the
 rear's peak of about 8.5 kN, so power holds a slide above 100 km/h), and a tuned engine of about twice its base's power
 and torque.
@@ -48,4 +49,18 @@ final drive reaching 220 km/h at the redline (3.599), its base's 6.5365 leaving 
 → 66 s, the lap 851 s → 726 s); the Cargo both, a final drive of 3.4 and a rear brake of 17,040 N m (9 s → 32.5 s, 843 s
 → 724 s). A70 with a rear brake 1.4 times its base's spun, so the others keep theirs.
 
-A test holds each to its base.
+## The Testarossa
+
+K asked for a drift car as fast as the Testarossa and the F40, 800 PS on their own tire, sliding through its corners
+(2026-12-29). So it gives no tire and runs on the game's (G=2.5, C=40, SR=1), on which only power breaks the rear loose:
+its curve is its base's times 2.05 but for A, 800 PS (588 kW) at 6,300 rpm and 1,004.5 N m at 4,500. Koenig Specials sold such an
+engine for this car in the 1980s, the flat twelve on two KKK turbochargers, 700 bhp and up to 1,000
+([Supercar Nostalgia](https://supercarnostalgia.com/blog/koenig-ferrari-testarossa)). Its rear brake is its handbrake,
+and its base's (3,000 N m) cannot stop its rear wheels on that tire: 7,970 N m is the grip times the rear axle's static
+load times the wheel's radius, the least that does, as the Beetle's is on its own.
+
+Alone at utilization 0.9 (2026-12-29), it runs OUTRUN A to E in about 469 s on average, the Testarossa in 468 s and the
+F40 in 451 s: about 9 % slower than the Testarossa through the corners under 200 m of radius, it gains that back on the
+straights. In those corners it slides past 10° for a fifth to a third of its time, at about 22°; the drift tire's cars do
+for half and more. It spins once or more on most of these roads, nearly always where a crest unloads it. In SUNDAY
+DRIVERS' traffic it runs at about 150 km/h, behind the slower cars, and slides 7 to 8 % of its time.
