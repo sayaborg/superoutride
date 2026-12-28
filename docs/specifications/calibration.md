@@ -146,7 +146,7 @@ of its plan.
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](driving-and-contact.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
-same vehicle state and observations, and with every field added to or removed from the record. It is 9: two forces solved every step in place of phases (Stage AW-3). No reference run drives the drift style. Its values are author values, each one's meaning written beside
+same vehicle state and observations, and with every field added to or removed from the record. It is 10: its pedals ask within the planned driver's limits as a grip driver's do. No reference run drives the drift style. Its values are author values, each one's meaning written beside
 it.
 
 `PLANNED_DRIVER.version` identifies the driving rule: the record's values and the law that reads them. It rises by one

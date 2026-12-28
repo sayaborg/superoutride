@@ -111,12 +111,12 @@ export interface PlanEnd {
 export type DrivingStyle = 'grip' | 'drift';
 
 /**
- * The style a vehicle is driven in: `drift` for a DRIFT SPEC vehicle, the one whose tire's force falls past its peak
- * (a sliding ratio below 1), which a grip driver cannot catch; `grip` for every other. A drift driver drives only DRIFT
- * TUNED vehicles and a grip driver none (K, 2026-12-02).
+ * The style a vehicle is driven in: `drift` for a DRIFT SPEC vehicle, the one whose own wheel slip protection leaves its
+ * driven wheels free to spin; `grip` for every other. A drift driver drives only DRIFT SPEC vehicles and a grip driver
+ * none (K, 2026-12-02).
  */
 const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
-  model.tires.rear.slidingRatio < 1 ? 'drift' : 'grip';
+  model.compiledVehicle.wheelSlip?.drive === false ? 'drift' : 'grip';
 
 /**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
@@ -1106,11 +1106,8 @@ function followingForce(
   const force =
     acceleration * limits.inertia +
     (resistanceOf(limits, cell, speed, n) + (n > 0 ? limits.corneringDrag(cornering, n, grip) : 0));
-  // A drift driver slides its tires, and holds their spin by its own law.
-  if (driver.drift !== null) return force;
-  // A grip driver's drive leaves the tires the lateral the steering asks of them; its brake, which lowers that lateral
-  // with the speed, takes their whole force. An engine a slipping clutch still lifts to its launch speed drives no tire
-  // yet.
+  // The drive leaves the tires the lateral the steering asks of them; the brake, which lowers that lateral with the
+  // speed, takes their whole force. An engine a slipping clutch still lifts to its launch speed drives no tire yet.
   const u = plannedUtilization(driver.utilization),
     { clutchLocked, engineRpm } = car.powertrain,
     launching = !clutchLocked && engineRpm < model.compiledVehicle.powertrain.peakTorqueRpm;

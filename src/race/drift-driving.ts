@@ -20,7 +20,7 @@ const DEGREE = Math.PI / 180;
  * observations ([Calibration](../../docs/specifications/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
-  version: 9,
+  version: 10,
   /**
    * The drift style's steering rule: the front reference, full input reaching 95 % of the front tire's lateral bound,
    * so no input aligns the front wheels with their own travel and the input is the front tire's share of its bound.

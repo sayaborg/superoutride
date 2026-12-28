@@ -73,7 +73,7 @@ Every driver — rivals, traffic, reference runs, the attract demo and the playe
 control](#vehicle-limits-and-planned-control)) and drives by the planned control. A driver is its vehicle's model and
 limits, a utilization, a speed cap and its driving style, grip or drift; the utilization may change from one step to the
 next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift style ([Drift style](#drift-style)) on a DRIFT SPEC
-vehicle, the one whose tire's force falls past its peak (a sliding ratio below 1), and the grip style on every other, so
+vehicle, the one whose own `wheelSlip` leaves its drive side (TCS and MSR) off, and the grip style on every other, so
 a drift driver drives only DRIFT SPEC vehicles and a grip driver none (K, 2026-12-02). DRIFT EVALUATION
 ([Development](../guide/development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
 `PLANNED_DRIVER.steering`: the centre reference with full input reaching the front tire's whole lateral force bound
@@ -132,9 +132,8 @@ so a driver at its speed cap (traffic at its speed) was asked to speed up and sl
 AP: traffic braked about three times a second).
 
 The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the plan's node at least half
-a cell ahead, `speedSeconds` 0.5 s. A grip driver asks it within what the vehicle gives at the planned utilization; a
-drift driver, which slides its tires and holds their spin by its own law ([Drift style](#drift-style)), has no such
-bound. Drive is at most the drive limit that leaves the tires the lateral acceleration the steering asks of them now, so
+a cell ahead, `speedSeconds` 0.5 s. They ask it within what the vehicle gives at the planned utilization, in
+either style: a drift driver then breaks its tires loose only by its own law ([Drift style](#drift-style)). Drive is at most the drive limit that leaves the tires the lateral acceleration the steering asks of them now, so
 a vehicle whose steering asks everything of them coasts; that lateral is no more than full steering input reaches, which
 is none at standstill, so a stopped vehicle gets away whatever its steering asks. While a slipping clutch lifts the
 engine to its launch speed no drive reaches the tires, and nothing bounds the throttle. Braking is at most the braking
@@ -277,10 +276,9 @@ tire's peak (over `spinSlip`, 0.2), and holds the gear the plan drifts the corne
 redline. In flight, on ground without grip and slower than `slipSpeed` (3 m/s), it grips too. It remembers only the
 sideslip of the step before, for its rate; a recovery forgets it.
 
-One lap alone, as DRIFT EVALUATION drives it (2026-12-23, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
-TSUKUBA 83 to 84 s, 502 to 576 m drifted past 15° of sideslip, at most 49°; OUTRUN TRIAL A 665 to 670 s, 3,986 to 5,713
-m, at most 55°; no spin and no recovery, at most 9.5 m from the line. The 300ZX as the 1987 car (2026-12-24): TSUKUBA
-84.5 s, 602 m, at most 47°; OUTRUN TRIAL A 668 s, 5,507 m, at most 52°; no spin and no recovery. SUNDAY DRIVERS' traffic, at 11 to 12.6 a kilometre, slides 8 % of
+One lap alone, as DRIFT EVALUATION drives it (2026-12-29, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
+TSUKUBA 81 to 90 s, 375 to 538 m drifted past 15° of sideslip, one spin, SUPRA's; OUTRUN TRIAL A 669 to 681 s, 4,174 to
+5,373 m, one spin and recovery, the 300ZX's; else at most 57°. SUNDAY DRIVERS' traffic, at 11 to 12.6 a kilometre, slides 8 % of
 its time, and nearly every spin there follows a contact.
 
 ### The way
