@@ -16,39 +16,6 @@
         ["SEASIDE TOWN-CP", [88.39733890569494]],
         ["LAKESIDE-CP", [67.84850795836718]]
       ]
-    },
-    {
-      "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "c0b5b44a12c7c2db27410224eeee8765c03f6c2259c9440edd6c82ef56fbf342",
-      "initialSeconds": 120.97442045545071,
-      "after": [
-        ["DEVIL'S CANYON-CP", [103.47930832652156]],
-        ["CLOUDY MOUNTAIN-CP", [123.3639990525289]],
-        ["SEASIDE TOWN-CP", [104.0675170011915]],
-        ["LAKESIDE-CP", [85.57023734032839]]
-      ]
-    },
-    {
-      "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "adb1761ee4351ff17b7c0285f63126b545f5376dd4b6e063d0f330f58d2d5cff",
-      "initialSeconds": 159.8795182903337,
-      "after": [
-        ["DEVIL'S CANYON-CP", [140.71975708697408]],
-        ["CLOUDY MOUNTAIN-CP", [172.05408574001433]],
-        ["SEASIDE TOWN-CP", [138.4266373204157]],
-        ["LAKESIDE-CP", [113.9358441810939]]
-      ]
-    },
-    {
-      "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "5861d9d75255016f9397cbb4eb17ea341cecb1007bbec39dac0967ebebe8aa4e",
-      "initialSeconds": 135.7502520202118,
-      "after": [
-        ["DEVIL'S CANYON-CP", [115.89280438152963]],
-        ["CLOUDY MOUNTAIN-CP", [133.40301538003246]],
-        ["SEASIDE TOWN-CP", [116.5409833472612]],
-        ["LAKESIDE-CP", [95.11430445943404]]
-      ]
     }
   ]
 }
