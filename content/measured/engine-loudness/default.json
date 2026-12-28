@@ -99,6 +99,11 @@
       "lufs": -31.28290051644527
     },
     {
+      "vehicleId": "TESTAROSSA_DRIFT_TUNED",
+      "inputsSha256": "48585ad1e294e8c57af666fda2479e84c45cc94d5ca726e9581d287f58158371",
+      "lufs": -36.77353792529366
+    },
+    {
       "vehicleId": "YZR500_0W98",
       "inputsSha256": "944c06260f7b3fb85556571e557478fe1109890597df258cafe4b93fecb41058",
       "lufs": -31.19199723579471
