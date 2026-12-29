@@ -1,6 +1,6 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
-import { routePosition } from '../course/course-route.js';
+import { routePosition, standsOn } from '../course/course-route.js';
 import { transformPlanarPoint } from '../core/planar-transform.js';
 import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
@@ -82,14 +82,15 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     const placements = mapped.flatMap(({ occurrence, native }) => {
       const first = placed;
       placed += native.sprites.length;
-      return native.sprites.map(({ sprite, pieces }, index) => {
+      return native.sprites.flatMap(({ sprite, pieces, goal }, index) => {
+        if (!standsOn(occurrence, goal)) return [];
         const place = {
           ...placeInWorld(occurrence, sprite),
           sRender: routePosition(occurrence, sprite.sRender, 0).s,
           placement: first + index,
         };
         const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
-        return { occurrence, sprite: positioned, movable: pieces !== null, index };
+        return [{ occurrence, sprite: positioned, movable: pieces !== null, index }];
       });
     });
     // The windows of the environments on the Route, each picture at its knot in its occurrence.

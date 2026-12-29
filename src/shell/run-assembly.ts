@@ -395,7 +395,14 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
   const { course, entries } = setup;
   const { settings } = page.player;
   const { form } = entries[0]!.vehicle.vehicleDefinition.listing;
-  const scene = createCourseScene(course.sections[0], course.gates, page.vehicles, looksBack, settings.coursePictures);
+  const scene = createCourseScene(
+    course.sections[0],
+    course.gates,
+    page.vehicles,
+    setup.plan.laps,
+    looksBack,
+    settings.coursePictures,
+  );
   const race = createCourseRace({
     setup,
     runtime: scene.runtime,

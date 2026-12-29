@@ -68,6 +68,8 @@ export interface CourseAppearance {
     readonly at: CompiledCoursePosition;
     readonly l: number;
     readonly groundOffset: number;
+    /** Whether it stands at the GOAL alone (`standsOn`). */
+    readonly goal: boolean;
     /**
      * A movable placement's pieces' pictures, in its palette, flying and landed: its own picture, one, thrown whole,
      * or each piece it breaks into as a plate at its steps (`piecePlates`); null for any other.

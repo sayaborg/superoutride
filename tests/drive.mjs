@@ -58,7 +58,7 @@ export async function drive(runClass, vehicleId, seconds) {
   const entry = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
   const plan = requireLoaded(planRun({ runClass, vehicleId, color: null }, course, vehicles, runClass.series.id));
   const prepared = await prepareRun(content, { vehicles, driving, materials }, plan);
-  const scene = createCourseScene(course.sections[0], course.gates, vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles, plan.laps);
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   const { coordinates } = scene.world;
   const rig = createCameraRig(),

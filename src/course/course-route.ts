@@ -15,6 +15,8 @@ import type { CompiledCourse } from './compiler/compiled-course.js';
 export interface RouteOccurrence {
   /** Its place in the course's sequence, laps counted through: 0 the entry's first, negative before it. */
   readonly ordinal: number;
+  /** Whether it lies past the run's last FINISH, on the lap after its last: where what stands at the GOAL alone stands. */
+  readonly goal: boolean;
   readonly section: CompiledSection;
   readonly incoming: CompiledLink | null;
   readonly start: number;
@@ -140,13 +142,16 @@ export function laySections(entry: CompiledSection) {
   return { places, end: { start, lateralOrigin, heightOrigin, lapHeading, worldFromSection } };
 }
 
+/** Whether what is placed on an occurrence's Section stands on it: what stands at the GOAL alone (`goal`) there only. */
+export const standsOn = (occurrence: RouteOccurrence, goal = false) => !goal || occurrence.goal;
+
 /**
  * One lap of a course from its first Section `entry`, each Section followed by the next through its exit: all the road
  * there is, however long a run. A circuit's lap closes, so every lap lies where the entry's does, its stations alone
  * and the road's heading going on; a linear course is one lap. The Section numbered `ordinal` is found from the lap
- * alone, by no Section between.
+ * alone, by no Section between. `laps` is the laps of the run on it, null where none ends.
  */
-export function layCourseLap(entry: CompiledSection) {
+export function layCourseLap(entry: CompiledSection, laps: number | null = null) {
   const { places, end } = laySections(entry);
   const circuit = places.at(-1)!.section.exit !== null;
   const count = places.length;
@@ -173,6 +178,7 @@ export function layCourseLap(entry: CompiledSection) {
       return Object.freeze({
         ...place,
         ordinal,
+        goal: lapOf(ordinal) === laps,
         incoming: places.at(indexOf(ordinal) - 1)!.section.exit,
         start: startOf(ordinal),
         end: startOf(ordinal + 1),
@@ -188,10 +194,15 @@ export type CourseLap = ReturnType<typeof layCourseLap>;
 /**
  * The Route of a course from its first Section `entry`. Where the start's Section `start` is not the entry (a circuit's
  * last), the road begins with it on the lap before, its stations negative; the entry stays at 0 in the world's frame.
- * It holds the road from its beginning through the entry until its owner says otherwise.
+ * It holds the road from its beginning through the entry until its owner says otherwise. `laps` is its run's
+ * (`layCourseLap`).
  */
-export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteOwner {
-  const lap = layCourseLap(entry);
+export function createCourseRoute(
+  entry: CompiledSection,
+  start: CompiledSection = entry,
+  laps: number | null = null,
+): CourseRouteOwner {
+  const lap = layCourseLap(entry, laps);
   const beginning = start === entry ? 0 : -1;
   let occurrences: readonly RouteOccurrence[] = [];
   const numbered = (ordinal: number) => occurrences[ordinal - (occurrences[0]?.ordinal ?? 0)] ?? null;

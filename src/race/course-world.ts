@@ -15,6 +15,7 @@ export function createCourseWorld(
   gates: CompiledCourse['gates'],
   vehicles: readonly CompiledVehicleDefinition[],
   window: CourseLoadingWindow,
+  laps: number | null,
 ) {
   if (!gates?.grid.length) throw new RangeError('Driving requires a compiled start gate with a grid');
   // Every slot a run may start from, of either grid, in the start's Section, which begins the Route.
@@ -23,7 +24,7 @@ export function createCourseWorld(
     throw new RangeError('Driving requires the rearmost grid position to have camera space behind it');
   const coverage = resolveLoadingCoverage(window, vehicles);
   // A run's Route starts in the start's Section: the entry, or a circuit's Section returning to it (`layCourseRun`).
-  const runtime = createRouteRuntime(section, gates.start, coverage);
+  const runtime = createRouteRuntime(section, gates.start, coverage, laps);
   const stations = slots.map((slot) => routePosition(runtime.route.beginning, slot.at.s, slot.l).s);
   runtime.refresh(Math.min(...stations), Math.max(...stations));
   return runtime;

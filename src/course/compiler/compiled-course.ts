@@ -243,6 +243,14 @@ export async function compileCourseDocument(
         'invalid_topology',
       ),
     );
+    sections.forEach(({ appearance }, index) =>
+      requireCourse(
+        type === 'CIRCUIT' || appearance.sprites.every(({ goal }) => !goal),
+        `/sections/${index}/sprites`,
+        'Only a circuit has road past its GOAL for a thing to stand on there alone',
+        'invalid_placement',
+      ),
+    );
     await compileStage(sections, slices, (from, index) => {
       const path = `/sections/${index}/exit`;
       const exit = document.sections[index]!.exit;

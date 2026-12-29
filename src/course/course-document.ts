@@ -171,6 +171,8 @@ export interface SpriteDocument {
    * stands on and pushes aside; absent, no tire treads it.
    */
   readonly tread?: { readonly material: string };
+  /** Optional: it stands at the GOAL alone, on a circuit's road past a run's last FINISH; absent, on every lap. */
+  readonly goal?: true;
 }
 
 /**
@@ -613,7 +615,7 @@ function sprite(value: unknown, path: string): SpriteDocument {
     'lateral',
     'groundOffset',
     'body',
-    ...(value !== null && typeof value === 'object' && 'tread' in value ? ['tread'] : []),
+    ...['tread', 'goal'].filter((key) => value !== null && typeof value === 'object' && key in value),
   ]);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
   return Object.freeze({
@@ -628,7 +630,13 @@ function sprite(value: unknown, path: string): SpriteDocument {
     }),
     body: s.body === null ? null : spriteBody(s.body, `${path}/body`),
     ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
+    ...(s.goal !== undefined && { goal: spriteGoal(s.goal, `${path}/goal`) }),
   });
+}
+function spriteGoal(value: unknown, path: string): true {
+  if (value !== true)
+    throw new CourseInputError('invalid_value', path, 'A placement stands at the GOAL alone or names no goal');
+  return true;
 }
 function spriteTread(value: unknown, path: string): { readonly material: string } {
   const t = readRecord(value, path, ['material']);

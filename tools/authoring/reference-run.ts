@@ -41,7 +41,7 @@ export function runCourseReference(
   capture = false,
 ) {
   const entry = vehicleConfiguration.vehicleDefinition,
-    scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
+    scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles, lapCount);
   // A reference run is the vehicle alone, `lapCount` laps without rivals, traffic or a clock, from the last slot of
   // the grid it starts from (`referencePlan`); the seed is fixed. The course's crossing cars drive in it as in every
   // run.

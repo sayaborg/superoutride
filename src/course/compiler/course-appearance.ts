@@ -196,6 +196,7 @@ export function compileCourseSpriteAppearance(
           at: placement.at,
           l: placement.l,
           groundOffset: placement.source.groundOffset,
+          goal: placement.source.goal ?? false,
           pieces: flyingPieces(placement),
         }),
       ),

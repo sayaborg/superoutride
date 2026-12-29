@@ -122,7 +122,7 @@ export interface CourseFrame {
 
 /**
  * The game's frame of a Section through the product scene and renderer: a catalog vehicle (the first unless named)
- * standing at rest at a position, the camera behind it. One renderer draws any number of positions on its one scene.
+ * standing at rest at a position, the camera behind it, with what stands at the GOAL alone. One renderer draws any number of positions on its one scene.
  */
 export function createCourseFrameRenderer(
   content: Pick<RunInputs, 'definitions' | 'sprites'>,
@@ -136,7 +136,7 @@ export function createCourseFrameRenderer(
     : definitions.vehicles[0];
   if (!entry) throw new RangeError('Unknown vehicle');
   const sprites = createVehicleSprites(content.sprites.sets[entry.spriteSet.id]!, entry.listing.visuals.palette);
-  const scene = createCourseScene(section, course.gates, definitions.vehicles);
+  const scene = createCourseScene(section, course.gates, definitions.vehicles, 0);
   return {
     render(s: number, l: number): CourseFrame {
       if (!(s >= 0 && s <= section.coordinates.domain.end)) throw new RangeError('s is outside the Section');

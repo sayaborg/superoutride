@@ -141,7 +141,10 @@ resolve authored references.
 
 Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite is
 `{kind:"sprite",image,palette,at,lateral,groundOffset,body}`, with an optional `tread` (absent: no tire treads it,
-[Treads](#treads)).
+[Treads](#treads)) and an optional `goal`, `true` alone (absent: it stands on every lap). A `goal` placement stands at
+the GOAL alone (K, 2026-12-30): on a circuit's road past the run's last FINISH, drawn and solid there as any other and
+nowhere before, so never in a run without a last lap. No racing line keeps clear of it. A tread's or a linear course's
+is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image. To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
@@ -346,7 +349,7 @@ material-free ground is a hole that a vehicle falls through.
 ### Roadside objects
 
 Compilation publishes each Section's solid objects, a physical product apart from appearance, in station order: each
-`{s, l, width, bottom, top, movable}`, a solid width across the road at station `s` and lateral `l`, from height
+`{s, l, width, bottom, top, movable}`, with `goal` where its placement has it, a solid width across the road at station `s` and lateral `l`, from height
 `bottom` to `top`. A fixed object has no depth along the road; a movable one's footprint is the square of its width,
 centred on (s, l), in contacts, drivers' sightings and placement alike, standing, flying or landed. Each part of an expanded placement's body is one, its parts in their order: at its
 placement's lateral plus its `across`, its width, from the road height plus `groundOffset` up its image's world height
@@ -921,6 +924,10 @@ the game lights its own.
 What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): a body's parts are the widths that stand in the
 picture's lowest 0.25 m, posts within 0.5 m of each other one leg. A board has two, a long one four, the gate and the arch one a
 side; between them, and under a board, the way is open. A puddle and what flies have none.
+
+Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
+once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
+qualifying lap, no start and no lap before.
 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its

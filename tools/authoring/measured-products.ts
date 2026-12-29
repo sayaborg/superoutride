@@ -128,9 +128,9 @@ export function measureRacingLines(
 function requireRacingLines(course: CompiledCourse, input: unknown): void {
   const lines = admitted(readRacingLines(course, input));
   for (const section of course.sections)
-    for (const { s, l, width, movable } of section.objects)
+    for (const { s, l, width, movable, goal } of section.objects)
       requireAdmission(
-        !!movable || Math.abs(lines.lateral(section, s) - l) >= width / 2,
+        !!movable || !!goal || Math.abs(lines.lateral(section, s) - l) >= width / 2,
         'line_through_body',
         '/lines',
         `The racing line of Section ${section.id} passes through the body at station ${s.toFixed(3)} m, ` +
