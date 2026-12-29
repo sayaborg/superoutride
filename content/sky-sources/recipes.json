@@ -46,6 +46,31 @@
       "columns": 188,
       "rows": 80,
       "fit": "fill"
+    },
+    "wec-le-mans-24-le-mans-product-sky-dawn": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "wec-le-mans-24-le-mans-product-sky-day": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "wec-le-mans-24-le-mans-product-sky-evening": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "wec-le-mans-24-le-mans-product-sky-night": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "wec-le-mans-24-le-mans-product-sky-overcast": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
     }
   }
 }
