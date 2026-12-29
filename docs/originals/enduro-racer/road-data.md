@@ -216,7 +216,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
 - **Scale.** A position is 1.185185 m. Its road is a racing road whose track, its surface from edge band to edge band,
   is two and a half lanes, 9.0 m (`TRACK_LANES`; K, 2026-12-08; [Length and
   time](../README.md#length-and-time)), and a lane half of it, 4.5 m; its edge bands are its
-  track's `PACKED_DIRT`, not kerbs (a dirt road's edges are not). Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
+  track's `PACKED_DIRT`. Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
   eyes.
 - **Cross-section.** The road ROM's line L is the road's left half, its right end the road's centre: 0 the surface, 1, 2
   and 1 the edge bands outward, 3 the ground; lines 0 and past 128 draw no road. The sub CPU draws depth number d on

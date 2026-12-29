@@ -2187,24 +2187,6 @@
           "material": "SAND"
         },
         {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "s0", "offset": 19.228655 },
-          "left": 7.904976,
-          "right": 9.15313,
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c1", "offset": 1.81e-7 },
-          "end": { "joint": "s10", "offset": 5.6e-8 },
-          "left": 7.904976,
-          "right": 9.15313,
-          "color": null,
-          "material": "KERB"
-        },
-        {
           "kind": "repeat",
           "every": 22.868923,
           "count": 62,
@@ -8043,24 +8025,6 @@
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
           "material": "SAND"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c1", "offset": -4.38e-7 },
-          "end": { "joint": "s10", "offset": 4.37e-7 },
-          "left": 7.904976,
-          "right": 9.15313,
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "end", "offset": -26.509190618 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": 7.904976,
-          "right": 9.15313,
-          "color": null,
-          "material": "KERB"
         },
         {
           "kind": "repeat",

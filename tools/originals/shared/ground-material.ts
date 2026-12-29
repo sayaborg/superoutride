@@ -1,18 +1,17 @@
 /**
- * The ground's material by its color, and the edge bands that are kerbs by their stripes ([The ground beside the
- * road](../../../docs/originals/README.md#the-ground-beside-the-road),
- * [Kerbs](../../../docs/originals/README.md#kerbs)): one rule for every original, K's table (`ground-table.json`)
- * correcting it where it misreads a stage's side.
+ * The ground's material by its color ([The ground beside the
+ * road](../../../docs/originals/README.md#the-ground-beside-the-road)): one rule for every original, K's table
+ * (`ground-table.json`) correcting it where it misreads a stage's side.
  */
 import { readFileSync } from 'node:fs';
 import { requireInput } from '../../authoring/authoring-error.js';
 
 /** A ground's material. */
-export type GroundMaterial = 'ASPHALT' | 'GRASS' | 'DIRT' | 'SAND' | 'WATER' | 'SNOW';
+export type GroundMaterial = 'CONCRETE' | 'GRASS' | 'DIRT' | 'SAND' | 'WATER' | 'SNOW';
 
 /**
  * The ground rule's bounds (K, 2026-12-16): a color of saturation `grey` or less is grey, snow from value `snow` up and
- * pavement below it; of hue (degrees) within `grass`, grass; within `water`, water; any other, sand from value `sand` up
+ * concrete below it; of hue (degrees) within `grass`, grass; within `water`, water; any other, sand from value `sand` up
  * and dirt below it.
  */
 export const GROUND_RULE = Object.freeze({
@@ -45,13 +44,13 @@ export function groundMaterial(color: number | readonly number[]): GroundMateria
   const mean = [0, 1, 2].map((k) => colors.reduce((sum, c) => sum + channels(c)[k]!, 0) / colors.length);
   const { h, s, v } = hsvOf(mean);
   const { grey, snow, grass, water, sand } = GROUND_RULE;
-  if (s <= grey) return v >= snow ? 'SNOW' : 'ASPHALT';
+  if (s <= grey) return v >= snow ? 'SNOW' : 'CONCRETE';
   if (h >= grass[0] && h < grass[1]) return 'GRASS';
   if (h >= water[0] && h < water[1]) return 'WATER';
   return v >= sand ? 'SAND' : 'DIRT';
 }
 
-const GROUND_MATERIALS: readonly GroundMaterial[] = ['ASPHALT', 'GRASS', 'DIRT', 'SAND', 'WATER', 'SNOW'];
+const GROUND_MATERIALS: readonly GroundMaterial[] = ['CONCRETE', 'GRASS', 'DIRT', 'SAND', 'WATER', 'SNOW'];
 
 /** K's correction of a stage's ground on a side, or both, with its reason. */
 interface GroundEntry {
@@ -107,19 +106,6 @@ export function stageGround(
     ?.find((e) => e.side === undefined || e.side === side);
   return corrected?.material ?? groundMaterial(colors);
 }
-
-/** Two RGB555 colors are the same where each channel is within a step of the other's. */
-export const sameColor = (a: number, b: number) => channels(a).every((v, k) => Math.abs(v - channels(b)[k]!) <= 1);
-
-/**
- * Whether an edge band of a paved road, outside its lanes, is a kerb (K, 2026-12-16): its stripe's colors `stripe`
- * (each part along it) are not all the same color, and none is any of its road's surface's colors `surface` (every
- * part). A band of one color, or one within the lanes (`withinLanes`), is not.
- */
-export const isKerb = (stripe: readonly number[], surface: readonly number[], withinLanes = false) =>
-  !withinLanes &&
-  stripe.some((c) => stripe.some((d) => !sameColor(c, d))) &&
-  stripe.every((c) => !surface.some((s) => sameColor(c, s)));
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

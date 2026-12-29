@@ -460,8 +460,8 @@ How a position along an original's road and a unit across it become metres.
 
   For the scale, a **kerb** is a band outside the track along its edge whose colors or pattern change along the road
   (FINAL LAP 2's red band among them); a public road's edge bands are its kerbs. Its place sets the scale, and the
-  ground's material begins at its outer edge; its own material is `KERB` only where the kerbs' rule finds it one
-  ([Kerbs](#kerbs)).
+  ground's material begins at its outer edge; it is its road's
+  pattern, not a material ([Kerbs](#kerbs)).
 
   What the original draws beside and on its road (gates, boards, kerbs, its road's lines, buildings) takes the same
   scale, so road and things keep the original's proportions. The lanes driven (a, b and so on), the grid and how the
@@ -1329,15 +1329,16 @@ side; a road's material lies within it, and a road beyond it (OUTRUN's road not 
 format ends the ground where the plan stops being one-to-one
 ([Architecture](../specifications/architecture.md#plan-authority)).
 
-The materials are two sets (K, 2026-12-16): a road's, `ASPHALT`, `PACKED_DIRT` (a dirt road, packed and levelled for
-driving) and `KERB`; and the ground's, `GRASS`, `DIRT` (loose rough earth off the road), `SAND`, `WATER` and `SNOW`.
+The materials are two sets that share none (K, 2026-12-16 and 2026-12-29): a road's, `ASPHALT` and `PACKED_DIRT` (a dirt
+road, packed and levelled for driving), out to its edge bands' outer edges; and the ground's beyond them, `CONCRETE` (paved
+ground, a town's or a circuit's), `GRASS`, `DIRT` (loose rough earth off the road), `SAND`, `WATER` and `SNOW`.
 Wetness is no material but a state of a stretch of the course. The ROMs hold no material, so every original takes its
 materials by the two rules below, its road `ASPHALT` or, where its chapter names a dirt road, `PACKED_DIRT`.
 
 The ground's material is its color's in the ROM by one rule for every original (`groundMaterial`, its bounds named
 `GROUND_RULE`): the color (RGB555) as hue in degrees, saturation and value, a ground striped in two its channels' mean,
 
-1. of saturation 0.15 or less, `SNOW` from value 0.9 up and `ASPHALT` below it (a grey ground is paved);
+1. of saturation 0.15 or less, `SNOW` from value 0.9 up and `CONCRETE` below it (a grey ground is paved);
 2. of hue from 65 to below 170, `GRASS`;
 3. of hue from 170 to below 260, `WATER`;
 4. any other, `SAND` from value 0.7 up and `DIRT` below it.
@@ -1351,13 +1352,10 @@ its chapter says. The ground begins at the road's outermost band's outer edge.
 
 ### Kerbs
 
-An edge band of a paved road (its pen's run between its outer line and the ground, each pen, color set and stretch on
-its own) is a kerb, its material `KERB`, where it lies outside the course's lanes, its stripe's two halves are not the
-same color, and neither is the same as its road's surface's colors, both halves (`isKerb`; K, 2026-12-16). Two colors are
-the same where each channel is within a step of the other's. So the asphalt-and-white stripes of OUTRUN's edges are
-paint, a band of one color (a pavement) is not a kerb, and a dirt road's edges are its own material. Its lines' colors
-take no part: some originals draw a line's pen and an edge's in the same colors. A kerb does not move the scale
-across (`TRACK_LANES`), only its material.
+A kerb is a pattern on its road, not a material (K, 2026-12-29): every edge band, whatever its colors, is its road's
+material, on public and racing roads alike, since some public roads draw such bands and others do not. A racing road's
+track, in lanes, still ends at its kerbs' inner edges (`TRACK_LANES`): the kerbs are ridden as the road is, and are no
+part of its width.
 
 ### The far ground's colors
 

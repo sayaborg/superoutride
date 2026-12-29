@@ -4,6 +4,8 @@
  * paints as a road picture across.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
+import { groundMaterial } from '../shared/ground-material.js';
+import type { Material } from '../shared/road-surface.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
 import { lanesOverTwoRoads, paintAt, type Paint, type RoadPicture } from '../shared/two-roads.js';
 import { CLEAR_PEN } from './ms1-tiles.js';
@@ -84,6 +86,15 @@ export function paintedRuns(runs: readonly PenRun[]): PaintedRun[] {
               : 'line'
             : 'edge',
   }));
+}
+
+/**
+ * The material of a line of one run, all surface, by its colors (`groundMaterial`): a paved one is the road itself, which
+ * no edge parts from its ground, `ASPHALT`.
+ */
+export function wholeLineMaterial(colors: readonly number[]): Material {
+  const material = groundMaterial(colors);
+  return material === 'CONCRETE' ? 'ASPHALT' : material;
 }
 
 /** A line's road picture across from its centre (`RoadPicture`): its painted runs' edges, the ground's and clear's outside. */

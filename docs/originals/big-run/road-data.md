@@ -218,9 +218,8 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   is drawn at the course's height wherever the two share their plan (K, 2026-11-13): where road 2's side is clear, road
   1's picture shows beside it, a river's water at the road's own height. VICTORY RUN's road 1 is drawn as the road not
   taken as far as it heads within 60° of P, with no material.
-- **Its materials.** The town's road `ASPHALT`, its edge bands `KERB` where their two colors are neither the
-  surface's ([Kerbs](../README.md#kerbs)), the desert's `PACKED_DIRT`; a river's (kind 2) and a one-line picture's, and
-  the ground beside the road, by their colors ([The ground beside the road](../README.md#the-ground-beside-the-road)), water only in a river, a ground the rule makes
+- **Its materials.** The town's road `ASPHALT` with its edge bands ([Kerbs](../README.md#kerbs)), the desert's `PACKED_DIRT`; a river's (kind 2) and a one-line picture's, and
+  the ground beside the road, by their colors ([The ground beside the road](../README.md#the-ground-beside-the-road)), a paved one-line picture, all road, `ASPHALT`, water only in a river, a ground the rule makes
   `WATER` elsewhere stopping the conversion for K; under a clear run and between the roads `SAND`, and the lanes keep
   the held road's surface's where a picture gives them none.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.

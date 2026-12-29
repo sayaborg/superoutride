@@ -8,7 +8,7 @@ import { drawnName, reflectedOf } from '../../graphics/sprite-mirror.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { groundMaterial, isKerb } from '../shared/ground-material.js';
+import { groundMaterial } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -91,13 +91,13 @@ import {
 } from './cisco-heat-road.js';
 import { arcRoad } from '../jaleco/road-heights.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
-import { metresAcross } from '../jaleco/road-lines.js';
+import { metresAcross, wholeLineMaterial } from '../jaleco/road-lines.js';
 
 /** The most runs a road's picture lays with their stripes, half the format's active strips: past it, one color a run. */
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 39;
+export const CISCO_HEAT_CONVERSION_VERSION = 40;
 
 /** The vehicle its taxis are and its color: K's 1975 Nova in GM's Bright Yellow (K, 2026-12-17). */
 const TAXI = Object.freeze({ vehicle: 'CHEVROLET_NOVA_1975', palette: 'bright-yellow' });
@@ -164,7 +164,7 @@ const VEHICLES: ReadonlySet<number> = new Set([
 const PIXEL_ASPECT = 7 / 6;
 
 /** The ground where its pictures give none, beneath a clear run, between its roads and beyond its limits: the city's. */
-const CITY: Material = 'ASPHALT';
+const CITY: Material = 'CONCRETE';
 
 /** The speed a sky's fade is laid at, km/h: its ticks laid over the road a car covers at it. */
 const FADE_KMH = 200;
@@ -649,7 +649,7 @@ export function ciscoHeatCourses(set: RomSet) {
       colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
       clearGround: CITY,
-      laneGround: CITY,
+      laneGround: 'ASPHALT',
       runsOf,
       skies: (context) => skiesOf(context, skyBands, skies),
       crossings,
@@ -786,21 +786,17 @@ export function ciscoHeatCourses(set: RomSet) {
         ...new Set(colors.filter((c): c is number => c !== null)),
       ];
       // Its materials by its stage's first colors, whatever its colour changes make of them: its ground's by its
-      // colors (`groundMaterial`), its edge bands outside its lanes kerbs against its surface (`isKerb`).
+      // colors (`groundMaterial`).
       const first = palettes[0][road - 1]!;
-      const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x, first)));
       const colored = runs.map((run) => {
         const colors = colorsOf(run);
-        const kerb =
-          run.paint === 'edge' &&
-          isKerb(distinct(colorsOf(run, first)), surface, run.from < lanes.inside && run.to > -lanes.inside);
         const material: Material | null =
           run.pen === null
             ? null
-            : one || run.paint === 'outside'
-              ? groundMaterial(distinct(colorsOf(run, first)))
-              : kerb
-                ? 'KERB'
+            : one
+              ? wholeLineMaterial(distinct(colorsOf(run, first)))
+              : run.paint === 'outside'
+                ? groundMaterial(distinct(colorsOf(run, first)))
                 : 'ASPHALT';
         return { run, colors, material };
       });

@@ -590,8 +590,7 @@ at w = 0 three lanes, at 72 four (the middle line 6 wide, the next 7), at 162 fi
 edge, or its inner lane's inner edge. ASPHALT lies under each road from its centre ∓ 250, its edge bands among it, within the ground, and between the roads where the ground there is narrow ([Two
 roads](../README.md#two-roads)), the ground's material beneath all to the [ground's
 width](../README.md#the-ground-beside-the-road): each stretch's by its ground's colors, COCONUT BEACH,
-LAKESIDE and DESOLATION HILL `SAND` by K's table. An edge band beyond the lanes is `KERB` on the stages whose edge
-stripes are two colors, neither the surface's ([Kerbs](../README.md#kerbs)): DEVIL'S CANYON and AUTOBAHN.
+LAKESIDE and DESOLATION HILL `SAND` by K's table.
 
 The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](../README.md#two-roads)) from this
 road's picture: its lane lines' middle 71, its outer lanes' outer edge the outer lines' middle at 212 and its half width 250. a and f are always an outer lane, 141 units (3.575 m), and b and e, where both a road's lane lines show, its middle

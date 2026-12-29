@@ -60,7 +60,7 @@
   "surfaces": {
     "ASPHALT": null,
     "PACKED_DIRT": { "kind": "dust", "joulesPerPuff": 1300, "kilogramsPerPuff": 4 },
-    "KERB": null,
+    "CONCRETE": null,
     "GRASS": { "kind": "dust", "joulesPerPuff": 1900, "kilogramsPerPuff": 4 },
     "DIRT": { "kind": "dust", "joulesPerPuff": 2300, "kilogramsPerPuff": 4 },
     "SAND": { "kind": "dust", "joulesPerPuff": 3200, "kilogramsPerPuff": 8 },

@@ -9,8 +9,8 @@ import { stretchColor, type ColorStretch } from './color-stretches.js';
 import { WRITTEN_SLACK } from './shared-constants.js';
 import { micrometre, sectionStations, stripElement, stripeParts } from './section-writing.js';
 
-/** A material across: a road's (`ASPHALT`, `PACKED_DIRT`, `KERB`) or the ground's (`GroundMaterial`). */
-export type Material = 'PACKED_DIRT' | 'KERB' | GroundMaterial;
+/** A material across: a road's (`ASPHALT`, `PACKED_DIRT`) or the ground's (`GroundMaterial`). */
+export type Material = 'ASPHALT' | 'PACKED_DIRT' | GroundMaterial;
 
 /**
  * A band of the road across: metres right of P, its colors (RGB555) along an interval, one a part of it in turn, and
@@ -84,16 +84,15 @@ export function bandStrips(
 }
 
 /**
- * A Strip of a road's surface: from and to stations of the lap, its laterals (none beyond the road), and its color
- * alone, or a kerb's material alone (`KERB`), which lies beneath its colors.
+ * A Strip of a road's surface: from and to stations of the lap, its laterals (none beyond the road), and its color,
+ * its material its band's beneath it.
  */
 export interface SurfacePart {
   readonly from: number;
   readonly to: number;
   readonly left: Lateral | null;
   readonly right: Lateral | null;
-  readonly color: number | null;
-  readonly material?: 'KERB';
+  readonly color: number;
 }
 
 /** Strips of a road's surface laid `count` times, each time `every` metres on from the last (one time where 1). */
@@ -118,7 +117,7 @@ export function sectionSurface(
     const [first, last] = [Math.min(...parts.map((p) => p.from)), Math.max(...parts.map((p) => p.to))];
     const placed = (p: SurfacePart, shift: number, a = from, b = to) => {
       const [start, end] = [Math.max(a, p.from + shift), Math.min(b, p.to + shift)];
-      return end - start > 1e-6 ? [stripElement(at(start), at(end), p.left, p.right, p.color, p.material ?? null)] : [];
+      return end - start > 1e-6 ? [stripElement(at(start), at(end), p.left, p.right, p.color, null)] : [];
     };
     const whole = (k: number) => first + k * every >= from - 1e-9 && last + k * every <= to + 1e-9;
     const out = [];

@@ -15,7 +15,7 @@ import { CoursePath } from '../shared/course-path.js';
 import { gradeReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { isKerb, stageGround } from '../shared/ground-material.js';
+import { stageGround } from '../shared/ground-material.js';
 import { SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
 import { bendOf, profileOf, type Bend, type Kink } from '../shared/road-profile.js';
@@ -72,7 +72,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 26;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 27;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -557,21 +557,11 @@ export function continentalCircusCourses(set: RomSet) {
     };
     const roadAPieces = piecesAcross(picture);
     const across = roadAPieces.map((p) => pieceOf(p.from, p.to, p.part, p.pen));
-    // Its edges' bands, outside its lanes, kerbs where their stripes are (`isKerb`), against its surface's colors.
-    const body = across.find((p) => p.part === 'body' && p.pen === picture.bodyPen)!.runs.map((r) => r.color);
-    const materialOf = (p: (typeof across)[number]): Material =>
-      p.part !== 'body' &&
-      isKerb(
-        p.runs.map((r) => r.color),
-        body,
-      )
-        ? 'KERB'
-        : ROAD;
     const bands: Band[] = across.map((p) => ({
       left: p.from,
       right: p.to,
       colors: [p.base],
-      material: materialOf(p),
+      material: ROAD,
     }));
     const groundBase = mostColor(ground);
     const parts: SurfacePart[] = [

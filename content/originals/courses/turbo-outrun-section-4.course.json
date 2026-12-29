@@ -75210,7 +75210,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -86175,7 +86175,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -86184,7 +86184,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",

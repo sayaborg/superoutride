@@ -33,7 +33,7 @@ import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import type { ColorPair, SceneryItem, Section, StripeRate, stripeRates } from './super-hang-on-road.js';
 import type { ScenerySpot } from './super-hang-on-scenery.js';
 import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
-import { isKerb, stageGround } from '../shared/ground-material.js';
+import { stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
@@ -505,10 +505,6 @@ function sectionDocument(
         ),
       );
   }
-  // Its edge bands, outside its lanes, kerbs where their two colors are (`isKerb`): their material.
-  for (const t of own)
-    if (isKerb(two(t.colors.road.edges), surface(t.colors)))
-      for (const f of edgeBands) strips.push(strip(t.from, t.to, f.left, f.right, null, 'KERB'));
   for (const f of features)
     for (const t of own)
       for (const h of [0, 1] as const)

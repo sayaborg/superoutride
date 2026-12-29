@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "a6953b03f6bd050ac2de2139245ddf3ba5320f4505a0b706578391c9dd12a22b",
+  "courseBuildSha256": "ccbc66b71a564fa5cd4328250489fe303383bd477122539afba8f0739edd3766",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "b83edb7adae82737d6589bafbf5d3d25a3759adaca60dd8adc856c17a56bdbed",
   "crossings": [],
@@ -9,13 +9,13 @@
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "eeabb16ca07c843fed263ce09fbd16f76aa5f9b67ddd90f2a4c328dc031dbea8",
-      "initialSeconds": 48.342994444316965,
+      "initialSeconds": 48.34256391417217,
       "after": [
-        ["africa-CP1", [44.8092859473818]],
-        ["africa-CP2", [42.215145066992235]],
-        ["africa-CP3", [44.592611158999006]],
-        ["africa-CP4", [43.156935721385935]],
-        ["africa-CP5", [48.87176259730691]]
+        ["africa-CP1", [44.13286157743327]],
+        ["africa-CP2", [42.12534012270636]],
+        ["africa-CP3", [44.405459754475544]],
+        ["africa-CP4", [43.16227573528025]],
+        ["africa-CP5", [58.15224759493489]]
       ]
     }
   ]

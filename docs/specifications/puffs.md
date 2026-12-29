@@ -26,7 +26,7 @@ the ground throws has none and takes the ground's ([Color](#color)).
 Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
 one surface record and no other material has one: null for hard ground, which nothing of flies, or, for soft ground, the
 `kind` it throws, `joulesPerPuff`, the lost work per puff, and `kilogramsPerPuff`, the mass per puff of its layer a tire
-pushes aside where it lies as a tread ([Treads](courses.md#treads)). Hard today: `ASPHALT` and `KERB`; soft: `GRASS`,
+pushes aside where it lies as a tread ([Treads](courses.md#treads)). Hard today: `ASPHALT` and `CONCRETE`; soft: `GRASS`,
 `DIRT`, `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side
 throws where the ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff.
 `events` says what each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a

@@ -437,7 +437,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -2759,42 +2759,6 @@
               "material": null
             }
           ]
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.893793 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.223448 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
         }
       ],
       "sprites": [
@@ -10972,7 +10936,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -15769,42 +15733,6 @@
           "right": { "lane": "f", "side": "right", "offset": 0.893793 },
           "color": 70,
           "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.893793 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.223448 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
         }
       ],
       "sprites": [
@@ -22582,7 +22510,7 @@
           "left": { "lane": "a", "side": "left", "offset": -7.10069 },
           "right": { "lane": "f", "side": "right", "offset": 7.10069 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -23478,42 +23406,6 @@
           "right": { "lane": "f", "side": "right", "offset": 0.893793 },
           "color": { "from": 70, "to": 16912 },
           "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.893793 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "a", "side": "left", "offset": -0.223448 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
         }
       ],
       "sprites": [
@@ -44613,168 +44505,6 @@
           "right": { "lane": "f", "side": "right", "offset": 0.893793 },
           "color": { "from": 16912, "to": 22125 },
           "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c23", "offset": -28.903812 },
-          "left": { "lane": "a", "side": "left", "offset": -0.893793 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c23", "offset": -28.903812 },
-          "left": { "lane": "a", "side": "left", "offset": -0.223448 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c23", "offset": -41.040108 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c23", "offset": -30.420849 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -41.040108 },
-          "end": { "joint": "c23", "offset": -39.143812 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -39.143812 },
-          "end": { "joint": "c23", "offset": -30.420849 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "a", "side": "left", "offset": 11.52 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -32.316992 },
-          "end": { "joint": "c24", "offset": 207.118611 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "a", "side": "left", "offset": 10.849655 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -30.420849 },
-          "end": { "joint": "c23", "offset": -28.903812 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -28.903812 },
-          "end": { "joint": "c24", "offset": 204.274294 },
-          "left": { "lane": "f", "side": "right", "offset": -11.52 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -28.903812 },
-          "end": { "joint": "c24", "offset": 204.274294 },
-          "left": { "lane": "f", "side": "right", "offset": -10.849655 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c23", "offset": -28.903812 },
-          "end": { "joint": "c24", "offset": 204.274294 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "a", "side": "left", "offset": 11.52 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 204.274294 },
-          "end": { "joint": "s33", "offset": -0.149738 },
-          "left": { "lane": "a", "side": "left", "offset": -0.893793 },
-          "right": { "lane": "a", "side": "left", "offset": -0.794483 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 204.274294 },
-          "end": { "joint": "s33", "offset": -0.149738 },
-          "left": { "lane": "a", "side": "left", "offset": -0.223448 },
-          "right": { "lane": "a", "side": "left", "offset": 0 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 204.274294 },
-          "end": { "joint": "c24", "offset": 205.538491 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 205.538491 },
-          "end": { "joint": "c24", "offset": 212.807627 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "a", "side": "left", "offset": 11.52 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 205.538491 },
-          "end": { "joint": "s33", "offset": -0.149738 },
-          "left": { "lane": "f", "side": "right", "offset": 0.794483 },
-          "right": { "lane": "f", "side": "right", "offset": 0.893793 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 212.807627 },
-          "end": { "joint": "c24", "offset": 214.387874 },
-          "left": { "lane": "a", "side": "left", "offset": 11.42069 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c24", "offset": 214.387874 },
-          "end": { "joint": "s33", "offset": -0.149738 },
-          "left": { "lane": "f", "side": "right", "offset": 0 },
-          "right": { "lane": "f", "side": "right", "offset": 0.223448 },
-          "color": null,
-          "material": "KERB"
         }
       ],
       "sprites": [

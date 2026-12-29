@@ -590,7 +590,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -624,7 +624,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -658,7 +658,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -812,7 +812,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -846,7 +846,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -880,7 +880,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -1121,7 +1121,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -1130,7 +1130,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -4289,7 +4289,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -4375,7 +4375,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -4520,7 +4520,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -4529,7 +4529,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -5495,7 +5495,7 @@
           "left": { "lane": "a", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "a", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -5563,7 +5563,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -5681,7 +5681,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -5690,7 +5690,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -6284,7 +6284,7 @@
           "left": { "lane": "a", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "a", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -6352,7 +6352,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -6486,7 +6486,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "a", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -6495,7 +6495,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -7244,7 +7244,7 @@
           "left": -11.148387096774194,
           "right": -10.606451612903227,
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -7298,7 +7298,7 @@
           "left": 7.070967741935484,
           "right": 7.612903225806452,
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -7361,7 +7361,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": -11.148387096774194,
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -7370,7 +7370,7 @@
           "left": 7.612903225806452,
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -9902,7 +9902,7 @@
           "left": { "lane": "d", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "d", "side": "left", "offset": 0 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -9945,7 +9945,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -10421,7 +10421,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "d", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -10430,7 +10430,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -16689,7 +16689,7 @@
           "left": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "c", "side": "left", "offset": 0 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -16759,7 +16759,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -17430,7 +17430,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -17439,7 +17439,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -19280,7 +19280,7 @@
           "left": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "c", "side": "left", "offset": 0 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -19289,7 +19289,7 @@
           "left": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "c", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -19357,7 +19357,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": null,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -19366,7 +19366,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -19804,7 +19804,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -19813,7 +19813,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -20474,7 +20474,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -20542,7 +20542,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -20630,7 +20630,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -20639,7 +20639,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -21343,7 +21343,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -21411,7 +21411,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -21547,7 +21547,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -21556,7 +21556,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -21902,7 +21902,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -21936,7 +21936,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -22024,7 +22024,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -22058,7 +22058,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -22187,7 +22187,7 @@
           "left": { "boundary": "outer-left", "offset": 0 },
           "right": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         },
         {
           "kind": "strip",
@@ -22196,7 +22196,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "right": { "boundary": "outer-right", "offset": 0 },
           "color": null,
-          "material": "ASPHALT"
+          "material": "CONCRETE"
         }
       ],
       "sprites": [
@@ -22436,7 +22436,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -22470,7 +22470,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -22504,7 +22504,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -22658,7 +22658,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -22692,7 +22692,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -22726,7 +22726,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -23924,7 +23924,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -23951,7 +23951,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -24254,7 +24254,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -24281,7 +24281,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -25351,7 +25351,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -25385,7 +25385,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -25559,7 +25559,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -25593,7 +25593,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -26766,7 +26766,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -26793,7 +26793,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -26888,7 +26888,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 27456,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -26915,7 +26915,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -28101,7 +28101,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -28169,7 +28169,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -28976,7 +28976,7 @@
           "left": { "lane": "c", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "c", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -29044,7 +29044,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -29475,7 +29475,7 @@
           "left": { "lane": "d", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "d", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -29543,7 +29543,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -31003,7 +31003,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -31071,7 +31071,7 @@
           "left": { "lane": "f", "side": "right", "offset": 0 },
           "right": { "lane": "f", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -32124,7 +32124,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -32158,7 +32158,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -32260,7 +32260,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -32294,7 +32294,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -33140,7 +33140,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -33158,7 +33158,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -33192,7 +33192,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -33226,7 +33226,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -33380,7 +33380,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -33398,7 +33398,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -33432,7 +33432,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -33466,7 +33466,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -37594,7 +37594,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -37619,7 +37619,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -37653,7 +37653,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -37687,7 +37687,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -37721,7 +37721,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -37916,7 +37916,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -37941,7 +37941,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -37975,7 +37975,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -38009,7 +38009,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -38043,7 +38043,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -46961,7 +46961,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -47029,7 +47029,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -47902,7 +47902,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -47970,7 +47970,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -49098,7 +49098,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -49166,7 +49166,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -50182,7 +50182,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -50250,7 +50250,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -51567,7 +51567,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -51635,7 +51635,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -52676,7 +52676,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -52744,7 +52744,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -53826,7 +53826,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -53894,7 +53894,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -54797,7 +54797,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -54865,7 +54865,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -56091,7 +56091,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -56159,7 +56159,7 @@
           "left": { "lane": "e", "side": "right", "offset": 0 },
           "right": { "lane": "e", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -56640,7 +56640,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -56690,7 +56690,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -58467,7 +58467,7 @@
           "left": { "lane": "b", "side": "left", "offset": -0.5419354838709678 },
           "right": { "lane": "b", "side": "left", "offset": 0 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -58517,7 +58517,7 @@
           "left": { "lane": "d", "side": "right", "offset": 0 },
           "right": { "lane": "d", "side": "right", "offset": 0.5419354838709678 },
           "color": 14798,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",

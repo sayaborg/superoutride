@@ -2959,7 +2959,7 @@
           "left": -7.225714,
           "right": -6.531429,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -2968,7 +2968,7 @@
           "left": -6.531429,
           "right": -6.402857,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -3040,7 +3040,7 @@
           "left": 6.402857,
           "right": 6.531429,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -3049,7 +3049,7 @@
           "left": 6.531429,
           "right": 7.225714,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -12016,7 +12016,7 @@
           "left": -7.225714,
           "right": -6.531429,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -12025,7 +12025,7 @@
           "left": -6.531429,
           "right": -6.402857,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -12097,7 +12097,7 @@
           "left": 6.402857,
           "right": 6.531429,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -12106,7 +12106,7 @@
           "left": 6.531429,
           "right": 7.225714,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20358,7 +20358,7 @@
           "left": -7.225714,
           "right": -6.531429,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20367,7 +20367,7 @@
           "left": -6.531429,
           "right": -6.402857,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20439,7 +20439,7 @@
           "left": 6.402857,
           "right": 6.531429,
           "color": 23254,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -20448,7 +20448,7 @@
           "left": 6.531429,
           "right": 7.225714,
           "color": 31710,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",

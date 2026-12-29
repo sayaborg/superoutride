@@ -155,7 +155,7 @@
           "left": -8.266667,
           "right": -7.2,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -572,7 +572,7 @@
           "left": 7.2,
           "right": 8.266667,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -1970,7 +1970,7 @@
           "left": -8.266667,
           "right": -7.2,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -2432,7 +2432,7 @@
           "left": 7.2,
           "right": 8.266667,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "strip",
@@ -2686,7 +2686,7 @@
           "left": -8.266667,
           "right": -7.2,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
@@ -3175,7 +3175,7 @@
           "left": 7.2,
           "right": 8.266667,
           "color": 28539,
-          "material": "KERB"
+          "material": "ASPHALT"
         },
         {
           "kind": "repeat",
