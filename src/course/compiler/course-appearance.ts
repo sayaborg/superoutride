@@ -193,6 +193,7 @@ export function compileCourseSpriteAppearance(
       placements.map((placement) =>
         Object.freeze({
           instance: placement.instance,
+          cycle: placement.cycle,
           at: placement.at,
           l: placement.l,
           groundOffset: placement.source.groundOffset,

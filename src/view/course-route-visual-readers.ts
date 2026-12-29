@@ -6,6 +6,7 @@ import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
 import { createCourseRenderResources } from './course-render-resources.js';
 import { createRoadSky } from './route-sky.js';
+import type { SpriteAsset } from '../image/sprite.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { CourseWindow } from './background-transition.js';
 
@@ -82,7 +83,7 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     const placements = mapped.flatMap(({ occurrence, native }) => {
       const first = placed;
       placed += native.sprites.length;
-      return native.sprites.flatMap(({ sprite, pieces, goal }, index) => {
+      return native.sprites.flatMap(({ sprite, cycle, pieces, goal }, index) => {
         if (!standsOn(occurrence, goal)) return [];
         const place = {
           ...placeInWorld(occurrence, sprite),
@@ -90,7 +91,7 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
           placement: first + index,
         };
         const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
-        return [{ occurrence, sprite: positioned, movable: pieces !== null, index }];
+        return [{ occurrence, sprite: positioned, cycle, movable: pieces !== null, index }];
       });
     });
     // The windows of the environments on the Route, each picture at its knot in its occurrence.
@@ -114,7 +115,15 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     return Object.freeze({
       ground,
       windows: Object.freeze(windows),
-      worldSprites: Object.freeze(placements.filter((p) => !p.movable).map((p) => p.sprite)),
+      worldSprites: Object.freeze(placements.filter((p) => !p.movable && !p.cycle.length).map((p) => p.sprite)),
+      // The placements showing several pictures in turn, each with one sprite a picture, in their order.
+      cycles: Object.freeze(
+        placements
+          .filter((p) => p.cycle.length)
+          .map(({ sprite, cycle }) =>
+            Object.freeze([sprite, ...cycle.map((asset: SpriteAsset) => Object.freeze({ ...sprite, asset }))]),
+          ),
+      ),
       // Movable placements stand until the race knocks them; the scene shows each by its occurrence and placement index.
       movableSprites: Object.freeze(
         placements.filter((p) => p.movable).map(({ occurrence, index, sprite }) => ({ occurrence, index, sprite })),

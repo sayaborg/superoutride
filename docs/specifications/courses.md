@@ -141,10 +141,12 @@ resolve authored references.
 
 Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite is
 `{kind:"sprite",image,palette,at,lateral,groundOffset,body}`, with an optional `tread` (absent: no tire treads it,
-[Treads](#treads)) and an optional `goal`, `true` alone (absent: it stands on every lap). A `goal` placement stands at
+[Treads](#treads)), an optional `cycle` and an optional `goal`, `true` alone (absent: it stands on every lap). A `goal` placement stands at
 the GOAL alone (K, 2026-12-30): on a circuit's road past the run's last FINISH, drawn and solid there as any other and
 nowhere before, so never in a run without a last lap. No racing line keeps clear of it. A tread's or a linear course's
-is `invalid_placement`.
+is `invalid_placement`. `cycle` names one to `spriteCycle` images, in the placement's palette, that it shows in turn after `image`,
+0.132 s each, and then from `image` again (absent: `image` alone); its body, its height with it, is `image`'s. A tread's
+or a movable body's is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image. To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
@@ -556,6 +558,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | Each Boundary `knots`                                                                                             |               1024 | Same 20/km knot density and margin                                                                                                                                                    |
 | Environment array and expanded Section `environmentKnots`                                                         |                256 | (21 × 4 + 1) × 2, rounded up                                                                                                                                                          |
 | Section `weather` stretches (`weatherStretches`) / their `weatherImages`                                          |             64 / 8 | Far more stretches than an original's stage holds (three); a drop and its splash's four frames, with room to spare                                                                    |
+| Sprite `spriteCycle`                                                                                              |                 16 | The most pictures a thing of an original shows in turn (eleven), with room to spare                                                                                                   |
 | Section `boundaries`                                                                                              |                 32 | 16 road, median, shoulder and outer Boundaries × 2                                                                                                                                    |
 | Section `lanes` (lanes and medians)                                                                               |                 64 | Eight lanes each way with medians, with room for lanes that appear and end                                                                                                            |
 | Section `spritePlacements` (expanded)                                                                             |              16384 | 21 × (200 + 20)/km × 2, rounded up; one sprite array, a repeat's too, may hold all of its Section's placements                                                                        |

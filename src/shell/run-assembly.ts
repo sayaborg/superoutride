@@ -443,6 +443,7 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
     animate(camera: CameraState | null) {
       puffs.advance(vehicles(), camera ?? lifecycle.camera, scene);
       weather.advance();
+      scene.advance();
     },
     // Count from the ending step itself (zero).
     finishIfDue(state: Pick<RunScreenState, 'finish'>) {

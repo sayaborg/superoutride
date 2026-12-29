@@ -33,6 +33,8 @@ export interface CourseSpritePlacement {
   readonly at: CompiledCoursePosition;
   readonly l: number;
   readonly instance: CourseSpriteResource<CompiledSpriteSource>;
+  /** The images it shows in turn after its own, in its palette. */
+  readonly cycle: readonly CourseSpriteResource<CompiledSpriteSource>[];
 }
 
 /**
@@ -79,6 +81,15 @@ export function compileCourseSpritePlacements(
           'invalid_placement',
         );
       requireCourse(!(source.goal && source.tread), `${at}/goal`, 'A tread lies on every lap', 'invalid_placement');
+      requireCourse(
+        !(source.cycle && (source.tread || source.body?.[0]!.movable)),
+        `${at}/cycle`,
+        'What is trodden or thrown shows one picture',
+        'invalid_placement',
+      );
+      const cycle = (source.cycle ?? []).map((name, i) =>
+        resource(namedSprite(assets, name, `${at}/cycle/${i}`), source.palette, `${at}/palette`),
+      );
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
         Object.freeze({
@@ -87,6 +98,7 @@ export function compileCourseSpritePlacements(
           at: position,
           l: resolveCourseLateral(source.lateral, position.s, lines, `${at}/lateral`),
           instance,
+          cycle: Object.freeze(cycle),
         }),
       );
     },
