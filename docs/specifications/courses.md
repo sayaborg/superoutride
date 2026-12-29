@@ -888,10 +888,32 @@ scenery, gates and skies. Their pictures are the ROMs', provisionally. A class t
 
 A product course, `<original id>-product`, is a course document of its own (K, 2026-10-29): started once from its
 original course's content and mended by hand from then on; a later
-change of the original reaches it only when K takes it. Nothing derives it. None is in the repository now (K,
-2026-11-06), and none is made until K starts product courses again. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four are made (K,
+2026-12-29; [below](#pole-position-iis-product-courses)); no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged; original far scenery is reused.
+
+### POLE POSITION II's product courses
+
+`pole-position-ii-fuji-product`, `-test-product`, `-suzuka-product` and `-seaside-product` keep their originals' closed
+laps, roads, skies, grids, start gates, puddles and arches. Their boards follow the ROM's own regularity, evenly (K,
+2026-12-29):
+
+- **Advertisements** stand evenly round the lap, across the line too, left and right by turns, at the ROM's density, 24
+  boards in its lap of 3,003.7 m, one each 125.2 m: 36 on FUJI (118.2 m apart), 24 on TEST (125.2 m), 48 on SUZUKA
+  (126.4 m) and 28 on SEASIDE (124.0 m), each count the nearest even one that shows no side the same advertisement twice
+  running. Each side shows its own advertisements in its kinds' order, as in the ROM: four on the left, six on the right.
+  Where the row begins is the place that keeps it clear of the road's other passages and farthest from the
+  arrows, the gantry and the arch.
+- **Arrows** stand on the road's left, two of the curve table's intervals before each bend whose sharpest value is at
+  least half its course's: the rule that gives the ROM's 14 arrows and no other bend but SUZUKA's last chicane, whose two
+  turns so get theirs. The ROM's stand −2 to 8 intervals before their bends, two the most common and their median. An
+  arrow within a quarter of the row's spacing of an advertisement on its side stands in that one's place (one, on
+  SUZUKA, before its first bend).
+
+Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
+wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
+straight to a whole interval of the stripes, so that every Section's stripes begin alike.
 
 ## Course sounds
 

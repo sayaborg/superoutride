@@ -410,8 +410,10 @@ numbers, its traffic's density and its classes' titles are for now. Left for K:
 
 ## Stage PS — Product pictures and courses
 
-No product course or picture is in the repository, and none is made until K starts them again (K, 2026-11-06). The
-browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+POLE POSITION II's product is started (K, 2026-12-29): its four [product
+courses](specifications/courses.md#pole-position-iis-product-courses) are in DEV, on its original pictures until its
+product pictures are made; its series moves to them when K puts them in it. No other original's is made until K starts
+it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -746,8 +748,8 @@ Left by the stages that raised them, beside what follows:
   the GOAL after recoveries (XR-3). Its clock (the original's own start time and extensions, or that reference run),
   its product course, sounds and race music, the motion of what moves, the ending's text, and the product's pictures
   drawn again.
-- POLE POSITION II: its ARCADE TRIBUTE series runs its originals for now (below); its product courses, sounds and race
-  music, and the product's pictures drawn again. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
+- POLE POSITION II: its ARCADE TRIBUTE series runs its originals until K puts its product courses, made, in it; its
+  sounds and race music, and the product's pictures drawn again. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
   (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
   craft](originals/pole-position-ii/road-data.md#its-craft)).
