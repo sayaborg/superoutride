@@ -223,8 +223,8 @@ slowing for the corners as every driver does. It runs POLE POSITION II's [produc
 courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording. The density and
 the margin are provisional, to be set by driving it.
 
-ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its original course until its product
-course is made. Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
+ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its [product
+course](courses.md#enduro-racers-product-course) (K, 2026-12-30). Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
 the drivers do not avoid the rocks and logs on the road and its reference run is recovered from them. It is ridden on
 the Honda XR600R of 1985 (K, 2026-11-18; [Road
 motorcycles](../vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on

@@ -414,8 +414,8 @@ POLE POSITION II's product is made (K, 2026-12-30): its four [product
 courses](specifications/courses.md#pole-position-iis-product-courses), with their product pictures and skies, are what
 every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures; to come are
-its skies. ENDURO RACER's is started (K, 2026-12-30): its [product
-course](specifications/courses.md#enduro-racers-product-course) is in DEV with its product pictures, skies and ground. No
+its skies. ENDURO RACER's is made (K, 2026-12-30): its [product
+course](specifications/courses.md#enduro-racers-product-course) is what its series runs. No
 other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
@@ -426,7 +426,7 @@ The courses and pictures of the originals and their products are of two kinds al
 
 - An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
   `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
-  in no series, to the end, but for one exception: until ENDURO RACER's, SUPER HANG-ON's, OUTRUN's,
+  in no series, to the end, but for one exception: until SUPER HANG-ON's, OUTRUN's,
   TURBO OUTRUN's and FINAL LAP 2's product courses are made, their ARCADE TRIBUTE series run their original courses, so
   that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); their classes move to the
   product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
@@ -747,11 +747,10 @@ Left by the stages that raised them, beside what follows:
   drawings; whether a reference run hits them is checked then. A run through all 16 stages, if made, belongs to the game's own
   series of joined roads, as one course joining the four (K, 2026-10-31). At a leg's start the original adds figures
   beside the 959 by the leg before's result (0xC2B0, 0xC318, by 0x60B72 and 0x60B76); they are not made.
-- ENDURO RACER: its ARCADE TRIBUTE series runs its original for now, without a clock, since no driver avoids the rocks
+- ENDURO RACER: its ARCADE TRIBUTE series runs without a clock, since no driver avoids the rocks
   and logs on its road and the reference run did not reach the GOAL (K, 2026-11-10); on the XR600R of 1985 it reaches
   the GOAL after recoveries (XR-3). Its clock (the original's own start time and extensions, or that reference run),
-  its product course, sounds and race music, the motion of what moves, the ending's text, and the product's pictures
-  drawn again.
+  its sounds and race music, the motion of what moves, and the ending's text.
 - POLE POSITION II: its sounds and race music. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
   (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
