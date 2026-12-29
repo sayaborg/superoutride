@@ -895,8 +895,9 @@ scenery, gates and skies. Their pictures are the ROMs', provisionally. A class t
 A product course, `<original id>-product`, is a course document of its own (K, 2026-10-29): started once from its
 original course's content and mended by hand from then on; a later
 change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four (K,
-2026-12-29; [below](#pole-position-iis-product-courses)) and WEC LE MANS 24's (K, 2026-12-30;
-[below](#wec-le-mans-24s-product-course)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+2026-12-29; [below](#pole-position-iis-product-courses)), WEC LE MANS 24's (K, 2026-12-30;
+[below](#wec-le-mans-24s-product-course)) and ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)) are
+made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -973,6 +974,26 @@ No picture has a shadow drawn at its foot (K, 2026-12-30), for the game casts on
 game lights its own. What a vehicle strikes is an object's legs as drawn, by the rule of
 [POLE POSITION II's](#pole-position-iis-product-courses): the arch and the start gate are solid at their feet, and a flag at its pole. The
 crew on their stand have no body.
+
+### ENDURO RACER's product course
+
+`enduro-racer-product` keeps its original's road, gates and rows of objects. Its pictures are its product pictures,
+`product-enduror-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555 (K,
+2026-12-30). The signs and the gates have their drawings' colors; every other thing's, as the skies' scenery, go half the way to
+its original's.
+
+- **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
+  stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
+- **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and
+  its foot stands on the ground. The temple is cut where its original meets the water.
+- **Different things are different pictures**: the caravan `10f46` is a camel, two people and baggage; the film crew
+  `1154a` three people. The rocks `10456` are two pictures, brown and `10456-green`, not one in two palettes. The jeep in the
+  sand, `1189c`, is the jeep `1186a` without its lowest 15 rows.
+- **Its skies** are `enduro-racer-product-1-sky` to `-5-sky`, one a stage: the original's bands of open sky with the
+  scenery redrawn.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike: its people, bushes, banners and the rocks lying in the water.
 
 ## Course sounds
 
