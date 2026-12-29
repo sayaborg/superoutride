@@ -414,7 +414,7 @@ POLE POSITION II's product is started (K, 2026-12-29): its four [product
 courses](specifications/courses.md#pole-position-iis-product-courses) are in DEV, with its product
 pictures; its series moves to them when K puts them in it. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures; to come are
-its three signs that blink by night, and its skies. No other original's is made until K starts it (K,
+its skies. No other original's is made until K starts it (K,
 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.

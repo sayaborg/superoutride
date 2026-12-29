@@ -66,6 +66,8 @@ export interface RaceInputs {
     readonly yawOrigin: number;
     readonly transition: number;
   }[];
+  /** Its program's ticks a second, by which its objects' colours turn. */
+  readonly ticksASecond: number;
   /** Its objects' placements, at its stations (`raceStations`). */
   readonly objects: readonly Placement[];
 }
@@ -278,6 +280,7 @@ export function wecLeMans24Race(inputs: RaceInputs) {
               lateral: o.lateral,
               groundOffset: o.height,
               body: o.body,
+              ...(o.cycle && { cycle: { seconds: o.cycle.ticks / inputs.ticksASecond, palettes: o.cycle.palettes } }),
             }),
           ),
       };

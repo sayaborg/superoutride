@@ -173,8 +173,14 @@ export interface SpriteDocument {
   readonly tread?: { readonly material: string };
   /** Optional: it stands at the GOAL alone, on a circuit's road past a run's last FINISH; absent, on every lap. */
   readonly goal?: true;
-  /** Optional: the images it shows in turn after `image`, again and again; absent, `image` alone. */
-  readonly cycle?: readonly string[];
+  /** Optional: what it shows in turn after its own look, again and again; absent, its own alone. */
+  readonly cycle?: SpriteCycleDocument;
+}
+
+/** The looks a placement shows in turn after its own (`image` in `palette`), its own and each for `seconds`. */
+export interface SpriteCycleDocument {
+  readonly seconds: number;
+  readonly looks: readonly { readonly image: string; readonly palette: string }[];
 }
 
 /**
@@ -633,12 +639,25 @@ function sprite(value: unknown, path: string): SpriteDocument {
     body: s.body === null ? null : spriteBody(s.body, `${path}/body`),
     ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
     ...(s.goal !== undefined && { goal: spriteGoal(s.goal, `${path}/goal`) }),
-    ...(s.cycle !== undefined && {
-      cycle: readArray(s.cycle, `${path}/cycle`, (item, at) => readString(item, at, ID), {
-        min: 1,
-        max: COURSE_DOCUMENT_LIMITS.spriteCycle,
-      }),
-    }),
+    ...(s.cycle !== undefined && { cycle: spriteCycle(s.cycle, `${path}/cycle`) }),
+  });
+}
+function spriteCycle(value: unknown, path: string): SpriteCycleDocument {
+  const c = readRecord(value, path, ['seconds', 'looks']);
+  return Object.freeze({
+    seconds: readNumber(c.seconds, `${path}/seconds`, { min: 0, exclusiveMin: true }),
+    looks: readArray(
+      c.looks,
+      `${path}/looks`,
+      (item, at) => {
+        const look = readRecord(item, at, ['image', 'palette']);
+        return Object.freeze({
+          image: readString(look.image, `${at}/image`, ID),
+          palette: readString(look.palette, `${at}/palette`, ID),
+        });
+      },
+      { min: 1, max: COURSE_DOCUMENT_LIMITS.spriteCycle },
+    ),
   });
 }
 function spriteGoal(value: unknown, path: string): true {
@@ -936,7 +955,10 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       if ('image' in environment.background) names.add(environment.background.image);
       if (environment.window) names.add(environment.window.image);
     });
-    visitElements(section.sprites, ({ image, cycle = [] }) => [image, ...cycle].forEach((name) => names.add(name)));
+    visitElements(section.sprites, ({ image, cycle }) => {
+      names.add(image);
+      for (const look of cycle?.looks ?? []) names.add(look.image);
+    });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }
   return [...names];

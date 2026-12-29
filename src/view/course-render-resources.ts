@@ -45,7 +45,12 @@ export function createCourseRenderResources() {
           Object.freeze({
             l: placement.l,
             goal: placement.goal,
-            cycle: Object.freeze(placement.cycle.map(instanceImage)),
+            cycle:
+              placement.cycle &&
+              Object.freeze({
+                seconds: placement.cycle.seconds,
+                looks: Object.freeze(placement.cycle.looks.map(instanceImage)),
+              }),
             pieces:
               placement.pieces &&
               Object.freeze(
