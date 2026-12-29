@@ -894,8 +894,9 @@ scenery, gates and skies. Their pictures are the ROMs', provisionally. A class t
 
 A product course, `<original id>-product`, is a course document of its own (K, 2026-10-29): started once from its
 original course's content and mended by hand from then on; a later
-change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four are made (K,
-2026-12-29; [below](#pole-position-iis-product-courses)); no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four (K,
+2026-12-29; [below](#pole-position-iis-product-courses)) and WEC LE MANS 24's (K, 2026-12-30;
+[below](#wec-le-mans-24s-product-course)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -947,6 +948,29 @@ Their skies are K's redrawings of the originals' whole turns (K, 2026-12-30), in
 sky's own size in `content/sky-sources/`, so [the skies command](../guide/development.md#skies-command) shrinks
 nothing. The open sky is one color, a pixel is scenery or sky and never a mix, and below the horizon row is the course's
 ground color: a course whose ground changes color has its sky's changed too.
+
+### WEC LE MANS 24's product course
+
+`wec-le-mans-24-le-mans-product` keeps its original's road, gates, times of day and rows of objects, and shows its
+original's skies until it has its own. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
+from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
+are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
+day's colors under the light that turns its original's day into that time's, and what its original lights by night (a
+house's windows, a tent's door and bulbs, a sign) is lit in its original's color where the drawing has it. The trees have their original's greens.
+
+What the original draws of parts, or as one, the product places as things:
+
+- LUCAS's long board is one picture, not two halves (`0a0`); its second board (`019`) is it at half its size.
+- A flag and its pole are one picture, standing on its foot, the reflected ones too; the French and Italian flags are two
+  pictures (`17b`, `17b-italy`).
+- The two houses of picture `0c5` are two pictures, `0c5-front` and `0c5-back`, and so are the tents and the truck of
+  `113`, `113` and `113-truck`: the second stands 3 m behind the first and as much farther out as keeps the original's
+  line of the two seen from 80 m (K, 2026-12-30).
+
+No picture has a shadow drawn at its foot (K, 2026-12-30), for the game casts one; the signals' lamps are dark, for the
+game lights its own. What a vehicle strikes is an object's legs as drawn, by the rule of
+[POLE POSITION II's](#pole-position-iis-product-courses): the arch and the start gate are solid at their feet, and a flag at its pole. The
+crew on their stand have no body.
 
 ## Course sounds
 
