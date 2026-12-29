@@ -173,6 +173,8 @@ export interface SpriteDocument {
   readonly tread?: { readonly material: string };
   /** Optional: it stands at the GOAL alone, on a circuit's road past a run's last FINISH; absent, on every lap. */
   readonly goal?: true;
+  /** Optional: the images it shows in turn after `image`, again and again; absent, `image` alone. */
+  readonly cycle?: readonly string[];
 }
 
 /**
@@ -615,7 +617,7 @@ function sprite(value: unknown, path: string): SpriteDocument {
     'lateral',
     'groundOffset',
     'body',
-    ...['tread', 'goal'].filter((key) => value !== null && typeof value === 'object' && key in value),
+    ...['tread', 'goal', 'cycle'].filter((key) => value !== null && typeof value === 'object' && key in value),
   ]);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
   return Object.freeze({
@@ -631,6 +633,12 @@ function sprite(value: unknown, path: string): SpriteDocument {
     body: s.body === null ? null : spriteBody(s.body, `${path}/body`),
     ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
     ...(s.goal !== undefined && { goal: spriteGoal(s.goal, `${path}/goal`) }),
+    ...(s.cycle !== undefined && {
+      cycle: readArray(s.cycle, `${path}/cycle`, (item, at) => readString(item, at, ID), {
+        min: 1,
+        max: COURSE_DOCUMENT_LIMITS.spriteCycle,
+      }),
+    }),
   });
 }
 function spriteGoal(value: unknown, path: string): true {
@@ -928,7 +936,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       if ('image' in environment.background) names.add(environment.background.image);
       if (environment.window) names.add(environment.window.image);
     });
-    visitElements(section.sprites, (sprite) => names.add(sprite.image));
+    visitElements(section.sprites, ({ image, cycle = [] }) => [image, ...cycle].forEach((name) => names.add(name)));
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }
   return [...names];
