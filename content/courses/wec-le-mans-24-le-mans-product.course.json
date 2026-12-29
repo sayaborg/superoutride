@@ -19278,7 +19278,15 @@
           "body": [
             { "across": -0.8816, "width": 0.275, "movable": null },
             { "across": 0.8684, "width": 0.275, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "looks": [
+              { "image": "product-weclemana-146", "palette": "night-2" },
+              { "image": "product-weclemana-146", "palette": "night-3" },
+              { "image": "product-weclemana-146", "palette": "night-4" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19510,7 +19518,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19523,7 +19552,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19536,7 +19586,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19549,7 +19620,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19562,7 +19654,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19575,7 +19688,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19588,7 +19722,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19601,7 +19756,28 @@
             { "across": -2.1162, "width": 0.225, "movable": null },
             { "across": 0.0213, "width": 0.2, "movable": null },
             { "across": 2.1463, "width": 0.2, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-0b1", "palette": "night-2" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-3" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-4" },
+              { "image": "product-weclemana-0b1", "palette": "night-5" },
+              { "image": "product-weclemana-0b1", "palette": "night-6" },
+              { "image": "product-weclemana-0b1", "palette": "night-7" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19703,7 +19879,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19715,7 +19898,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19727,7 +19917,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19739,7 +19936,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19751,7 +19955,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19763,7 +19974,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19775,7 +19993,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -19787,7 +20012,14 @@
           "body": [
             { "across": -1.4413, "width": 0.225, "movable": null },
             { "across": 1.4087, "width": 0.225, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.266667,
+            "looks": [
+              { "image": "product-weclemana-136", "palette": "night-2" },
+              { "image": "product-weclemana-136", "palette": "night-3" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -22305,7 +22537,15 @@
           "body": [
             { "across": -0.8816, "width": 0.275, "movable": null },
             { "across": 0.8684, "width": 0.275, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "looks": [
+              { "image": "product-weclemana-146", "palette": "night-2" },
+              { "image": "product-weclemana-146", "palette": "night-3" },
+              { "image": "product-weclemana-146", "palette": "night-4" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -22317,7 +22557,15 @@
           "body": [
             { "across": -0.8816, "width": 0.275, "movable": null },
             { "across": 0.8684, "width": 0.275, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "looks": [
+              { "image": "product-weclemana-146", "palette": "night-2" },
+              { "image": "product-weclemana-146", "palette": "night-3" },
+              { "image": "product-weclemana-146", "palette": "night-4" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -22329,7 +22577,15 @@
           "body": [
             { "across": -0.8816, "width": 0.275, "movable": null },
             { "across": 0.8684, "width": 0.275, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "looks": [
+              { "image": "product-weclemana-146", "palette": "night-2" },
+              { "image": "product-weclemana-146", "palette": "night-3" },
+              { "image": "product-weclemana-146", "palette": "night-4" }
+            ]
+          }
         },
         {
           "kind": "sprite",
@@ -22341,7 +22597,15 @@
           "body": [
             { "across": -0.8816, "width": 0.275, "movable": null },
             { "across": 0.8684, "width": 0.275, "movable": null }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "looks": [
+              { "image": "product-weclemana-146", "palette": "night-2" },
+              { "image": "product-weclemana-146", "palette": "night-3" },
+              { "image": "product-weclemana-146", "palette": "night-4" }
+            ]
+          }
         },
         {
           "kind": "sprite",

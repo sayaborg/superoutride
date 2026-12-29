@@ -67,6 +67,8 @@ export interface Placement {
   readonly image: string;
   readonly palette: string;
   readonly body: readonly { readonly across: number; readonly width: number }[] | null;
+  /** The palettes it shows in turn after its own, each for `ticks` of the program's; null where it keeps its own. */
+  readonly cycle: { readonly ticks: number; readonly palettes: readonly string[] } | null;
 }
 
 /** A picture's name: `weclemana-<its three hex digits>`, `-mirrored` where drawn so. */
@@ -150,6 +152,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
   const named = new Set<string>();
   const placements: Placement[] = [];
   for (const thing of things) {
+    if (thing.some((k) => laid[k]!.piece.cycle)) throw contractUnmet('A joined piece takes colours in turn');
     const lay = layPieces(thing.map((k) => joins[k]!));
     // An arrangement is its pieces at their places in their drawing order, which its colourings follow.
     const key = JSON.stringify(
@@ -182,6 +185,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       image: arrangement.name,
       palette: shownPaletteName(lay.owner, colourings.map(colouringName)),
       body: parts.length ? parts : null,
+      cycle: null,
     });
   }
   const joinedImages = [...arrangements.values()].map((a) => {
@@ -213,12 +217,16 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
 
   // Pieces alone: one picture each picture and mirroring, a palette each colouring it is drawn in.
   const alone = new Map<string, { k: number; colourings: Map<string, Colouring> }>();
-  laid.forEach(({ course, record, piece, s }, k) => {
+  laid.forEach(({ course, record, piece, s, time }, k) => {
     if (joined.has(k)) return;
     const name = pictureName(piece.picture, piece.mirrored);
     if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
-    const colouring = colouringOf(k);
-    alone.get(name)!.colourings.set(colouringName(colouring), colouring);
+    // Its colouring, then those its step takes in turn after it.
+    const [palette, ...turn] = (piece.cycle?.codes ?? [piece.code]).map((code) => {
+      const colouring = { code, time };
+      alone.get(name)!.colourings.set(colouringName(colouring), colouring);
+      return colouringName(colouring);
+    });
     const lateral = piece.lateral * unit;
     const parts = partOf(k, lateral);
     placements.push({
@@ -228,8 +236,9 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       lateral,
       height: piece.height * unit * PIXEL_ASPECT,
       image: name,
-      palette: colouringName(colouringOf(k)),
+      palette: palette!,
       body: parts.length ? parts : null,
+      cycle: piece.cycle && { ticks: piece.cycle.ticks, palettes: turn },
     });
   });
   const aloneImages = [...alone]

@@ -25,8 +25,6 @@ import { createStripRenderMetrics, pointLaterals } from './strip-ground-sampler.
 
 /** No ground color: a value above RGB555's 15 bits. */
 const NO_GROUND = 0xffff;
-/** How long a placement showing pictures in turn (`cycle`) shows each: her 8 a turn of 1.44 s, near the ROM's 1.45 s of 11. */
-const CYCLE_PICTURE_SECONDS = 0.18;
 /**
  * The scene's loading window: the product camera stands `cameraDistance` behind the player's route position; an
  * onlooker that also looks back sees the drawing depth behind it.
@@ -66,7 +64,7 @@ export function createCourseScene(
     baseSample = createPlanCoordinateSample();
   let lastRenderData: ReturnType<typeof rendering.read> | null = null;
   let staticSpriteCount = 0;
-  /** The fixed steps shown, by which the pictures shown in turn turn. */
+  /** The fixed steps shown, by which what is shown in turn turns. */
   let steps = 0;
   // The course as a camera reads it, forward and the other way (made when first wanted), for the latest render data,
   // with the terrain's parameters on each ruler; and the static pictures read the other way.
@@ -118,7 +116,7 @@ export function createCourseScene(
     get world() {
       return runtime.readers;
     },
-    /** One fixed step: the pictures shown in turn go on. */
+    /** One fixed step: what is shown in turn goes on. */
     advance() {
       steps++;
     },
@@ -171,8 +169,8 @@ export function createCourseScene(
         lastRenderData = renderData;
       }
       worldSprites.length = staticSpriteCount;
-      const turn = Math.floor((steps * SIM_DT) / CYCLE_PICTURE_SECONDS);
-      for (const cycle of renderData.cycles) worldSprites.push(cycle[turn % cycle.length]!);
+      for (const { seconds, looks } of renderData.cycles)
+        worldSprites.push(looks[Math.floor((steps * SIM_DT) / seconds) % looks.length]!);
       // A knocked object's picture: its placement among its Section's sprites.
       const picture = (k: KnockedObjectObservation) => k.occurrence.section.appearance.objectPictures[k.object]!;
       const down = knocked.length ? new Set(knocked.map((k) => `${k.occurrence.ordinal} ${picture(k)}`)) : null;

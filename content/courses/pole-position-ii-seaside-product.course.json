@@ -519,15 +519,18 @@
           "lateral": -5.93012,
           "groundOffset": 0,
           "body": [{ "across": -0.1231, "width": 0.575, "movable": null }],
-          "cycle": [
-            "product-polepos2-180e-02",
-            "product-polepos2-180e-03",
-            "product-polepos2-180e-04",
-            "product-polepos2-180e-05",
-            "product-polepos2-180e-06",
-            "product-polepos2-180e-07",
-            "product-polepos2-180e-08"
-          ],
+          "cycle": {
+            "seconds": 0.18,
+            "looks": [
+              { "image": "product-polepos2-180e-02", "palette": "original" },
+              { "image": "product-polepos2-180e-03", "palette": "original" },
+              { "image": "product-polepos2-180e-04", "palette": "original" },
+              { "image": "product-polepos2-180e-05", "palette": "original" },
+              { "image": "product-polepos2-180e-06", "palette": "original" },
+              { "image": "product-polepos2-180e-07", "palette": "original" },
+              { "image": "product-polepos2-180e-08", "palette": "original" }
+            ]
+          },
           "goal": true
         },
         {

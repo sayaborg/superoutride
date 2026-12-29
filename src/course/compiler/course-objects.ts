@@ -33,8 +33,11 @@ export interface CourseSpritePlacement {
   readonly at: CompiledCoursePosition;
   readonly l: number;
   readonly instance: CourseSpriteResource<CompiledSpriteSource>;
-  /** The images it shows in turn after its own, in its palette. */
-  readonly cycle: readonly CourseSpriteResource<CompiledSpriteSource>[];
+  /** What it shows in turn after `instance`, each for `seconds`; null where it shows that alone. */
+  readonly cycle: {
+    readonly seconds: number;
+    readonly looks: readonly CourseSpriteResource<CompiledSpriteSource>[];
+  } | null;
 }
 
 /**
@@ -87,9 +90,10 @@ export function compileCourseSpritePlacements(
         'What is trodden or thrown shows one picture',
         'invalid_placement',
       );
-      const cycle = (source.cycle ?? []).map((name, i) =>
-        resource(namedSprite(assets, name, `${at}/cycle/${i}`), source.palette, `${at}/palette`),
-      );
+      const looks = source.cycle?.looks.map(({ image, palette }, i) => {
+        const look = `${at}/cycle/looks/${i}`;
+        return resource(namedSprite(assets, image, `${look}/image`), palette, `${look}/palette`);
+      });
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
         Object.freeze({
@@ -98,7 +102,7 @@ export function compileCourseSpritePlacements(
           at: position,
           l: resolveCourseLateral(source.lateral, position.s, lines, `${at}/lateral`),
           instance,
-          cycle: Object.freeze(cycle),
+          cycle: looks ? Object.freeze({ seconds: source.cycle!.seconds, looks: Object.freeze(looks) }) : null,
         }),
       );
     },

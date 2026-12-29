@@ -115,13 +115,19 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     return Object.freeze({
       ground,
       windows: Object.freeze(windows),
-      worldSprites: Object.freeze(placements.filter((p) => !p.movable && !p.cycle.length).map((p) => p.sprite)),
-      // The placements showing several pictures in turn, each with one sprite a picture, in their order.
+      worldSprites: Object.freeze(placements.filter((p) => !p.movable && !p.cycle).map((p) => p.sprite)),
+      // The placements showing several looks in turn, each with one sprite a look, in their order.
       cycles: Object.freeze(
         placements
-          .filter((p) => p.cycle.length)
+          .filter((p) => p.cycle)
           .map(({ sprite, cycle }) =>
-            Object.freeze([sprite, ...cycle.map((asset: SpriteAsset) => Object.freeze({ ...sprite, asset }))]),
+            Object.freeze({
+              seconds: cycle!.seconds,
+              looks: Object.freeze([
+                sprite,
+                ...cycle!.looks.map((asset: SpriteAsset) => Object.freeze({ ...sprite, asset })),
+              ]),
+            }),
           ),
       ),
       // Movable placements stand until the race knocks them; the scene shows each by its occurrence and placement index.

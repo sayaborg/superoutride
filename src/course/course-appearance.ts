@@ -65,8 +65,8 @@ export interface CourseAppearance {
   }[];
   readonly sprites: readonly {
     readonly instance: CourseSpriteResource;
-    /** The pictures it shows in turn after its own, again and again; none on most. */
-    readonly cycle: readonly CourseSpriteResource[];
+    /** What it shows in turn after `instance`, again and again, each for `seconds`; null on most. */
+    readonly cycle: { readonly seconds: number; readonly looks: readonly CourseSpriteResource[] } | null;
     readonly at: CompiledCoursePosition;
     readonly l: number;
     readonly groundOffset: number;

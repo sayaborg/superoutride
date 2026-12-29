@@ -25,6 +25,14 @@ export interface ObjectPiece {
   readonly mirrored: boolean;
   /** Where the player's car's centre hits it: the middle's offset from its lateral and the half width; none if not tested. */
   readonly hit: { readonly centre: number; readonly half: number } | null;
+  /** The colour codes its step takes in turn, `code` first, each for `ticks`; null where it keeps its code. */
+  readonly cycle: CodeCycle | null;
+}
+
+/** Colour codes taken in turn, again and again, each for `ticks`. */
+export interface CodeCycle {
+  readonly ticks: number;
+  readonly codes: readonly number[];
 }
 
 /** What a type is drawn at: the race's lap (its lap word, 0 to 3) and time of day (its colours' word, 0 to 7). */
@@ -87,9 +95,100 @@ function typeScale(main: Uint8Array, type: number): number {
 }
 
 /** A type's routines: the long at 0x24008 names a table of 8 bytes a type, its step's address and its start's. */
-function startOf(main: Uint8Array, type: number) {
+function routinesOf(main: Uint8Array, type: number) {
   instruction(main, 0x807e, [0x2079, 0x0002, 0x4008, 0x2070, 0x0004], "a type's start called (M 0x807E)");
-  return long(main, long(main, 0x24008) + 8 * type + 4);
+  const at = long(main, 0x24008) + 8 * type;
+  return { step: long(main, at), start: long(main, at + 4) };
+}
+
+/**
+ * The colour codes a type's step takes in turn at one time of day alone, a sign's lights by night: each tick whose
+ * count's low bits are clear, its counter ($18, cleared at its start) goes on, round a table of codes (M 0x24B7E, M
+ * 0x2528A) or over the codes from one (M 0x253BC); null for a step that takes none.
+ */
+function codeCycle(main: Uint8Array, step: number): { time: number; ticks: number; codes: readonly number[] } | null {
+  const table = matched(main, step, [
+    0x4e47,
+    0x302e,
+    0x0878,
+    0xb07c,
+    null,
+    0x6600,
+    null,
+    0x3016,
+    0xc07c,
+    null,
+    0x6600,
+    null,
+    0x7200,
+    0x41f9,
+    null,
+    null,
+    0x322d,
+    0x0018,
+    0xb27c,
+    null,
+    0x6506,
+    0x223c,
+    0xffff,
+    0xffff,
+    0x5281,
+    0x3b41,
+    0x0018,
+    0xd281,
+    0xd1c1,
+    0x7000,
+    0x3010,
+    0x1b40,
+    0x000a,
+  ]);
+  if (table) {
+    const [time, , mask, , high, low, last] = table as [number, number, number, number, number, number, number];
+    const codes = Array.from({ length: last + 1 }, (_, k) => word(main, ((high << 16) | low) + 2 * k));
+    return { time: time / 2, ticks: mask + 1, codes };
+  }
+  const run = matched(main, step, [
+    0x4e47,
+    0x302d,
+    0x0006,
+    0x5340,
+    0x6b00,
+    null,
+    0x302e,
+    0x0878,
+    0xb07c,
+    null,
+    0x6600,
+    null,
+    0x3016,
+    0xc07c,
+    null,
+    0x6600,
+    null,
+    0x302d,
+    0x0018,
+    0x5280,
+    0x3b40,
+    0x0018,
+    0xc07c,
+    null,
+    0xd07c,
+    null,
+    0x1b40,
+    0x000a,
+  ]);
+  if (!run) return null;
+  const [, time, , mask, , last, first] = run as [number, number, number, number, number, number, number];
+  return { time: time / 2, ticks: mask + 1, codes: Array.from({ length: last + 1 }, (_, k) => first + k) };
+}
+
+/** `cycle`'s codes from the one a piece starts with, `code`. */
+function cycleFrom({ ticks, codes }: CodeCycle, code: number): CodeCycle {
+  // Its counter, 0 at its start, goes on before it is read: code 1 comes first, and code 0 last.
+  const turn = [...codes.slice(1), codes[0]!];
+  const first = turn.indexOf(code);
+  if (first < 0) throw romDiffers(`Colour code 0x${code.toString(16)} is none its step takes`);
+  return Object.freeze({ ticks, codes: Object.freeze([...turn.slice(first), ...turn.slice(0, first)]) });
 }
 
 /**
@@ -132,7 +231,9 @@ function freed(main: Uint8Array, at: number): boolean {
 }
 
 /** A piece of a type read from its routine: its extents raw (tested or not by the type). */
-type Raw = Omit<ObjectPiece, 'hit'> & { readonly extents: { readonly centre: number; readonly half: number } };
+type Raw = Omit<ObjectPiece, 'hit' | 'cycle'> & {
+  readonly extents: { readonly centre: number; readonly half: number };
+};
 
 /** What a type's routine puts on the road, read once: its pieces for a record's lateral and variant in the conditions. */
 type Form = (lateral: number, variant: number, conditions: ObjectConditions) => readonly Raw[];
@@ -588,17 +689,22 @@ export interface RoadsideType {
  * with it, once for every record of it. A form unknown stops the reading.
  */
 function roadsideType(main: Uint8Array, type: number): RoadsideType {
-  const start = startOf(main, type);
+  const { step, start } = routinesOf(main, type);
   const { tested, extents } = hitOf(main, type);
   let form: Form | null = null;
   for (const reader of FORMS) if ((form ??= reader(main, start, extents))) break;
   if (!form) throw romDiffers(`The routine at 0x${start.toString(16)} is no form this reading knows`);
   const drawn = form;
+  const cycle = codeCycle(main, step);
   return {
     scale: typeScale(main, type),
     pieces: (record, conditions) =>
       drawn(record.lateral, record.type >> 8, conditions).map(({ extents: e, ...piece }) =>
-        Object.freeze({ ...piece, hit: tested && e.half > 0 ? Object.freeze({ ...e }) : null }),
+        Object.freeze({
+          ...piece,
+          hit: tested && e.half > 0 ? Object.freeze({ ...e }) : null,
+          cycle: cycle?.time === conditions.time ? cycleFrom(cycle, piece.code) : null,
+        }),
       ),
   };
 }
