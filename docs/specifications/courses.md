@@ -955,8 +955,7 @@ ground color: a course whose ground changes color has its sky's changed too.
 `wec-le-mans-24-le-mans-product` keeps its original's gates, times of day and rows of objects, and its road's lengths,
 heights and lanes. Its bearing alone closes (K, 2026-12-30): each of its three laps turns once round, where its original's turns 290°,
 by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
-bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. It shows its
-original's skies until it has its own. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
+bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
 are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
 day's colors under the light that turns its original's day into that time's, and what its original lights by night (a
@@ -980,6 +979,16 @@ What the original draws of parts, or as one, the product places as things:
 - The two houses of picture `0c5` are two pictures, `0c5-front` and `0c5-back`, and so are the tents and the truck of
   `113`, `113` and `113-truck`: the second stands 3 m behind the first and as much farther out as keeps the original's
   line of the two seen from 80 m (K, 2026-12-30).
+
+Its skies are `wec-le-mans-24-le-mans-product-sky-<time>`, one a time of day, K's redrawings of the original's clouds by day
+and at the overcast time (K, 2026-12-30), in RGB555 with a hard edge:
+
+- By evening, night and dawn the day's clouds take that time's five shades, by the order of their lightness, in the
+  shares the original has them. The open sky is the original's, row by row, and below the horizon is the ground's color.
+- Before the clouds stand the woods, a town and hills, which the original's course does not lay: a part of [its front
+  layer](../originals/wec-le-mans-24/road-data.md#its-sky), its columns 1,838 to 3,438, a strip along the lap, laid as
+  one turn at scale 0.94. It is a picture of a turn, so the town is not where the original passes it. By night the
+  town's windows and the lights at the trees' feet are lit.
 
 No picture has a shadow drawn at its foot (K, 2026-12-30), for the game casts one; the signals' lamps are dark, for the
 game lights its own. What a vehicle strikes is an object's legs as drawn, by the rule of
