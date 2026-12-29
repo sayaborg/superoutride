@@ -916,9 +916,10 @@ wide bands painted over each other, neighbouring stripes of one color as one, ea
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.
 
 Their Strips' colors are RGB333 (K, 2026-12-30): each channel one of eight levels, a level `v` the RGB555 value
-`(v << 2) | (v >> 1)`. A color is the original's nearest, with two exceptions: the road's two tones, which would round
-to one, are gray (9, 9, 9) and blue-gray (9, 9, 13), and TEST's earth is (18, 13, 9), as near as (18, 13, 13) and brown
-as the original's is.
+`(v << 2) | (v >> 1)`. A color is the original's nearest, with two exceptions.
+The road's two tones, one step of red apart in the ROM, would round to one: the cooler is one level of red below the
+other, (9, 9, 9) and (4, 9, 9), on TEST (9, 9, 13) and (4, 9, 13); FUJI's road has one tone, its nearest. TEST's earth is
+(18, 13, 9), as near as (18, 13, 13) and brown as the original's is.
 
 ## Course sounds
 
