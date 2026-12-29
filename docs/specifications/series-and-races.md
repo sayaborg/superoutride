@@ -602,23 +602,25 @@ window (`COURSE_DOCUMENT_LIMITS.lapMeters`), so only one running as a point is e
 
 At every step a rival stands in one of these ways; what follows and what is above say when it goes on:
 
-| It stands          | Its vehicle                                       | It goes on to                                                                                                     |
-| ------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Waiting            | None                                              | Driving, where it appears; gone, once it or the player has come to where its part ends; a CHASE rival, coming     |
-| Coming (CHASE)     | Placed along the road                             | Driving, in the step it draws level with the player                                                               |
-| Driving, a vehicle | Its own mechanics and driver                      | A point, outside the live window; the road not taken or gone, at its fork; gone, out of view after its last stage |
-| Driving, a point   | Placed on its line; no contact, no driver's sight | A vehicle, inside the live window with room for it; gone, once finished; the road not taken or gone, as a vehicle |
-| Road not taken     | Placed on that road; the same                     | Gone, at that road's end or out of view                                                                           |
-| Gone               | None                                              | Nothing: it is final                                                                                              |
+| It stands          | Its vehicle                                       | It goes on to                                                                                                       |
+| ------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Waiting            | None                                              | Driving, where it appears; gone, once it or the player has come to where its part ends; a CHASE rival, coming       |
+| Coming (CHASE)     | Placed along the road                             | Driving, in the step it draws level with the player                                                                 |
+| Driving, a vehicle | Its own mechanics and driver                      | A point, outside the live window; the road not taken or gone, at its fork; gone, out of view after its last stage   |
+| Driving, a point   | Placed on its line; no contact, no driver's sight | A vehicle, at the live window's end with room for it; gone, once finished; the road not taken or gone, as a vehicle |
+| Road not taken     | Placed on that road; the same                     | Gone, at that road's end or out of view                                                                             |
+| Gone               | None                                              | Nothing: it is final                                                                                                |
 
 A rival drives its vehicle only inside the live window ([Traffic](driving-and-contact.md#traffic); K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
 acceleration limit), on its driver's line, placed as one going on along a road not taken's picture is
 (`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. Its progress, crossings,
-rank, pace, forks and leaving read its route station as ever. Inside the window it enters as it goes, at the point's
-place, lateral and speed, unless that overlaps another vehicle's footprint, one on its way
-holds its plan back or a driver behind could not keep behind it; then it drives its vehicle. Until it can enter it
-goes on as a point and tries again at every step; it never leaves for it. Over the window's end, either way, it is made
+rank, pace, forks and leaving read its route station as ever. Having no contact, it goes among no vehicles: it comes no
+farther than the window's end, so the window, and with it all the view shows, holds vehicles alone. There it enters as it
+goes, at the point's place, lateral and speed, unless that overlaps another vehicle's footprint, one on its way holds
+its plan back, it could not keep behind one ahead on its way, or a driver behind could not keep behind it; then it
+drives its vehicle. Until it can enter it waits at the window's end, going along with it (it never goes backward: after a
+recovery of the player it stands until the end has come to it), and tries again at every step; it never leaves for it. Over the window's end, either way, it is made
 anew from its place and speed, as traffic is where it appears (`createVehicleActor`), its driver with it: an explosion,
 its protection, a gear or a driver's memory ends there, and the point goes along its driver's line. One
 going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing. A competitor
