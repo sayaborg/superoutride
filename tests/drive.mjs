@@ -27,6 +27,7 @@ import { createPuffs, PUFF_LIMIT } from '../src/view/puffs.js';
 import { createRaceSprites } from '../src/view/race-sprites.js';
 import { TEXT_COLUMNS } from '../src/view/text-layer.js';
 import { createVehicleSprites } from '../src/view/vehicle-sprites.js';
+import { RENDER_FAR_DEPTH_METERS } from '../src/view/camera.js';
 
 /*
  * The delivered game driven as it is played: a request becomes a run as in the browser (`planRun`, `prepareRun`), the
@@ -94,7 +95,17 @@ export async function drive(runClass, vehicleId, seconds) {
       // A vehicle drives from GO, or from when it joined.
       starts.set(id, { ...(held || last?.actor !== actor ? { from: progress.s, since: step } : last), actor, x, z });
     }
-    const solid = [...drivers.map(({ id, actor }) => ({ id, ...actor })), ...race.traffic];
+    // One running as a point goes among no vehicles, and is never seen.
+    const points = race.rivals.filter(({ standing }) => standing.kind === 'driving' && standing.point);
+    for (const { id, actor } of points)
+      assert.ok(
+        Math.abs(actor.vehicle.course.s - race.player.actor.vehicle.course.s) > RENDER_FAR_DEPTH_METERS,
+        `${id} is seen as a point`,
+      );
+    const solid = [
+      ...drivers.filter((c) => !points.includes(c)).map(({ id, actor }) => ({ id, ...actor })),
+      ...race.traffic,
+    ];
     for (const [i, a] of solid.entries())
       for (const b of solid.slice(i + 1)) assert.ok(!inside(a, b), `${a.id} drives inside ${b.id} at step ${step}`);
 

@@ -13,7 +13,7 @@ import { createLaneDriving } from './lane-driving.js';
 import { createRoadsideObjects } from './object-contacts.js';
 import { drivingDomainBefore, PLANNED_DRIVER, plannedSpeed, type DrivingDomain } from './planned-driver.js';
 import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
-import { isPresent, type Competitor, type PresentCompetitor } from './race-field.js';
+import { isPresent, liveWindow, type Competitor, type PresentCompetitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
 import { recoverVehicle } from './recovery.js';
 import type { createRouteRuntime } from './route-runtime.js';
@@ -112,8 +112,10 @@ export function createRaceDriving(options: {
   // (`COURSE_DOCUMENT_LIMITS.lapMeters`).
   const nearest = (c: PresentCompetitor, player: PresentCompetitor) =>
     runtime.route.nearest(c.actor.vehicle.course.s, player.actor.vehicle.course.s);
-  // One step of a rival as a point (the field's `settle`) from station `s`.
-  const runPoint = ({ body }: PresentCompetitor, s: number) => {
+  // One step of a rival as a point (the field's `settle`) from station `s`, once the vehicles have moved. It has no
+  // contact, so it goes among none: it comes no farther than the live window's end, and goes along with that while it
+  // waits there to enter.
+  const runPoint = ({ body }: PresentCompetitor, s: number, playerS: number) => {
     const driving = body.driving!;
     beginStep(body);
     body.previous.s = s;
@@ -126,7 +128,9 @@ export function createRaceDriving(options: {
       true,
       driving.workspace,
     );
-    const next = s + speed * SIM_DT;
+    const on = s + speed * SIM_DT;
+    const window = liveWindow(playerS);
+    const next = s < playerS ? Math.max(s, Math.min(on, window.rear)) : Math.max(on, window.front);
     const l = drivenLateral(driving, next);
     placeVehicle(runtime.readers, body.vehicle, body.model, {
       s: next,
@@ -244,6 +248,7 @@ export function createRaceDriving(options: {
       // Before GO nothing touches and no object moves; from GO they meet as they stand.
       if (status !== 'READY') meet();
       // The vehicles their drivers drive this step.
+      const points: PresentCompetitor[] = [];
       const driven: PresentVehicle[] = own || status === 'READY' ? [] : [player.body];
       for (const c of rivals) {
         const { body, pacing } = c;
@@ -255,7 +260,7 @@ export function createRaceDriving(options: {
         if (c.standing.kind === 'onWay') goOn(c, c.standing.way);
         else if (c.standing.kind === 'driving')
           if (status === 'READY' && c.entry.slot) hold(body, revving);
-          else if (c.standing.point) runPoint(c, nearest(c, player));
+          else if (c.standing.point) points.push(c);
           else driven.push(body);
       }
       driven.push(...traffic);
@@ -268,6 +273,7 @@ export function createRaceDriving(options: {
       if (status === 'READY') hold(player.body, own ?? revving);
       else if (own) move(player.body, given(own), playerSteering);
       for (const body of driven) move(body, body === player.body ? given(body.step.input) : body.step.input);
+      for (const c of points) runPoint(c, nearest(c, player), player.actor.vehicle.course.s);
       // Only a running step counts: READY holds the field, and after the run ends nothing counts.
       for (const body of road.vehicles) safetyNet(body, status === 'RUNNING');
       if (status !== 'READY') {

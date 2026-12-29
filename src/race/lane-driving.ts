@@ -142,14 +142,14 @@ export function createLaneDriving(options: {
     planDriving(road, vehicle, driver, line.at, workspace, domain, true);
     takeWay(sighting, driving!);
   };
-  // Whether every driver behind `ahead` whose way comes to where it is can keep to the end it makes of its plan at its
-  // speed now; one moving backward can.
-  const allCanKeepBehind = (ahead: VehicleSighting) =>
-    bodies.every(({ driving, sighting }) => {
-      if (!driving || sighting === ahead || sighting.speed <= 0) return true;
-      const end = wayFinder.behind(sighting, ahead, now);
-      return end === null || sighting.speed ** 2 <= endSpeedSquared(driving.driver, sighting.s, sighting.speed, end);
-    });
+  // Whether the driver of `behind`, if its way comes to where `ahead` is, can keep to the end that one makes of its plan
+  // at its speed now; one moving backward can.
+  const canKeepBehind = ({ driving, sighting }: PresentVehicle, ahead: VehicleSighting) => {
+    if (!driving || sighting === ahead || sighting.speed <= 0) return true;
+    const end = wayFinder.behind(sighting, ahead, now);
+    return end === null || sighting.speed ** 2 <= endSpeedSquared(driving.driver, sighting.s, sighting.speed, end);
+  };
+  const allCanKeepBehind = (ahead: VehicleSighting) => bodies.every((body) => canKeepBehind(body, ahead));
   return Object.freeze({
     /** Drivers see the present vehicles and the fixed standing objects ahead as they stand at the step's start. */
     observe() {
@@ -206,14 +206,18 @@ export function createLaneDriving(options: {
     },
     /**
      * Whether the vehicle of `driven`, going on as a point, may enter the road as it goes: no one on its way holds its
-     * plan back, and every driver behind can keep behind it.
+     * plan back, and it can keep behind everyone ahead there as every driver behind can keep behind it.
      */
     mayEnter(driven: PresentVehicle): boolean {
       observe(driven.vehicle.course.s);
       see(driven);
       planWay(driven, route);
       const { plan } = driven.driving!.workspace;
-      return plan.target >= plan.free && allCanKeepBehind(driven.sighting);
+      return (
+        plan.target >= plan.free &&
+        sightings.every((ahead) => canKeepBehind(driven, ahead)) &&
+        allCanKeepBehind(driven.sighting)
+      );
     },
   });
 }

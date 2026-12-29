@@ -78,6 +78,16 @@ export interface Competitor {
 export type PresentCompetitor = Competitor & { readonly body: PresentVehicle; readonly actor: VehicleActor };
 export const isPresent = (c: Competitor): c is PresentCompetitor => c.body !== null;
 
+/**
+ * The live window (Stage LW) about the player's Route station `s`: `RUN_RULE_LIMITS.liveWindow` metres of the Route
+ * either way, holding all the view shows (`resolveLoadingCoverage`). Rivals and traffic drive as vehicles only inside
+ * it, and nothing else is inside it.
+ */
+export const liveWindow = (s: number) => ({
+  rear: s - RUN_RULE_LIMITS.liveWindow,
+  front: s + RUN_RULE_LIMITS.liveWindow,
+});
+
 const LEFT: CompetitorStanding = Object.freeze({ kind: 'left', body: null });
 
 /**
@@ -172,10 +182,11 @@ export function createRaceField(options: {
     if (after) road.enter(after);
   };
   const { view } = runtime.coverage;
-  // The live window (Stage LW): the Route within `liveWindow` metres of the player either way, holding all the view
-  // shows (`resolveLoadingCoverage`). A rival or traffic vehicle drives as a vehicle only inside it.
-  const liveWindow = RUN_RULE_LIMITS.liveWindow;
-  const live = (s: number) => Math.abs(s - player.actor.vehicle.course.s) <= liveWindow;
+  // Both its ends lie in the live window: a point waiting at one may enter.
+  const live = (s: number) => {
+    const { rear, front } = liveWindow(player.actor.vehicle.course.s);
+    return s >= rear && s <= front;
+  };
   // A competitor out of view lies behind the camera or beyond the farthest rendered depth.
   const outOfView = (s: number) => {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;
@@ -190,7 +201,7 @@ export function createRaceField(options: {
     modelOf: (vehicle) => setup.mechanicsOf(vehicle).model,
     placement,
     laneDriving,
-    live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
+    live: { center: () => player.actor.vehicle.course.s, meters: RUN_RULE_LIMITS.liveWindow },
     present: road,
   });
   // A CHASE rival (K, 2026-11-20) stands on no grid: it passes the player on the road free beside it at its top
@@ -384,10 +395,11 @@ export function createRaceField(options: {
     /**
      * A rival outside the live window runs as a point (K, 2026-12-16): at each step the speed its driver's plan asks
      * for where it is (its pace's utilization, no acceleration limit), along the Route, on its own path's lateral,
-     * placed as one going on along a road not taken is; no contact, recovery or safety net. Inside the window it enters
-     * as traffic appears (Stage LW addendum 1): at the point's place and lateral, unless that lies on another vehicle's
-     * footprint, one on its way holds its plan back or a driver behind could not keep behind it (`mayEnter`), then
-     * drives its vehicle. Until it can enter it goes on as a point and tries again at every step. Either way it is set
+     * placed as one going on along a road not taken is; no contact, recovery or safety net. It comes no farther than the
+     * window's end, where it enters as traffic appears (Stage LW addendum 1): at the point's place and lateral, unless
+     * that lies on another vehicle's footprint, one on its way holds its plan back, or it could not keep behind one
+     * ahead or a driver behind not behind it (`mayEnter`), then drives its vehicle. Until it can enter it waits there,
+     * going along with the window's end, and tries again at every step. Either way it is set
      * out anew (`embody`) from its place and speed, a point on its line: no explosion, protection, gear or driver's
      * memory goes with it over the window's end. A finished rival outside the window leaves the run, its place in the
      * ranking kept.
