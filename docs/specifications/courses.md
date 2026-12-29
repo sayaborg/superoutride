@@ -977,18 +977,22 @@ crew on their stand have no body.
 
 ### ENDURO RACER's product course
 
-`enduro-racer-product` keeps its original's road, gates and rows of objects. Its pictures are its product pictures,
+`enduro-racer-product` keeps its original's road and gates. Its pictures are its product pictures,
 `product-enduror-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555 (K,
 2026-12-30). The signs and the gates have their drawings' colors; every other thing's, as the skies' scenery, go half the way to
 its original's.
 
+- **A row is a repeat** (K, 2026-12-30): what the original sets in a row, on one side or on both by turns, stands evenly, 10,
+  15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
+  and one out of line is brought into it. What the original scatters stands where the original has it.
+- **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and
   its foot stands on the ground. The temple is cut where its original meets the water.
 - **Different things are different pictures**: the caravan `10f46` is a camel, two people and baggage; the film crew
   `1154a` three people. The rocks `10456` are two pictures, brown and `10456-green`, not one in two palettes. The jeep in the
-  sand, `1189c`, is the jeep `1186a` without its lowest 15 rows.
+  sand, `1189c`, is the jeep `1186a` stood 0.375 m into the ground.
 - **Its skies** are `enduro-racer-product-1-sky` to `-5-sky`, one a stage: the original's bands of open sky with the
   scenery redrawn.
 
