@@ -964,6 +964,14 @@ house's windows, a tent's door and bulbs, a sign) is lit in its original's color
 KONAMI and LUCKY STRIKE blink by night as their original's do (K, 2026-12-30): `night` and the numbered nights after it, in
 their original's turn (`cycle`). The trees have their original's greens.
 
+Its document is as small as what it draws allows (K, 2026-12-30):
+
+- **A row is a repeat**: every object of the original stands on one lattice, 819 of its positions (12.133 m) apart, so its
+  rows are repeats where they stood, none moved by more than 2 cm. An object the original lays twice in one place is laid
+  once.
+- **A Section's road is a few wide bands painted over each other and its stripes one repeat**, a whole number of them in the
+  Section, 15.08 to 15.20 m apart where the original's are 15.17 m.
+
 What the original draws of parts, or as one, the product places as things:
 
 - LUCAS's long board is one picture, not two halves (`0a0`); its second board (`019`) is it at half its size.
