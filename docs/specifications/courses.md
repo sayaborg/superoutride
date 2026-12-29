@@ -911,6 +911,17 @@ laps, roads, grids, start gates, puddles and arches. Their boards follow the ROM
   arrow within a quarter of the row's spacing of an advertisement on its side stands in that one's place (one, on
   SUZUKA, before its first bend).
 
+Their pictures are its product pictures, 18, `product-polepos2-<picture>`, and `-<palette>` where the original's palettes
+are different advertisements, each redrawn from its original and brought to its size (K, 2026-12-30). Each source PNG
+is the picture itself, a pixel a texel, so its import keeps every color. Their colors are RGB333's levels, 0, 4, 9, 13,
+18, 22, 27 and 31 a channel, as the roads' are. The ten boards share one frame, turned with the board's thick side, and
+the two long ones another; the airship and the plane tow their banners by one gear; the start gate's lamps are dark, for
+the game lights its own.
+
+What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): a body's parts are the widths that stand in the
+picture's lowest 0.25 m, posts within 0.5 m of each other one leg. A board has two, a long one four, the gate and the arch one a
+side; between them, and under a board, the way is open. A puddle and what flies have none.
+
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.

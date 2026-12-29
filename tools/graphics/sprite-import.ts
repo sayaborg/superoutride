@@ -68,10 +68,12 @@ export interface SpriteRecipe {
   readonly dither?: SpriteDither;
   /** Import also writes `<name>-mirrored`, the picture reflected (`reflectionName`). */
   readonly mirror?: true;
+  /** All of the picture lies on the road, as a puddle does (`CourseImageDocument.lies`). */
+  readonly lies?: true;
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'lies'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -139,6 +141,8 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
   const palettes = document.palettes === null ? null : readRecipePalettes(document.palettes, '/palettes');
   if (document.mirror !== undefined)
     requireAdmission(document.mirror === true, 'invalid_value', '/mirror', 'mirror must be true when present');
+  if (document.lies !== undefined)
+    requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
   return {
     format: SPRITE_RECIPE_FORMAT,
     version: SPRITE_RECIPE_VERSION,
@@ -152,6 +156,7 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
     palettes,
     ...(document.dither === undefined ? {} : { dither: readEnum(document.dither, SPRITE_DITHERS, '/dither') }),
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
+    ...(document.lies === undefined ? {} : { lies: true as const }),
   };
 }
 
@@ -197,6 +202,7 @@ function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): C
     defaultPalette: palettes.default,
     palettes: Object.fromEntries(Object.entries(palettes.colors).map(([palette, colors]) => [palette, { colors }])),
     indices: quantizeSpriteSamples(samples, width, palettes.colors[palettes.default]!, recipe.dither ?? 'none'),
+    ...(recipe.lies ? { lies: true as const } : {}),
   };
 }
 
