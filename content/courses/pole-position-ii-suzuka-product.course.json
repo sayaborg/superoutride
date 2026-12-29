@@ -761,7 +761,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
-          "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "background": { "image": "pole-position-ii-suzuka-product-sky", "horizonY": 320, "yawOrigin": 15.756339 },
           "window": null,
           "transition": 0
         }
@@ -933,7 +933,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
-          "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 49.409332 },
+          "background": { "image": "pole-position-ii-suzuka-product-sky", "horizonY": 320, "yawOrigin": 49.409332 },
           "window": null,
           "transition": 0
         }
@@ -1244,7 +1244,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SUZUKA",
-          "background": { "image": "pole-position-ii-suzuka-sky", "horizonY": 320, "yawOrigin": 49.409332 },
+          "background": { "image": "pole-position-ii-suzuka-product-sky", "horizonY": 320, "yawOrigin": 49.409332 },
           "window": null,
           "transition": 0
         }
