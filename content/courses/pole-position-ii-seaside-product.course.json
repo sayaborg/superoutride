@@ -136,7 +136,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -188,7 +188,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -202,7 +202,7 @@
               "end": { "joint": "s0", "offset": 13.567954 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -227,7 +227,7 @@
               "end": { "joint": "s0", "offset": 3.391988 },
               "left": 0,
               "right": 0.266667,
-              "color": 8522,
+              "color": 9517,
               "material": null
             },
             {
@@ -236,7 +236,7 @@
               "end": { "joint": "s0", "offset": 10.175965 },
               "left": 0,
               "right": 0.266667,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -265,7 +265,7 @@
           "end": { "joint": "s0", "offset": 2.884276 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -804,7 +804,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -847,7 +847,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -861,7 +861,7 @@
               "end": { "joint": "s0", "offset": 13.567954 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -886,7 +886,7 @@
               "end": { "joint": "s0", "offset": 3.391988 },
               "left": 0,
               "right": 0.266667,
-              "color": 8522,
+              "color": 9517,
               "material": null
             },
             {
@@ -895,7 +895,7 @@
               "end": { "joint": "s0", "offset": 10.175965 },
               "left": 0,
               "right": 0.266667,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -1135,7 +1135,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -1178,7 +1178,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -1192,7 +1192,7 @@
               "end": { "joint": "s0", "offset": 13.567954 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -1217,7 +1217,7 @@
               "end": { "joint": "s0", "offset": 3.391988 },
               "left": 0,
               "right": 0.266667,
-              "color": 8522,
+              "color": 9517,
               "material": null
             },
             {
@@ -1226,7 +1226,7 @@
               "end": { "joint": "s0", "offset": 10.175965 },
               "left": 0,
               "right": 0.266667,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]

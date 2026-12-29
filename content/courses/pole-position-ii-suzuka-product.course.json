@@ -184,7 +184,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -236,7 +236,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -250,7 +250,7 @@
               "end": { "joint": "s0", "offset": 23.69255 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -279,7 +279,7 @@
           "end": { "joint": "s0", "offset": 4.395296 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -827,7 +827,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -870,7 +870,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -884,7 +884,7 @@
               "end": { "joint": "s0", "offset": 23.69255 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
@@ -1024,7 +1024,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 8802,
+          "color": 9792,
           "material": null
         },
         {
@@ -1067,7 +1067,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": -7.2,
           "right": 7.2,
-          "color": 8522,
+          "color": 9517,
           "material": null
         },
         {
@@ -1081,7 +1081,7 @@
               "end": { "joint": "s0", "offset": 23.69255 },
               "left": -7.2,
               "right": 7.2,
-              "color": 10570,
+              "color": 9513,
               "material": null
             }
           ]
