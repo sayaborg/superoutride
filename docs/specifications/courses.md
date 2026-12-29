@@ -145,7 +145,7 @@ Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite
 the GOAL alone (K, 2026-12-30): on a circuit's road past the run's last FINISH, drawn and solid there as any other and
 nowhere before, so never in a run without a last lap. No racing line keeps clear of it. A tread's or a linear course's
 is `invalid_placement`. `cycle` names one to `spriteCycle` images, in the placement's palette, that it shows in turn after `image`,
-0.132 s each, and then from `image` again (absent: `image` alone); its body, its height with it, is `image`'s. A tread's
+0.18 s each, and then from `image` again (absent: `image` alone); its body, its height with it, is `image`'s. A tread's
 or a movable body's is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image. To use its default color, write the image's
@@ -930,7 +930,8 @@ side; between them, and under a board, the way is open. A puddle and what flies 
 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
-qualifying lap, no start and no lap before.
+qualifying lap, no start and no lap before. She waves in 8 pictures (`cycle`), 1.44 s a turn; the ROM's 11 take 1.45 s.
+They share one palette, and her feet keep their place.
 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its

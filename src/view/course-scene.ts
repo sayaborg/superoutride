@@ -25,8 +25,8 @@ import { createStripRenderMetrics, pointLaterals } from './strip-ground-sampler.
 
 /** No ground color: a value above RGB555's 15 bits. */
 const NO_GROUND = 0xffff;
-/** How long a placement showing pictures in turn (`cycle`) shows each: POLE POSITION II's flag girl's 8 frames. */
-const CYCLE_PICTURE_SECONDS = 0.132;
+/** How long a placement showing pictures in turn (`cycle`) shows each: her 8 a turn of 1.44 s, near the ROM's 1.45 s of 11. */
+const CYCLE_PICTURE_SECONDS = 0.18;
 /**
  * The scene's loading window: the product camera stands `cameraDistance` behind the player's route position; an
  * onlooker that also looks back sees the drawing depth behind it.
