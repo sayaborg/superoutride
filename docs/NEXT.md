@@ -414,8 +414,9 @@ POLE POSITION II's product is made (K, 2026-12-30): its four [product
 courses](specifications/courses.md#pole-position-iis-product-courses), with their product pictures and skies, are what
 every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures; to come are
-its skies. No other original's is made until K starts it (K,
-2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+its skies. ENDURO RACER's is started (K, 2026-12-30): its [product
+course](specifications/courses.md#enduro-racers-product-course) is in DEV with its product pictures, skies and ground. No
+other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
