@@ -915,6 +915,11 @@ Their documents hold a row as a `repeat` an advertisement, and their road as few
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.
 
+Their Strips' colors are RGB333 (K, 2026-12-30): each channel one of eight levels, a level `v` the RGB555 value
+`(v << 2) | (v >> 1)`. A color is the original's nearest, with two exceptions: the road's two tones, which would round
+to one, are gray (9, 9, 9) and blue-gray (9, 9, 13), and TEST's earth is (18, 13, 9), as near as (18, 13, 13) and brown
+as the original's is.
+
 ## Course sounds
 
 K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course. Its sounds are a document under
