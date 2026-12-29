@@ -952,7 +952,10 @@ ground color: a course whose ground changes color has its sky's changed too.
 
 ### WEC LE MANS 24's product course
 
-`wec-le-mans-24-le-mans-product` keeps its original's road, gates, times of day and rows of objects, and shows its
+`wec-le-mans-24-le-mans-product` keeps its original's gates, times of day and rows of objects, and its road's lengths,
+heights and lanes. Its bearing alone closes (K, 2026-12-30): each of its three laps turns once round, where its original's turns 290°,
+by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
+bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. It shows its
 original's skies until it has its own. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
 are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
