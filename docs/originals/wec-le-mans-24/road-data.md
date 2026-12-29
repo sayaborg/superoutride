@@ -80,7 +80,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   kerb that stands: pen 3 twice, its middle 0x3F9 and 0x3F8 and its top 0x3F7 and 0x3F6, pen 4 once, its middle (MAME's
   description). The course lays the kerb flat (K, 2026-12-11): each pen takes its highest drawing's entries.
 - **Its race's colours.** The main program sets a colour code a palette's stretch at a race's start, the road's the
-  127th (M 0x4502, $97C, code 0x81), and the sky's without clouds (M 0x44A4, $9FE, code 0x80). A code's words at a time
+  127th (M 0x4502, $97C, code 0x81), and the sky's with each step of its time of day ($9FE): code 0x80 (M 0x44A4), or
+  0x8A at an overcast one (M 0x4490), whose sky is one grey. A code's words at a time
   of day lie at the long at 0xD00C plus its offset, the offset the long at 0xD008's word at 16 bytes a code plus 2 a
   time (M 0x4596): the road's 15 to the palette's 0x3F0 on, the sky's 16 to 0x7F0 on (`raceColours`). Its race is
   coloured by its times of day ([Its times of day on its race](#its-times-of-day-on-its-race)).

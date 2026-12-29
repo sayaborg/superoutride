@@ -9,6 +9,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 import type { Band, CrossSection } from '../shared/road-surface.js';
 import { rgb555Of } from '../konami/gx602-palette.js';
+import type { TimeOfDay } from './wec-le-mans-24-sky.js';
 import { LINE_PIXELS, lineRuns, ROAD_LINES, ROAD_PEN_ENTRIES } from '../konami/gx602-road.js';
 
 /** The longs at which the main program holds its road's and sky's colour codes' offsets and words (M 0x45A8, M 0x45C2). */
@@ -38,23 +39,23 @@ export function codeWords(main: Uint8Array, code: number, time: number, count: n
 
 /**
  * The colour codes of a race's road and sky: the road's the 127th of the codes the main program sets at its start
- * (M 0x4502: 0x8000 to 0x807D, then the road's), the sky's the one it sets without clouds (M 0x44A4); a code's bit 15
- * marks it to be loaded.
+ * (M 0x4502: 0x8000 to 0x807D, then the road's), the sky's the one it sets with a time's step, by the step's overcast
+ * (M 0x4490, M 0x44A4); a code's bit 15 marks it to be loaded.
  */
-function raceCodes(main: Uint8Array) {
+function raceCodes(main: Uint8Array, overcast: boolean) {
   instruction(main, 0x4502, [0x4bee, 0x0880, 0x7e7d], "the codes' words ($880) and their count less one (0x7D)");
   const [road] = instruction(main, 0x4514, [0x3afc, null], "the road's code ($97C)");
   instruction(main, 0x4596, [0x302e, 0x097c], "the road's code read ($97C)");
-  const [sky] = instruction(main, 0x44a4, [0x3d7c, null, 0x09fe], "the sky's code without clouds ($9FE)");
+  const [sky] = instruction(main, overcast ? 0x4490 : 0x44a4, [0x3d7c, null, 0x09fe], "the sky's code ($9FE)");
   return { road: road & 0xff, sky: sky & 0xff };
 }
 
 /**
- * The palette's colours (RGB555) a race's road and sky take at time of day `time`, by entry: the road's code's words at
+ * The palette's colours (RGB555) a race's road and sky take at a time of day, by entry: the road's code's words at
  * 0x3F0 on, the sky's at 0x7F0 on.
  */
-export function raceColours(main: Uint8Array, time: number): (entry: number) => number {
-  const codes = raceCodes(main);
+export function raceColours(main: Uint8Array, { time, overcast }: TimeOfDay): (entry: number) => number {
+  const codes = raceCodes(main, overcast);
   const road = codeWords(main, codes.road, time, ROAD_ENTRIES.count);
   const sky = codeWords(main, codes.sky, time, SKY_ENTRIES.count);
   return (entry) => {
@@ -128,11 +129,18 @@ function timedBands(
 }
 
 /**
- * The road across in its colours at each of the `times` it is drawn at (`colours`: its bands and its ground's beyond
- * them), its scale, and the player's lateral limit, metres, from the main and sub programs and its road.
+ * The road across in its colours at each of the times of day (`steps`) it is drawn at (`colours`: its bands and its
+ * ground's beyond them), its scale, and the player's lateral limit, metres, from the main and sub programs and its
+ * road.
  */
-export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: Uint8Array, times: readonly number[]) {
-  const words = new Map([DAY, ...times].map((time) => [time, raceColours(main, time)]));
+export function wecLeMans24RoadPicture(
+  main: Uint8Array,
+  sub: Uint8Array,
+  road: Uint8Array,
+  steps: readonly TimeOfDay[],
+) {
+  const times = steps.map((step) => step.time);
+  const words = new Map([{ time: DAY, overcast: false }, ...steps].map((step) => [step.time, raceColours(main, step)]));
   const colorsOf = (pen: number, time: number) => ROAD_PEN_ENTRIES[pen]!.map(words.get(time)!);
   const nearest = ROAD_LINES - 1;
   const runs = lineRuns(road, nearest);

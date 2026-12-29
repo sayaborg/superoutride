@@ -30,7 +30,7 @@ import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
 import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 16;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 17;
 
 /** Its original's id, which its skies are named by. */
 const ORIGINAL = 'wec-le-mans-24';
@@ -201,12 +201,7 @@ function wecLeMans24Course(set: RomSet) {
   const crossingPlaces = raceCrossings(checkpointPositions(main), clock.laps);
   const first = startStep(main, changeTicks(main));
   const steps = timeSteps(main, first + crossingPlaces.length + 1).slice(first);
-  const picture = wecLeMans24RoadPicture(
-    main,
-    sub,
-    road,
-    steps.map((step) => step.time),
-  );
+  const picture = wecLeMans24RoadPicture(main, sub, road, steps);
   const day = picture.colours(DAY);
   const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
   const ground = day.ground[0]!;
@@ -219,7 +214,7 @@ function wecLeMans24Course(set: RomSet) {
   const skyOf = ({ time, overcast }: TimeOfDay) => {
     if (skies.has(time)) return skies.get(time)!;
     const image = `${ORIGINAL}-sky-${time}`;
-    const colour = raceColours(main, time);
+    const colour = raceColours(main, { time, overcast });
     const back = (overcast ? cloudBankBand : cloudBand)(main, tiles, time);
     skyBands.lay(image, () => ({ layers: [back], facing: 0, ramp: { rows: skyRows(sub).map(colour) } }), PIXEL_ASPECT);
     // Its course's start lies at its original's heading 0, its background's table's first value (M 0x4A12).
