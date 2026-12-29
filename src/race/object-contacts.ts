@@ -1,4 +1,4 @@
-import { routePosition, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
+import { routePosition, standsOn, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { CourseObject } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
@@ -203,7 +203,8 @@ export function createRoadsideObjects(options: {
   const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: (Walker | Flyer)[] = [];
   /** Whether the object at `index` of an occurrence still stands. */
-  const standing = (occurrence: RouteOccurrence, index: number) => !moved.has(objectKey(occurrence, index));
+  const standing = (occurrence: RouteOccurrence, index: number) =>
+    standsOn(occurrence, occurrence.section.objects[index]!.goal) && !moved.has(objectKey(occurrence, index));
   /*
    * Visit the standing objects of the resident occurrences whose route stations lie from `start` through `end`, in
    * occurrence and station order, each read from its Section's station-ordered list, never by scanning.

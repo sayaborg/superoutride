@@ -39,16 +39,17 @@ const loadingWindow = (looksBack: boolean): CourseLoadingWindow =>
 /**
  * The race's course world plus its rendering, shared by browser, tools, scenarios and smoke checks; `looksBack` when
  * its onlooker has cameras looking back (a watched run's); its course pictures drawn by `coursePictures`, the player's
- * COURSE PICTURES setting, as boards unless it says otherwise.
+ * COURSE PICTURES setting, as boards unless it says otherwise. `laps` is the run's, null where it has no GOAL.
  */
 export function createCourseScene(
   section: CompiledSection,
   gates: CompiledCourse['gates'],
   vehicles: readonly CompiledVehicleDefinition[],
+  laps: number | null = null,
   looksBack = false,
   coursePictures: CoursePictureDrawing = 'BOARD',
 ) {
-  const runtime = createCourseWorld(section, gates, vehicles, loadingWindow(looksBack));
+  const runtime = createCourseWorld(section, gates, vehicles, loadingWindow(looksBack), laps);
   const rendering = createCourseRouteVisualReaders(runtime.route);
   rendering.read();
   const renderWorkspace = createRenderWorkspace();

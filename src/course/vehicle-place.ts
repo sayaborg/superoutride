@@ -1,5 +1,5 @@
 import { courseRoadOf } from './course-lanes.js';
-import { layCourseLap, routePosition } from './course-route.js';
+import { layCourseLap, routePosition, standsOn } from './course-route.js';
 import { PLACE_CLEAR_AHEAD } from './run-rules.js';
 import type { CompiledCourse } from './compiler/compiled-course.js';
 
@@ -105,8 +105,8 @@ export function gridPlaces({ sections, gates }: Pick<CompiledCourse, 'sections' 
     const fixed: PlaceObject[] = [];
     for (let at = first; at <= last; at++) {
       const over = lap.occurrence(at);
-      for (const { s, l, width, movable } of over.section.objects)
-        if (movable === null) fixed.push({ ...routePosition(over, s, l), width });
+      for (const { s, l, width, movable, goal } of over.section.objects)
+        if (movable === null && standsOn(over, goal)) fixed.push({ ...routePosition(over, s, l), width });
     }
     const { lateralOrigin } = occurrence;
     const onRoute = road ? { left: road.left - lateralOrigin, right: road.right - lateralOrigin } : null;

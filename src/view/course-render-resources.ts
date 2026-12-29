@@ -44,6 +44,7 @@ export function createCourseRenderResources() {
         p.sprites.map((placement) =>
           Object.freeze({
             l: placement.l,
+            goal: placement.goal,
             pieces:
               placement.pieces &&
               Object.freeze(

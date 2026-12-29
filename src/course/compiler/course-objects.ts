@@ -78,6 +78,7 @@ export function compileCourseSpritePlacements(
           "A movable object's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
           'invalid_placement',
         );
+      requireCourse(!(source.goal && source.tread), `${at}/goal`, 'A tread lies on every lap', 'invalid_placement');
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
         Object.freeze({
@@ -137,6 +138,7 @@ export function compileCourseSpriteObjects(
           width: part.width,
           bottom,
           top,
+          ...(source.goal && { goal: source.goal }),
           movable: part.movable
             ? Object.freeze({
                 mass: MOVABLE_DENSITY * part.width * (top - bottom),

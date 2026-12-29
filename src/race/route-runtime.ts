@@ -7,8 +7,13 @@ import type { LoadingCoverage } from './loading-coverage.js';
  * The shared Route's one owner, with the physical readers on it: it holds the road about the vehicles
  * (`LoadingCoverage`), so what a run keeps of its road does not grow with the distance driven.
  */
-export function createRouteRuntime(entry: CompiledSection, start: CompiledSection, coverage: LoadingCoverage) {
-  const { route, hold } = createCourseRoute(entry, start);
+export function createRouteRuntime(
+  entry: CompiledSection,
+  start: CompiledSection,
+  coverage: LoadingCoverage,
+  laps: number | null,
+) {
+  const { route, hold } = createCourseRoute(entry, start, laps);
   return Object.freeze({
     route,
     readers: createCourseRouteReaders(route),

@@ -12,6 +12,8 @@ export interface CourseObject {
   readonly width: number;
   readonly bottom: number;
   readonly top: number;
+  /** Held only by an object that stands at the GOAL alone (`standsOn`). */
+  readonly goal?: true;
   readonly movable: {
     readonly mass: number;
     readonly launchRadians: number;

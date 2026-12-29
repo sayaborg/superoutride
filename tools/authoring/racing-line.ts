@@ -350,7 +350,7 @@ interface Body {
 /**
  * The fixed bodies bounding each variable: those standing between a sample of it and the sample either side, since a
  * line runs straight from one sample to the next. A seam's are those of every line meeting there. A movable object is
- * knocked aside and bounds none.
+ * knocked aside and bounds none, nor does one at the GOAL alone, which stands on no lap raced.
  */
 function variableBodies(lines: readonly Line[], count: number): readonly (readonly Body[])[] {
   const bodies = Array.from({ length: count }, (): Body[] => []);
@@ -358,7 +358,7 @@ function variableBodies(lines: readonly Line[], count: number): readonly (readon
     const bound = (i: number, { l, width }: CourseObject) => bodies[variables[i]!]!.push({ l: l - offsets[i]!, width });
     let k = 0;
     for (const object of section.objects) {
-      if (object.movable) continue;
+      if (object.movable || object.goal) continue;
       while (k + 1 < stations.length && stations[k + 1]! <= object.s) k++;
       bound(k, object);
       if (stations[k]! < object.s && k + 1 < stations.length) bound(k + 1, object);

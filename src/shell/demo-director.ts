@@ -120,7 +120,7 @@ function createCourseFilm(
   subject: string,
   random: () => number,
 ): Film {
-  const scene = createCourseScene(course.sections[0], course.gates, vehicles, false, coursePictures);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles, null, false, coursePictures);
   const { runtime } = scene;
   const steps = tickerSteps(subject);
   const room =
