@@ -26,16 +26,16 @@
         "susceptibility": 0.12
       }
     },
-    "KERB": {
+    "CONCRETE": {
       "rolling": {
-        "low": 0.85,
-        "high": 0.7,
-        "textureLengthMeters": 0.6,
-        "textureDepth": 0.4
+        "low": 0.9,
+        "high": 0.25,
+        "textureLengthMeters": 0.3,
+        "textureDepth": 0.12
       },
       "friction": {
-        "roughness": 0.65,
-        "susceptibility": 0.4
+        "roughness": 0.5,
+        "susceptibility": 1
       }
     },
     "GRASS": {

@@ -83,7 +83,7 @@ to 55 the road, its centre between steps 31 and 32, and step 32 the centre line 
 14.4 / 54 m: its road is a racing road whose track, from its kerbs' inner edges, steps 5 to 58, is four lanes, 14.4 m
 (`TRACK_LANES`; K, 2026-12-08; [Length and time](../README.md#length-and-time)). The road between its edge
 lines is 12.8 m, 13.33 m with them, its picture's edges 8.27 m either side of its centre, where its colors end. Every
-step is `ASPHALT` but its kerbs', `KERB` ([Kerbs](../README.md#kerbs)), though the first program slows the car from the
+step is `ASPHALT`, its kerbs a pattern on it ([Kerbs](../README.md#kerbs)), though the first program slows the car from the
 kerbs' inner edges (0x22EE, [its research notes](research.md#road-and-position)); the conversion stops
 where its palettes do not draw the kerbs, red and white by turns, at steps 1 to 4 and 59 to 62. Two lanes, a and b, lie
 either side of the centre, 6.4 m each.

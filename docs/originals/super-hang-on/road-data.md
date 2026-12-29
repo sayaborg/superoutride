@@ -241,8 +241,7 @@ its table's line (`positionDrift`) and its grades:
   a lane left of P (`centerLateral` −2.48). Its road is a racing road whose track, from its edge bands' inner edges, is
   three lanes, 10.8 m (`TRACK_LANES`; K, 2026-12-08; [Length and time](../README.md#length-and-time)), the
   one measure of SUPER HANG-ON's sizes across and up; its lines and its centre line lie on its track and set no scale.
-  Its edge bands are `KERB` on the sections whose edge stripes are two colors,
-  neither the surface's ([Kerbs](../README.md#kerbs)), and its track's `ASPHALT` elsewhere. The camera stays the same for every vehicle (changing it per
+  Its edge bands are its track's `ASPHALT` ([Kerbs](../README.md#kerbs)). The camera stays the same for every vehicle (changing it per
   series would mean baking the vehicles' pictures again); the original's camera, higher and nearer, still shows the road
   and objects at the bike 1/0.847 times as large as this game does.
 - **Cross-section.** The road ROM draws one road at a size proportional to its line, a feature's edge u units from the
@@ -256,7 +255,7 @@ its table's line (`positionDrift`) and its grades:
   limit](../README.md#the-ground-beside-the-road), 500 units (10.416 m) from P (the word at 0x8850, which
   0x812C reads), 5.455 m beyond the lanes. The road is `ASPHALT`; each section's ground its colors' material
   ([The ground beside the road](../README.md#the-ground-beside-the-road); AMERICA's fifth `SAND`, EUROPE's sixth `GRASS` and seventh
-  `ASPHALT` by K's table).
+  `CONCRETE` by K's table).
 - **Colors and stripes.** Over each section's stretch its ground, then its surface over the asphalt (to the edge bands'
   outer edges), then its lines, edge bands and centre line over that, each pair's halves as the bike's line shows them
   over the phases (`stripeRates`): half 0 over the first half of each period and half 1 over the second, 32 × 34 × 0x97

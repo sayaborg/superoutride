@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "7bd5c18caed6f2bd413adf2e1bb16f82e4c99ffa77671321d2cba20139ded364",
+  "courseBuildSha256": "26d3b3ab79c466d291d78661548bef13cb3a11b3946560311897ebcaf9584e61",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "31d3226367c44d7c7765602388c4d245e86ffa954d87cfc0f7ebe6ca812f9de1",
   "crossings": [],
@@ -11,10 +11,10 @@
       "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
       "initialSeconds": 98.21735646597314,
       "after": [
-        ["DEVIL'S CANYON-CP", [92.68736009267839]],
-        ["CLOUDY MOUNTAIN-CP", [105.54052235018534]],
-        ["WHEAT FIELD-CP", [101.87487392126121]],
-        ["DESOLATION HILL-CP", [94.31891303952636]]
+        ["DEVIL'S CANYON-CP", [92.6861668537024]],
+        ["CLOUDY MOUNTAIN-CP", [110.21620706480499]],
+        ["WHEAT FIELD-CP", [101.51522276554977]],
+        ["DESOLATION HILL-CP", [94.64208933196176]]
       ]
     }
   ]

@@ -328,7 +328,7 @@ changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptib
 | ----------- | ----------- | ------------ | -------------- | ------------- | ------------------ | ----------------------- |
 | ASPHALT     | 0.9         | 0.18         | 0.3 m          | 0.12          | 0.5                | 1                       |
 | PACKED_DIRT | 1           | 0.55         | 0.8 m          | 0.8           | 0.75               | 0.12                    |
-| KERB        | 0.85        | 0.7          | 0.6 m          | 0.4           | 0.65               | 0.4                     |
+| CONCRETE    | 0.9         | 0.25         | 0.3 m          | 0.12          | 0.5                | 1                       |
 | GRASS       | 0.85        | 0.12         | 1.4 m          | 0.45          | 0.375              | 0.04                    |
 | DIRT        | 1           | 0.55         | 0.8 m          | 0.8           | 0.75               | 0.12                    |
 | SAND        | 0.3         | 0.8          | 0.12 m         | 0.2           | 0.55               | 0.02                    |
@@ -336,8 +336,10 @@ changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptib
 | SNOW        | 0.9         | 0.09         | 0.3 m          | 0.12          | 0.5                | 0.25                    |
 | OIL         | 0.9         | 0.18         | 0.3 m          | 0.12          | 0.5                | 0.35                    |
 
-PACKED_DIRT's and DIRT's surface sounds both start from the loose dirt's earlier record, KERB's from the earlier
-SHOULDER's coarse rolling (K, 2026-12-16): starting points for K to set by ear with DEV's SURFACES panel.
+PACKED_DIRT's and DIRT's surface sounds both start from the loose dirt's earlier record (K, 2026-12-16), and CONCRETE's
+from ASPHALT's, its high band 2.8 dB up (0.18 × 1.38): tires on longitudinally tined concrete measure 103.3 dBA against
+dense-graded asphalt's 100.5 (FHWA, _Pavement Effects Implementation Study_, Table 1). All are
+starting points for K to set by ear with DEV's SURFACES panel.
 
 WATER's surface sound is ASPHALT's under a layer of standing water: a water film adds spray and drainage noise above
 about 1 kHz, by several decibels on wet surfaces (Sandberg and Ejsmont, _Tyre/Road Noise Reference Book_, 2002), and a
@@ -386,7 +388,7 @@ Per surface material and touching side, the lost work per puff:
 | Ground      | Throws | `joulesPerPuff` |
 | ----------- | ------ | --------------- |
 | ASPHALT     | hard   |                 |
-| KERB        | hard   |                 |
+| CONCRETE    | hard   |                 |
 | PACKED_DIRT | dust   | 500             |
 | GRASS       | dust   | 800             |
 | DIRT        | dust   | 1000            |
@@ -486,7 +488,7 @@ law's friction) and rolling resistance coefficient.
 | ----------- | ----------- | ------------------ |
 | ASPHALT     | 1           | 0.014              |
 | PACKED_DIRT | 0.52        | 0.045              |
-| KERB        | 0.9         | 0.014              |
+| CONCRETE    | 1           | 0.014              |
 | GRASS       | 0.43        | 0.065              |
 | DIRT        | 0.42        | 0.08               |
 | SAND        | 0.33        | 0.11               |
@@ -497,11 +499,10 @@ law's friction) and rolling resistance coefficient.
 Materials a tire pushes aside where they lie as a tread also have a layer, its depth and density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
-loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](../originals/README.md#kerbs)): a
-provisional value, K to decide; K's only rule is that it grips less than asphalt, and its rolling resistance is
-asphalt's. Of sources, one is read: a painted road marking's British pendulum number is 84–88 dry and 48–65 wet
-(Nassiri et al., _Wet Pavement Markings_, WSDOT/TRAC), which says only that a dry painted surface is near the
-pavement's. DIRT is loose rough earth off the road (slippier, more resistant and dustier than a dirt road): a
+loose dirt's earlier values, unchanged. CONCRETE is the paved ground beyond a
+road (K, 2026-12-29; [The ground beside the road](../originals/README.md#the-ground-beside-the-road)): ASPHALT's values,
+since dry concrete and asphalt share one row for adhesion (peak 0.8–0.9) and one for rolling resistance (0.013) (Wong,
+_Theory of Ground Vehicles_, chapter 1), a starting point for K to change. DIRT is loose rough earth off the road (slippier, more resistant and dustier than a dirt road): a
 provisional value, K to decide, between PACKED_DIRT's and SAND's (grip 0.52 and 0.33, resistance 0.045 and 0.11).
 
 WATER is shallow standing water (ENDURO RACER's fords and its sea's edge) over an unknown bed; no deep water exists,

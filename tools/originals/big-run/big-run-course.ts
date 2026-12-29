@@ -7,7 +7,7 @@ import { drawnName } from '../../graphics/sprite-mirror.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
-import { groundMaterial, isKerb } from '../shared/ground-material.js';
+import { groundMaterial } from '../shared/ground-material.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import type { Profile } from '../shared/road-profile.js';
 import type { Material } from '../shared/road-surface.js';
@@ -49,7 +49,7 @@ import {
   townEnd,
   type LayerPalette,
 } from './big-run-road-picture.js';
-import { lineRuns, metresAcross, paintedRuns, roadPictureOf } from '../jaleco/road-lines.js';
+import { lineRuns, metresAcross, paintedRuns, roadPictureOf, wholeLineMaterial } from '../jaleco/road-lines.js';
 import {
   assembleBigRunMain,
   assembleBigRunRoadCpu,
@@ -72,7 +72,7 @@ import {
 import type { HeldStretch, RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 33;
+export const BIG_RUN_CONVERSION_VERSION = 34;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -461,22 +461,16 @@ export function bigRunCourses(set: RomSet) {
         const distinct = (colors: readonly (number | null)[]) => [
           ...new Set(colors.filter((c): c is number => c !== null)),
         ];
-        // Its surface's colors, which its town's edge bands are kerbs against (`isKerb`), outside its lanes.
-        const surface = runs.filter((x) => x.paint === 'surface').flatMap((x) => distinct(colorsOf(x)));
         return runs.map((run) => {
           const colors = colorsOf(run);
           const river = r.kind === 2;
-          const kerb =
-            t &&
-            run.paint === 'edge' &&
-            isKerb(distinct(colors), surface, run.from < lanes.inside && run.to > -lanes.inside);
           const material: Material | null =
             run.pen === null
               ? null
-              : river || one || run.paint === 'outside'
-                ? groundMaterial(distinct(colors))
-                : kerb
-                  ? 'KERB'
+              : one
+                ? wholeLineMaterial(distinct(colors))
+                : river || run.paint === 'outside'
+                  ? groundMaterial(distinct(colors))
                   : t
                     ? 'ASPHALT'
                     : 'PACKED_DIRT';

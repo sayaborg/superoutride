@@ -7,7 +7,6 @@
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { ROAD_PALETTE_ENTRIES } from '../pole-position-hardware/colors.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { isKerb } from '../shared/ground-material.js';
 import { CENTRE_STEP, LANE, STEP_METRES, TRACK_STEPS } from './pole-position-ii-constants.js';
 import type { Band, CrossSection } from '../shared/road-surface.js';
 
@@ -38,30 +37,18 @@ function checkKerbs(palettes: readonly (readonly number[])[]) {
 const outsideTrack = (step: number) => step < TRACK_STEPS[0] || step > TRACK_STEPS[1];
 
 /**
- * Whether a course's kerbs are kerbs (`isKerb`), by its road palettes in turn along an interval (`palettes`): its kerbs'
- * colors along the road against its centre lane's surface's.
- */
-export const kerbsAreKerbs = (palettes: readonly (readonly number[])[]) =>
-  isKerb(
-    palettes.map((palette) => palette[FIRST_STEP]!),
-    palettes.map((palette) => palette[CENTRE_STEP + 1]!),
-  );
-
-/**
  * The road across from road palettes, each 64 colors, one a step (`palettes`, those in turn along an interval): a band
- * is the steps in turn of the same colors in each palette, every one `ASPHALT` but its kerbs, outside its track, `KERB`
- * where its course's are (`kerbs`, `kerbsAreKerbs`).
+ * is the steps in turn of the same colors in each palette, every one `ASPHALT`.
  */
-export function crossSection(palettes: readonly (readonly number[])[], kerbs: boolean): CrossSection {
+export function crossSection(palettes: readonly (readonly number[])[]): CrossSection {
   if (palettes.length > 1) checkKerbs(palettes);
   const bands: Band[] = [];
   for (let step = FIRST_STEP; step <= LAST_STEP; step++) {
     const last = bands.at(-1);
     const colors = palettes.map((palette) => palette[step]!);
-    const material = kerbs && outsideTrack(step) ? 'KERB' : 'ASPHALT';
-    if (last && last.material === material && last.colors.every((c, k) => c === colors[k]))
+    if (last && last.colors.every((c, k) => c === colors[k]))
       bands[bands.length - 1] = { ...last, right: lateral(step + 1) };
-    else bands.push({ left: lateral(step), right: lateral(step + 1), colors, material });
+    else bands.push({ left: lateral(step), right: lateral(step + 1), colors, material: 'ASPHALT' });
   }
   return { bands, edge: -lateral(FIRST_STEP) };
 }

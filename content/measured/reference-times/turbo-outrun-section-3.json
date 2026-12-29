@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "86dc88cbca4c56c1a257eacb641b8392ad056c145baae0bd50d117cc471eaed2",
+  "courseBuildSha256": "df475bfa1df82a351e3738c0ba70b8b5885e90cd1dd785ada22918f90f290fa9",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "bc0d8e84e77361c9b3664b483fd469aa8a47ffa851f9f45a6074bb5100a434f2",
   "crossings": [],
@@ -9,11 +9,11 @@
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "f98fdaf0f7b8ed97ead85beae8332b9955d25d03ea5b02001b54fa43beb8757c",
-      "initialSeconds": 63.98619209430514,
+      "initialSeconds": 68.71845147491113,
       "after": [
-        ["miami-CP", [51.36725008962365]],
-        ["new-orleans-CP", [56.53727645191495]],
-        ["san-antonio-CP", [56.47785995743476]]
+        ["miami-CP", [51.39444760039048]],
+        ["new-orleans-CP", [56.54864062731332]],
+        ["san-antonio-CP", [56.32904115159661]]
       ]
     }
   ]

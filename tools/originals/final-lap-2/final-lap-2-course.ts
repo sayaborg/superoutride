@@ -63,7 +63,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 36;
+export const FINAL_LAP_2_CONVERSION_VERSION = 37;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -116,14 +116,13 @@ export function finalLap2ModelLaps(p: FinalLap2): { course: string; name: string
 }
 
 /**
- * The road across under its surface: its bands of one material joined, each in its widest band's colors; the
- * picture's ground, its first band, joined with none (its material may be the road's, as MONACO's is).
+ * The road across under its surface: its bands of one material joined, each in its widest band's colors.
  */
 function byMaterial(bands: readonly Band[]): Band[] {
   const out: { band: Band; widest: Band }[] = [];
   for (const band of bands) {
     const last = out.at(-1);
-    if (last && out.length > 1 && last.band.material === band.material) {
+    if (last && last.band.material === band.material) {
       last.band = { ...last.band, right: band.right };
       if (band.right - band.left > last.widest.right - last.widest.left) last.widest = band;
     } else out.push({ band, widest: band });
@@ -498,7 +497,6 @@ export function finalLap2Courses(set: RomSet) {
       surface: finalLap2Surface({
         ...picture,
         edges: Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, s) => columns[(s * STEP_UNITS) / ROW_UNITS]!),
-        lines: across.edges,
         centre: across.centre,
         metres,
         line,

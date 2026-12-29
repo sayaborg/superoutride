@@ -199,13 +199,12 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   baking](../README.md#sky-baking)), the leg's first stage's at the course's.
 - **Materials.** ASPHALT under both roads (each centre ± 250 units, its edge bands among it),
   and between them where the ground there is narrow ([Two roads](../README.md#two-roads)); the ground's material, each stage's by its ground's colors ([The ground beside the road](../README.md#the-ground-beside-the-road);
-  ATLANTA `SAND`, NEW YORK, CHICAGO and LOS ANGELES `ASPHALT` by K's table), beyond the
+  ATLANTA `SAND`, NEW YORK, CHICAGO and LOS ANGELES `CONCRETE` by K's table), beyond the
   outermost lanes to the car's [lateral limit](../README.md#the-ground-beside-the-road), 500 units from its
   road's centre, 286 units (7.101 m) beyond the outermost lanes. The limit is OUTRUN's rule: 0x16266, called each tick
   from 0x157A4, holds the car's x (0x260050) within the word it adds at 0x16274, 0x1DDF6 (500), of its road's centre,
   with no narrower limit while the roads part. The instruction is encrypted, so the tool writes its address
-  (`LATERAL_LIMIT`) and reads the word, a plain table entry, from the ROMs. The limit is K's decision (2026-10-25). An edge band
-  beyond the lanes is `KERB` on the stages whose edge stripes are two colors, neither the surface's ([Kerbs](../README.md#kerbs)).
+  (`LATERAL_LIMIT`) and reads the word, a plain table entry, from the ROMs. The limit is K's decision (2026-10-25).
 - **Sections.** One a stage, joined by lane b, each from where the stage before it ends. Each is cut again where its
   road comes near itself ([the Sections' cuts](../README.md#sections-cuts)); the cut ones are `<stage>-2` on. 5, 6, 6 and 7 Sections.
 - **Gates.** The grids by [the grid's rule](../README.md#the-grid), on lanes a and b: the car grid's first

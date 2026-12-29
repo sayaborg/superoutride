@@ -27,16 +27,8 @@ import { paletteName } from '../shared/pixel-grid.js';
 import { word } from '../cpu/program-words.js';
 import { gridReach, startGate, type GridStand } from '../shared/grid-rule.js';
 import { readHeightTable } from '../out-run-hardware/road-tables.js';
-import {
-  arrangements,
-  composite,
-  drawnIntervals,
-  THERE,
-  type FeatureEdge,
-  narrowGround,
-  reachesLanes,
-} from '../shared/two-roads.js';
-import { isKerb, stageGround } from '../shared/ground-material.js';
+import { arrangements, composite, drawnIntervals, THERE, type FeatureEdge, narrowGround } from '../shared/two-roads.js';
+import { stageGround } from '../shared/ground-material.js';
 import {
   CENTRE_INSIDE,
   checkTurboOutrunRoadRom,
@@ -96,7 +88,6 @@ import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import type {
-  Lateral,
   StripElementDocument,
   CourseGateDocument,
   LaneDocument,
@@ -104,7 +95,7 @@ import type {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 81;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 82;
 
 /** Leg `leg`'s course's id (0 to 3); its name is its course text's. */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -631,7 +622,6 @@ function markingStrips(context: SectionContext, frame: SectionFrame): StripEleme
     return (lines.get(rr.lane)![rr.side] + rr.units - lines.get(lr.lane)![lr.side] - lr.units) * UNIT_METRES;
   };
   const strips: StripElementDocument[] = [];
-  const kerbs: { key: string; from: number; to: number; left: Lateral; right: Lateral }[] = [];
   for (const { interval, from: a, to: b } of drawnIntervals(regimes(width, from, to, stationOf), across))
     for (const t of frame.owned) {
       const [sa, sb] = [Math.max(stationOf(a), t.from), Math.min(stationOf(b), t.to)];
@@ -650,25 +640,7 @@ function markingStrips(context: SectionContext, frame: SectionFrame): StripEleme
             (stage) => toned(stage.colors.surface.rgb555, facing),
           ),
         );
-      // An edge band outside the lanes, a kerb's where its stage's are (`isKerb`): its material.
-      const unitsAt = (edge: FeatureEdge, g: number) => {
-        const r = sideRef(edge);
-        return written(g).get(r.lane)![r.side] + r.units;
-      };
-      const outside = [a, (a + b) / 2, b].every(
-        (g) => !reachesLanes(written(g), unitsAt(interval.left, g), unitsAt(interval.right, g)),
-      );
-      const kerb = isKerb(t.colors.colors.edges.rgb555.slice(0, 2), t.colors.colors.surface.rgb555.slice(0, 2));
-      if (interval.paint === 'edge' && outside && kerb) {
-        const [left, right] = [refLateral(sideRef(interval.left)), refLateral(sideRef(interval.right))];
-        const key = JSON.stringify([left, right]);
-        const last = [...kerbs].reverse().find((k) => k.key === key);
-        if (last && Math.abs(last.to - sa) < 1e-6) last.to = sb;
-        else kerbs.push({ key, from: sa, to: sb, left, right });
-      }
     }
-  // Its kerbs' material, once over each band's stretch of neighbouring intervals.
-  for (const k of kerbs) strips.push(frame.painters.strip(k.from, k.to, k.left, k.right, null, 'KERB'));
   return strips;
 }
 

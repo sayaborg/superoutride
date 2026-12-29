@@ -27,7 +27,7 @@ import {
   readRoadPalettes,
   readStartLine,
 } from './pole-position-ii-road.js';
-import { crossSection, kerbsAreKerbs, leastLaneRadius } from './pole-position-ii-cross-section.js';
+import { crossSection, leastLaneRadius } from './pole-position-ii-cross-section.js';
 import { stageGround } from '../shared/ground-material.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
@@ -87,7 +87,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 33;
+export const POLE_POSITION_II_CONVERSION_VERSION = 34;
 
 /**
  * Where the sky faces: the background's column at the screen's middle at GO, its scroll 0 there (the second program's
@@ -432,8 +432,7 @@ export function polePositionIICourses(set: RomSet) {
     if (palettes[c]!.length * BAND_UNITS !== HIGH_UNITS)
       throw romDiffers("A course's palettes do not fill an interval");
     const bands = palettes[c]!.map(palette);
-    const kerbs = kerbsAreKerbs(bands);
-    const across = crossSection(bands, kerbs);
+    const across = crossSection(bands);
     const interval = length / INTERVALS;
     // The start line's rows at their curve table positions.
     const rows = Array.from({ length: startLine.width / startLine.row }, (_, r) => {
@@ -443,7 +442,7 @@ export function polePositionIICourses(set: RomSet) {
       return {
         from: station(at),
         to: station(at + startLine.row),
-        bands: crossSection([palette(two[turn]!)], kerbs).bands,
+        bands: crossSection([palette(two[turn]!)]).bands,
       };
     });
     const sky = `${id}-sky`;

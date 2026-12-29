@@ -15,8 +15,6 @@ import { laneWidths, withLanePoints } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
-import type { Material } from '../shared/road-surface.js';
-import { isKerb } from '../shared/ground-material.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lateralLine, micrometre, spriteElement, stripElement, widthLine } from '../shared/section-writing.js';
@@ -45,7 +43,6 @@ import {
   limitCuts,
   maskChanges,
   recordLimits,
-  roadMaterial,
   roadNotTaken,
   spanBands,
   darkRecord,
@@ -78,7 +75,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 34;
+export const CHASE_HQ_CONVERSION_VERSION = 35;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -469,25 +466,6 @@ export function chaseHqCourses(set: RomSet) {
       skies.add(k.image);
       skyBands.lay(k.image, () => chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1);
     }
-    // Its edges' material by record: a kerb's where its edge's colors over the lit banks are a kerb's against its body's
-    // (`isKerb`), in its road palette entry, the same in a tunnel; the dirt road's its own.
-    const kerbs = new Map<number, boolean>();
-    const kerbIn = (palette: number) => {
-      if (!kerbs.has(palette)) {
-        const of = (pick: (b: (typeof picture.banks)[number]) => RoadColor) =>
-          picture.banks.map((b) => color(pick(b), palette));
-        kerbs.set(
-          palette,
-          isKerb(
-            of((b) => b.edge[0]!),
-            of((b) => b.body),
-          ),
-        );
-      }
-      return kerbs.get(palette)!;
-    };
-    const edgeMaterial = (r: ChaseHqRecord): Material =>
-      dirtRecord(r) ? roadMaterial(r) : kerbIn(r.palette) ? 'KERB' : roadMaterial(r);
     // A color of the road's in a road palette entry (a change's).
     const color = (c: RoadColor, palette: number) => {
       if ('stage' in c) return picture.stageColors(stage)[c.stage]!;
@@ -611,8 +589,6 @@ export function chaseHqCourses(set: RomSet) {
           [present[0]!, present.at(-1)!],
           across,
           drawn ? { from: at(twoRoads[0]), to: at(twoRoads[1]) } : undefined,
-          [],
-          edgeMaterial,
         );
         // Its road's bands, striped, an edge the picture of two roads colors its material alone.
         const bandStrips = bands.pieces.flatMap((q) => {

@@ -2,7 +2,6 @@
  * A board course's edges ([Original road data](../../../docs/originals/README.md#two-roads)): its limits either side,
  * the outermost bands its ground reaches out from, and where its road is open at a side.
  */
-import { groundMaterial } from '../shared/ground-material.js';
 import type { ProgramLimits } from '../shared/program-limits.js';
 import type { RoadSpan, SectionParts } from '../shared/road-layout.js';
 import { knotsWithin } from '../shared/slanted-lines.js';
@@ -76,21 +75,24 @@ export function outermostBands(
   const mid = (Math.max(positionOf(span.from), 0) + positionOf(span.to)) / 2;
   const centreOf = (r: RoadNumber) => (r === 1 ? lateral1.at(mid) : 0);
   const roadsDrawn = ([1, 2] as const).filter((r) => drawn(r, mid) && !(r === 1 && mid >= leavesAt));
+  // A road whose picture is clear all across has no side of its own while the other has one.
+  const sided = roadsDrawn.filter((r) => runsOf(r, mid).some(({ run }) => run.pen !== null));
   const along = readings.find((d) => d.course && d.from <= mid && mid <= d.to);
   const edge = along ? crossingMargin(unit) : 1;
   const outer = (side: -1 | 1) => {
-    const outerRoad = roadsDrawn.reduce((r, q) => (side * (centreOf(q) - centreOf(r)) > 0 ? q : r));
+    const outerRoad = (sided.length ? sided : roadsDrawn).reduce((r, q) =>
+      side * (centreOf(q) - centreOf(r)) > 0 ? q : r,
+    );
     const runs = along ? byPaint(stage.runsOf(roads.original(2, mid), along.picture, mid)) : runsOf(outerRoad, mid);
-    const { run, colors } = side < 0 ? runs[0]! : runs.at(-1)!;
+    const { run, colors, material } = side < 0 ? runs[0]! : runs.at(-1)!;
     const [from, to] = side < 0 ? [edge - LIMIT_UNITS, run.to] : [run.from, LIMIT_UNITS - edge];
     const place = (x: number) => (along ? along.place(x) : roadLateral(outerRoad, x, unit));
-    const shown = [...new Set(colors.filter((c): c is number => c !== null))];
     return {
       band: {
         left: bend(mid, centreOf(outerRoad) + from) * unit,
         right: bend(mid, centreOf(outerRoad) + to) * unit,
         colors: [colors[0] ?? 0],
-        material: shown.length === 0 ? clearGround : groundMaterial(shown),
+        material: material ?? clearGround,
       },
       left: place(from),
       right: place(to),
