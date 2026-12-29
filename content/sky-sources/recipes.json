@@ -1,0 +1,26 @@
+{
+  "format": "superoutride.screen-picture-recipes",
+  "version": 1,
+  "pictures": {
+    "pole-position-ii-fuji-product-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "pole-position-ii-seaside-product-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "pole-position-ii-suzuka-product-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "pole-position-ii-test-product-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    }
+  }
+}

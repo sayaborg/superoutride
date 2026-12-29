@@ -697,7 +697,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
-          "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 15.756339 },
+          "background": { "image": "pole-position-ii-seaside-product-sky", "horizonY": 320, "yawOrigin": 15.756339 },
           "window": null,
           "transition": 0
         }
@@ -1026,7 +1026,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
-          "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 166.289545 },
+          "background": { "image": "pole-position-ii-seaside-product-sky", "horizonY": 320, "yawOrigin": 166.289545 },
           "window": null,
           "transition": 0
         }
@@ -1339,7 +1339,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "SEASIDE",
-          "background": { "image": "pole-position-ii-seaside-sky", "horizonY": 320, "yawOrigin": 223.30512 },
+          "background": { "image": "pole-position-ii-seaside-product-sky", "horizonY": 320, "yawOrigin": 223.30512 },
           "window": null,
           "transition": 0
         }

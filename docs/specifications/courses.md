@@ -891,12 +891,12 @@ original course's content and mended by hand from then on; a later
 change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four are made (K,
 2026-12-29; [below](#pole-position-iis-product-courses)); no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
-`--check` remain independent and unchanged; original far scenery is reused.
+`--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
 ### POLE POSITION II's product courses
 
 `pole-position-ii-fuji-product`, `-test-product`, `-suzuka-product` and `-seaside-product` keep their originals' closed
-laps, roads, skies, grids, start gates, puddles and arches. Their boards follow the ROM's own regularity, evenly (K,
+laps, roads, grids, start gates, puddles and arches. Their boards follow the ROM's own regularity, evenly (K,
 2026-12-29):
 
 - **Advertisements** stand evenly round the lap, across the line too, left and right by turns, at the ROM's density, 24
@@ -920,6 +920,11 @@ Their Strips' colors are RGB333 (K, 2026-12-30): each channel one of eight level
 The road's two tones, one step of red apart in the ROM, would round to one: the cooler is one level of red below the
 other, (9, 9, 9) and (4, 9, 9), on TEST (9, 9, 13) and (4, 9, 13); FUJI's road has one tone, its nearest. TEST's earth is
 (18, 13, 9), as near as (18, 13, 13) and brown as the original's is.
+
+Their skies are K's redrawings of the originals' whole turns (K, 2026-12-30), in the same eight levels, saved at the
+sky's own size in `content/sky-sources/`, so [the skies command](../guide/development.md#skies-command) shrinks
+nothing. The open sky is one color, a pixel is scenery or sky and never a mix, and below the horizon row is the course's
+ground color: a course whose ground changes color has its sky's changed too.
 
 ## Course sounds
 
