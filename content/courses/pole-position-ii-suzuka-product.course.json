@@ -277,24 +277,6 @@
           "kind": "strip",
           "start": { "joint": "s0", "offset": 2.197648 },
           "end": { "joint": "s0", "offset": 4.395296 },
-          "left": -7.2,
-          "right": 7.2,
-          "color": 4393,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 2.197648 },
-          "end": { "joint": "s0", "offset": 4.395296 },
-          "left": -6.666667,
-          "right": 6.666667,
-          "color": 28539,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 2.197648 },
-          "end": { "joint": "s0", "offset": 4.395296 },
           "left": -6.4,
           "right": 6.4,
           "color": 32767,

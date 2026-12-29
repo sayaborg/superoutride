@@ -219,8 +219,8 @@ SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's f
 Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
 WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course, driving their lanes at up to 150 km/h and
-slowing for the corners as every driver does. Until K puts POLE POSITION II's product courses in it, its classes run the
-original courses ([Words](../NEXT.md#words)). Its title track is K's recording. The density and
+slowing for the corners as every driver does. It runs POLE POSITION II's [product
+courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording. The density and
 the margin are provisional, to be set by driving it.
 
 ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its original course until its product

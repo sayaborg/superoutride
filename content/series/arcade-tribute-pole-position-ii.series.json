@@ -16,7 +16,7 @@
       "title": "POLE POSITION II",
       "courses": [
         {
-          "course": "pole-position-ii-fuji",
+          "course": "pole-position-ii-fuji-product",
           "traffic": [
             {
               "density": 2.3,
@@ -32,7 +32,7 @@
           ]
         },
         {
-          "course": "pole-position-ii-test",
+          "course": "pole-position-ii-test-product",
           "traffic": [
             {
               "density": 2.9,
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "course": "pole-position-ii-suzuka",
+          "course": "pole-position-ii-suzuka-product",
           "traffic": [
             {
               "density": 2.4,
@@ -64,7 +64,7 @@
           ]
         },
         {
-          "course": "pole-position-ii-seaside",
+          "course": "pole-position-ii-seaside-product",
           "traffic": [
             {
               "density": 1,
