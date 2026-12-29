@@ -411,8 +411,8 @@ numbers, its traffic's density and its classes' titles are for now. Left for K:
 ## Stage PS — Product pictures and courses
 
 POLE POSITION II's product is started (K, 2026-12-29): its four [product
-courses](specifications/courses.md#pole-position-iis-product-courses) are in DEV, on its original pictures until its
-product pictures are made; its series moves to them when K puts them in it. No other original's is made until K starts
+courses](specifications/courses.md#pole-position-iis-product-courses) are in DEV, with its product
+pictures; its series moves to them when K puts them in it. No other original's is made until K starts
 it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
@@ -445,6 +445,7 @@ scale, anchor (across and the ground row), collision width and dither.
 
 - The originals and road data's conversion and `--check` are not touched. The course command writes nothing in the
   originals' place.
+- A start gate's lamps are drawn dark in every game: the game lights them itself (K, 2026-12-30).
 - Sign lettering is redrawn with the rest. People and gates keep their scale; K corrects the others, whose scales the
   original itself does not keep consistent.
 - The anchor row is the ground, height 0; what is drawn below it lies on the nearer ground. Trees collide at their

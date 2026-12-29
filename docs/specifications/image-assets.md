@@ -348,12 +348,13 @@ their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
  mask: [{x,y,width,height,hidden}, ...], palettes: {default: name, colors: {name: [rgb555, ...], ...}} | null,
- dither?: "none" | "ordered" | "diffusion", mirror?: true}
+ dither?: "none" | "ordered" | "diffusion", mirror?: true, lies?: true}
 ```
 
 The fields marked `?` may be omitted, which means a recipe without them. `anchor.y` is the ground row in source
 texel-centre coordinates; `dither` chooses the nearest colors (`none`), an ordered 4×4 Bayer dither or error diffusion;
-`mirror: true` also writes `<name>-mirrored`, the picture reflected.
+`mirror: true` also writes `<name>-mirrored`, the picture reflected; `lies: true` makes a picture that lies on the road,
+its master's `lies`.
 
 Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
 takes alpha zero, and a shown one gets its source alpha back. `palettes.colors` names one or more palettes of 16 slots:
