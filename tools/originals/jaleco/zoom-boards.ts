@@ -20,7 +20,7 @@ const COLORED_SHADOW = 15;
 /**
  * A board to draw: its image's name; its sprite's tiles from `tile`, `across` × `down`; its scales across and down,
  * 1 its own size; whether its objects mirror it; whether they draw its pen 0 as a shadow (its sprite's attribute's bit
- * 12) or as a color; and its palettes, each its name and 16 colors. A board drawn both ways is two uses, two names.
+ * 12) or as a color; how far right it stands; and its palettes, each its name and 16 colors. A board drawn both ways is two uses, two names.
  */
 export interface BoardUse {
   readonly name: string;
@@ -31,8 +31,13 @@ export interface BoardUse {
   readonly yScale: number;
   readonly mirrored: boolean;
   readonly shadows: boolean;
+  /** How far right of its object's lateral it is drawn, metres: what a picture shown in turn moves by. */
+  readonly right: number;
   readonly palettes: readonly { readonly name: string; readonly colors: readonly number[] }[];
 }
+
+/** How a picture drawn `right` units right of its object's lateral is named, a board of its own: `-right<units>`, `-left<units>`. */
+export const asideName = (right = 0) => (right ? `-${right < 0 ? 'left' : 'right'}${Math.abs(right)}` : '');
 
 /** A board's sprite: a use without its palettes. */
 export type BoardSprite = Omit<BoardUse, 'palettes'>;
@@ -107,7 +112,7 @@ export function zoomBoards(
       name,
       grid,
       grid.indices,
-      { x: -0.5, y: grid.anchorY },
+      { x: -0.5 - use.right * SPRITE_SOURCE_TEXELS_PER_METER, y: grid.anchorY },
       use.palettes.map((p) => ({
         name: p.name,
         colors: [0, ...p.colors.slice(1, COLORED_SHADOW), use.shadows ? 0 : p.colors[SPRITE_SHADOW]!],

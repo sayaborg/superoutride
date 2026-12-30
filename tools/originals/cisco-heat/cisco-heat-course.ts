@@ -36,7 +36,7 @@ import {
   type BoardCourseContext,
 } from '../jaleco/board-stage.js';
 import { boardScenes, boardSkies, skyRamp } from '../jaleco/ms1-skies.js';
-import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
+import { asideName, boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import {
@@ -53,6 +53,7 @@ import {
   ciscoHeatObjects,
   ciscoHeatPlace,
   ciscoHeatStarts,
+  ciscoHeatTurn,
   ciscoHeatTaxi,
   ciscoHeatSpritePalette,
   objectMotion,
@@ -453,7 +454,8 @@ export function ciscoHeatCourses(set: RomSet) {
   const skies = new Set<string>();
   // Its planes show through its road's clear pens below the horizon too (K, 2026-12-11).
   const skyBands = new SkyBandsReport(true);
-  // Its standing objects to each stage's end, each at its first frame, each a board of its descriptor's sprite at its record's scale and
+  // Its standing objects to each stage's end, each a board, and a board each picture it shows in turn after its first
+  // (`ciscoHeatTurn`), of its descriptor's sprite at its record's scale and
   // mirroring, its pen 0 a shadow or a color as its record asks, in its stage's sprites' palette; a sprite's pixel at its
   // own size `pixel` units across, and a unit up a screen pixel's height over its width of a unit across, as its pictures
   // are drawn; a vehicle's at its own scale.
@@ -464,8 +466,11 @@ export function ciscoHeatCourses(set: RomSet) {
   const starts = ciscoHeatStarts(main);
   // Each taxi crosses the road as a car (Stage MO-3).
   const taxi = ciscoHeatTaxi(main);
-  const pictureOf = (o: CiscoHeatObject) =>
-    drawnName(`ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}`, o.mirrored);
+  const pictureOf = (o: CiscoHeatObject & { readonly right?: number }) =>
+    drawnName(
+      `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${asideName(o.right)}`,
+      o.mirrored,
+    );
   // Each stage's objects before its end, those standing, which its boards draw, and its sprites' colors.
   const usesBoard = (o: CiscoHeatObject) => motion(o) === 'standing' || starts(o) !== null;
   const objects = Array.from({ length: STAGES }, (_, stage) => {
@@ -480,13 +485,17 @@ export function ciscoHeatCourses(set: RomSet) {
       colors: ciscoHeatSpritePalette(main, stage),
     };
   });
+  // The pictures an object shows in turn: itself at each frame, drawn `right` units right of it.
+  const turnOf = ciscoHeatTurn(main);
+  const picturesOf = (o: CiscoHeatObject) =>
+    turnOf(o)?.frames.map(({ descriptor, right }) => ({ ...o, descriptor, right })) ?? [{ ...o, right: 0 }];
   // A picture drawn with its pen 0 a shadow by one object and a color by another is two boards (`shadingNames`).
   const shading = shadingNames(
-    objects.flatMap((o) => o.plain),
+    objects.flatMap((o) => o.plain.flatMap(picturesOf)),
     pictureOf,
     (o) => o.shadows,
   );
-  const boardOf = (o: CiscoHeatObject) => {
+  const boardOf = (o: CiscoHeatObject & { readonly right?: number }) => {
     const d = ciscoHeatDescriptor(main, o.descriptor);
     return {
       name: shading(pictureOf(o), o.shadows),
@@ -497,6 +506,7 @@ export function ciscoHeatCourses(set: RomSet) {
       yScale: o.scale,
       mirrored: o.mirrored,
       shadows: o.shadows,
+      right: (o.right ?? 0) * acrossOf(o),
     };
   };
   const uses = boardUses();
@@ -508,7 +518,7 @@ export function ciscoHeatCourses(set: RomSet) {
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${nameOf(stage)}'s objects take sprite colors ${o.color} its stage loads none of`);
-      usesOf(o).add(boardOf(o), stage, o.color, entry);
+      for (const picture of picturesOf(o)) usesOf(o).add(boardOf(picture), stage, o.color, entry);
     }
   });
   const boards = new Map(
@@ -1055,6 +1065,7 @@ export function ciscoHeatCourses(set: RomSet) {
         // One that sets off by itself is a movable body on its lateral as wide as its picture, level at its
         // routine's speeds from where its routine starts it.
         const start = starts(o);
+        const turn = turnOf(o);
         const palette = usesOf(o).paletteOf(board.name, stage, o.color);
         return [
           {
@@ -1069,6 +1080,14 @@ export function ciscoHeatCourses(set: RomSet) {
               : meets && meets.to > meets.from
                 ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
                 : null,
+            ...(turn && {
+              cycle: {
+                seconds: turn.ticks * TICK_SECONDS,
+                images: picturesOf(o)
+                  .slice(1)
+                  .map((picture) => boardOf(picture).name),
+              },
+            }),
             // A puddle (0x55B0, 0x55BC) is water or oil a tire treads.
             ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(palette)! }),
             ...(start && {

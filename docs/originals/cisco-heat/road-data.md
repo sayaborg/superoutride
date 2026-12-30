@@ -466,7 +466,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   them, each column where no band reaches its row above's color, as its road's clear pens show them (K, 2026-12-11; [the
   color below a sky's horizon](../README.md#the-color-below-a-skys-horizon)).
 - **Its objects** that stay ([its objects](#its-objects), Their kinds) stand where their records put
-  them, at their first frame, each a board of its descriptor's sprite at its record's
+  them, each a board of its descriptor's sprite at its record's
   scale and mirroring, in its stage's sprites' palette ([its objects](#its-objects)): its lateral its picture's left
   edge from its road's centre in units across; its height its picture's bottom edge over that road, in units up, a
   unit up a screen pixel's height over its width of a unit across (6/7), each at its own road's centre and height: the
@@ -479,8 +479,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   picture's, as the course format holds a solid part: where they reach past its picture (two of STAGE 2's), its body is
   the part within it. As the original meets the car with an object where it draws it, of either road, each has its
   body where it stands, but one of the road the course does not take where that road lies more than `PARTED` apart from
-  the course's in height, which the original meets only on the car's road (STAGE 5's 421,908 to 492,700). A standing object of any kind stands so at its first frame, its record's
-  descriptor; one its kind's routine moves over the ground is not placed ([its objects](#its-objects), Their kinds).
+  the course's in height, which the original meets only on the car's road (STAGE 5's 421,908 to 492,700). One its kind's routine moves over the ground is not placed ([its
+  objects](#its-objects), Their kinds).
 - **Its pictures between the roads** (flags' bit 11, M 0xE6FC: STAGE 4's 47 of descriptor 0x4464 at road 2's +250
   from 513,816 to 559,816; STAGE 5's 12 of 0x441C from 422,000 to 479,000) stand where their records put them
   as BIG RUN's do ([its pictures between the roads](../big-run/road-data.md#its-conversion)), each a
@@ -539,7 +539,7 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   along from other than a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to keep the frame's
   picture in place), and does not wait for the car to meet it (it reads no `$f0612`, the position of the record the car
 last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its writes, and one that
-stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is clear runs none and
+stands until the car meets it stay. An object whose bit 15 is clear runs none and
 stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds 0x38, 0x6A and 0x6B
 (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the car): 29 in STAGE 1
 and 10 in STAGE 3 ([research](research.md#its-objects)). What sets off by itself (`ciscoHeatStarts`) is a movable body
@@ -549,6 +549,11 @@ zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws
 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record, 2 units a tick away
 from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`). A speed along is taken
   at its speed's reading of a position, 16.2 mm, as its car's own, not at its one scale; where they start, at it.
+- **What they show in turn.** The routines of the people, police and flags beside the road (kinds 0x00 to 0x0E, 0x44 to
+  0x55 of those placed) turn their pictures: two or three frames, each 8 ticks, 0.27 s, one descriptor 12 bytes after
+  another (`ciscoHeatTurn`, read from each routine's own compares), 1,154 records in all. Each is its placement's
+  `cycle`. A frame its routine draws 16 units to the right, so that the body keeps its place, is a board of its own,
+  `-right16`. An object that waits for the car to meet it stands at its first frame.
 - **Its taxis.** A taxi's two records, kinds 0x5A and 0x5B at one position (its front and back halves, descriptors
   0x56B8 and 0x56C4), are one [crossing car](../../specifications/courses.md#crossing-cars)
   (`ciscoHeatTaxi`, Stage MO-3): K's 1975 Nova in GM's Bright Yellow (`CHEVROLET_NOVA_1975`, `bright-yellow`; K,

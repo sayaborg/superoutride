@@ -236,9 +236,9 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
   after by its kind or its priority; neither bit 9 nor bit 10 is a hit.
 - **Which objects stand** is how the program draws each (`objectDrawing`, [its objects](#its-objects)), CISCO HEAT's
-  rule: what the program draws where its record puts it stands there, as its first picture. Placed: a record of +6 0 or
+  rule: what the program draws where its record puts it stands there. Placed: a record of +6 0 or
   without its flags' bit 11; a piece seen near (bit 6, +6 the zoom it is drawn nearer than); a picture its kind's
-  routine picks by the clock (+6 0x24 to 0x3B), its record's descriptor the first; one that breaks where the car meets
+  routine picks by the clock (+6 0x24 to 0x3B), those it picks in turn (`bigRunTurn`, the placement's `cycle`); one that breaks where the car meets
   it (+6 0x4C to 0x77 but 0x5C and 0x60), as it stands until then; and +6 0x78 or more. One with bit 15 takes its
   lateral as the program draws it where the car meets it: +6, the part not shrunk by its distance, is a pixel a unit
   there, so the whole lateral (+8) is shrunk with the road's, as its height is. Not placed: the picture seen far in
@@ -250,8 +250,13 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   added to their laterals), level, across at their routines' speeds: their laterals' bits 0 to 4 plus 0x40, 0x18 or 0x10
   units a tick, less across (right to left), over the ground (a sum in memory for each lateral, no car speed in it), a
   tick 1/30 s (`TICK_SECONDS`; their routine is called once an object a pass of the objects, M 0x9EF2, whose call from
-  the main loop is not traced). The ostriches' hop and pictures by the clock are not taken; the dust, which the program
+  the main loop is not traced). The ostriches run by the clock's four pictures; their hop is not taken; the dust, which the program
   sends back to cross again once 0x600 units across (M 0xB00A), crosses once.
+- **What it shows in turn** (`bigRunTurn`), by the clock `$f6012`, one a main loop (M 0x9EB2), 1/30 s: the crowds 0x30
+  and 0x34 two pictures, 8 ticks each (M 0xB050, 0xB02A), the second drawn 2 or 4 units left, a board of its own
+  (`-left2`, `-left4`), its few units up not taken, as its feet stay on the ground; the man waving 0x38 three, there and
+  back, 4 ticks each (M 0xACB8); the fire 0x2C four, 4 ticks each (M 0xAC8A); the ostriches 0x5C four, 2 ticks each (M
+  0xADAA), of the run's pictures (M 0xADB6) from where they stand.
 - **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12;
   [research](research.md#what-the-car-meets)): its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to
   0x493C). An object is fixed, with a body, where one of its six states stops the car (its routine clears its speed or
