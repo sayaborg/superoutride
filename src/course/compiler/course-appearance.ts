@@ -161,8 +161,8 @@ export function compileCourseEnvironments(
 
 type Pieces = NonNullable<CourseAppearance['sprites'][number]['pieces']>;
 
-/** A movable picture started whole: itself, its one piece and that piece's one step. */
-const wholePiece = oncePer((instance: CourseSpriteResource): Pieces => Object.freeze([Object.freeze([instance])]));
+/** What flies whole: no piece. */
+const WHOLE: Pieces = Object.freeze([]);
 
 /** The pieces a picture breaks into (`brokenPieces`) in its palette, each a plate seen at its steps (`piecePlates`). */
 const platedPieces = oncePer(({ asset, palette }: CourseSpriteResource): Pieces =>
@@ -177,11 +177,11 @@ const platedPieces = oncePer(({ asset, palette }: CourseSpriteResource): Pieces 
   ),
 );
 
-/** What a placement flies as: nothing where it stands for good, whole where one near starts it, else its pieces. */
+/** What a placement flies as: null where it stands for good, whole where one near starts it, else its pieces. */
 function flyingPieces({ source, instance }: CourseSpritePlacement): Pieces | null {
   const movable = source.body?.[0]!.movable;
   if (!movable) return null;
-  return movable.near ? wholePiece(instance) : platedPieces(instance);
+  return movable.near ? WHOLE : platedPieces(instance);
 }
 
 /** What the Section's placements look like, and its treads among them, in their order. */

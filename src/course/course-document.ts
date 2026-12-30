@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 76;
+export const COURSE_DOCUMENT_VERSION = 77;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -173,14 +173,14 @@ export interface SpriteDocument {
   readonly tread?: { readonly material: string };
   /** Optional: it stands at the GOAL alone, on a circuit's road past a run's last FINISH; absent, on every lap. */
   readonly goal?: true;
-  /** Optional: what it shows in turn after its own look, again and again; absent, its own alone. */
+  /** Optional: the pictures it shows in turn after its own, again and again; absent, its own alone. */
   readonly cycle?: SpriteCycleDocument;
 }
 
-/** The looks a placement shows in turn after its own (`image` in `palette`), its own and each for `seconds`. */
+/** The images a placement shows in turn after its own, each in its `palette`, its own and each for `seconds`. */
 export interface SpriteCycleDocument {
   readonly seconds: number;
-  readonly looks: readonly { readonly image: string; readonly palette: string }[];
+  readonly images: readonly string[];
 }
 
 /**
@@ -643,21 +643,13 @@ function sprite(value: unknown, path: string): SpriteDocument {
   });
 }
 function spriteCycle(value: unknown, path: string): SpriteCycleDocument {
-  const c = readRecord(value, path, ['seconds', 'looks']);
+  const c = readRecord(value, path, ['seconds', 'images']);
   return Object.freeze({
     seconds: readNumber(c.seconds, `${path}/seconds`, { min: 0, exclusiveMin: true }),
-    looks: readArray(
-      c.looks,
-      `${path}/looks`,
-      (item, at) => {
-        const look = readRecord(item, at, ['image', 'palette']);
-        return Object.freeze({
-          image: readString(look.image, `${at}/image`, ID),
-          palette: readString(look.palette, `${at}/palette`, ID),
-        });
-      },
-      { min: 1, max: COURSE_DOCUMENT_LIMITS.spriteCycle },
-    ),
+    images: readArray(c.images, `${path}/images`, (image, at) => readString(image, at, ID), {
+      min: 1,
+      max: COURSE_DOCUMENT_LIMITS.spriteCycle,
+    }),
   });
 }
 function spriteGoal(value: unknown, path: string): true {
@@ -957,7 +949,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
     });
     visitElements(section.sprites, ({ image, cycle }) => {
       names.add(image);
-      for (const look of cycle?.looks ?? []) names.add(look.image);
+      for (const turned of cycle?.images ?? []) names.add(turned);
     });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
   }

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 76,
+  "version": 77,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -18416,11 +18416,7 @@
           "body": [{ "across": 0, "width": 4.937737, "movable": null }],
           "cycle": {
             "seconds": 0.133333,
-            "looks": [
-              { "image": "weclemana-146", "palette": "p177-2" },
-              { "image": "weclemana-146", "palette": "p178-2" },
-              { "image": "weclemana-146", "palette": "p179-2" }
-            ]
+            "images": ["weclemana-146-p177", "weclemana-146-p178", "weclemana-146-p179"]
           }
         },
         {
@@ -18586,23 +18582,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18616,23 +18612,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18646,23 +18642,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18676,23 +18672,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18706,23 +18702,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18736,23 +18732,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18766,23 +18762,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18796,23 +18792,23 @@
           "body": [{ "across": 0.323304, "width": 5.15, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-0b1", "palette": "p162-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p163-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p164-2" },
-              { "image": "weclemana-0b1", "palette": "p165-2" },
-              { "image": "weclemana-0b1", "palette": "p166-2" },
-              { "image": "weclemana-0b1", "palette": "p167-2" }
+            "images": [
+              "weclemana-0b1-p162",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p163",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p164",
+              "weclemana-0b1-p165",
+              "weclemana-0b1-p166",
+              "weclemana-0b1-p167"
             ]
           }
         },
@@ -18916,10 +18912,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -18932,10 +18925,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -18948,10 +18938,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -18964,10 +18951,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -18980,10 +18964,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -18996,10 +18977,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -19012,10 +18990,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -19028,10 +19003,7 @@
           "body": [{ "across": 0, "width": 4.525, "movable": null }],
           "cycle": {
             "seconds": 0.266667,
-            "looks": [
-              { "image": "weclemana-136", "palette": "p171-2" },
-              { "image": "weclemana-136", "palette": "p172-2" }
-            ]
+            "images": ["weclemana-136-p171", "weclemana-136-p172"]
           }
         },
         {
@@ -21413,11 +21385,7 @@
           "body": [{ "across": 0, "width": 4.937737, "movable": null }],
           "cycle": {
             "seconds": 0.133333,
-            "looks": [
-              { "image": "weclemana-146", "palette": "p177-2" },
-              { "image": "weclemana-146", "palette": "p178-2" },
-              { "image": "weclemana-146", "palette": "p179-2" }
-            ]
+            "images": ["weclemana-146-p177", "weclemana-146-p178", "weclemana-146-p179"]
           }
         },
         {
@@ -21430,11 +21398,7 @@
           "body": [{ "across": 0, "width": 4.937737, "movable": null }],
           "cycle": {
             "seconds": 0.133333,
-            "looks": [
-              { "image": "weclemana-146", "palette": "p177-2" },
-              { "image": "weclemana-146", "palette": "p178-2" },
-              { "image": "weclemana-146", "palette": "p179-2" }
-            ]
+            "images": ["weclemana-146-p177", "weclemana-146-p178", "weclemana-146-p179"]
           }
         },
         {
@@ -21447,11 +21411,7 @@
           "body": [{ "across": 0, "width": 4.937737, "movable": null }],
           "cycle": {
             "seconds": 0.133333,
-            "looks": [
-              { "image": "weclemana-146", "palette": "p177-2" },
-              { "image": "weclemana-146", "palette": "p178-2" },
-              { "image": "weclemana-146", "palette": "p179-2" }
-            ]
+            "images": ["weclemana-146-p177", "weclemana-146-p178", "weclemana-146-p179"]
           }
         },
         {
@@ -21464,11 +21424,7 @@
           "body": [{ "across": 0, "width": 4.937737, "movable": null }],
           "cycle": {
             "seconds": 0.133333,
-            "looks": [
-              { "image": "weclemana-146", "palette": "p177-2" },
-              { "image": "weclemana-146", "palette": "p178-2" },
-              { "image": "weclemana-146", "palette": "p179-2" }
-            ]
+            "images": ["weclemana-146-p177", "weclemana-146-p178", "weclemana-146-p179"]
           }
         },
         {

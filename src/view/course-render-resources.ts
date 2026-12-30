@@ -49,7 +49,7 @@ export function createCourseRenderResources() {
               placement.cycle &&
               Object.freeze({
                 seconds: placement.cycle.seconds,
-                looks: Object.freeze(placement.cycle.looks.map(instanceImage)),
+                pictures: Object.freeze(placement.cycle.pictures.map(instanceImage)),
               }),
             pieces:
               placement.pieces &&

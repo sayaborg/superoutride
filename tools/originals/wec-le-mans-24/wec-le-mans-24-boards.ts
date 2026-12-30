@@ -53,6 +53,15 @@ interface Colouring {
   readonly time: number;
 }
 
+/**
+ * An image of pieces alone: its picture, the piece it is laid by and its palettes' colourings. A picture's own takes its
+ * colours by its palettes; what a piece shows in turn is an image a colour code, in the palette of the piece's own.
+ */
+interface Alone {
+  readonly k: number;
+  readonly colourings: Map<string, Colouring>;
+}
+
 /** A colouring's palette's name: its code's (`paletteName`) and its time. */
 const colouringName = ({ code, time }: Colouring) => `${paletteName(code)}-${time}`;
 
@@ -67,13 +76,13 @@ export interface Placement {
   readonly image: string;
   readonly palette: string;
   readonly body: readonly { readonly across: number; readonly width: number }[] | null;
-  /** The palettes it shows in turn after its own, each for `ticks` of the program's; null where it keeps its own. */
-  readonly cycle: { readonly ticks: number; readonly palettes: readonly string[] } | null;
+  /** The images it shows in turn after its own, each for `ticks` of the program's; null where it keeps its own. */
+  readonly cycle: { readonly ticks: number; readonly images: readonly string[] } | null;
 }
 
-/** A picture's name: `weclemana-<its three hex digits>`, `-mirrored` where drawn so. */
-export const pictureName = (n: number, mirrored: boolean) =>
-  drawnName(`weclemana-${n.toString(16).padStart(3, '0')}`, mirrored);
+/** A picture's name: `weclemana-<its three hex digits>`, `-<a look's>` where it is one of several, `-mirrored` where drawn so. */
+export const pictureName = (n: number, mirrored: boolean, look = '') =>
+  drawnName(`weclemana-${n.toString(16).padStart(3, '0')}${look && `-${look}`}`, mirrored);
 
 /**
  * The column of a picture's first size its base point stands on, from its left: the program draws a picture about its
@@ -215,18 +224,23 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     return { name: a.name, image: courseImageFile(master), texels: grid.width * grid.height };
   });
 
-  // Pieces alone: one picture each picture and mirroring, a palette each colouring it is drawn in.
-  const alone = new Map<string, { k: number; colourings: Map<string, Colouring> }>();
+  // Pieces alone: one image each picture and mirroring, a palette each colouring it is drawn in, and each colour code its
+  // step takes in turn after its own.
+  const alone = new Map<string, Alone>();
+  const drawn = (name: string, k: number, palette: string, colouring: Colouring) => {
+    if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
+    alone.get(name)!.colourings.set(palette, colouring);
+    return name;
+  };
   laid.forEach(({ course, record, piece, s, time }, k) => {
     if (joined.has(k)) return;
-    const name = pictureName(piece.picture, piece.mirrored);
-    if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
-    // Its colouring, then those its step takes in turn after it.
-    const [palette, ...turn] = (piece.cycle?.codes ?? [piece.code]).map((code) => {
-      const colouring = { code, time };
-      alone.get(name)!.colourings.set(colouringName(colouring), colouring);
-      return colouringName(colouring);
-    });
+    const palette = colouringName({ code: piece.code, time });
+    const imageOf = (code: number) =>
+      drawn(pictureName(piece.picture, piece.mirrored, code === piece.code ? '' : paletteName(code)), k, palette, {
+        code,
+        time,
+      });
+    const image = imageOf(piece.code);
     const lateral = piece.lateral * unit;
     const parts = partOf(k, lateral);
     placements.push({
@@ -235,10 +249,10 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       s,
       lateral,
       height: piece.height * unit * PIXEL_ASPECT,
-      image: name,
-      palette: palette!,
+      image,
+      palette,
       body: parts.length ? parts : null,
-      cycle: piece.cycle && { ticks: piece.cycle.ticks, palettes: turn },
+      cycle: piece.cycle && { ticks: piece.cycle.ticks, images: piece.cycle.codes.slice(1).map(imageOf) },
     });
   });
   const aloneImages = [...alone]
@@ -258,9 +272,9 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
         grid,
         turned(grid.indices, grid.width, mirrored),
         anchor,
-        [...colourings.values()]
-          .sort((a, b) => a.code - b.code || a.time - b.time)
-          .map((c) => ({ name: colouringName(c), colors: coloursOf(c) })),
+        [...colourings]
+          .sort(([, a], [, b]) => a.code - b.code || a.time - b.time)
+          .map(([name, c]) => ({ name, colors: coloursOf(c) })),
       );
       return { name, image: courseImageFile(master), texels: grid.width * grid.height };
     });

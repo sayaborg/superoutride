@@ -37,6 +37,12 @@ const loadingWindow = (looksBack: boolean): CourseLoadingWindow =>
     behind: looksBack ? RENDER_FAR_DEPTH_METERS : 0,
   });
 
+/** What is shown in turn, again and again, each for `seconds`. */
+interface InTurn<T> {
+  readonly seconds: number;
+  readonly turn: readonly T[];
+}
+
 /**
  * The race's course world plus its rendering, shared by browser, tools, scenarios and smoke checks; `looksBack` when
  * its onlooker has cameras looking back (a watched run's); its course pictures drawn by `coursePictures`, the player's
@@ -58,7 +64,7 @@ export function createCourseScene(
   const sample = createPlanCoordinateSample();
   // The standing movable placements' pictures at their base points, each with its shadow on the road there; rebuilt with
   // the sprite lists.
-  let standingMovables: readonly { readonly key: string; readonly sprite: CourseSprite }[] = [];
+  let standingMovables: readonly { readonly key: string; readonly shown: InTurn<CourseSprite> }[] = [];
   const playerBase: BasePoint = { x: 0, y: 0, z: 0, s: 0 },
     playerShadow = { s: 0, l: 0, raise: 0 },
     baseSample = createPlanCoordinateSample();
@@ -66,6 +72,7 @@ export function createCourseScene(
   let staticSpriteCount = 0;
   /** The fixed steps shown, by which what is shown in turn turns. */
   let steps = 0;
+  const now = <T>({ seconds, turn }: InTurn<T>): T => turn[Math.floor((steps * SIM_DT) / seconds) % turn.length]!;
   // The course as a camera reads it, forward and the other way (made when first wanted), for the latest render data,
   // with the terrain's parameters on each ruler; and the static pictures read the other way.
   type Viewed = {
@@ -161,29 +168,28 @@ export function createCourseScene(
         for (const sprite of renderData.worldSprites) worldSprites.push(sprite);
         staticSpriteCount = worldSprites.length;
         // A movable object's picture stands at its placement, its square's centre.
-        standingMovables = renderData.movableSprites.map(({ occurrence, index, sprite }) => ({
+        standingMovables = renderData.movableSprites.map(({ occurrence, index, shown }) => ({
           key: `${occurrence.ordinal} ${index}`,
-          sprite,
+          shown,
         }));
         reversedStatic = null;
         lastRenderData = renderData;
       }
       worldSprites.length = staticSpriteCount;
-      for (const { seconds, looks } of renderData.cycles)
-        worldSprites.push(looks[Math.floor((steps * SIM_DT) / seconds) % looks.length]!);
+      for (const shown of renderData.cycles) worldSprites.push(now(shown));
       // A knocked object's picture: its placement among its Section's sprites.
       const picture = (k: KnockedObjectObservation) => k.occurrence.section.appearance.objectPictures[k.object]!;
       const down = knocked.length ? new Set(knocked.map((k) => `${k.occurrence.ordinal} ${picture(k)}`)) : null;
-      for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(movable.sprite);
+      for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(now(movable.shown));
       for (const k of knocked) {
         if (!runtime.route.at(k.s)) continue;
-        const steps = renderData.piecePictures(k.occurrence.section, picture(k))[k.piece]!;
+        const { pieces, whole } = renderData.flownPictures(k.occurrence.section, picture(k));
         // A knocked object's picture stands at its square's centre at its own height, its shadow cast on the road by its
         // raise over the ground there, none once it has landed. A broken piece is a plate, seen at the step nearest its
         // angle to the camera's line of sight: its turn less the camera's elevation over it.
         const { x, z } = readers.coordinates.toWorld(k.s, k.l, sample);
         const elevation = Math.atan2(camera.y - k.y, Math.hypot(x - camera.x, z - camera.z));
-        const step = k.turn === null ? steps[0]! : steps[plateStep(k.turn - elevation)]!;
+        const step = k.turn === null ? now(whole) : pieces[k.piece]![plateStep(k.turn - elevation)]!;
         worldSprites.push({
           x,
           y: k.y,
