@@ -120,6 +120,8 @@ export interface BoardSprite {
   readonly near?: { readonly meters: number; readonly along: number; readonly across: number; readonly up: number };
   /** A lying thing a tire treads: its layer's material. */
   readonly tread?: string;
+  /** The images it shows in turn after its own, each for `seconds`. */
+  readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
 }
 
 /** A car that crosses the road by itself at station `s`, from lateral `lateral` to `to`, metres. */

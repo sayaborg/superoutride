@@ -344,6 +344,57 @@ export function objectMotion(main: Uint8Array): (o: CiscoHeatObject) => 'standin
   return (o) => (o.flags & ROUTINE && moves[o.kind] ? 'moving' : 'standing');
 }
 
+/** The bytes from a picture's descriptor to its next frame's (M 0x28BCC: `move.w #$c, d1`, `muls.w`). */
+const FRAME_BYTES = 12;
+
+/**
+ * The pictures an object shows in turn while it stands, its own first, each for `ticks`, or null for one that keeps its
+ * own: each its descriptor, one after another (M 0x28BC8), and how far right of its record's lateral its routine puts
+ * it, units. A kind's routine that takes them, read along the paths it can run, counts its slot's +6 up to its ticks
+ * (`cmpi.w #n, $6(a4)`, or `andi.w #n - 1`) and then takes its frame, +8, on: the other of two (`eori.w #1`), or the
+ * next of as many as it compares it to (`cmpi.w #n, $8(a4)`); its offset, where it has one, is its table's by its frame
+ * and its mirroring, 4 bytes each (M 0x28E1A to 0x28E44). One that waits for the car to meet it (reads `MET`) keeps its
+ * own.
+ */
+export function ciscoHeatTurn(main: Uint8Array): (o: CiscoHeatObject) => {
+  readonly ticks: number;
+  readonly frames: readonly { readonly descriptor: number; readonly right: number }[];
+} | null {
+  const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
+  const table = 0x28b38 + signedWord(disp!);
+  instruction(main, 0x28bc8, [0x302c, 0x0008, 0x323c, FRAME_BYTES, 0xc1c1], "an object's frame (muls.w #$c)");
+  const turns = Array.from({ length: KINDS }, (_, k) => {
+    const routine = long(main, table + 4 * k);
+    if (routineRuns(main, routine, [null, 0x000f, MET])) return null;
+    const run = [...routineInstructions(main, routine)];
+    const at = (words: readonly (number | null)[]) =>
+      run.find((a) => words.every((w, i) => w === null || w === word(main, a + 2 * i)));
+    const [counted, masked, other, next] = [
+      at([0x0c6c, null, 0x0006]),
+      at([0x026c, null, 0x0006]),
+      at([0x0a6c, 0x0001, 0x0008]),
+      at([0x0c6c, null, 0x0008]),
+    ];
+    const ticks = counted ? word(main, counted + 2) : masked ? word(main, masked + 2) + 1 : 0;
+    const count = other ? 2 : next ? word(main, next + 2) : 1;
+    if (!ticks || count === 1) return null;
+    const lea = at([0x41fa, null, 0x4e71, 0x302c, 0x0008, 0xe748]);
+    const offsets = lea === undefined ? null : lea + 2 + signedWord(word(main, lea + 2));
+    return { ticks, count, offsets };
+  });
+  return (o) => {
+    const turn = o.flags & ROUTINE ? turns[o.kind] : null;
+    if (!turn) return null;
+    return {
+      ticks: turn.ticks,
+      frames: Array.from({ length: turn.count }, (_, f) => ({
+        descriptor: o.descriptor + FRAME_BYTES * f,
+        right: turn.offsets === null ? 0 : sword(main, turn.offsets + 8 * f + (o.mirrored ? 4 : 0)),
+      })),
+    };
+  };
+}
+
 /** The zoom at which a picture is drawn its own size (`ciscoHeatPlace`): a tile's 128. */
 const OWN_ZOOM = 128;
 

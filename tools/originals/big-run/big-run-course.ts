@@ -19,11 +19,12 @@ import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { layBoardCourse } from '../jaleco/board-course.js';
 import { faceHeight, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-stage.js';
-import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
+import { asideName, zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
   bigRunDescriptors,
   bigRunHits,
   bigRunStarts,
+  bigRunTurn,
   bigRunObjects,
   drawnAhead,
   hitEffects,
@@ -242,6 +243,10 @@ export function bigRunCourses(set: RomSet) {
   // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
   const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
   const upOf = (o: BigRunObject) => acrossOf(o) * SCREEN_PIXEL_HEIGHT;
+  // The pictures an object shows in turn, its own first: itself at each frame, drawn `right` units right of it.
+  const turnOf = bigRunTurn(main);
+  const picturesOf = (o: BigRunObject): readonly (BigRunObject & { readonly right: number })[] =>
+    turnOf(o)?.frames.map(({ descriptor, right }) => ({ ...o, descriptor, right })) ?? [{ ...o, right: 0 }];
   // An object's scales across and down (1 a sprite's own size): its descriptor's (128 its own size) times the zooms its
   // flags draw it at over the objects' zoom (`objectZooms`), both at the nearest distance; and those zooms where they
   // are not the objects' own.
@@ -264,8 +269,7 @@ export function bigRunCourses(set: RomSet) {
   // An object's sprite's width, units across.
   const widthUnits = (o: BigRunObject) => descriptorOf(o.descriptor).across * SPRITE_TILE * pixel * scalesOf(o).across;
   // Why an object is not laid where it is not: a picture drawn far off in place of the pieces near at its place, which
-  // are laid (`objectDrawing`). A picture its kind's routine picks stands as its
-  // first, one that breaks where the car meets it as it stands. One of its own height or lateral rule (bit 15) is placed
+  // are laid (`objectDrawing`). One that breaks where the car meets it is laid as it stands. One of its own height or lateral rule (bit 15) is placed
   // as any other, its height and lateral all shrunk with the road's, as the program draws them where the car meets it.
   const drawing = objectDrawing(main);
   const notLaid = (o: BigRunObject): NotPlacedReason | null => {
@@ -286,15 +290,18 @@ export function bigRunCourses(set: RomSet) {
     const z = scalesOf(o).zoomed;
     return !z ? '' : z.across === z.down ? `-zoom${z.across}` : `-zoom${z.across}x${z.down}`;
   };
-  const pictureOf = (o: BigRunObject) =>
-    drawnName(`bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}`, (o.flags & MIRRORED) !== 0);
+  const pictureOf = (o: BigRunObject & { readonly right?: number }) =>
+    drawnName(
+      `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}${asideName(o.right)}`,
+      (o.flags & MIRRORED) !== 0,
+    );
   const shading = shadingNames(
-    objectsOf.flatMap(({ laid }) => laid),
+    objectsOf.flatMap(({ laid }) => laid.flatMap(picturesOf)),
     pictureOf,
     (o) => o.shadow,
   );
   const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
-  const boardOf = (o: BigRunObject) => {
+  const boardOf = (o: BigRunObject & { readonly right?: number }) => {
     const d = descriptorOf(o.descriptor);
     return {
       name: pictureOf(o) + unshaded(o),
@@ -305,6 +312,7 @@ export function bigRunCourses(set: RomSet) {
       yScale: scalesOf(o).down,
       mirrored: (o.flags & MIRRORED) !== 0,
       shadows: o.shadow,
+      right: (o.right ?? 0) * acrossOf(o),
     };
   };
   // An object's body (K, 2026-12-12: the original's two tables), where one of its descriptor's states stops the car or
@@ -366,7 +374,7 @@ export function bigRunCourses(set: RomSet) {
       const entry = colors[o.color];
       if (!entry)
         throw contractUnmet(`${NAMES[stage]}'s objects take sprite colors ${o.color} its stage loads none of`);
-      usesOf(o).add(boardOf(o), stage, o.color, entry);
+      for (const picture of picturesOf(o)) usesOf(o).add(boardOf(picture), stage, o.color, entry);
     }
   }
   const boards = new Map(
@@ -520,7 +528,8 @@ export function bigRunCourses(set: RomSet) {
             unplaced.set(o, 'off-course');
             return null;
           }
-          const board = boards.get(boardOf(o).name);
+          const [first, ...rest] = picturesOf(o);
+          const board = boards.get(boardOf(first!).name);
           if (!board) {
             unplaced.set(o, 'empty');
             return null;
@@ -534,7 +543,17 @@ export function bigRunCourses(set: RomSet) {
           if (Math.abs(rise) > PARTED) atOwnHeight++;
           // Its picture's middle where its record puts it, a vehicle at its own scale about it.
           const middle = (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o));
-          const at = { s: station(p), image: board.name, palette, lateral: middle, groundOffset: lift + rise };
+          const turn = turnOf(o);
+          const at = {
+            s: station(p),
+            image: board.name,
+            palette,
+            lateral: middle,
+            groundOffset: lift + rise,
+            ...(turn && {
+              cycle: { seconds: turn.ticks * TICK_SECONDS, images: rest.map((picture) => boardOf(picture).name) },
+            }),
+          };
           if (breaks(o)) {
             // What breaks where the car meets it is a movable body on its lateral, as wide as its box across (its
             // picture's width where it has none), breaking into the pieces of its picture (Stage MO-5).

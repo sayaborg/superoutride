@@ -506,3 +506,64 @@ export function bigRunStarts(main: Uint8Array): (o: BigRunObject) => { from: num
     return { from: r.from, across: sword(main, r.table + o.lateral), speed: (o.lateral & 0x1f) + r.base };
   };
 }
+
+/**
+ * The pictures an object shows in turn, each for `ticks` of the clock (`$f6012`, one a main loop, M 0x9EB2), or null for
+ * one that keeps its own: each its descriptor, bytes into the descriptors' table, and how far right of its lateral it is
+ * drawn, units.
+ * - 0x2C, a fire, and 0x38, a man waving: the four of its table (M 0xB6AC, 0xACD0) by the clock & 0xC, the man's fourth
+ *   his second again;
+ * - 0x30 and 0x34, crowds: the two at its `lea` (M 0xACA2, 0xB024) by the clock & 8, the second drawn a little left. The
+ *   few units it is drawn up as well are not taken: its feet stay on the ground;
+ * - 0x5C, an ostrich: the four of its run (M 0xADB6) by the clock & 6.
+ */
+export function bigRunTurn(main: Uint8Array): (o: BigRunObject) => {
+  readonly ticks: number;
+  readonly frames: readonly { readonly descriptor: number; readonly right: number }[];
+} | null {
+  const FRAME = 12;
+  instruction(main, 0x9eb2, [0x0679, 0x0001, 0x000f, 0x6012], "the clock's tick (addi.w #1, $f6012)");
+  const absolute = (at: number) => {
+    const [high, low] = instruction(main, at, [0x43f9, null, null], 'a descriptor (lea)');
+    return high! * 0x10000 + low!;
+  };
+  const table = absolute(0xb07a);
+  const clock = (at: number, mask: number) =>
+    instruction(main, at, [0x3039, 0x000f, 0x6012, 0x0240, mask], `a picture by the clock (andi.w #${mask})`);
+  const listed = (kindAt: number, clockAt: number, leaAt: number) => {
+    clock(clockAt, 0xc);
+    const [disp] = instruction(main, leaAt, [0x43fa, null], "a kind's descriptors (lea pc)");
+    const list = kindAt + signedWord(disp!);
+    return {
+      ticks: 4,
+      frames: Array.from({ length: 4 }, (_, k) => ({ descriptor: long(main, list + 4 * k) - table, right: 0 })),
+    };
+  };
+  const crowd = (leaAt: number, clockAt: number) => {
+    clock(clockAt, 8);
+    const [right] = instruction(
+      main,
+      clockAt + 10,
+      [null, 0x4e71, 0xd2fc, FRAME, 0x33fc, null],
+      "a crowd's second picture (adda.w #$c, move.w #n)",
+    ).slice(-1);
+    const first = absolute(leaAt) - table;
+    return {
+      ticks: 8,
+      frames: [
+        { descriptor: first, right: 0 },
+        { descriptor: first + FRAME, right: signedWord(right!) },
+      ],
+    };
+  };
+  clock(0xadaa, 6);
+  const run = absolute(0xadb6) - table;
+  const turns = new Map([
+    [0x2c, listed(0xac96, 0xac8a, 0xac94)],
+    [0x30, crowd(0xaca2, 0xb050)],
+    [0x34, crowd(0xb024, 0xb02a)],
+    [0x38, listed(0xacba, 0xacbe, 0xacb8)],
+    [0x5c, { ticks: 2, frames: Array.from({ length: 4 }, (_, k) => ({ descriptor: run + FRAME * k, right: 0 })) }],
+  ]);
+  return (o) => (o.flags & NEAR || !(o.flags & KIND) || o.face ? null : (turns.get(o.kind) ?? null));
+}
