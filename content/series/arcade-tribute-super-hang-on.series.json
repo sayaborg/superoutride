@@ -16,7 +16,7 @@
       "title": "SUPER HANG-ON",
       "courses": [
         {
-          "course": "super-hang-on-africa",
+          "course": "super-hang-on-africa-product",
           "traffic": [
             {
               "density": 1.5,
@@ -32,7 +32,7 @@
           ]
         },
         {
-          "course": "super-hang-on-asia",
+          "course": "super-hang-on-asia-product",
           "traffic": [
             {
               "density": 2.1,
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "course": "super-hang-on-america",
+          "course": "super-hang-on-america-product",
           "traffic": [
             {
               "density": 0.2,
@@ -64,7 +64,7 @@
           ]
         },
         {
-          "course": "super-hang-on-europe",
+          "course": "super-hang-on-europe-product",
           "traffic": [
             {
               "density": 0.5,

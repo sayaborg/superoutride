@@ -415,10 +415,9 @@ courses](specifications/courses.md#pole-position-iis-product-courses), with thei
 every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures and
 skies. ENDURO RACER's is made (K, 2026-12-30): its [product
-course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's four are in DEV
-(K, 2026-12-30): its [product courses](specifications/courses.md#super-hang-ons-product-courses) have their product pictures and
-skies; to come is its series' move to them. No
-other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
+2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
+runs. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -428,7 +427,7 @@ The courses and pictures of the originals and their products are of two kinds al
 
 - An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
   `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
-  in no series, to the end, but for one exception: until SUPER HANG-ON's, OUTRUN's,
+  in no series, to the end, but for one exception: until OUTRUN's,
   TURBO OUTRUN's and FINAL LAP 2's product courses are made, their ARCADE TRIBUTE series run their original courses, so
   that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); their classes move to the
   product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
@@ -738,11 +737,9 @@ Left by the stages that raised them, beside what follows:
   would confirm them ([its chapter](originals/top-speed/road-data.md#top-speeds-conversion)). K adjusts its scale (a
   lane of 3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
 - SUPER HANG-ON: its clock, a margin of 1.35, is back, since its reference runs no longer recover (Stage AW-4). Nobody
-  has driven against its time limits yet; K may take it out again. Its ARCADE TRIBUTE series runs its originals for now,
-  with VFR750Rs until the GP machines are made (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and
-  race music, the mini ride-on cabinets' courses (their programs are encrypted), the ending's motion (its last frame
-  alone stands; when the motion is made, `ENDING` is read again from the program's run), and the product's pictures
-  drawn again.
+  has driven against its time limits yet; K may take it out again. To come are its other vehicles, the turbo, sounds and
+  race music, the mini ride-on cabinets' courses (their programs are encrypted), and the ending's motion (its last frame
+  alone stands; when the motion is made, `ENDING` is read again from the program's run).
 - TURBO OUTRUN: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10); then the original's time
   extensions, turbo, tune-ups and traffic tables, the ending's picture as a screen picture, sounds and music, the other cabinets' courses (`toutrun2` among them), and the
   product's pictures drawn again. Until its class is made the finish gates' posts over lanes a and f are shown in
