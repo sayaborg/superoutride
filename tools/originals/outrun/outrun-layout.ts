@@ -62,6 +62,7 @@ import {
 import { gridReach, startGate, type StartGrids } from '../shared/grid-rule.js';
 import type { ForkStretch, Parting, Stage, Stretch } from './outrun-road.js';
 import type { HeightTable, Path } from '../out-run-hardware/road-tables.js';
+import type { BoardUse } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
@@ -214,6 +215,8 @@ export interface RoadPictures {
   readonly colored: (object: ObjectPlacement) => number;
   /** Its image's name as written. */
   readonly name: (object: ObjectPlacement) => string;
+  /** The image name of a picture an object shows in turn. */
+  readonly turned: (use: BoardUse) => string;
 }
 
 /** What a road's course takes beside its spans. */
@@ -1186,6 +1189,7 @@ function sectionSprites(frame: SectionFrame) {
         groundOffset: o.y * UNIT_METRES * PIXEL_ASPECT,
         body: o.parts ?? (o.hit === null ? null : Math.min(o.hit * UNIT_METRES, section.pictures.colored(o))),
         tread: TREADS.get(reflectedOf(image) ?? image),
+        ...(o.turn && { cycle: { seconds: o.turn.seconds, images: o.turn.uses.map(section.pictures.turned) } }),
       });
     }),
   ]);

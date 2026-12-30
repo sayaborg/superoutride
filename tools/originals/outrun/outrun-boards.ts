@@ -32,6 +32,8 @@ export interface SpriteUse {
   readonly palette: number;
   /** A frame of an animation no sprite names: the address of its size (its `sprite` then unused). */
   readonly frame?: number;
+  /** How far right of and above its object's own place it is drawn, its pixels (`TurnedFrame`). */
+  readonly offset?: { readonly right: number; readonly up: number };
 }
 
 /** A board's image name: the sprite's number, a strip's or cloud's family's address, or a frame's, then whether mirrored. */
@@ -157,13 +159,15 @@ function boardOf(objects: ObjectReads, words: Uint32Array, group: readonly Board
   const byEdge = standsByEdge(objects, first);
   const grid = partsOnGrid(size, body, texels.across, texels.down, size.height - 1);
   const aside = byEdge || lies ? 0 : (objectAside(objects, first) / pixelUnits) * (grid.width / size.width);
+  const right = (first.offset?.right ?? 0) * (grid.width / size.width);
+  const up = (first.offset?.up ?? 0) * (grid.gridHeight / size.height);
   const point = anchorPoint(byEdge ? first.anchor : first.anchor & 12, grid.width, grid.gridHeight, OUTRUN_SPRITES);
   const indices = turned(grid.indices, grid.width, first.mirrored);
   return {
     colored,
     extent: widthExtent(grid.width),
     master: (name, palettes) =>
-      boardMaster(name, grid, indices, { x: point.x + aside, y: point.y }, palettes, colors, {
+      boardMaster(name, grid, indices, { x: point.x + aside - right, y: point.y + up }, palettes, colors, {
         ...(lies || entry?.lies ? { lies: true as const } : {}),
       }),
   };

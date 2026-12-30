@@ -302,6 +302,8 @@ its table's line (`positionDrift`) and its grades:
   the speed's step, 41, until it reaches 0x1FF0 (`cmpi.w #$1FF0, ($26, a5)` at 0xB82A): 103 ticks, each 0x97 × 0x53 /
   65536 positions, the bike at goal position 55.6976. There the ending's depth is 0x200F and the crowd's 0x1FAF: the
   figures stand at 55.5547, 0.1429 behind the bike, and the crowd at 55.9971, 0.2995 beyond it.
+  Each crowd shows two pictures in turn (its `cycle`): the pair of size lists at 0xBFD0 its sprite's bits 1 and 2 pick,
+  changed every 11 frames (`move.b #$A, $2E(a5)`, down past 0, and `eori.b #1, $2F(a5)`, at 0xBC84; `crowdTurn`).
 - **Skies.** Section k's (0 from) is `shangon-<course>-<k + 1>-sky`, its background baked ([SUPER HANG-ON's
   backgrounds](#super-hang-ons-backgrounds)): from its first Section's start, the next section's from position 1930,
   where the original redraws the background, over the change's 84.31 m ([Sky baking](../README.md#sky-baking)):

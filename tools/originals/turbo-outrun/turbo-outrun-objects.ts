@@ -6,7 +6,7 @@
  * where the original tests a hit and it stands on the ground, a body.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { long } from '../cpu/program-words.js';
+import { long, word } from '../cpu/program-words.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { positionMetres, ticks, type ProgramClock } from '../out-run-hardware/clock.js';
 import { farUp } from '../out-run-hardware/hills.js';
@@ -30,6 +30,10 @@ import {
   ON_ROAD_ANCHOR,
   STANDING_ANCHOR,
   FRAME_LISTS,
+  FRAMES,
+  FRAME_TICKS,
+  BLINKS,
+  BLINK_TICKS,
   GIRL,
   SIGN,
   GIRL_FRAMES,
@@ -76,6 +80,8 @@ export interface PlacedObject {
     readonly across: number;
     readonly between: readonly [number, number];
   };
+  /** The pictures it shows in turn after its own, each for `seconds`. */
+  readonly turn?: { readonly seconds: number; readonly uses: readonly PictureUse[] };
   /** What lies on the road of a class a tire treads (`TREAD_CLASSES`): its layer's material. */
   readonly tread?: string;
   readonly order: number;
@@ -163,6 +169,9 @@ export function turboOutrunPlacements(
     for (const routine of walk.routines)
       if (long(main, ROUTINES + routine) !== walk.code)
         throw romDiffers(`Routine 0x${routine.toString(16)} is not the walk at 0x${walk.code.toString(16)}`);
+  for (const [routine, { code }] of BLINKS)
+    if (long(main, ROUTINES + routine) !== code)
+      throw romDiffers(`Routine 0x${routine.toString(16)} is not the blink at 0x${code.toString(16)}`);
   const metresAPosition = positionMetres(clock);
   // A girl shows her frames' last, the pose she ends on and holds: the READY board held up.
   const ready = long(main, GIRL_FRAMES + 8 * (GIRL_FRAME_COUNT - 1));
@@ -187,12 +196,8 @@ export function turboOutrunPlacements(
     const walk = WALKS.find((w) => w.routines.includes(kind.routine));
     const right = walk && (!walk.towardsP || o.item.x < 0);
     const mirrored = walk ? right! : (o.item.flags & 1) !== 0;
-    const sizes =
-      kind.routine === GIRL
-        ? ready
-        : FRAME_LISTS.has(kind.routine)
-          ? long(main, FRAME_LISTS.get(kind.routine)!)
-          : kind.sizes;
+    const frames = FRAME_LISTS.get(kind.routine);
+    const sizes = kind.routine === GIRL ? ready : frames === undefined ? kind.sizes : long(main, frames);
     const holding = kind.routine === GIRL || kind.routine === SIGN;
     // What the routines drawing on the road (0x08, 0x4C, 0x50) put there lies about their anchor, the top edge, whatever
     // its hit: its shape is its routine's, its hit its class's (K, 2026-12-11).
@@ -246,6 +251,20 @@ export function turboOutrunPlacements(
       aside,
       lies,
     };
+    // What it shows in turn: a walker's steps, a blinking sign's other look.
+    const blink = BLINKS.get(kind.routine);
+    const turn = frames
+      ? {
+          seconds: FRAME_TICKS / ticks(clock),
+          uses: Array.from({ length: FRAMES - 1 }, (_, k) => ({ ...use, sizes: long(main, frames + 4 * (k + 1)) })),
+        }
+      : blink && {
+          seconds: BLINK_TICKS / ticks(clock),
+          uses: [0, 2]
+            .map((at) => word(main, blink.palettes + at))
+            .filter((palette) => palette !== kind.palette)
+            .map((look) => ({ ...use, look })),
+        };
     const body = hits || thrown ? units((kind.hit[1] - kind.hit[0]) * pixel) : null;
     if (hits) bodies++;
     if (THROWN.includes(kind.collision)) breakable[kind.collision] = (breakable[kind.collision] ?? 0) + 1;
@@ -259,6 +278,7 @@ export function turboOutrunPlacements(
       body,
       ...(lies ? { lies: true as const } : {}),
       ...(thrown ? { thrown: true as const } : {}),
+      ...(turn && { turn }),
       // What walks sets off as the car comes as near as it came out ahead of the car, and turns back where its x ($22,
       // its item's x × 16) is past its edge either side.
       ...(walk
@@ -272,8 +292,8 @@ export function turboOutrunPlacements(
         : {}),
       ...(lies && TREAD_CLASSES.has(kind.collision) ? { tread: TREAD_CLASSES.get(kind.collision)! } : {}),
       order: drawOrder(o),
-      // What lies, and what moves (the girls and their signs, the walkers, what a hit throws), joins nothing.
-      ...(lies || holding || thrown || walk ? {} : { unit: o.unit }),
+      // What lies, and what moves (the girls and their signs, the walkers, what blinks, what a hit throws), joins nothing.
+      ...(lies || holding || thrown || walk || turn ? {} : { unit: o.unit }),
     });
   }
 

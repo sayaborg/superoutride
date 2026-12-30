@@ -268,7 +268,7 @@ export function turboOutrunCourses(set: RomSet) {
     return { ...leg, placed };
   });
   const uses = laid.flatMap(({ placed, weather }) => [
-    ...placed.filter((o) => !o.joined).map((o) => o.use),
+    ...placed.filter((o) => !o.joined).flatMap((o) => [o.use, ...(o.turn?.uses ?? [])]),
     ...weather.flatMap((w) => w.uses),
   ]);
   const nameOf = pictureNames(uses);
@@ -681,6 +681,7 @@ function sectionSprites(context: SectionContext, frame: SectionFrame) {
               }
             : {}),
           ...(o.tread ? { tread: o.tread } : {}),
+          ...(o.turn && { cycle: { seconds: o.turn.seconds, images: o.turn.uses.map(context.nameOf) } }),
         }),
       ),
   );

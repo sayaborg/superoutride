@@ -14,6 +14,7 @@ import {
   TRANSPARENT_PENS,
   boardMaster,
   coloredColumns,
+  paletteName,
   texelsAPixel,
   turned,
 } from '../shared/pixel-grid.js';
@@ -55,6 +56,8 @@ export interface PictureUse {
   readonly units: number;
   readonly mirrored: boolean;
   readonly palette: number;
+  /** The palette whose colors it takes under `palette`'s name, a picture of its own: one of those a sign blinks between. */
+  readonly look?: number;
   readonly anchor: number;
   readonly aside: number;
   /** Whether its kind's pixel 10 shades (its flags' bit 2): it is drawn with shadows allowed. */
@@ -67,13 +70,14 @@ export interface PictureUse {
 
 /**
  * A picture's image name: `toutrun-<size list, five hex digits>`, then its scale where a pixel is not 2 road units
- * (`-u<thousandths of a unit>`) and whether mirrored; a strip's `toutrun-strip-<size list>` and whether mirrored.
+ * (`-u<thousandths of a unit>`), the look it blinks to (`-<its palette>`) and whether mirrored; a strip's `toutrun-strip-<size list>` and whether mirrored.
  */
-export function pictureName(use: Pick<PictureUse, 'sizes' | 'units' | 'mirrored' | 'strip'>) {
+export function pictureName(use: Pick<PictureUse, 'sizes' | 'units' | 'mirrored' | 'strip' | 'look'>) {
   const list = use.sizes.toString(16).padStart(5, '0');
   if (use.strip) return drawnName(`toutrun-strip-${list}`, use.mirrored);
   const scale = use.units === 2 ? '' : `-u${Math.round(use.units * 1000)}`;
-  return drawnName(`toutrun-${list}${scale}`, use.mirrored);
+  const look = use.look === undefined ? '' : `-${paletteName(use.look)}`;
+  return drawnName(`toutrun-${list}${scale}${look}`, use.mirrored);
 }
 
 /** A picture's pixels: its largest size's, a strip's nearest size's (its edge nearest the road on the left). */
@@ -119,7 +123,7 @@ export function turboOutrunBoards(
       const size = picturePixels(main, words, first);
       const texels = texelsAPixel(first.units * UNIT_METRES, PIXEL_ASPECT);
       const palettes = [...new Set(group.map((u) => u.palette))].sort((a, b) => a - b);
-      const colors = (p: number) => boardColors(readSpritePalette(main, p).rgb555, TRANSPARENT_PENS.sega);
+      const colors = (p: number) => boardColors(readSpritePalette(main, first.look ?? p).rgb555, TRANSPARENT_PENS.sega);
       // A body is at most as wide as the picture's colored columns (`coloredColumns`), metres.
       const body = pictureBody(size, first.shades ? SHADOW_PEN : undefined);
       const colored = coloredColumns(body, size.width) * first.units * UNIT_METRES;

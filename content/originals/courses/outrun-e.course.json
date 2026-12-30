@@ -5330,7 +5330,20 @@
           "at": { "joint": "s0", "offset": 189.160494 },
           "lateral": -13.183099,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.133333,
+            "images": [
+              "outrun-100-mirrored",
+              "outrun-101-mirrored",
+              "outrun-102-mirrored",
+              "outrun-103-mirrored",
+              "outrun-104-mirrored",
+              "outrun-105-mirrored",
+              "outrun-106-mirrored",
+              "outrun-107-mirrored"
+            ]
+          }
         },
         {
           "kind": "sprite",

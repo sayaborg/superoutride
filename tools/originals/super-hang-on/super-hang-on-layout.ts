@@ -31,7 +31,7 @@ import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/h
 import { riseProfile } from '../shared/rise-profile.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import type { ColorPair, SceneryItem, Section, StripeRate, stripeRates } from './super-hang-on-road.js';
-import type { ScenerySpot } from './super-hang-on-scenery.js';
+import type { crowdTurn, ScenerySpot } from './super-hang-on-scenery.js';
 import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
 import { stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
@@ -92,6 +92,7 @@ export interface SuperHangOnCourseInputs {
   /** The goal's crowd and where it stands; the ending's figures and where they stand, goal positions. */
   readonly crowd: readonly SceneryItem[];
   readonly crowdAt: number;
+  readonly crowdTurn: ReturnType<typeof crowdTurn>;
   readonly ending: readonly EndingFigure[];
   readonly endingAt: number;
   /** A picture's names. */
@@ -143,6 +144,7 @@ interface Placed {
   readonly block?: { readonly lateral: number; readonly order: number };
   readonly groundOffset: number;
   readonly body: number | null;
+  readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
 }
 
 /**
@@ -263,13 +265,21 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   for (const q of checks) gate(q, 'check');
   gate(finish, 'goal');
   for (const item of inputs.crowd) {
-    const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
+    const list = inputs.spriteList(item.sprite);
+    const picture = inputs.picture(list, item.mirrored, item.palette);
+    const other = inputs.crowdTurn.after(list);
     placed.push({
       s: stationOf(length * count + inputs.crowdAt),
       lateral: across(item.x),
       picture,
       groundOffset: 0,
       body: null,
+      ...(other !== null && {
+        cycle: {
+          seconds: inputs.crowdTurn.seconds,
+          images: [inputs.picture(other, item.mirrored, item.palette).image],
+        },
+      }),
     });
   }
   for (const figure of inputs.ending) {
@@ -586,6 +596,7 @@ function sectionDocument(
             lateral: o.lateral,
             groundOffset: o.groundOffset,
             body: o.body,
+            ...(o.cycle && { cycle: o.cycle }),
           }),
         ),
     ),

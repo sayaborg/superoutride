@@ -13,7 +13,7 @@ import { readSceneryType } from './outrun-road.js';
 import type { SceneryPoint } from '../out-run-hardware/road-tables.js';
 import { farUp } from '../out-run-hardware/hills.js';
 import { approached } from '../out-run-hardware/object-approach.js';
-import { phaseUnit, type ProgramClock } from '../out-run-hardware/clock.js';
+import { phaseUnit, ticks as ticksASecond, type ProgramClock } from '../out-run-hardware/clock.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { routineRuns } from '../cpu/routine-paths.js';
 import {
@@ -112,6 +112,8 @@ export interface ObjectPlacement {
    * (`slot`, from the scenery's first, 3), by which objects at one station are written.
    */
   readonly use: BoardUse;
+  /** What it shows in turn after `use`, each for `seconds`. */
+  readonly turn?: { readonly seconds: number; readonly uses: readonly BoardUse[] };
   readonly unit: string;
   readonly order: number;
   readonly slot: number;
@@ -135,6 +137,19 @@ export interface EntryRead {
   readonly entry: number;
   outcome: ReadOutcome;
 }
+
+/** What the start's object `o` shows: its own picture, then those it shows in turn. */
+export const startUses = (o: StartObject): BoardUse[] =>
+  [{ sprite: o.sprite, ...(o.frame !== undefined ? { frame: o.frame } : {}) }, ...(o.turn?.uses ?? [])].map(
+    (shown) => ({
+      ...shown,
+      mirrored: (o.flags & 1) !== 0,
+      anchor: o.anchor & 15,
+      routine: o.routine,
+      palette: o.palette,
+      shadows: o.shadows,
+    }),
+  );
 
 /** The flag waver's slot, an object of its own outside the scenery's 79: the original's 95, counted from its 3. */
 const FLAG_WAVER_SLOT = 92;
@@ -211,6 +226,7 @@ export function roadObjects(
     y: number,
     apart: boolean,
     start = false,
+    turn?: ObjectPlacement['turn'],
   ): ReadOutcome => {
     const { pixelUnits, edge, hits, keepsLeft, grantsTime } = objects.routine(use.routine);
     if (grantsTime) checkpoints.push(position);
@@ -246,6 +262,7 @@ export function roadObjects(
       width,
       shades: use.shadows,
       use,
+      ...(turn && { turn }),
       unit,
       order,
       slot,
@@ -271,15 +288,7 @@ export function roadObjects(
   const ended = { objects: 0, solid: 0 };
   const start = { passing: 0, sized: 0 };
   for (const [k, o] of starts.entries()) {
-    const use = {
-      sprite: o.sprite,
-      ...(o.frame !== undefined ? { frame: o.frame } : {}),
-      mirrored: (o.flags & 1) !== 0,
-      anchor: o.anchor & 15,
-      routine: o.routine,
-      palette: o.palette,
-      shadows: o.shadows,
-    };
+    const [use, ...turned] = startUses(o);
     const sized = options.go + options.ahead(o.line);
     const slot = o.ownSlot ? FLAG_WAVER_SLOT : freeSlot();
     if (!o.ownSlot) held.add(slot);
@@ -292,7 +301,7 @@ export function roadObjects(
       stands: (position) => {
         start[position <= sized ? 'passing' : 'sized']++;
         startReads[k] = place(
-          use,
+          use!,
           `start ${o.line}`,
           order,
           Math.min(position, sized),
@@ -300,6 +309,7 @@ export function roadObjects(
           o.y,
           (o.flags & 4) !== 0,
           true,
+          o.turn && { seconds: o.turn.ticks / ticksASecond(options.clock), uses: turned },
         );
       },
     });

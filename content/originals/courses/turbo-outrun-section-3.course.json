@@ -34572,7 +34572,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -66147,7 +66151,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -108838,7 +108846,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -139178,7 +139190,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -139403,7 +139419,11 @@
           "at": { "joint": "end", "offset": -161.30693 },
           "lateral": -8.73931,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306"]
+          }
         },
         {
           "kind": "sprite",
@@ -139421,7 +139441,11 @@
           "at": { "joint": "end", "offset": -161.30693 },
           "lateral": 8.73931,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -139439,7 +139463,11 @@
           "at": { "joint": "end", "offset": -161.30693 },
           "lateral": -12.711724,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306"]
+          }
         },
         {
           "kind": "sprite",
@@ -139457,7 +139485,11 @@
           "at": { "joint": "end", "offset": -161.30693 },
           "lateral": 12.711724,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -139475,7 +139507,11 @@
           "at": { "joint": "end", "offset": -157.356313 },
           "lateral": -10.328276,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306"]
+          }
         },
         {
           "kind": "sprite",
@@ -139493,7 +139529,11 @@
           "at": { "joint": "end", "offset": -157.356313 },
           "lateral": 10.328276,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -139511,7 +139551,11 @@
           "at": { "joint": "end", "offset": -157.356313 },
           "lateral": -14.30069,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306"]
+          }
         },
         {
           "kind": "sprite",
@@ -139529,7 +139573,11 @@
           "at": { "joint": "end", "offset": -157.356313 },
           "lateral": 14.30069,
           "groundOffset": 2.394089,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.266667,
+            "images": ["toutrun-24c44-p306-mirrored"]
+          }
         },
         {
           "kind": "sprite",

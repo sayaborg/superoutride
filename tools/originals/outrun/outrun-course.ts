@@ -17,6 +17,7 @@ import {
   type ObjectPlacement,
   type ReadOutcome,
   type SceneryReads,
+  startUses,
 } from './outrun-scenery.js';
 import { outrunAccount } from './outrun-account.js';
 import { stageSky } from './outrun-backgrounds.js';
@@ -137,6 +138,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
     extent: (o) => joined.pictures.get(o.image)?.extent ?? boards.board(o.image, o.shades).extent,
     colored: coloredOf,
     name: (o) => (joined.pictures.has(o.image) ? o.image : nameOf(o.image, o.shades)),
+    turned: (use) => nameOf(boardName(objects, use), use.shadows),
   };
   const roads = prepared.map((road, k) => road.place(joined.roads[k]!, pictures));
   // SAND reaches the car's lateral limit: 0xC2B0 holds its x (0x260050) within the word it adds at 0xC2CA (0xE2F4)
@@ -229,14 +231,7 @@ function sceneryUses({ objects, types, starts }: SceneryReads, figures: readonly
       return shown ? [{ sprite: e.sprite, mirrored: (e.flags & 1) !== 0, palette: e.palette, ...shown }] : [];
     }),
     ...figures,
-    ...starts.map((o) => ({
-      sprite: o.sprite,
-      mirrored: (o.flags & 1) !== 0,
-      anchor: o.anchor & 15,
-      routine: o.routine,
-      palette: o.palette,
-      shadows: o.shadows,
-    })),
+    ...starts.flatMap(startUses),
   ];
 }
 

@@ -4,6 +4,7 @@
  * speed falling to 0, bringing objects out by its scenery points and patterns (object 11) into its eight scenery
  * objects (objects 12 to 19), each standing where it passes the bike.
  */
+import { FRAMES_A_SECOND } from '../sega-16/display.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, word } from '../cpu/program-words.js';
 import type { SceneryPoint } from '../out-run-hardware/road-tables.js';
@@ -92,6 +93,22 @@ export function endingPlaces(
   const depth = lowest + ticks * step;
   const bike = finish + 1 + (ticks * rules.advance * speed!) / 65536;
   return { endingAt: bike + rules.ahead(depth), crowdAt: bike + rules.ahead(depth - beyond!) };
+}
+
+/**
+ * What the goal's crowds show in turn as the ending stands (0xBC7E): the two size lists of each of its three (0xBFD0, by
+ * its sprite's bits 1 and 2), each for as many frames as its count lasts (`move.b #$A, $2E(a5)`, down past 0); the
+ * list after `list`, or null for one that is none of theirs.
+ */
+export function crowdTurn(main: Uint8Array) {
+  const [count] = instruction(main, 0xbc84, [0x1b7c, null, 0x002e, 0x0a2d, 0x0001, 0x002f], "a crowd's count");
+  const [high, low] = instruction(main, 0xbc90, [0x41f9, null, null], "the crowds' pictures (lea)");
+  const table = high! * 0x10000 + low!;
+  const crowds = [0, 1, 2].map((k) => [long(main, table + 8 * k), long(main, table + 8 * k + 4)] as const);
+  return {
+    seconds: (count! + 1) / FRAMES_A_SECOND,
+    after: (list: number) => crowds.find(([first]) => first === list)?.[1] ?? null,
+  };
 }
 
 /** The screen lines by a depth's top 9 bits: a rival's (read at 0x7990) and the scenery's. */

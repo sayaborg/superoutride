@@ -25737,7 +25737,11 @@
           "at": { "joint": "s0", "offset": 130.79996 },
           "lateral": -2.249962,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.183333,
+            "images": ["shangon-005-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -25764,7 +25768,11 @@
           "at": { "joint": "s0", "offset": 130.79996 },
           "lateral": 2.249962,
           "groundOffset": 0,
-          "body": null
+          "body": null,
+          "cycle": {
+            "seconds": 0.183333,
+            "images": ["shangon-005"]
+          }
         }
       ],
       "crossings": [],
