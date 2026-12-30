@@ -391,6 +391,12 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
 - **What shows nothing.** Kinds 118 and 119 lay no sprite, yet the master tests them: with no colored columns they have
   no body, and they are not placed. MONACO has 11, ITALY 9 and USA 14 of them, 5.3 m to 15.4 m beside P.
 
+- **The flag woman.** On the last lap, as the car comes to step 0xF70, the master's 0x55C2 puts out an object of class
+  10 at 0x10960 past its position with its low word cleared, 26 units (0.3 to 0.7 m as laid) past the line, 1,500 laterals (2.43 m)
+  right of P, on the road; nothing hits it. Its 0x5D28 counts a tick and takes a frame's number every 8 from the list
+  at 0x5D5A: 0, then 1 to 6 over and over, then frames that lower the flag. The slave's 0x229E lays a frame up to 6 as
+  2 × 2 sprites, its first at 0x23CC, in color 13, about her feet's middle (`flagWoman`). She stands at the GOAL alone
+  (`goal`) and waves the six in turn (`cycle`; K, 2026-12-31): `finalap2-flag-<its first sprite>`.
 - **The underpass** (K, 2026-11-06). The slave's object pass (0x2FBA on) calls each object's routine by its class from
   the words at 0x31A2, class 5 0x299A, with d2 its x and d3 its road line's row on the screen (larger higher), d5 its
   sprites' size (a quarter of its zoom, 32 where a sprite is 1:1), d6 that size turned into its words' size bits and d7

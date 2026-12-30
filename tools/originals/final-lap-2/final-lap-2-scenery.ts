@@ -7,7 +7,8 @@
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { STEP_UNITS } from './final-lap-2-road.js';
+import { SPRITE_SIZE } from '../namco-system-2/sprites.js';
+import { LAP_UNITS, STEP_UNITS } from './final-lap-2-road.js';
 
 /** An object along a course: its step (0x40 units from its table's start), its lateral and its kind. */
 export interface Scenery {
@@ -90,6 +91,60 @@ export function objectLayout(p: FinalLap2, kind: number): ObjectLayout {
   );
   return { color: word(p.slave, entry) & 0xf, tiles, x, y };
 }
+
+/**
+ * The woman who waves the flag at the line on the last lap (class 10): where the master's 0x55C2 puts her, as the car
+ * comes to its step 0xF70 (its position's low word cleared, plus 0x10960: `unit` units past the next lap's table's
+ * start), at a lateral of her own; and the frames she waves over and over, `ticks` each: her 0x5D28 counts a tick and
+ * takes a frame's number from the list at 0x5D5A, whose first frame to come again begins them; the slave's 0x229E lays
+ * a number up to 6 four sprites, its word (the first's × 4) from the table at 0x23CC, her color 13, about her feet's
+ * middle.
+ */
+export function flagWoman(p: FinalLap2) {
+  const [step] = instruction(p.master, 0x55d8, [0xe488, 0xe848, 0x0c40, null, 0x6d54], 'where she is put out');
+  const [cls, x, high, low] = instruction(
+    p.master,
+    0x5606,
+    [0x30bc, null, 0x317c, null, 0x0002, 0x202e, 0x704c, 0x4240, 0x0680, null, null, 0x2140, 0x0004],
+    'the flag woman',
+  );
+  const [listHigh, listLow] = instruction(
+    p.master,
+    0x5d44,
+    [0xe448, 0x0240, 0x003e, 0x49f9, null, null, 0x3034, 0x0000, 0x3140, 0x0014],
+    "the flag woman's frames",
+  );
+  const [tableHigh, tableLow] = instruction(
+    p.slave,
+    0x22a8,
+    [0x49f9, null, null, 0x3028, 0x0014, 0x0240, 0x000f, 0x0c40, 0x0006, 0x6e3c],
+    "the flag woman's sprites",
+  );
+  const [attributes] = instruction(p.slave, 0x22cc, [0x0644, null, 0xd846], "the flag woman's color");
+  if (cls !== FLAG_WOMAN_CLASS) throw romDiffers('The flag woman is of another class');
+  const list: number[] = [];
+  let from = -1;
+  for (let at = listHigh! * 0x10000 + listLow!; from < 0; at += 2) {
+    from = list.indexOf(word(p.master, at));
+    if (from < 0) list.push(word(p.master, at));
+  }
+  const frames = list.slice(from).map((frame): ObjectLayout => {
+    if (frame > 6) throw romDiffers('The flag woman waves a frame not of four sprites');
+    const first = word(p.slave, tableHigh! * 0x10000 + tableLow! + 2 * frame) >> 2;
+    return {
+      color: attributes! >> 4,
+      tiles: [
+        [first, first + 1],
+        [first + 8, first + 9],
+      ],
+      x: SPRITE_SIZE,
+      y: 0,
+    };
+  });
+  const out = (step! * STEP_UNITS) & ~0xffff;
+  return { unit: out + high! * 0x10000 + low! - LAP_UNITS, x: signedWord(x!), ticks: 8, frames };
+}
+const FLAG_WOMAN_CLASS = 10;
 
 /** The underpass's rows and columns as 0x299A lays them, a sprite each: 6 rows of 16. */
 const UNDERPASS = { rows: 6, columns: 16 } as const;

@@ -38,6 +38,7 @@ import {
 import { crossSection, firstWords, leftEdges, pictureRows, scaleAcross } from './final-lap-2-cross-section.js';
 import { finalLap2Surface } from './final-lap-2-surface.js';
 import {
+  flagWoman,
   hitHalfWidth,
   lateralMetres,
   readScenery,
@@ -46,12 +47,12 @@ import {
   UNDERPASS_CLASS,
   type Scenery,
 } from './final-lap-2-scenery.js';
-import { finalLap2Boards, underpassBoards } from './final-lap-2-boards.js';
+import { finalLap2Boards, flagWomanBoards, underpassBoards } from './final-lap-2-boards.js';
 import { limitsReader, type StepLimits } from './final-lap-2-limits.js';
 import { crossings } from '../shared/overpasses.js';
 import { limitBodies } from '../shared/limit-bodies.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { PIXEL_ASPECT } from '../namco-system-2/display.js';
+import { FRAMES_A_SECOND, PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { COURSE_IDS, MODELS } from './final-lap-2-constants.js';
 import { BACK_WIDTH, finalLap2Front, finalLap2Sky, frontMotion, groundColor } from './final-lap-2-backgrounds.js';
@@ -349,6 +350,11 @@ export function finalLap2Courses(set: RomSet) {
   );
   const boards = allBoards.filter((b) => b.colored > 0);
   for (const { image } of boards) outputs.file(image.path, image.bytes);
+  // The flag woman at the line, on the last lap alone.
+  const woman = flagWoman(p);
+  const womanBoards = flagWomanBoards(p, woman.frames, pixel.object);
+  for (const { image } of womanBoards) outputs.file(image.path, image.bytes);
+  const womanImages = womanBoards.map((b) => b.name);
   const boardOf = new Map(boards.map((b) => [b.kind, b] as const));
   // The underpass's picture, its bank under its sprites, and its band's boards, by its course's colors.
   const underpassCourses = underpasses.flatMap((u, c) => (u.length ? [c] : []));
@@ -452,6 +458,15 @@ export function finalLap2Courses(set: RomSet) {
         record: o,
       })),
     ];
+    const flagged = {
+      s: station(woman.unit),
+      lateral: woman.x * lateral,
+      image: womanImages[0]!,
+      palette: paletteName(0),
+      body: null,
+      goal: true as const,
+      cycle: { seconds: woman.ticks / FRAMES_A_SECOND, images: womanImages.slice(1) },
+    };
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
     const front = finalLap2Front(p, c);
     const planned = sectionFronts(front, motion, lap);
@@ -513,7 +528,7 @@ export function finalLap2Courses(set: RomSet) {
       startLine: [],
       // The skies' pixel 0, the line's heading, at the camera's centre at the course's start.
       skyYawOrigin: skyYawOrigin(0, bandTurn(BACK_WIDTH)),
-      objects,
+      objects: [...objects, flagged],
       narrowings,
       limits,
       lane,
