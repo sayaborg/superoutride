@@ -25,12 +25,20 @@ export interface ObjectPiece {
   readonly mirrored: boolean;
   /** Where the player's car's centre hits it: the middle's offset from its lateral and the half width; none if not tested. */
   readonly hit: { readonly centre: number; readonly half: number } | null;
-  /** The colour codes its step takes in turn, `code` first, each for `ticks`; null where it keeps its code. */
-  readonly cycle: CodeCycle | null;
+  /** What its step shows in turn after it, each for `ticks`; null where it stays as it is. */
+  readonly cycle: { readonly ticks: number; readonly looks: readonly PieceLook[] } | null;
+}
+
+/** What a piece shows in turn: a picture in a colour code, and how far right of and above the piece (object units). */
+export interface PieceLook {
+  readonly picture: number;
+  readonly code: number;
+  readonly right: number;
+  readonly up: number;
 }
 
 /** Colour codes taken in turn, again and again, each for `ticks`. */
-export interface CodeCycle {
+interface CodeCycle {
   readonly ticks: number;
   readonly codes: readonly number[];
 }
@@ -182,13 +190,19 @@ function codeCycle(main: Uint8Array, step: number): { time: number; ticks: numbe
   return { time: time / 2, ticks: mask + 1, codes: Array.from({ length: last + 1 }, (_, k) => first + k) };
 }
 
-/** `cycle`'s codes from the one a piece starts with, `code`. */
-function cycleFrom({ ticks, codes }: CodeCycle, code: number): CodeCycle {
+/** `cycle`'s codes after the one a piece of `picture` starts with, `code`. */
+function cycleFrom(
+  { ticks, codes }: CodeCycle,
+  { picture, code }: Pick<Raw, 'picture' | 'code'>,
+): ObjectPiece['cycle'] {
   // Its counter, 0 at its start, goes on before it is read: code 1 comes first, and code 0 last.
   const turn = [...codes.slice(1), codes[0]!];
   const first = turn.indexOf(code);
   if (first < 0) throw romDiffers(`Colour code 0x${code.toString(16)} is none its step takes`);
-  return Object.freeze({ ticks, codes: Object.freeze([...turn.slice(first), ...turn.slice(0, first)]) });
+  const looks = [...turn.slice(first + 1), ...turn.slice(0, first)].map((next) =>
+    Object.freeze({ picture, code: next, right: 0, up: 0 }),
+  );
+  return Object.freeze({ ticks, looks: Object.freeze(looks) });
 }
 
 /**
@@ -233,13 +247,14 @@ function freed(main: Uint8Array, at: number): boolean {
 /** A piece of a type read from its routine: its extents raw (tested or not by the type). */
 type Raw = Omit<ObjectPiece, 'hit' | 'cycle'> & {
   readonly extents: { readonly centre: number; readonly half: number };
+  readonly cycle?: ObjectPiece['cycle'];
 };
 
 /** What a type's routine puts on the road, read once: its pieces for a record's lateral and variant in the conditions. */
 type Form = (lateral: number, variant: number, conditions: ObjectConditions) => readonly Raw[];
 
-/** One of the forms the routines are written in: `start`'s routine read as it, or null where it is not. */
-type FormReader = (main: Uint8Array, start: number, extents: Raw['extents']) => Form | null;
+/** One of the forms the routines are written in: `start`'s routine (and its `step`'s) read as it, or null where it is not. */
+type FormReader = (main: Uint8Array, start: number, extents: Raw['extents'], step: number) => Form | null;
 
 /** One picture at the record's lateral, on the ground. */
 const one = (
@@ -582,8 +597,8 @@ const stack: FormReader = (main, start) => {
     }));
 };
 
-/** A pole at the parent's lateral and a flag beside it, mirrored on odd laps; the flag's first frame (its step waves it). */
-const flag: FormReader = (main, start, extents) => {
+/** A pole at the parent's lateral and a flag beside it, mirrored on odd laps, that its step waves. */
+const flag: FormReader = (main, start, extents, step) => {
   const read = matched(main, start, [
     0x3b7c,
     null,
@@ -657,20 +672,95 @@ const flag: FormReader = (main, start, extents) => {
     0x4e75,
   ]);
   if (!read) return null;
-  const [pole, poleCode, , high, low, , code] = read;
-  const at = (high << 16) | low;
-  const [picture, aside, height] = [word(main, at), sword(main, at + 2), sword(main, at + 4)];
-  return (lateral, _, { lap }) => [
-    ...one(extents, lateral, { picture: pole, code: poleCode }),
-    {
-      picture,
-      lateral: lateral + aside,
-      height,
-      code: code & 0xff,
-      mirrored: (lap & 1) === 1,
-      extents: { centre: 0, half: 0 },
-    },
-  ];
+  const [pole, poleCode, , high, low, phase, code] = read;
+  const rows = (high << 16) | low;
+  // Its step, each tick whose count's low bits are clear, turns its phase's byte 2 bits on and takes the frame its low 2
+  // name: its picture, how far aside (8 a frame's number added, the index left in the register) and height.
+  const [, , mask] = instruction(
+    main,
+    step + 0x10,
+    [
+      0x102d,
+      0x0001,
+      0x3200,
+      0xc0bc,
+      0x0000,
+      0x0003,
+      0xb03c,
+      0x0003,
+      0x6500,
+      null,
+      0xc23c,
+      0x0010,
+      0x6700,
+      null,
+      0x7000,
+      0x3016,
+      0xc07c,
+      null,
+      0x6600,
+      null,
+      0x7000,
+      0x102d,
+      0x001a,
+      0x41f9,
+      high,
+      low,
+      0xe418,
+      0x1b40,
+      0x001a,
+      0xc0bc,
+      0x0000,
+      0x0003,
+      0xe758,
+      0xd0c0,
+      0x3b58,
+      0x0008,
+      0xd058,
+      0x122d,
+      0x000b,
+      0x6702,
+      0x4440,
+      0xd06d,
+      0x001c,
+      0x3b40,
+      0x0002,
+      0x3b58,
+      0x0004,
+      0x4e75,
+    ],
+    "a flag's waving",
+  );
+  const frames = [0, 2, 4, 6].map((turn) => {
+    const frame = (phase >> turn) & 3;
+    const at = rows + 8 * frame;
+    return { picture: word(main, at), aside: sword(main, at + 2) + 8 * frame, height: sword(main, at + 4) };
+  });
+  const own = frames[0]!;
+  return (lateral, variant, { lap }) => {
+    if (!(variant & 0x10)) throw romDiffers('A flag that does not wave');
+    const mirrored = (lap & 1) === 1;
+    const side = mirrored ? -1 : 1;
+    return [
+      ...one(extents, lateral, { picture: pole, code: poleCode }),
+      {
+        picture: own.picture,
+        lateral: lateral + side * own.aside,
+        height: own.height,
+        code: code & 0xff,
+        mirrored,
+        extents: { centre: 0, half: 0 },
+        cycle: Object.freeze({
+          ticks: mask! + 1,
+          looks: frames
+            .slice(1)
+            .map(({ picture, aside, height }) =>
+              Object.freeze({ picture, code: code & 0xff, right: side * (aside - own.aside), up: height - own.height }),
+            ),
+        }),
+      },
+    ];
+  };
 };
 
 const FORMS: readonly FormReader[] = [single, timed, byVariant, family, table, pair, stack, flag];
@@ -692,7 +782,7 @@ function roadsideType(main: Uint8Array, type: number): RoadsideType {
   const { step, start } = routinesOf(main, type);
   const { tested, extents } = hitOf(main, type);
   let form: Form | null = null;
-  for (const reader of FORMS) if ((form ??= reader(main, start, extents))) break;
+  for (const reader of FORMS) if ((form ??= reader(main, start, extents, step))) break;
   if (!form) throw romDiffers(`The routine at 0x${start.toString(16)} is no form this reading knows`);
   const drawn = form;
   const cycle = codeCycle(main, step);
@@ -703,7 +793,7 @@ function roadsideType(main: Uint8Array, type: number): RoadsideType {
         Object.freeze({
           ...piece,
           hit: tested && e.half > 0 ? Object.freeze({ ...e }) : null,
-          cycle: cycle?.time === conditions.time ? cycleFrom(cycle, piece.code) : null,
+          cycle: piece.cycle ?? (cycle?.time === conditions.time ? cycleFrom(cycle, piece) : null),
         }),
       ),
   };

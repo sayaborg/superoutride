@@ -183,8 +183,12 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   (M 0x253BC), every 4 over the four from 0xB0 (`codeCycle`). Such a piece laid by night shows them in turn from the code
   its start gives it, each code an image of its own
   ([`cycle`](../../specifications/courses.md#sprites-and-environment)).
-- **Not laid as drawn.** The signal's lamps (types 0x10 and 0x1A), lit as the race starts, and the flags (0x55 to 0x5A),
-  which wave, stand at their first frame.
+- **Its flags.** Types 0x55 to 0x5A's steps (M 0x254B0 the first) wave them: every 8 ticks a flag's phase byte, set at
+  its start, turns 2 bits on and its low 2 name its frame of four 8-byte rows (0x255B8 the first), its picture, how far
+  aside its pole (8 units a frame's number added) and its height. The bytes, 0xB9 and 0xB5, take frames 1, 2, 3, 2 and
+  1, 1, 3, 2 over and over; frame 0, the start's, never comes back. A flag stands at frame 1, the lowest, and shows the
+  others in turn (its `cycle`), each picture's base point moved across, empty rows beneath it for its height.
+- **Not laid as drawn.** The signal's lamps (types 0x10 and 0x1A), lit as the race starts, stand at their first frame.
 
 ## Its race
 
@@ -224,8 +228,7 @@ kept).
   (M 0x8754), its type drawn at the lap word then, the line's crossings so far (M 0x27C2): the records ahead of GO as
   the race is set up at 0 (M 0x191C), those past the finish at 4, so that a flag mirrored on odd laps is laid each lap
   as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
-  pictures are one set (`wecLeMans24Boards`), 70 images. The signal's lamps and the flags stand at their first
-  frame.
+  pictures are one set (`wecLeMans24Boards`), 90 images. The signal's lamps stand at their first frame.
 
 ## Its times of day on its race
 
