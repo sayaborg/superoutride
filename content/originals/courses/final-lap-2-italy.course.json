@@ -6634,6 +6634,26 @@
       "sprites": [
         {
           "kind": "sprite",
+          "image": "finalap2-flag-352",
+          "palette": "p000",
+          "at": { "joint": "s0", "offset": 0.691033 },
+          "lateral": 2.430652,
+          "groundOffset": 0,
+          "body": null,
+          "goal": true,
+          "cycle": {
+            "seconds": 0.132,
+            "images": [
+              "finalap2-flag-354",
+              "finalap2-flag-356",
+              "finalap2-flag-360",
+              "finalap2-flag-362",
+              "finalap2-flag-364"
+            ]
+          }
+        },
+        {
+          "kind": "sprite",
           "image": "finalap2-069",
           "palette": "p000",
           "at": { "joint": "s0", "offset": 18.551588 },

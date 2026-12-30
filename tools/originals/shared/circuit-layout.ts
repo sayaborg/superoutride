@@ -198,6 +198,10 @@ export function layCourse(options: {
     readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
     /** A lying thing a tire treads: its layer's material. */
     readonly tread?: string;
+    /** The images it shows in turn after its own, each for `seconds`. */
+    readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
+    /** It stands at the GOAL alone. */
+    readonly goal?: true;
   }[];
 }): {
   document: CourseDocument;
@@ -443,6 +447,8 @@ export function layCourse(options: {
                 groundOffset: o.height ?? 0,
                 body: o.body,
                 ...(o.tread !== undefined && { tread: o.tread }),
+                ...(o.cycle && { cycle: o.cycle }),
+                ...(o.goal && { goal: o.goal }),
               }),
             ),
         ),

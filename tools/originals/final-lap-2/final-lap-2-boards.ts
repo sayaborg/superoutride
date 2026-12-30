@@ -110,26 +110,31 @@ export function objectPicture(
  * pixels whose color another took.
  */
 export function finalLap2Boards(p: FinalLap2, kinds: readonly number[], pixel: number) {
-  const texels = texelsAPixel(pixel, PIXEL_ASPECT);
-  const pictures = [...new Set(kinds)]
+  return [...new Set(kinds)]
     .sort((a, b) => a - b)
-    .map((kind) => ({ kind, name: objectName(kind), layout: objectLayout(p, kind) }));
-  return pictures.map(({ kind, name, layout }) => {
-    const { source, colors, distinct, replaced } = objectPicture(p, layout, name);
-    const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1 - layout.y);
-    const anchor = { x: (layout.x * grid.width) / source.width - 0.5, y: grid.anchorY };
-    const master = boardMaster(name, grid, grid.indices, anchor, [0], () => colors);
-    return {
-      kind,
-      name,
-      colored: coloredColumns(source.pixels, source.width) * pixel,
-      reach: reach(source, layout.x, pixel),
-      width: grid.width / SPRITE_SOURCE_TEXELS_PER_METER,
-      distinct,
-      replaced,
-      image: courseImageFile(master),
-    };
-  });
+    .map((kind) => ({ kind, ...layoutBoard(p, objectName(kind), objectLayout(p, kind), pixel) }));
+}
+
+/** The flag woman's frames' boards (`flagWoman`), each `finalap2-flag-<its first sprite, hex>`. */
+export const flagWomanBoards = (p: FinalLap2, frames: readonly ObjectLayout[], pixel: number) =>
+  frames.map((layout) => layoutBoard(p, `finalap2-flag-${layout.tiles[0]![0]!.toString(16)}`, layout, pixel));
+
+/** `layout`'s board `name` (`finalLap2Boards`). */
+function layoutBoard(p: FinalLap2, name: string, layout: ObjectLayout, pixel: number) {
+  const texels = texelsAPixel(pixel, PIXEL_ASPECT);
+  const { source, colors, distinct, replaced } = objectPicture(p, layout, name);
+  const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1 - layout.y);
+  const anchor = { x: (layout.x * grid.width) / source.width - 0.5, y: grid.anchorY };
+  const master = boardMaster(name, grid, grid.indices, anchor, [0], () => colors);
+  return {
+    name,
+    colored: coloredColumns(source.pixels, source.width) * pixel,
+    reach: reach(source, layout.x, pixel),
+    width: grid.width / SPRITE_SOURCE_TEXELS_PER_METER,
+    distinct,
+    replaced,
+    image: courseImageFile(master),
+  };
 }
 
 /**

@@ -64,6 +64,8 @@ export const spriteElement = (sprite: {
   readonly tread?: string;
   /** The images it shows in turn after its own, each for `seconds`. */
   readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
+  /** It stands at the GOAL alone. */
+  readonly goal?: true;
 }): SpriteDocument => ({
   kind: 'sprite',
   image: sprite.image,
@@ -96,6 +98,7 @@ export const spriteElement = (sprite: {
         })),
   ...(sprite.tread !== undefined && { tread: { material: sprite.tread } }),
   ...(sprite.cycle && { cycle: { seconds: micrometre(sprite.cycle.seconds), images: sprite.cycle.images } }),
+  ...(sprite.goal && { goal: true as const }),
 });
 
 /** A Strip from `start` to `end` between `left` and `right` (null: open), in `color` or `material`. */
