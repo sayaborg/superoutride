@@ -33,10 +33,10 @@ export interface CourseSpritePlacement {
   readonly at: CompiledCoursePosition;
   readonly l: number;
   readonly instance: CourseSpriteResource<CompiledSpriteSource>;
-  /** What it shows in turn after `instance`, each for `seconds`; null where it shows that alone. */
+  /** The pictures it shows in turn, `instance` first, each for `seconds`; null where it shows that alone. */
   readonly cycle: {
     readonly seconds: number;
-    readonly looks: readonly CourseSpriteResource<CompiledSpriteSource>[];
+    readonly pictures: readonly CourseSpriteResource<CompiledSpriteSource>[];
   } | null;
 }
 
@@ -66,10 +66,14 @@ export function compileCourseSpritePlacements(
         'resource_limit',
       );
       const instance = resource(namedSprite(assets, source.image, `${at}/image`), source.palette, `${at}/palette`);
-      const { image } = instance.asset;
+      const turn = (source.cycle?.images ?? []).map((name, i) => {
+        const path = `${at}/cycle/images/${i}`;
+        return resource(namedSprite(assets, name, path), source.palette, path);
+      });
+      const pictures = [instance, ...turn];
       // A picture folding at an anchor above its bottom edge lies on the ground below it: it stands at the ground alone.
       requireCourse(
-        image.anchorY === image.height - 0.5 || source.groundOffset === 0,
+        source.groundOffset === 0 || pictures.every(({ asset: { image } }) => image.anchorY === image.height - 0.5),
         `${at}/groundOffset`,
         'A picture not anchored at its bottom edge stands at height 0',
         'invalid_placement',
@@ -78,22 +82,15 @@ export function compileCourseSpritePlacements(
       // its bottom edge.
       if (source.body?.[0]!.movable)
         requireCourse(
-          image.levels[0]!.shadow !== null && image.anchorY === image.height - 0.5,
+          pictures.every(
+            ({ asset: { image } }) => image.levels[0]!.shadow !== null && image.anchorY === image.height - 0.5,
+          ),
           `${at}/image`,
           "A movable object's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
           'invalid_placement',
         );
       requireCourse(!(source.goal && source.tread), `${at}/goal`, 'A tread lies on every lap', 'invalid_placement');
-      requireCourse(
-        !(source.cycle && (source.tread || source.body?.[0]!.movable)),
-        `${at}/cycle`,
-        'What is trodden or thrown shows one picture',
-        'invalid_placement',
-      );
-      const looks = source.cycle?.looks.map(({ image, palette }, i) => {
-        const look = `${at}/cycle/looks/${i}`;
-        return resource(namedSprite(assets, image, `${look}/image`), palette, `${look}/palette`);
-      });
+      requireCourse(!(source.cycle && source.tread), `${at}/cycle`, 'A tread shows one picture', 'invalid_placement');
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
         Object.freeze({
@@ -102,7 +99,9 @@ export function compileCourseSpritePlacements(
           at: position,
           l: resolveCourseLateral(source.lateral, position.s, lines, `${at}/lateral`),
           instance,
-          cycle: looks ? Object.freeze({ seconds: source.cycle!.seconds, looks: Object.freeze(looks) }) : null,
+          cycle: source.cycle
+            ? Object.freeze({ seconds: source.cycle.seconds, pictures: Object.freeze(pictures) })
+            : null,
         }),
       );
     },

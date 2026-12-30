@@ -62,8 +62,8 @@ export const spriteElement = (sprite: {
   };
   /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/specifications/courses.md#treads)). */
   readonly tread?: string;
-  /** The palettes it shows in turn after its own, each for `seconds`. */
-  readonly cycle?: { readonly seconds: number; readonly palettes: readonly string[] };
+  /** The images it shows in turn after its own, each for `seconds`. */
+  readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
 }): SpriteDocument => ({
   kind: 'sprite',
   image: sprite.image,
@@ -95,12 +95,7 @@ export const spriteElement = (sprite: {
             : null,
         })),
   ...(sprite.tread !== undefined && { tread: { material: sprite.tread } }),
-  ...(sprite.cycle && {
-    cycle: {
-      seconds: micrometre(sprite.cycle.seconds),
-      looks: sprite.cycle.palettes.map((palette) => ({ image: sprite.image, palette })),
-    },
-  }),
+  ...(sprite.cycle && { cycle: { seconds: micrometre(sprite.cycle.seconds), images: sprite.cycle.images } }),
 });
 
 /** A Strip from `start` to `end` between `left` and `right` (null: open), in `color` or `material`. */

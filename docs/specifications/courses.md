@@ -144,9 +144,11 @@ Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite
 [Treads](#treads)), an optional `cycle` and an optional `goal`, `true` alone (absent: it stands on every lap). A `goal` placement stands at
 the GOAL alone (K, 2026-12-30): on a circuit's road past the run's last FINISH, drawn and solid there as any other and
 nowhere before, so never in a run without a last lap. No racing line keeps clear of it. A tread's or a linear course's
-is `invalid_placement`. `cycle` is `{seconds,looks}`: one to `spriteCycle` looks, each an `image` in a
-`palette`, that it shows in turn after its own, its own and each for `seconds`, and then its own again (absent: its own
-alone); its body, its height with it, is `image`'s. A tread's or a movable body's is `invalid_placement`.
+is `invalid_placement`. `cycle` is `{seconds,images}`: one to `spriteCycle` images that it shows in turn after its own,
+its own and each for `seconds`, and then its own again (absent: its own alone), each in the placement's `palette`: what
+moves is drawn picture by picture, a lit sign's looks too, and nothing moves by its colors alone (K, 2026-12-31). Its body,
+its height with it, is `image`'s. A movable object standing or flying whole goes on through its images; one that breaks
+breaks as `image`. A tread's is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image. To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
@@ -960,8 +962,9 @@ from its original by day and brought to its size, a source pixel a texel, in RGB
 are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
 day's colors under the light that turns its original's day into that time's, and what its original lights by night (a
 house's windows, a tent's door and bulbs, a sign) is lit in its original's color where the drawing has it. GITANES,
-KONAMI and LUCKY STRIKE blink by night as their original's do (K, 2026-12-30): `night` and the numbered nights after it, in
-their original's turn (`cycle`). The trees have their original's greens.
+KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
+2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
+and its rim. The trees have their original's greens.
 
 Its document is as small as what it draws allows (K, 2026-12-30):
 

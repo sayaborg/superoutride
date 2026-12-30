@@ -91,7 +91,14 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
           placement: first + index,
         };
         const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
-        return [{ occurrence, sprite: positioned, cycle, movable: pieces !== null, index }];
+        // What it shows in turn, each with one sprite a picture; one alone where it keeps its own.
+        const shown = Object.freeze({
+          seconds: cycle?.seconds ?? 1,
+          turn: Object.freeze(
+            cycle ? cycle.pictures.map((asset: SpriteAsset) => Object.freeze({ ...positioned, asset })) : [positioned],
+          ),
+        });
+        return [{ occurrence, shown, movable: pieces !== null, index }];
       });
     });
     // The windows of the environments on the Route, each picture at its knot in its occurrence.
@@ -115,28 +122,22 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
     return Object.freeze({
       ground,
       windows: Object.freeze(windows),
-      worldSprites: Object.freeze(placements.filter((p) => !p.movable && !p.cycle).map((p) => p.sprite)),
-      // The placements showing several looks in turn, each with one sprite a look, in their order.
-      cycles: Object.freeze(
-        placements
-          .filter((p) => p.cycle)
-          .map(({ sprite, cycle }) =>
-            Object.freeze({
-              seconds: cycle!.seconds,
-              looks: Object.freeze([
-                sprite,
-                ...cycle!.looks.map((asset: SpriteAsset) => Object.freeze({ ...sprite, asset })),
-              ]),
-            }),
-          ),
+      worldSprites: Object.freeze(
+        placements.filter((p) => !p.movable && p.shown.turn.length === 1).map((p) => p.shown.turn[0]!),
       ),
+      // The placements for good showing several pictures in turn, in their order.
+      cycles: Object.freeze(placements.filter((p) => !p.movable && p.shown.turn.length > 1).map((p) => p.shown)),
       // Movable placements stand until the race knocks them; the scene shows each by its occurrence and placement index.
       movableSprites: Object.freeze(
-        placements.filter((p) => p.movable).map(({ occurrence, index, sprite }) => ({ occurrence, index, sprite })),
+        placements.filter((p) => p.movable).map(({ occurrence, index, shown }) => ({ occurrence, index, shown })),
       ),
-      /** A movable placement's pieces' pictures, flying and landed, each by its plate steps, by its Section and placement index. */
-      piecePictures(section: CompiledSection, index: number) {
-        return sectionReaders(section).sprites[index]!.pieces!;
+      /**
+       * What a movable placement shows, by its Section and placement index: its pieces' pictures, flying and landed, each
+       * by its plate steps, none where it flies whole; and its own, those it shows in turn where it does.
+       */
+      flownPictures(section: CompiledSection, index: number) {
+        const { pieces, cycle, sprite } = sectionReaders(section).sprites[index]!;
+        return { pieces: pieces!, whole: { seconds: cycle?.seconds ?? 1, turn: cycle?.pictures ?? [sprite.asset] } };
       },
       /** The sky along the road ([`createRoadSky`](./route-sky.ts)): its yaw and the sky at a station. */
       skyYawAt: sky.skyYawAt,

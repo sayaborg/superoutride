@@ -65,16 +65,16 @@ export interface CourseAppearance {
   }[];
   readonly sprites: readonly {
     readonly instance: CourseSpriteResource;
-    /** What it shows in turn after `instance`, again and again, each for `seconds`; null on most. */
-    readonly cycle: { readonly seconds: number; readonly looks: readonly CourseSpriteResource[] } | null;
+    /** The pictures it shows in turn, `instance` first, again and again, each for `seconds`; null on most. */
+    readonly cycle: { readonly seconds: number; readonly pictures: readonly CourseSpriteResource[] } | null;
     readonly at: CompiledCoursePosition;
     readonly l: number;
     readonly groundOffset: number;
     /** Whether it stands at the GOAL alone (`standsOn`). */
     readonly goal: boolean;
     /**
-     * A movable placement's pieces' pictures, in its palette, flying and landed: its own picture, one, thrown whole,
-     * or each piece it breaks into as a plate at its steps (`piecePlates`); null for any other.
+     * What a movable placement flies as, in its palette, flying and landed: each piece it breaks into as a plate at its
+     * steps (`piecePlates`), none where it flies whole, as it stands; null for any other.
      */
     readonly pieces:
       readonly (readonly CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>[])[] | null;

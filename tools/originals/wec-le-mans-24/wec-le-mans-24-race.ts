@@ -280,7 +280,7 @@ export function wecLeMans24Race(inputs: RaceInputs) {
               lateral: o.lateral,
               groundOffset: o.height,
               body: o.body,
-              ...(o.cycle && { cycle: { seconds: o.cycle.ticks / inputs.ticksASecond, palettes: o.cycle.palettes } }),
+              ...(o.cycle && { cycle: { seconds: o.cycle.ticks / inputs.ticksASecond, images: o.cycle.images } }),
             }),
           ),
       };

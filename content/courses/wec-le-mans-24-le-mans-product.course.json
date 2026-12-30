@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 76,
+  "version": 77,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -14105,12 +14105,8 @@
             { "across": 0.8684, "movable": null, "width": 0.275 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-146", "palette": "night-2" },
-              { "image": "product-weclemana-146", "palette": "night-3" },
-              { "image": "product-weclemana-146", "palette": "night-4" }
-            ],
-            "seconds": 0.133333
+            "seconds": 0.2,
+            "images": ["product-weclemana-146-ring", "product-weclemana-146-rim"]
           },
           "groundOffset": 0,
           "lateral": 12.52069
@@ -14290,25 +14286,8 @@
                 { "across": 2.1463, "movable": null, "width": 0.2 }
               ],
               "cycle": {
-                "looks": [
-                  { "image": "product-weclemana-0b1", "palette": "night-2" },
-                  { "image": "product-weclemana-0b1", "palette": "night-3" },
-                  { "image": "product-weclemana-0b1", "palette": "night-3" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-7" }
-                ],
-                "seconds": 0.266667
+                "seconds": 0.266667,
+                "images": ["product-weclemana-0b1-half", "product-weclemana-0b1-lit", "product-weclemana-0b1-half"]
               },
               "groundOffset": 0,
               "lateral": -11.903473
@@ -14324,25 +14303,8 @@
                 { "across": 2.1463, "movable": null, "width": 0.2 }
               ],
               "cycle": {
-                "looks": [
-                  { "image": "product-weclemana-0b1", "palette": "night-2" },
-                  { "image": "product-weclemana-0b1", "palette": "night-3" },
-                  { "image": "product-weclemana-0b1", "palette": "night-3" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-4" },
-                  { "image": "product-weclemana-0b1", "palette": "night-5" },
-                  { "image": "product-weclemana-0b1", "palette": "night-6" },
-                  { "image": "product-weclemana-0b1", "palette": "night-7" }
-                ],
-                "seconds": 0.266667
+                "seconds": 0.266667,
+                "images": ["product-weclemana-0b1-half", "product-weclemana-0b1-lit", "product-weclemana-0b1-half"]
               },
               "groundOffset": 0,
               "lateral": -11.903473
@@ -14360,25 +14322,8 @@
             { "across": 2.1463, "movable": null, "width": 0.2 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-0b1", "palette": "night-2" },
-              { "image": "product-weclemana-0b1", "palette": "night-3" },
-              { "image": "product-weclemana-0b1", "palette": "night-3" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-7" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-0b1-half", "product-weclemana-0b1-lit", "product-weclemana-0b1-half"]
           },
           "groundOffset": 0,
           "lateral": -11.903473
@@ -14394,25 +14339,8 @@
             { "across": 2.1463, "movable": null, "width": 0.2 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-0b1", "palette": "night-2" },
-              { "image": "product-weclemana-0b1", "palette": "night-3" },
-              { "image": "product-weclemana-0b1", "palette": "night-3" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-4" },
-              { "image": "product-weclemana-0b1", "palette": "night-5" },
-              { "image": "product-weclemana-0b1", "palette": "night-6" },
-              { "image": "product-weclemana-0b1", "palette": "night-7" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-0b1-half", "product-weclemana-0b1-lit", "product-weclemana-0b1-half"]
           },
           "groundOffset": 0,
           "lateral": -11.903473
@@ -14443,11 +14371,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": -9.875474
@@ -14462,11 +14387,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": 9.875474
@@ -14481,11 +14403,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": -9.875474
@@ -14500,11 +14419,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": 9.875474
@@ -14519,11 +14435,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": -9.875474
@@ -14538,11 +14451,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": 9.875474
@@ -14557,11 +14467,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": -9.875474
@@ -14576,11 +14483,8 @@
             { "across": 1.4087, "movable": null, "width": 0.225 }
           ],
           "cycle": {
-            "looks": [
-              { "image": "product-weclemana-136", "palette": "night-2" },
-              { "image": "product-weclemana-136", "palette": "night-3" }
-            ],
-            "seconds": 0.266667
+            "seconds": 0.266667,
+            "images": ["product-weclemana-136-red", "product-weclemana-136-lit"]
           },
           "groundOffset": 0,
           "lateral": 9.875474
@@ -16068,12 +15972,8 @@
                 { "across": 0.8684, "movable": null, "width": 0.275 }
               ],
               "cycle": {
-                "looks": [
-                  { "image": "product-weclemana-146", "palette": "night-2" },
-                  { "image": "product-weclemana-146", "palette": "night-3" },
-                  { "image": "product-weclemana-146", "palette": "night-4" }
-                ],
-                "seconds": 0.133333
+                "seconds": 0.2,
+                "images": ["product-weclemana-146-ring", "product-weclemana-146-rim"]
               },
               "groundOffset": 0,
               "lateral": 9.875474

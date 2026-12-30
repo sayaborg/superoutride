@@ -181,7 +181,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   their start, the ticks 30 a second: 0x35, GITANES (M 0x24B7E), a code every 8 ticks round the table at 0x24BCC, 17 a
   turn over seven codes; 0x4C, KONAMI (M 0x2528A), every 8 round the three at 0x252D8; and 0x4F, LUCKY STRIKE
   (M 0x253BC), every 4 over the four from 0xB0 (`codeCycle`). Such a piece laid by night shows them in turn from the code
-  its start gives it ([`cycle`](../../specifications/courses.md#sprites-and-environment)).
+  its start gives it, each code an image of its own
+  ([`cycle`](../../specifications/courses.md#sprites-and-environment)).
 - **Not laid as drawn.** The signal's lamps (types 0x10 and 0x1A), lit as the race starts, and the flags (0x55 to 0x5A),
   which wave, stand at their first frame.
 
@@ -223,7 +224,7 @@ kept).
   (M 0x8754), its type drawn at the lap word then, the line's crossings so far (M 0x27C2): the records ahead of GO as
   the race is set up at 0 (M 0x191C), those past the finish at 4, so that a flag mirrored on odd laps is laid each lap
   as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
-  pictures are one set (`wecLeMans24Boards`), 59 images. The signal's lamps and the flags stand at their first
+  pictures are one set (`wecLeMans24Boards`), 70 images. The signal's lamps and the flags stand at their first
   frame.
 
 ## Its times of day on its race
