@@ -32,7 +32,7 @@ import {
 } from './super-hang-on-road.js';
 import { pathHeadings } from '../shared/heading-plan.js';
 import { lensRatio } from '../shared/screen-pieces.js';
-import { courseScenery, endingPlaces, rivalAhead, sceneryRules } from './super-hang-on-scenery.js';
+import { courseScenery, crowdTurn, endingPlaces, rivalAhead, sceneryRules } from './super-hang-on-scenery.js';
 import {
   drawScales,
   hitWidth,
@@ -264,6 +264,7 @@ export function superHangOnCourses(set: RomSet) {
       scenery: spots,
       crowd,
       crowdAt: ending.crowdAt,
+      crowdTurn: crowdTurn(main),
       ending: ENDING[c]!,
       endingAt: ending.endingAt,
       picture,

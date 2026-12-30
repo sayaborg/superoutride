@@ -62,6 +62,14 @@ export interface StartObject {
   readonly shadows: boolean;
   /** An object of its own, outside the scenery's slots. */
   readonly ownSlot?: true;
+  /** The pictures it shows in turn after its own, each for `ticks`. */
+  readonly turn?: { readonly ticks: number; readonly uses: readonly TurnedFrame[] };
+}
+/** A frame shown in turn, and how far right of and above its object's own place it is drawn, its pixels. */
+export interface TurnedFrame {
+  readonly sprite: number;
+  readonly frame?: number;
+  readonly offset: { readonly right: number; readonly up: number };
 }
 /**
  * The objects at a stage's start: the word at 0x2B6E counts 16-byte records after it, {u8 flags, u8 anchor, u8
@@ -95,7 +103,8 @@ export function readStartObjects(main: Uint8Array): StartObject[] {
  * frame the size list at 0x10BAE), 40 × 96 pixels of 1 road unit (its zoom a quarter of its line), in palette 12,
  * mirrored, 70 road units left of the left road's centre. It starts at its start line whatever its block's depth,
  * approaching as the start's objects do; its object stands on its bottom middle and casts no shadow. It is an object
- * of its own, outside the scenery's slots (the original's slot 95).
+ * of its own, outside the scenery's slots (the original's slot 95). From the start (state 11) he swings his flag, the
+ * same frames over and over (`swing`), each with its own x and y: he shows them in turn after his own.
  */
 export function readFlagWaver(main: Uint8Array): StartObject {
   const setup = long(main, FLAG_WAVER_OBJECT + 2);
@@ -111,19 +120,40 @@ export function readFlagWaver(main: Uint8Array): StartObject {
     [0x0440, null, 0xe740, 0x4df9, null, null],
     "the flag waver's lists",
   );
-  const block = long(main, listsHigh! * 0x10000 + listsLow! + 8 * (COUNTDOWN - first!));
+  const list = (state: number) => long(main, listsHigh! * 0x10000 + listsLow! + 8 * (state - first!));
+  const block = list(COUNTDOWN);
+  const place = (at: number) => ({
+    ...frameShown(main, ((main[at + 1]! & 15) << 16) | word(main, at + 2)),
+    x: (main[at + 1]! & 0x80 ? -1 : 1) * main[at + 4]!,
+    y: (main[at + 5]! << 24) >> 24,
+  });
+  const own = place(block);
+  const swing = swungBlocks(main, list(COUNTDOWN + 1));
   return {
     flags: (main[block + 7]! >> 6) & 1,
     anchor: main[FLAG_WAVER_OBJECT + 9]!,
     palette: main[block]!,
-    ...frameShown(main, ((main[block + 1]! & 15) << 16) | word(main, block + 2)),
-    x: (main[block + 1]! & 0x80 ? -1 : 1) * main[block + 4]!,
-    y: (main[block + 5]! << 24) >> 24,
+    ...own,
     line: line!,
     routine: high! * 0x10000 + low!,
     shadows: (main[FLAG_WAVER_OBJECT + 7]! & 4) !== 0,
     ownSlot: true,
+    turn: {
+      ticks: main[swing[0]! + 7]! & 63,
+      uses: swing.map(place).map(({ x, y, ...shown }) => ({ ...shown, offset: { right: x - own.x, up: y - own.y } })),
+    },
   };
+}
+/** The blocks the list at `start` repeats: from the first whose frame comes again to the one before it does. */
+function swungBlocks(main: Uint8Array, start: number): number[] {
+  const blocks = [start];
+  while (!(main[blocks.at(-1)! + 7]! & 0x80)) blocks.push(blocks.at(-1)! + 8);
+  const frames = blocks.map((at) => word(main, at + 2));
+  const from = frames.findIndex((frame, k) => frames.includes(frame, k + 1));
+  const swing = blocks.slice(from, frames.indexOf(frames[from]!, from + 1));
+  if (from < 0 || new Set(swing.map((at) => main[at + 7]! & 63)).size !== 1)
+    throw romDiffers('The flag waver swings no frames over and over, each as long');
+  return swing;
 }
 /** The flag waver's object's template, the instructions that index its lists, and the countdown's state. */
 const FLAG_WAVER_OBJECT = 0x582e;

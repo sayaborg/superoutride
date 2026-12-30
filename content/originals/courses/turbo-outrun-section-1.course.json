@@ -32405,7 +32405,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -57512,7 +57516,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -83800,7 +83808,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",
@@ -113294,7 +113306,11 @@
                 }
               }
             }
-          ]
+          ],
+          "cycle": {
+            "seconds": 0.133333,
+            "images": ["toutrun-25edc-u1000-mirrored", "toutrun-25eaa-u1000-mirrored", "toutrun-25e78-u1000-mirrored"]
+          }
         },
         {
           "kind": "sprite",

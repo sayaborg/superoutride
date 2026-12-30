@@ -99,11 +99,27 @@ export const ON_ROAD = 0x08;
 export const ON_ROAD_ROUTINES: readonly number[] = [ON_ROAD, 0x4c, 0x50];
 export const ON_ROAD_ANCHOR = 4;
 export const STANDING_ANCHOR = 8;
-/** Routines whose picture is the first of a frame list, not their kind's: the walkers' (0x34, 0x38). */
+/**
+ * Routines whose pictures are a frame list's, not their kind's: the walkers' (0x34, 0x38), its first `FRAMES` in turn, each
+ * `FRAME_TICKS` ticks (`asr.w #2`, `andi.w #3` at 0x61F2, encrypted).
+ */
 export const FRAME_LISTS: ReadonlyMap<number, number> = new Map([
   [0x34, 0x8a0e],
   [0x38, 0x8a0e],
 ]);
+export const FRAMES = 4;
+export const FRAME_TICKS = 4;
+/**
+ * Routines that blink, by routine: its code and the two palettes, a word each, that it shows its kind's picture in by
+ * turns, each `BLINK_TICKS` ticks (the `lea` at each one's code, `asr.w #3`, `andi.w #1` at 0x64BA, encrypted).
+ */
+export const BLINKS: ReadonlyMap<number, { readonly code: number; readonly palettes: number }> = new Map([
+  [0x2c, { code: 0x645e, palettes: 0x924e }],
+  [0x30, { code: 0x6468, palettes: 0x925a }],
+  [0x40, { code: 0x6472, palettes: 0x9252 }],
+  [0x44, { code: 0x647c, palettes: 0x9256 }],
+]);
+export const BLINK_TICKS = 8;
 /** The object routines' table: a long a routine, at the routine's number (the main program's `jmp` through it). */
 export const ROUTINES = 0x9304;
 /**

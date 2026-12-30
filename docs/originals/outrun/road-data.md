@@ -392,6 +392,11 @@ do, drawn at a quarter of its line's scale, a pixel 1 road unit; its object stan
 casts no shadow. It stands as the start's objects do: where its line lies, 3.40 m ahead of the car at GO, nearer
 than where it passes the car.
 
+From the start (state 11, 0x12670) he brings the flag down and swings it, the same 8 frames over and over (sprites 100
+to 107), 4 ticks each, every block with its own x and y. Here he shows them in turn after his own picture (his
+placement's `cycle`), over and over from the countdown on, each picture's base point moved by its block's x and y from
+the first's.
+
 ### VINEYARD's trees
 
 Drawing 12 (0x428A), VINEYARD's trees (type 199's entries, x ±21 by its grass at ±19; 197 and 198 hold the same but no
