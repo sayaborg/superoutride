@@ -5,7 +5,14 @@
   "procedureSha256": "7c5c221bc507326cebaba0c982952032401542f43fa79e176c5bb81a266afefc",
   "spacing": 5,
   "lengthWeight": 0,
-  "vehicles": [],
+  "vehicles": [
+    {
+      "vehicleId": "NSR500_1984",
+      "vehicleSha256": "eeabb16ca07c843fed263ce09fbd16f76aa5f9b67ddd90f2a4c328dc031dbea8",
+      "seconds": 262.216,
+      "minimumCurvatureSeconds": 262.216
+    }
+  ],
   "lines": [
     {
       "section": "africa-1",

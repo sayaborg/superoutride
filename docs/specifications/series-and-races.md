@@ -234,8 +234,8 @@ first slot. The riders and cars the player passes are traffic of two groups (K, 
 lanes at 0.2 a kilometre, and XR600Rs driven hard on the racing line at 0.7 a kilometre, both at up to 100 km/h, the
 former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same shares. The values are provisional.
 
-ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its original courses: AFRICA,
-ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
+ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its [product
+courses](courses.md#super-hang-ons-product-courses) (K, 2026-12-30): AFRICA, ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
 limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](../vehicles/NSR500_1984.md)): its
 field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
 (`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,

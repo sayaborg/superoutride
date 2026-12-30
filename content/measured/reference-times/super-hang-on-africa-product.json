@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "ccbc66b71a564fa5cd4328250489fe303383bd477122539afba8f0739edd3766",
+  "courseBuildSha256": "cb06074ce83ae04f527c606811f3e285cbc01c7609b1b073cb0948fb972cdc03",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "b83edb7adae82737d6589bafbf5d3d25a3759adaca60dd8adc856c17a56bdbed",
   "crossings": [],
@@ -15,7 +15,7 @@
         ["africa-CP2", [42.12534012270636]],
         ["africa-CP3", [44.405459754475544]],
         ["africa-CP4", [43.16227573528025]],
-        ["africa-CP5", [58.15224759493489]]
+        ["africa-CP5", [58.15224252505894]]
       ]
     }
   ]
