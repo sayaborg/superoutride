@@ -47,6 +47,126 @@
       "rows": 80,
       "fit": "fill"
     },
+    "super-hang-on-africa-product-1-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-africa-product-2-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-africa-product-3-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-1-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-2-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-3-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-4-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-5-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-6-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-america-product-7-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-asia-product-1-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-asia-product-2-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-asia-product-3-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-asia-product-4-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-asia-product-5-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-1-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-2-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-3-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-4-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-5-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-6-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-7-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-8-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
+    "super-hang-on-europe-product-9-sky": {
+      "columns": 188,
+      "rows": 80,
+      "fit": "fill"
+    },
     "wec-le-mans-24-le-mans-product-sky-dawn": {
       "columns": 188,
       "rows": 80,

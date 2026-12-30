@@ -896,8 +896,8 @@ A product course, `<original id>-product`, is a course document of its own (K, 2
 original course's content and mended by hand from then on; a later
 change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four (K,
 2026-12-29; [below](#pole-position-iis-product-courses)), WEC LE MANS 24's (K, 2026-12-30;
-[below](#wec-le-mans-24s-product-course)) and ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)) are
-made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)) and
+SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1018,6 +1018,34 @@ its original's.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike: its people, bushes, banners and the rocks lying in the water.
+
+### SUPER HANG-ON's product courses
+
+`super-hang-on-africa-product`, `-asia-product`, `-america-product` and `-europe-product` keep their originals' roads and
+gates. Their pictures are its product pictures, `product-shangon-<picture>`, each redrawn from its original and brought to
+its size, a source pixel a texel, in RGB555 (K, 2026-12-30). The signs, the gates and the telephone box have their drawings'
+colors; every other thing's, as the skies' scenery, go half the way to its original's, PARIS's skies three quarters.
+People keep the proportions they are drawn in.
+
+- **A row is a repeat**: rows of one picture and one step, side by side, are one repeat, and a gap of one in a row is
+  filled where nothing else stands. Every other thing stands where the original has it.
+- **A Section's stripes are whole**: they begin at its start and a whole number of them fills it, each at most 0.5 % longer or
+  shorter than the original's 5.856 m. A change of sky begins on a stripe, at most half a stripe from the original's place, and the
+  ground after it is one set of Strips in the change's pairs of colors.
+- **What the original paints as one and is two stands as two** (K, 2026-12-30): the trees `065` are `065-tall` and, 3 m
+  behind it, `065-low`; the palms `087` are `087-low` and, behind it, `087-tall`. The second stands as much farther out as
+  keeps the original's line of the two seen from 80 m. The photographers `frame-13810` are two pictures, the
+  one who stands and those who lie.
+- **What the original puts together is one picture**: `gate-start`, `gate-check` and `gate-goal`.
+- **The GOAL's crowd** is four pictures a side, 0, 4, 11 and 24 m behind the front (K, 2026-12-30), two crowds by turns
+  (`000`, `000-2`), in place of the original's picture of a row painted in perspective.
+- **An advertisement is a picture** (`070-cibie`), its palettes `day` and `night`; the rock's, the trees' and the lamp's
+  palettes name their colors.
+- **Their skies** are `super-hang-on-<course>-product-<stage>-sky`: the original's bands of open sky with the scenery redrawn.
+
+No picture has a shadow drawn at its foot. What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION
+II's](#pole-position-iis-product-courses), and nothing where the original has nothing to strike: the gates and the people at the
+GOAL.
 
 ## Course sounds
 

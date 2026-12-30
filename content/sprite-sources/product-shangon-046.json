@@ -1,0 +1,9 @@
+{
+  "format": "superoutride.sprite-recipe",
+  "version": 7,
+  "crop": { "x": 0, "y": 0, "width": 86, "height": 78 },
+  "widthMeters": 2.15,
+  "anchor": { "x": 43 },
+  "mask": [],
+  "palettes": null
+}
