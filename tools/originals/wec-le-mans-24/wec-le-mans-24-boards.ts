@@ -29,7 +29,7 @@ import {
   turned,
 } from '../shared/pixel-grid.js';
 import { floats, partsOnGrid } from '../shared/sprite-rules.js';
-import type { ObjectPiece } from './wec-le-mans-24-objects.js';
+import type { ObjectPiece, PieceLook } from './wec-le-mans-24-objects.js';
 import { colours, picture, sizePens } from './wec-le-mans-24-sprites.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
@@ -59,6 +59,7 @@ interface Colouring {
  */
 interface Alone {
   readonly k: number;
+  readonly look: PieceLook;
   readonly colourings: Map<string, Colouring>;
 }
 
@@ -111,12 +112,17 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     const shown = [false, true].map((mirrored) => Uint8Array.from(turned(pixels, size.width, mirrored)));
     return { w, size, pixels, shown, colored: coloredColumns(pixels, size.width) };
   };
-  const pictures = new Map([...new Set(laid.map((l) => l.piece.picture))].map((n) => [n, sourceOf(n)]));
+  const pictures = new Map(
+    [...new Set(laid.flatMap(({ piece }) => [piece, ...(piece.cycle?.looks ?? [])].map((p) => p.picture)))].map((n) => [
+      n,
+      sourceOf(n),
+    ]),
+  );
   const sources = laid.map(({ piece }) => pictures.get(piece.picture)!);
   const pixelOf = (k: number) => (unit * laid[k]!.scale) / 256;
-  const pointOf = (k: number) => {
-    const { w, size } = sources[k]!;
-    return anchorColumn(w, size.width, laid[k]!.piece.mirrored);
+  const pointOf = (n: number, mirrored: boolean) => {
+    const { w, size } = pictures.get(n)!;
+    return anchorColumn(w, size.width, mirrored);
   };
   const joins = laid.map(({ piece, record, s, order }, k): JoinPiece => {
     const { size, shown } = sources[k]!;
@@ -127,10 +133,10 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       pixels: { width: size.width, height: size.height, pixels: shown[Number(piece.mirrored)]! },
       pixel,
       aspect: PIXEL_ASPECT,
-      left: piece.lateral * unit - pointOf(k) * pixel,
+      left: piece.lateral * unit - pointOf(piece.picture, piece.mirrored) * pixel,
       bottom: piece.height * unit * PIXEL_ASPECT,
       floats: floats(piece.height, 1),
-      joins: true,
+      joins: !piece.cycle,
       order,
     };
   });
@@ -161,7 +167,6 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
   const named = new Set<string>();
   const placements: Placement[] = [];
   for (const thing of things) {
-    if (thing.some((k) => laid[k]!.piece.cycle)) throw contractUnmet('A joined piece takes colours in turn');
     const lay = layPieces(thing.map((k) => joins[k]!));
     // An arrangement is its pieces at their places in their drawing order, which its colourings follow.
     const key = JSON.stringify(
@@ -224,23 +229,27 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     return { name: a.name, image: courseImageFile(master), texels: grid.width * grid.height };
   });
 
-  // Pieces alone: one image each picture and mirroring, a palette each colouring it is drawn in, and each colour code its
-  // step takes in turn after its own.
+  // Pieces alone: one image each picture and mirroring, a palette each colouring it is drawn in, and each look its step
+  // shows in turn after its own.
   const alone = new Map<string, Alone>();
-  const drawn = (name: string, k: number, palette: string, colouring: Colouring) => {
-    if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
-    alone.get(name)!.colourings.set(palette, colouring);
+  const drawn = (name: string, k: number, look: PieceLook, palette: string) => {
+    if (!alone.has(name)) alone.set(name, { k, look, colourings: new Map() });
+    const { look: first, colourings } = alone.get(name)!;
+    if (first.right !== look.right || first.up !== look.up) throw contractUnmet(`${name} is shown at two places`);
+    colourings.set(palette, { code: look.code, time: laid[k]!.time });
     return name;
   };
   laid.forEach(({ course, record, piece, s, time }, k) => {
     if (joined.has(k)) return;
     const palette = colouringName({ code: piece.code, time });
-    const imageOf = (code: number) =>
-      drawn(pictureName(piece.picture, piece.mirrored, code === piece.code ? '' : paletteName(code)), k, palette, {
-        code,
-        time,
-      });
-    const image = imageOf(piece.code);
+    const imageOf = (look: PieceLook) =>
+      drawn(
+        pictureName(look.picture, piece.mirrored, look.code === piece.code ? '' : paletteName(look.code)),
+        k,
+        look,
+        palette,
+      );
+    const image = imageOf({ picture: piece.picture, code: piece.code, right: 0, up: 0 });
     const lateral = piece.lateral * unit;
     const parts = partOf(k, lateral);
     placements.push({
@@ -252,21 +261,33 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
       image,
       palette,
       body: parts.length ? parts : null,
-      cycle: piece.cycle && { ticks: piece.cycle.ticks, images: piece.cycle.codes.slice(1).map(imageOf) },
+      cycle: piece.cycle && { ticks: piece.cycle.ticks, images: piece.cycle.looks.map(imageOf) },
     });
   });
   const aloneImages = [...alone]
     .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([name, { k, colourings }]) => {
-      const { size, pixels } = sources[k]!;
+    .map(([name, { k, look, colourings }]) => {
+      const { size, pixels } = pictures.get(look.picture)!;
       const texels = texelsAPixel(pixelOf(k), PIXEL_ASPECT);
       // A mirrored picture is the unmirrored one's lines mirrored.
       const source = { width: size.width, height: size.height, pixels };
-      const grid = partsOnGrid(source, pixels, texels.across, texels.down, size.height - 1);
+      const pictured = partsOnGrid(source, pixels, texels.across, texels.down, size.height - 1);
+      // A look above its piece stands on empty rows: every picture a raised thing shows stands on its bottom edge.
+      const texelsAUnit = unit * SPRITE_SOURCE_TEXELS_PER_METER;
+      const under = Math.round(look.up * texelsAUnit * PIXEL_ASPECT);
+      if (under < 0) throw contractUnmet(`${name} is shown below its piece`);
+      const grid = {
+        ...pictured,
+        height: pictured.height + under,
+        indices: [...pictured.indices, ...new Array<number>(under * pictured.width).fill(0)],
+      };
       if (grid.width * grid.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels)
         throw contractUnmet(`${name} is larger than imageMasterTexels`);
       const { mirrored } = laid[k]!.piece;
-      const anchor = { x: (pointOf(k) * grid.width) / size.width - 0.5, y: grid.anchorY };
+      const anchor = {
+        x: (pointOf(look.picture, mirrored) * grid.width) / size.width - 0.5 - look.right * texelsAUnit,
+        y: grid.anchorY + under,
+      };
       const master = namedBoardMaster(
         name,
         grid,
