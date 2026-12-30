@@ -415,7 +415,9 @@ courses](specifications/courses.md#pole-position-iis-product-courses), with thei
 every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures and
 skies. ENDURO RACER's is made (K, 2026-12-30): its [product
-course](specifications/courses.md#enduro-racers-product-course) is what its series runs. No
+course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's four are in DEV
+(K, 2026-12-30): its [product courses](specifications/courses.md#super-hang-ons-product-courses) have their product pictures and
+skies; to come is its series' move to them. No
 other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
