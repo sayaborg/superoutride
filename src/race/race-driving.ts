@@ -117,7 +117,7 @@ export function createRaceDriving(options: {
     runtime.route.nearest(c.actor.vehicle.course.s, player.actor.vehicle.course.s);
   // One step of a rival as a point (the field's `settle`) from station `s`, once the vehicles have moved. It has no
   // contact, so it goes among none: it comes no farther than the live window's end, and goes along with that while it
-  // waits there to enter.
+  // waits there to enter. It stops for no terminal: its finish takes it out of the run before the Route ends (`settle`).
   const runPoint = ({ body }: PresentCompetitor, s: number, playerS: number) => {
     const driving = body.driving!;
     beginStep(body);
@@ -127,7 +127,7 @@ export function createRaceDriving(options: {
       s,
       driving.driver,
       driving.line.at,
-      runtime.route,
+      { start: runtime.route.start, end: runtime.route.end, terminal: null },
       true,
       driving.workspace,
     );

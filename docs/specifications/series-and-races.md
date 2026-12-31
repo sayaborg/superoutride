@@ -630,7 +630,8 @@ At every step a rival stands in one of these ways; what follows and what is abov
 A rival drives its vehicle only inside the live window ([Traffic](driving-and-contact.md#traffic); K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
 acceleration limit), on its driver's line, placed as one going on along a road not taken's picture is
-(`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. Its progress, crossings,
+(`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. It plans no stop at the
+Route's end, since its finish takes it out of the run before that. Its progress, crossings,
 rank, pace, forks and leaving read its route station as ever. Having no contact, it goes among no vehicles: it comes no
 farther than the window's end, so the window, and with it all the view shows, holds vehicles alone. There it enters as it
 goes, at the point's place, lateral and speed, unless that overlaps another vehicle's footprint, one on its way holds
