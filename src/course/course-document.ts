@@ -988,9 +988,12 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
   }
 }
 
+/** The barricades' picture by the side the course's road takes, which its arrow points to. */
+export const FORK_BARRIER = Object.freeze({ left: 'fork-barrier-mirrored', right: 'fork-barrier' });
+
 /**
  * The images a course uses, by name, each once in order of first use: its environments' backgrounds and windows, its
- * sprites' images and its weather's particles' images. They are the files `content/images/<name>.json`.
+ * sprites' images, the barricades of its parting and its weather's particles' images. They are the files `content/images/<name>.json`.
  */
 export function courseImageNames(document: CourseDocument): readonly string[] {
   const names = new Set<string>();
@@ -1005,6 +1008,7 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
     });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
     for (const image of finishCrowd(section)?.images ?? []) names.add(image);
+    if (section.parting) names.add(FORK_BARRIER[section.parting.side]);
   }
   return [...names];
 }

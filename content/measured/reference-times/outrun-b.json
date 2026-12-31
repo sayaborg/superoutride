@@ -1,20 +1,20 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "8509a309a6243229fb26f941491d2ed1c9e413e51ab71875d1283609103abc8e",
+  "courseBuildSha256": "d92820db1806b7f03541246fdda8cc6899c23ece4e84b60dbd34e5d72d2d1a50",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "98fceba57724c2ef57b73695ed8004af097c9c6d0ef1c9fee0fe2cdb7a7e9959",
+  "racingLinesSha256": "ba5888d608361085b279c316c975dae8589020849e4cb615a914f32dd135d361",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
-      "initialSeconds": 97.99406759290896,
+      "initialSeconds": 98.08469935207327,
       "after": [
-        ["DEVIL'S CANYON-CP", [96.76641137046128]],
-        ["ALPS-CP", [89.17303255893194]],
-        ["OLD CAPITAL-CP", [89.95973925160388]],
-        ["DEATH VALLEY-CP", [72.57788982076005]]
+        ["DEVIL'S CANYON-CP", [103.01696994639087]],
+        ["ALPS-CP", [89.50576676724668]],
+        ["OLD CAPITAL-CP", [90.27079655093416]],
+        ["DEATH VALLEY-CP", [72.6212919542412]]
       ]
     }
   ]

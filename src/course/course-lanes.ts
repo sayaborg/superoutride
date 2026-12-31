@@ -1,13 +1,17 @@
 import { courseBoundaryAt, type CompiledBoundary } from './course-boundaries.js';
 import type { Lateral } from './course-document.js';
 
-/** One compiled lane: its left edge, centre and right edge along the Section, and its width. */
+/**
+ * One compiled lane: its left edge, centre and right edge along the Section, its width, and the station it is closed
+ * from to the Section's end; absent for one open to it (`laneClosed`).
+ */
 export interface CompiledLane {
   readonly id: string;
   readonly left: CompiledBoundary;
   readonly center: CompiledBoundary;
   readonly right: CompiledBoundary;
   readonly width: CompiledBoundary;
+  readonly closed?: number;
 }
 
 /**
@@ -63,6 +67,16 @@ export const courseRoadsAt = (lanes: CompiledLanes, s: number): CourseRoad[] => 
 export function courseRoadOf(lanes: CompiledLanes, lane: CompiledLane, s: number): CourseRoad | undefined {
   for (const road of roadsAt(lanes, s)) if (road.lanes.includes(lane)) return road;
   return undefined;
+}
+
+/** The station `lane` is closed from to its Section's end, `Infinity` for one open to it. */
+export const laneClosed = (lane: CompiledLane): number => lane.closed ?? Infinity;
+
+/** The edges of the lanes of `road` open at station `s`, the road drivers drive on; the road's own where none is open. */
+export function openEdges({ lanes, left, right }: CourseRoad, s: number): { left: number; right: number } {
+  const open = lanes.filter((lane) => s < laneClosed(lane));
+  if (open.length === 0 || open.length === lanes.length) return { left, right };
+  return { left: courseBoundaryAt(open[0]!.left, s), right: courseBoundaryAt(open.at(-1)!.right, s) };
 }
 
 /** The lines Lateral references read in a Section: its Boundaries and its lanes'. */

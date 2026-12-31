@@ -1,20 +1,20 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "86d26f456278255f5e0441ca4ee06b5e8a0f3c4266987246da3d9469fdf8c89a",
+  "courseBuildSha256": "663dbc26a437327a2ba575030cdac8fd84754eb4c871317613daabb69f936824",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "3b2d7fe2dfc4c898d258a98e8ae2b36951e8a30b2e3aac63c3ce8c86bd924745",
+  "racingLinesSha256": "1db34528f7236f1c32eaa5cd248caffeb02fd5533e00dd0435357a1477d34641",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
-      "initialSeconds": 98.03801857411909,
+      "initialSeconds": 98.12237286376858,
       "after": [
-        ["GATEWAY-CP", [94.06744800049253]],
-        ["ALPS-CP", [89.13499194684533]],
-        ["WHEAT FIELD-CP", [96.68583326501414]],
-        ["AUTOBAHN-CP", [84.79139765139558]]
+        ["GATEWAY-CP", [94.19436929729018]],
+        ["ALPS-CP", [89.39107586131581]],
+        ["WHEAT FIELD-CP", [96.45457408820846]],
+        ["AUTOBAHN-CP", [84.36953044222344]]
       ]
     }
   ]
