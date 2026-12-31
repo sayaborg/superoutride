@@ -7,6 +7,8 @@ import { createVehicleSprites } from '../view/vehicle-sprites.js';
 import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
 import { recordingId } from '../audio/recordings.js';
+import { readMp4Audio } from '../content/mp4-audio.js';
+import { SILENT } from './recording-player.js';
 import { mountRunDevControls } from './run-controls.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
 import { RUN_RULE_LIMITS } from '../course/run-rules.js';
@@ -265,6 +267,11 @@ export async function assemblePlayedRun(
   );
   report.progress(LOADING_SHARES.compiled);
   const { prepared, track } = await loadRun(page, request, named, course);
+  const { jingles } = page.courses.find((entry) => entry.id === course.id)!;
+  // The signal waits for the course's start jingle, as long as its recording is.
+  const lead = jingles.start
+    ? readMp4Audio(await page.content.bytes('recording', recordingId('jingles', jingles.start))).durationSeconds
+    : 0;
   const { plan, vehicle } = prepared;
   const { shell } = page;
 
@@ -272,7 +279,7 @@ export async function assemblePlayedRun(
   // it drives alone to the plan's laps, without traffic or time budgets.
   function build(tuned?: RunVehicle) {
     const setup = prepared.resolve(page.drawSeed(), tuned && { vehicle: tuned, plan: alonePlan(plan, page.vehicles) });
-    const drive = createDrive(page, setup, false);
+    const drive = createDrive(page, setup, false, lead);
     return { setup, drive, messages: createRunMessages(setup.entries) };
   }
 
@@ -292,12 +299,12 @@ export async function assemblePlayedRun(
   });
   const measurements = page.dev ? createRenderMeasurements() : null;
   const music = createRunMusic(shell, track);
-  // A jingle of the course's own sounds in place of the game's effect.
-  const { jingles } = page.courses.find((entry) => entry.id === course.id)!;
+  // A jingle of the course's own sounds in place of the game's effect; only a course has one for the start.
   for (const name of Object.values(jingles)) shell.prepareRecording(recordingId('jingles', name));
   const effects = createRunEffects((effect) => {
     const jingle = jingles[effect];
-    return shell.playRecording(jingle ? recordingId('jingles', jingle) : recordingId('effects', effect), 'effects');
+    if (jingle) return shell.playRecording(recordingId('jingles', jingle), 'effects');
+    return effect === 'start' ? SILENT : shell.playRecording(recordingId('effects', effect), 'effects');
   });
   const { entries } = active.setup;
   report.prepared({
@@ -400,7 +407,7 @@ function hudRun(page: RunPage, { course, entries }: RunSetup) {
 const RESULT_DELAY_SECONDS = 3;
 
 /** One race on one Route. Its camera follows even while the director uses a different view. */
-function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
+function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 0) {
   const { course, entries } = setup;
   const { settings } = page.player;
   const { form } = entries[0]!.vehicle.vehicleDefinition.listing;
@@ -434,8 +441,8 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
     actors.push(player, ...rivals, ...traffic);
     return actors;
   }
-  // Every drive starts in READY. Only its owner can advance it.
-  race.start();
+  // Every drive starts in READY, its signal after `lead` seconds. Only its owner can advance it.
+  race.start(lead);
   let afterEndingSteps = 0;
   return {
     scene,

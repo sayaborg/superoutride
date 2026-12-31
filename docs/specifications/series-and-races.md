@@ -499,7 +499,10 @@ ending time is the race clock's, which stops at the ending: the race publishes i
 at GOAL is the player's finish crossing. RESULT and records read that one value.
 
 The state before GO has one owner, the start phase: WAITING until the run starts, then READY for the 3-second
-count (`READY_SECONDS`), GO on the step boundary nearest its end. READY holds the grid, every
+count (`READY_SECONDS`), GO on the step boundary nearest its end. Where the course has a [start
+jingle](courses.md#course-sounds) a played run's standing start sounds it as READY begins, and the count, lamps and all,
+begins when it has ended (K, 2026-12-31): READY is longer by the recording's own duration, sound on or off. A CHASE's
+rival approaches meanwhile, and its READY is no longer. READY holds the grid, every
 competitor with a slot, in place: the player's
 vehicle takes the player's input, and every driver waits at full throttle, its clutch open and its engine running up
 to the fuel cut as the player's does, and leaves at full throttle on GO (K, 2026-11-12): the rivals, and the player's

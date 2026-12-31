@@ -175,8 +175,8 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     get events() {
       return events;
     },
-    /** WAITING becomes READY. */
-    start: () => startPhase.begin(options.chaseSeconds),
+    /** WAITING becomes READY, whose signal a standing start holds back by `lead` seconds. */
+    start: (lead = 0) => startPhase.begin(lead, options.chaseSeconds),
     /** A CHASE rival has drawn level with the player: READY counts its seconds. */
     release: () => startPhase.release(),
     /**

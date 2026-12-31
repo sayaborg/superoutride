@@ -7,8 +7,8 @@ export type StartStatus = 'WAITING' | 'READY' | 'GO';
 /**
  * The one owner of the state before GO, outside race time. READY counts a number of seconds, and GO falls on the step
  * boundary nearest its end. The signal lamps light in its last READY_SECONDS: one as they begin and one more each
- * second; none is lit while WAITING, before them, while READY waits to count, or from GO. A standing start counts
- * READY_SECONDS from READY's beginning; a CHASE start (`begin(seconds)`, K, 2026-11-20) waits in READY until `release`,
+ * second; none is lit while WAITING, before them, while READY waits to count, or from GO. A standing start counts the
+ * `lead` its course's start jingle takes and READY_SECONDS after it, from READY's beginning; a CHASE start (its `seconds`; K, 2026-11-20) waits in READY until `release`,
  * when the rival has passed, and then counts its `seconds`.
  */
 export function createStartPhase() {
@@ -34,12 +34,15 @@ export function createStartPhase() {
       const left = Math.ceil((steps - counted) / Math.round(1 / SIM_DT));
       return status === 'READY' && counting && left <= READY_SECONDS ? READY_SECONDS - left + 1 : 0;
     },
-    /** Enter READY: counting READY_SECONDS at once, or, given a CHASE's `seconds`, waiting for `release` to count them. */
-    begin(seconds: number | null = null) {
+    /**
+     * Enter READY: counting `lead` and READY_SECONDS at once, or, given a CHASE's `seconds`, waiting for `release` to
+     * count them, its rival's approach being the lead.
+     */
+    begin(lead: number, seconds: number | null) {
       if (status !== 'WAITING') return;
       status = 'READY';
       counting = seconds === null;
-      if (seconds !== null) steps = Math.round(seconds / SIM_DT);
+      steps = Math.round((seconds ?? lead + READY_SECONDS) / SIM_DT);
     },
     /** Begin READY's count, if it waits. */
     release() {

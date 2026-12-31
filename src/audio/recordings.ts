@@ -23,8 +23,12 @@ export const EFFECT_RECORDINGS = Object.freeze([
 ] as const);
 export type EffectRecording = (typeof EFFECT_RECORDINGS)[number];
 
-/** The effects that mark a run, its jingles: a course may give a recording of its own for each. */
+/**
+ * A run's jingles, which a course may give a recording of its own: `start`, which only a course gives and the signal
+ * waits for, and the effects that mark the run.
+ */
 export const JINGLES = Object.freeze([
+  'start',
   'countdown-lamp',
   'countdown-go',
   'checkpoint',
@@ -33,9 +37,9 @@ export const JINGLES = Object.freeze([
   'final-lap',
   'goal',
   'game-over',
-] as const satisfies readonly EffectRecording[]);
-/** The recordings a course gives, by the effect each sounds in place of: names in the `jingles` group. */
-export type CourseJingles = Readonly<Partial<Record<EffectRecording, string>>>;
+] as const satisfies readonly ('start' | EffectRecording)[]);
+/** The recordings a course gives, by jingle: names in the `jingles` group. */
+export type CourseJingles = Readonly<Partial<Record<'start' | EffectRecording, string>>>;
 
 /** One impact recording per contact counterpart. */
 export const IMPACT_RECORDINGS = Object.freeze(['vehicle', 'wall', 'object', 'movable'] as const);

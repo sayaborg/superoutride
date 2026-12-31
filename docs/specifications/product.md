@@ -526,7 +526,7 @@ no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,
 GOAL and GAME OVER. A course may give its own jingle for each; where it gives none, the game's own
-sounds. One crossing gives one sound: GOAL's jingle, else the time extension, else the final lap when the lap just begun
+sounds. A course may also have a start jingle, which the signal waits for (K, 2026-12-31). One crossing gives one sound: GOAL's jingle, else the time extension, else the final lap when the lap just begun
 is the last, else the crossing itself. Menu commands have the game's sounds.
 
 Music has its own volume, and jingles and menu sounds share the effects volume; engine, tire and contact sound follow

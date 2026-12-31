@@ -1,4 +1,4 @@
-import type { EffectRecording } from '../audio/recordings.js';
+import type { CourseJingles, EffectRecording } from '../audio/recordings.js';
 import type { RaceFacts } from '../race/course-race.js';
 import type { RecordingHandle } from './recording-player.js';
 
@@ -15,22 +15,23 @@ function crossingEffect(event: RaceFacts['events'][number], race: RaceFacts): Ef
 }
 
 /**
- * The one owner of a run's race effects, read from race facts after every fixed step: a signal lamp lighting, GO, the
- * player's crossings and the GOAL or GAME OVER effect. Each happening
- * sounds once: a run's step is read once, and a new run (a DEV rebuild) starts afresh. The outcome effect sounds on into
- * RESULT and stops when the run is left or its run is replaced.
+ * The one owner of a run's race effects, read from race facts after every fixed step: its start, a signal lamp
+ * lighting, GO, the player's crossings and the GOAL or GAME OVER effect. Each happening sounds once: a run's step is read once, and a new run (a DEV rebuild) starts afresh. The outcome effect sounds on into
+ * RESULT, and it and the start's stop when the run is left or its run is replaced.
  */
-export function createRunEffects(play: (effect: EffectRecording) => RecordingHandle) {
+export function createRunEffects(play: (effect: keyof CourseJingles) => RecordingHandle) {
   let setup: object | null = null,
     explosionSequence = 0,
     explosion: RecordingHandle | null = null,
     lamps = 0,
     status: RaceFacts['outcome']['status'] = 'WAITING',
+    start: RecordingHandle | null = null,
     outcome: RecordingHandle | null = null;
   return {
     /** After each fixed step: the current run (any object identifying it) and its race facts. */
     step(current: object, race: RaceFacts, contactSequence = 0): void {
       if (current !== setup) {
+        start?.stop();
         outcome?.stop();
         explosion?.stop();
         explosion = null;
@@ -46,6 +47,7 @@ export function createRunEffects(play: (effect: EffectRecording) => RecordingHan
       if (signalLamps > lamps) play('countdown-lamp');
       lamps = signalLamps;
       const next = race.outcome.status;
+      if (status === 'WAITING' && next === 'READY') start = play('start');
       if (status === 'READY' && next !== 'READY') play('countdown-go');
       for (const event of race.events) {
         if (event.competitorId !== race.player.id) continue;
@@ -58,8 +60,9 @@ export function createRunEffects(play: (effect: EffectRecording) => RecordingHan
       }
       status = next;
     },
-    /** The run is left: its outcome effect stops. */
+    /** The run is left: its start's and outcome's stop. */
     stop(): void {
+      start?.stop();
       outcome?.stop();
       explosion?.stop();
     },
