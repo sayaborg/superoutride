@@ -375,8 +375,8 @@ export function createSpritePalette(asset: CourseImage, name: string): CourseIma
 }
 
 /**
- * A course image as it stands within a change of sky: its palette `from` mixed toward its palette `to` in linear light
- * by the change's share `p`.
+ * A course image as it stands within a change of sky: its palette `from` mixed toward its palette `to` by the
+ * change's share `p`.
  */
 export function createMixedPalette(asset: CourseImage, from: string, to: string, p: number): CourseImage {
   const old = asset.palettes[from]!.colors;

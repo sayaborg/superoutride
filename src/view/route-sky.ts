@@ -29,7 +29,7 @@ const shareOver = (start: number, length: number, s: number) =>
 /** The share of `change` made at route station `s`; 1 outside it. */
 const shareOf = (change: SkyChange | null, s: number) => (change ? shareOver(change.start, change.length, s) : 1);
 
-/** A sky picture's colors `from` mixed toward `to` in linear light by the share `p`. */
+/** A sky picture's colors `from` mixed toward `to` by the share `p`. */
 function mixColors(from: SkyColors, to: SkyColors, p: number): SkyColors {
   const mix = (plane: keyof SkyColors) => to[plane].map((color, i) => mixRgb555(from[plane][i]!, color, p));
   return { back: mix('back'), front: mix('front') };

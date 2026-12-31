@@ -100,7 +100,7 @@ export interface StripDocument {
 /** A Strip's opaque color: one RGB555 color, or a pair through a change of sky. */
 export type StripColor = number | StripColorPair;
 /**
- * A Strip's color through a change of sky: `from` where the change begins, mixed toward `to` in linear light by the
+ * A Strip's color through a change of sky: `from` where the change begins, mixed toward `to`, code by code, by the
  * change's share at each station, and `to` outside a change
  * ([Strips](../../docs/specifications/courses.md#strips)).
  */

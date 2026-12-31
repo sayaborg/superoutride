@@ -196,13 +196,14 @@ shares between fill the widest gaps first. Each line shows its map by that map's
 sky moves as the camera turns, about its own yaw origin.
 
 A change between two palettes of one picture ([Sky pictures](#sky-pictures)) thins no line: the one map stays, and each
-entry of its palettes is the old palette's mixed toward the new one's in linear light by p, as WEC LE MANS 24's board
-mixes its times of day (K, 2026-12-31). Where the picture changes too, an environment's `swap` (metres, less than
+entry of its palettes is the old palette's mixed toward the new one's by p, each RGB555 channel in a straight line between its
+two codes, rounded (`mixRgb555`): as WEC LE MANS 24's board mixes its times of day (K, 2026-12-31), and one step of p moves
+a dark color as far as a bright one. Where the picture changes too, an environment's `swap` (metres, less than
 `transition`) is how long the lines take, and the colors take all of `transition`: either picture shows its own two
 palettes of those names mixed by p, or the one it has where it lacks the other.
 
 The road's, the ground's and a placement's colors change over the same interval: a Strip's color pair
-([Strips](courses.md#strips)) mixes its old color and its new in linear light by the share at each road
+([Strips](courses.md#strips)) mixes its old color and its new likewise by the share at each road
 row's own station, so a color is fixed to its place on the road and moves with it. A layer of ground with
 a pair that changes keeps a second, its pairs at their old colors, and a row within a change mixes the two before it rounds a pixel.
 
