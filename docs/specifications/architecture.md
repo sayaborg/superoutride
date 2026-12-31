@@ -470,9 +470,9 @@ camera height grows without bound, since `cos(phi)` approaches zero. The frequen
 value ([Calibration](calibration.md#camera-settings)). A new camera, recovery, a run rebuild and START place the
 sprung height at the base point, at rest relative to it; route seams need no reset.
 
-At a finish that sees the player off (`seesOff`, [Courses](courses.md)) the camera stands still short of the line while the player drives on and away through it (K, 2026-12-31;
-`FINISH_CAMERA`): `B` = 15 m before the line, where a gate's posts and what stands at their feet are in the picture,
-having slowed over its last `L` = 40 m of road. The point it follows, else the player's base point, falls behind it by
+At a finish that sees the player off (`seesOff`, [Courses](courses.md)) the camera stands still short of the line while
+the player drives on and away through it (K, 2026-12-31), as far before the line as the course says (`before`), having
+slowed over its last `L` metres of road (`over`). The point it follows, else the player's base point, falls behind it by
 the player's way `u` since the camera stood `L` short of its stand:
 
 ```text

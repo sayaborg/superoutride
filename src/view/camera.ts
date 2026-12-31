@@ -52,21 +52,19 @@ export interface CameraWorld {
 }
 
 /**
- * The camera at a finish that sees the player off (`seesOff`; K, 2026-12-31): it stands still `before` metres short of the line, having slowed over its
- * last `over` metres of road, while the player drives on and away.
- */
-export const FINISH_CAMERA = Object.freeze({ before: 15, over: 40 });
-
-/**
+ * The camera at a finish that sees the player off (`seesOff`; K, 2026-12-31): it stands still `before` metres short of the
+ * line, having slowed over its last `over` metres of road, while the player drives on and away.
+ *
  * How far behind the player the point the camera follows has fallen, metres, and the share of the player's motion it
  * still takes, from the finish as seen from the player (null while another race line comes before it). The share falls
  * in proportion to the player's way from 1 to 0, so at a steady speed the camera brakes evenly from it to a stand, and
  * the place alone decides: it is the same at any speed, and after a recovery.
  */
 function finishLag(finish: FinishAhead | null, distance: number): { readonly lag: number; readonly share: number } {
-  const { before, over } = FINISH_CAMERA;
+  if (!finish) return { lag: 0, share: 1 };
+  const { before, over } = finish.seesOff;
   // The player's way since the camera began to slow, `over` short of its stand.
-  const way = finish ? Math.max(0, before - distance + over - finish.ahead) : 0;
+  const way = Math.max(0, before - distance + over - finish.ahead);
   return way < 2 * over ? { lag: way ** 2 / (4 * over), share: 1 - way / (2 * over) } : { lag: way - over, share: 0 };
 }
 
@@ -84,7 +82,7 @@ export interface CameraRig {
 export interface CameraState extends PseudoCamera {
   /**
    * The position on its ruler of the point the camera follows, `D_cam` ahead of its own `s`: the player's base point,
-   * until the camera slows at the finish (`FINISH_CAMERA`).
+   * until the camera slows at the finish (`finishLag`).
    */
   readonly follows: number;
   /**
@@ -136,7 +134,7 @@ export function resetCameraRig(rig: CameraRig): void {
 /**
  * One fixed step of the camera (SIM_DT) behind the player, its yaw following `yawSource`. A reset or new rig starts at
  * the base point's height; afterwards that height reaches the camera through the sprung mount. At `finish`, as seen
- * from the player, the camera slows to its stand (`FINISH_CAMERA`), going over to the road's own middle, height and
+ * from the player, the camera slows to its stand (`finishLag`), going over to the road's own middle, height and
  * heading as its share of the player's motion falls.
  */
 export function updateCamera(

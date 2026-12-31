@@ -1,6 +1,11 @@
 import { readonlyMap } from '../../core/admission.js';
 import { FORMAT_STEP_METERS } from '../course-coordinate-domain.js';
-import type { CourseDocument, CourseGridSlotDocument, CourseLandmarkDocument } from '../course-document.js';
+import type {
+  CourseDocument,
+  CourseGridSlotDocument,
+  CourseLandmarkDocument,
+  SeesOffDocument,
+} from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
 import { GRID_BODIES, gridBodiesOverlap, type GridBody } from '../run-rules.js';
 import { resolveCoursePosition, type CompiledCoursePosition, type CourseJoints } from '../course-geometry.js';
@@ -21,7 +26,7 @@ export interface CompiledCourseLandmark {
   readonly section: CompiledSection;
   readonly at: CompiledCoursePosition;
   /** A finish that sees the player off (`CourseLandmarkDocument`). */
-  readonly seesOff?: true;
+  readonly seesOff?: SeesOffDocument;
 }
 
 /** Canonical references and ordinary geometry; no live race, driver or vehicle catalog dependency. */
