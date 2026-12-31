@@ -144,11 +144,11 @@
         }
       ],
       "lanes": [
-        { "kind": "lane", "id": "a", "width": 6.4 },
-        { "kind": "lane", "id": "b", "width": 6.4 }
+        { "kind": "lane", "id": "a", "width": 7.2 },
+        { "kind": "lane", "id": "b", "width": 7.2 }
       ],
       "centerLane": "a",
-      "centerLateral": -3.2,
+      "centerLateral": -3.6,
       "boundaries": [
         {
           "id": "outer-left",
@@ -976,11 +976,11 @@
         }
       ],
       "lanes": [
-        { "kind": "lane", "id": "a", "width": 6.4 },
-        { "kind": "lane", "id": "b", "width": 6.4 }
+        { "kind": "lane", "id": "a", "width": 7.2 },
+        { "kind": "lane", "id": "b", "width": 7.2 }
       ],
       "centerLane": "a",
-      "centerLateral": -3.2,
+      "centerLateral": -3.6,
       "boundaries": [
         {
           "id": "outer-left",
@@ -1179,11 +1179,11 @@
         }
       ],
       "lanes": [
-        { "kind": "lane", "id": "a", "width": 6.4 },
-        { "kind": "lane", "id": "b", "width": 6.4 }
+        { "kind": "lane", "id": "a", "width": 7.2 },
+        { "kind": "lane", "id": "b", "width": 7.2 }
       ],
       "centerLane": "a",
-      "centerLateral": -3.2,
+      "centerLateral": -3.6,
       "boundaries": [
         {
           "id": "outer-left",
