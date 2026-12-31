@@ -898,8 +898,9 @@ A product course, `<original id>-product`, is a course document of its own (K, 2
 original course's content and mended by hand from then on; a later
 change of the original reaches it only when K takes it. Nothing derives it. POLE POSITION II's four (K,
 2026-12-29; [below](#pole-position-iis-product-courses)), WEC LE MANS 24's (K, 2026-12-30;
-[below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)) and
-SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)),
+SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)) and TOP SPEED's four (K, 2026-12-31;
+[below](#top-speeds-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1073,6 +1074,25 @@ the cup are the first drawings until their second are made, their colors half th
 No picture has a shadow drawn at its foot. What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION
 II's](#pole-position-iis-product-courses), and nothing where the original has nothing to strike: the gates and the people at the
 GOAL.
+
+### TOP SPEED's product courses
+
+`top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates, skies and
+every thing's place. The rejoined courses have none. Their pictures are its product pictures,
+`product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
+(K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
+
+- **What continues sideways joins itself**: the clouds, the tunnels' walls and mouths, the decks, the crossings and the
+  water are drawn longer than what repeats of them and closed on one period, which is the source's `extend`.
+- **A row is a repeat**: an even row of one picture is one repeat, with the rows beside it of its step and number.
+- **A Section's road is wide bands painted over each other**: the ground, the shoulders, the edge lines' ground, the
+  carriageway, then the lines, each its colors in one Strip and its stripes a repeat, in place of the original's bands side by
+  side. Where the ground is of one material on both sides, one Strip says it from side to side. It paints what the original paints
+  at every place.
+- **A widening lane and a leaving road's edge** keep only the places where their lines turn, within 1 mm.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike.
 
 ## Course sounds
 
