@@ -146,7 +146,9 @@ its body, so that the road not taken shows over the course's road, its inner edg
 fork opens. The order is the one MAME's driver describes where a line sets no priority bit, which it does not hold sure:
 the sub program sets none, and this conversion takes that order as the original's. The road not taken's colors and
 stripes are the course's row by row, the sub program writing each row's bank to both roads alike. Its sides two
-Boundaries of its own (`not-taken-left`, `not-taken-right`) straight between its table's steps; each edge band the
+Boundaries of its own (`not-taken-left`, `not-taken-right`) straight between its table's steps, the `roadNotTaken` of the
+`parting` the Section it begins at begins at, whose [barricades](../../specifications/courses.md#barricades) close it (K,
+2026-12-31), the side the course's road takes shown by the HUD; each edge band the
 picture shows a Strip between its two features' edges, cut where the arrangement changes (`arrangements`) and drawn in
 where it narrows to nothing (`drawnIntervals`), over the course's edge bands' material; within the limits its material,
 its record's road's, and the ground between the two roads asphalt where it is no wider than 0.5 m (`narrowGround`), from
