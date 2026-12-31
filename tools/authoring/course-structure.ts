@@ -60,7 +60,6 @@ type CourseElementKind =
   | 'repeat'
   | 'strip'
   | 'sprite'
-  | 'object'
   | 'environment'
   | 'crossing'
   | 'weather'
@@ -738,9 +737,9 @@ function readSection(section: SectionDocument, pointer: string): SectionStructur
     ...readProfile(),
     ...readBoundaries(),
     ...expanded('strips', readStrip),
-    // Sprites: each placement, its body making it an object.
+    // Sprites: each placement.
     ...expanded('sprites', (v, at, copy) => [
-      element(v.body ? 'object' : 'sprite', at, v, {
+      element('sprite', at, v, {
         ...copy,
         positions: ['at'],
         laterals: ['lateral'],

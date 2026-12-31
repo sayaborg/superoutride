@@ -140,7 +140,7 @@ resolve authored references.
 ### Sprites and environment
 
 Section `sprites` is an ordered array of `sprite` or `repeat` elements. A sprite is
-`{kind:"sprite",image,palette,at,lateral,groundOffset,body}`, with an optional `tread` (absent: no tire treads it,
+`{kind:"sprite",image,palette,at,lateral,groundOffset}`, with an optional `passable`, an optional `near`, an optional `tread` (absent: no tire treads it,
 [Treads](#treads)), an optional `cycle` and an optional `goal`, `true` alone (absent: it stands on every lap). A `goal` placement stands at
 the GOAL alone (K, 2026-12-30): on a circuit's road past the run's last FINISH, drawn and solid there as any other and
 nowhere before, so never in a run without a last lap. No racing line keeps clear of it. A tread's or a linear course's
@@ -162,29 +162,25 @@ renderer borrows the compiled decoded image and materializes one palette variant
 `spritePlacements`, into its placements, each with its resolved position, lateral and sprite image, and a placement's
 index is its identity; the solid objects and the appearance are both compiled from that one list.
 
-`body` is null for scenery vehicles pass through (grass, bushes), or a solid object's parts, one to `bodyParts`, each
-`{across, width, movable}` (K, 2026-11-06): one body however many parts stand beside its placement, as a gate's two
-legs or a row of buildings under one board; an original's thing of several pieces baked whole is one placement whose
-body's parts are its pieces' bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
+A placement is solid as its `image` is: what a vehicle meets, and whether a hit throws it, is the image's `body`
+([Image assets](image-assets.md#completed-sprite-images)), written once for every place it stands at (K, 2026-12-31). An
+image without one is scenery vehicles pass through (grass, bushes, people). `passable`, optional and only `true`, lets
+vehicles through a placement whose image has a body, as a board over the road does; where the image has none it is
+`invalid_placement`. An original's thing of several pieces baked whole is one image whose body's parts are its pieces'
+bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
 ([Things of several pieces](../originals/README.md#things-of-several-pieces)).
-`across` is the part's middle, metres from the placement's lateral in its
-direction, `width` a positive width in metres, and `movable` null for a fixed part or `{launchDegrees, near}`
-for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
-`across` 0 may have (`invalid_placement` at `/body/<i>/movable`): `launchDegrees` the elevation a hit throws it at (0 or
-more, under 90; one `invalid_numeric_domain` outside), `near` null or `{meters, along, across, up}`: a vehicle that comes
+`near`, optional, starts a placement whose image's body is movable by itself (any other is `invalid_placement`; absent,
+only a hit moves it): `{meters, along, across, up}`: a vehicle that comes
 `meters` (0 to `objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right
 positive) and `up` (0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and, where it walks
 across, `between` `[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to`
 at least 0, a micrometre apart or more; `up` 0 and `across` not 0, `invalid_value` otherwise; the field is absent where it walks on, and a
-crossing car's `near` has none, `unsupported_feature`). A hit breaks every movable object into the pieces of its own
+crossing car's `near` has none, `unsupported_feature`). A hit throws every movable object at one elevation,
+`LAUNCH_RADIANS` (30°), and breaks it into the pieces of its own
 picture (`brokenPieces`, one for a small one), in every original alike (K, 2026-12-19); one started moves whole.
 A movable object weighs `MOVABLE_DENSITY`, 1.5 kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
-what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects a part wider than the image's
-world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
-`/body/<i>/width` and `/body/<i>/across`): a board continuing sideways is solid within its own columns alone, its
-continuation for looks;
-a movable body's image casts a shadow (it stands and shows something: neither lying, the ground's
-shape nor clear all over) and stands on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
+what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Each picture a movable placement shows in turn casts a
+shadow and stands on its bottom edge, as its own does (`invalid_placement` at `/cycle`); the object and each of its pieces
 cast the shadow ([Shadows](architecture.md#shadows)).
 
 **Broken pieces** (Stage MO-5, K 2026-12-19: one rule for every course). A picture breaks into `t^½ / 12` pieces of its
@@ -268,7 +264,7 @@ road at the knot, at its lateral and height above the road, a tunnel's mouth goi
 (`extend`); its opening is the face's clear texels joined to its base point's texel on the ground, side to side and
 up, that row and those above it, which its colored texels must close left, right and above. The opening is read once
 from the face at load (`faceOpening`); the window only decides what shows through it. The face is drawn as a sprite of
-its Section, placed at the knot as any other, with the body its placement gives it. A window's `image` names its face.
+its Section, placed at the knot as any other, with its image's body. A window's `image` names its face.
 
 A tunnel is two environments with windows:
 
@@ -355,12 +351,11 @@ material-free ground is a hole that a vehicle falls through.
 Compilation publishes each Section's solid objects, a physical product apart from appearance, in station order: each
 `{s, l, width, bottom, top, movable}`, with `goal` where its placement has it, a solid width across the road at station `s` and lateral `l`, from height
 `bottom` to `top`. A fixed object has no depth along the road; a movable one's footprint is the square of its width,
-centred on (s, l), in contacts, drivers' sightings and placement alike, standing, flying or landed. Each part of an expanded placement's body is one, its parts in their order: at its
+centred on (s, l), in contacts, drivers' sightings and placement alike, standing, flying or landed. Each part of the body an expanded placement stands with (`placedBody`) is one, its parts in their order: at its
 placement's lateral plus its `across`, its width, from the road height plus `groundOffset` up its image's world height
-(read from the image once, at compilation), and `movable` holds a movable part's mass, launch
-elevation, number of pieces and start (`near`, null where none) (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
-dimensions: redrawing the image at another size changes how it
-collides. Vehicles meet standing objects as they meet each other
+(read from the image once, at compilation), and `movable` holds a movable body's mass, launch
+elevation, number of pieces and start (`near`, null where none) (null for a fixed one). A solid sprite's height, width and mass thus come from its image: one edit of
+it changes how the thing collides at every place. Vehicles meet standing objects as they meet each other
 ([Body contact](driving-and-contact.md#body-contact)). The picture each object is drawn by, its placement's index among the Section's
 expanded sprites, is its appearance's (`objectPictures`, in the objects' order), never the object's: a picture only
 drawn, placed anywhere among them, moves no object's data and no course [identity](#compiled-identity-and-project-publication).
@@ -370,7 +365,7 @@ becomes of it, knocked, started or landed, belongs to that passing of the Sectio
 Route it is gone, and the next occurrence, the next lap's, meets the object standing. A standing object has no state. One search finds the standing objects near a stretch
 of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings,
 placement and contacts all use it. In the step vehicles push a movable object it is knocked: it takes the opposite of
-the sum of its pushes on them as its horizontal force, and an upward force of that force times `tan(launchDegrees)`,
+the sum of its pushes on them as its horizontal force, and an upward force of that force times `tan(LAUNCH_RADIANS)`,
 as the velocity change of that one step, and its contacts end. Its standing picture goes and it flies as its pieces
 ([Broken pieces](#sprites-and-environment), one a small object whole). Hit `HIT_HEIGHT` (0.5 m, a bumper's height)
 over its foot, it turns as one body about the level axis across the push, at `ω = 12 · (HIT_HEIGHT − c) · v / H²` for
@@ -519,14 +514,12 @@ and tools.
 
 Empty collections are arrays. CourseDocument nulls each have one meaning:
 
-| Field                      | Meaning of null                                           |
-| -------------------------- | --------------------------------------------------------- |
-| Strip `color`              | Leave the earlier color channel unchanged                 |
-| Strip `material`           | Leave the earlier material channel unchanged              |
-| Strip `left` / `right`     | That edge is open to negative / positive lateral infinity |
-| Sprite `body`              | Scenery: vehicles pass through it                         |
-| Sprite body part `movable` | A fixed part                                              |
-| Start `bikeGrid`           | `grid` serves every run, a field of bikes included        |
+| Field                  | Meaning of null                                           |
+| ---------------------- | --------------------------------------------------------- |
+| Strip `color`          | Leave the earlier color channel unchanged                 |
+| Strip `material`       | Leave the earlier material channel unchanged              |
+| Strip `left` / `right` | That edge is open to negative / positive lateral infinity |
+| Start `bikeGrid`       | `grid` serves every run, a field of bikes included        |
 
 ### Numeric and resource domains
 
@@ -581,10 +574,8 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | `lengthMeters` (chainage, signed offsets and lengths)                                                             |            42000 m | 21 km × 2                                                                                                                                                                             |
 | `lateralMeters` / `heightMeters`                                                                                  |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                                                                                             |
 | Movable object `objectNearMeters`                                                                                 |              512 m | CISCO HEAT's balloons' 20,000 positions ahead at 25.4 mm (508 m), rounded up: the road is held that far ahead of every vehicle ([Architecture](architecture.md#plan-authority))       |
-| Movable part's width `movableMeters`                                                                              |               32 m | The widest an original has, BIG RUN's 8.6 m, × 4, rounded down to a power of two; its depth too, so the road is held half as far behind every vehicle that may meet one               |
 | A circuit's lap, at least (`lapMeters`)                                                                           |              608 m | Twice the live window and `MAXIMUM_VEHICLE_REACH`: about a vehicle each place of the lap is held once in it, and two vehicles at its two ends do not touch across the rest of the lap |
 | Movable object `objectSpeedMps`                                                                                   |            400 m/s | BIG RUN's dust's fastest, 95 units a tick at 34.3 mm, 30 ticks a second (98 m/s), × 4                                                                                                 |
-| Sprite body `bodyParts`                                                                                           |                 16 | The most solid parts one original's object has (two), with room to spare                                                                                                              |
 | `imageEncodedBytes` / `imageMasterTexels` per image                                                               |   16 MiB / 2097152 | The largest picture, WEC LE MANS 24's `weclemana-joined-01a`, rounded up to a power of two; 8 encoded bytes/texel                                                                     |
 | Unique course images `imageTotalEncodedBytes`, their and their cast shadows' texels (`COURSE_PICTURE_AREA.total`) | 128 MiB / 67108864 | The most a course holds, CISCO HEAT STAGE 4's 32.1 M, doubled and rounded up to a power of two; allow 2 encoded bytes/texel                                                           |
 
@@ -711,7 +702,7 @@ The authoring core reads and edits course documents for the course command, as f
 **Form.** `readCourseStructure` lists every element of a course an author draws or edits, by Section: plan elements at
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
 vertex the compiler resolves, written or inherited from a referenced Boundary), repeats, Strips,
-texts, sprites (an object when it has a body),
+texts, sprites,
 environments, gates, grid slots, `centerLateral` and lanes (each lane's centre line), and each Section's exit, with the course's `kind`. Each element has the JSON Pointer of its
 record (a repeated element's one authored record), whether it is written or derived (and from what), every Position
 as written (`joint`, `offset`) and resolved (`s`), every lateral as written (a number, or a Boundary and offset) and
@@ -943,7 +934,7 @@ is the picture itself, a pixel a texel, so its import keeps every color. Their c
 side and one for the long boards; the airship and the plane tow their banners by one gear, in one palette; the start
 gate's lamps are dark, for the game lights its own.
 
-What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): a body's parts are the widths that stand in the
+What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): its picture's body's parts are the widths that stand in the
 picture's lowest 0.25 m, posts within 0.5 m of each other one leg. The gate and the arch have one a side, and the way
 between is open. Here and on [ENDURO RACER's](#enduro-racers-product-course) a board on legs is one, from its first
 leg's outer edge to its last's (K, 2026-12-31): the board hangs 0.65 m up, lower than a car. A person has none (K,

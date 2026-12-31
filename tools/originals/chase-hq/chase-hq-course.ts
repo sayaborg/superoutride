@@ -5,7 +5,8 @@
  * materials as its programs give them, its skies and its things in their Sections.
  */
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
-import type { LaneDocument, SpriteDocument } from '../../../src/course/course-document.js';
+import type { LaneDocument } from '../../../src/course/course-document.js';
+import type { RaisedSprite } from '../shared/image-bodies.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -620,7 +621,7 @@ export function chaseHqCourses(set: RomSet) {
             frame,
           ),
         );
-        const sprites: SpriteDocument[] = standing
+        const sprites: RaisedSprite[] = standing
           .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
           .flatMap((t) =>
             t.sprites.map((sprite) =>

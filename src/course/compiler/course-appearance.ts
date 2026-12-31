@@ -6,7 +6,7 @@ import type { CompiledCoursePosition } from '../course-geometry.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import type { CourseAppearance, CourseSpriteImage, CourseSpriteResource } from '../course-appearance.js';
 import type { CourseLines } from '../course-lanes.js';
-import type { CourseSpritePlacement } from './course-objects.js';
+import { placedBody, type CourseSpritePlacement } from './course-objects.js';
 import { namedSprite, type CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
@@ -178,10 +178,9 @@ const platedPieces = oncePer(({ asset, palette }: CourseSpriteResource): Pieces 
 );
 
 /** What a placement flies as: null where it stands for good, whole where one near starts it, else its pieces. */
-function flyingPieces({ source, instance }: CourseSpritePlacement): Pieces | null {
-  const movable = source.body?.[0]!.movable;
-  if (!movable) return null;
-  return movable.near ? WHOLE : platedPieces(instance);
+function flyingPieces(placement: CourseSpritePlacement): Pieces | null {
+  if (!placedBody(placement)?.movable) return null;
+  return placement.source.near ? WHOLE : platedPieces(placement.instance);
 }
 
 /** What the Section's placements look like, and its treads among them, in their order. */

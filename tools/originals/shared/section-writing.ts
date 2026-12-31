@@ -7,6 +7,7 @@
  * as written and the checkpoints and the finish it holds.
  */
 import { contractUnmet } from './conversion-errors.js';
+import type { RaisedSprite } from './image-bodies.js';
 import type { CoursePath } from './course-path.js';
 import { normalFromHeading } from '../../../src/core/math.js';
 import {
@@ -20,7 +21,7 @@ import { planStretch } from '../../../src/course/course-geometry.js';
 import { createPlanClearance } from '../../../src/course/plan-clearance.js';
 import { FORMAT_STEP_METERS } from '../../../src/course/course-coordinate-domain.js';
 import { stretchColor, type ColorStretch } from './color-stretches.js';
-import { GATE_ROOM, PASSAGE_STEP, WRITTEN_SLACK, END_SNAP, THROWN } from './shared-constants.js';
+import { GATE_ROOM, PASSAGE_STEP, WRITTEN_SLACK, END_SNAP } from './shared-constants.js';
 import type {
   CourseLandmarkDocument,
   CourseLateralLine,
@@ -28,7 +29,6 @@ import type {
   CourseWidth,
   Lateral,
   PlanElement,
-  SpriteDocument,
   StripDocument,
 } from '../../../src/course/course-document.js';
 
@@ -36,12 +36,17 @@ import type {
 export const micrometre = (value: number) =>
   Number((Math.round(value / FORMAT_STEP_METERS) * FORMAT_STEP_METERS).toFixed(6));
 
+/** A body's parts from left to right, to the micrometre: `body` metres across on its lateral, or its parts as given. */
+const bodyParts = (body: number | readonly { readonly across: number; readonly width: number }[]) =>
+  (typeof body === 'number' ? [{ across: 0, width: body }] : body)
+    .map((part) => ({ across: micrometre(part.across), width: micrometre(part.width) }))
+    .sort((a, b) => a.across - b.across);
+
 /**
- * A sprite element as the originals write one: picture `image` in `palette` at `at`, `lateral` metres right and
+ * A sprite element as the originals raise one: picture `image` in `palette` at `at`, `lateral` metres right and
  * `groundOffset` up, to the micrometre, its body one part `body` metres across on its lateral, its parts (each its
  * middle `across` metres right of its lateral and its width) or none (null), shown on every route. A thing its
- * original throws or breaks when hit (`thrown`) has a movable body, one part on its lateral, thrown at the
- * originals' elevation (`THROWN`); one its original sets off as a vehicle comes near (`near`: from how
+ * original throws or breaks when hit (`thrown`) has a movable body, one part on its lateral; one its original sets off as a vehicle comes near (`near`: from how
  * far, metres, and at what speeds along, across to the right and up, m/s, and where it walks across, `between` the
  * two laterals it turns back at, metres right of where it stood) starts by itself.
  */
@@ -66,36 +71,25 @@ export const spriteElement = (sprite: {
   readonly cycle?: { readonly seconds: number; readonly images: readonly string[] };
   /** It stands at the GOAL alone. */
   readonly goal?: true;
-}): SpriteDocument => ({
+}): RaisedSprite => ({
   kind: 'sprite',
   image: sprite.image,
   palette: sprite.palette,
   at: sprite.at,
   lateral: micrometre(sprite.lateral),
   groundOffset: micrometre(sprite.groundOffset),
-  body:
-    sprite.body === null
-      ? null
-      : (typeof sprite.body === 'number' ? [{ across: 0, width: sprite.body }] : sprite.body).map((part) => ({
-          across: micrometre(part.across),
-          width: micrometre(part.width),
-          movable: sprite.thrown
-            ? {
-                launchDegrees: THROWN.launchDegrees,
-                near: sprite.near
-                  ? {
-                      meters: micrometre(sprite.near.meters),
-                      along: micrometre(sprite.near.along),
-                      across: micrometre(sprite.near.across),
-                      up: micrometre(sprite.near.up),
-                      ...(sprite.near.between
-                        ? { between: [micrometre(sprite.near.between[0]), micrometre(sprite.near.between[1])] as const }
-                        : {}),
-                    }
-                  : null,
-              }
-            : null,
-        })),
+  body: sprite.body === null ? null : { movable: !!sprite.thrown, parts: bodyParts(sprite.body) },
+  ...(sprite.near && {
+    near: {
+      meters: micrometre(sprite.near.meters),
+      along: micrometre(sprite.near.along),
+      across: micrometre(sprite.near.across),
+      up: micrometre(sprite.near.up),
+      ...(sprite.near.between && {
+        between: [micrometre(sprite.near.between[0]), micrometre(sprite.near.between[1])] as const,
+      }),
+    },
+  }),
   ...(sprite.tread !== undefined && { tread: { material: sprite.tread } }),
   ...(sprite.cycle && { cycle: { seconds: micrometre(sprite.cycle.seconds), images: sprite.cycle.images } }),
   ...(sprite.goal && { goal: true as const }),

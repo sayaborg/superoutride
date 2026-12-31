@@ -1,4 +1,6 @@
 import {
+  readArray,
+  readBoolean,
   readDocument,
   readDictionary,
   readNumber,
@@ -97,6 +99,21 @@ export function mirroredFrame<F extends SpriteFrame>(frame: F): F {
   });
 }
 
+/**
+ * What a thing drawn by an image is to a vehicle that meets it: its solid parts, one or more from left to right, one body however many, and
+ * whether a hit throws it (`movable`, broken into the pieces its picture breaks into) or it stands fast. An image
+ * without one is passed through.
+ */
+export interface ImageBody {
+  readonly movable: boolean;
+  readonly parts: readonly ImageBodyPart[];
+}
+/** A body's part: its middle, metres right of the image's base point, and its width across. */
+export interface ImageBodyPart {
+  readonly across: number;
+  readonly width: number;
+}
+
 export interface CourseImageDocument {
   readonly format: 'superoutride.course-image';
   readonly version: 10;
@@ -120,6 +137,8 @@ export interface CourseImageDocument {
   readonly lies?: true;
   /** It is the ground's own shape, a face between two roads, not a thing on the ground: it casts no shadow. */
   readonly terrain?: true;
+  /** What a vehicle meets where it stands; absent, vehicles pass through it. */
+  readonly body?: ImageBody;
 }
 
 /**
@@ -134,6 +153,7 @@ export interface CourseImage extends SpriteAsset {
   readonly anchorY: number;
   readonly defaultPalette: string;
   readonly palettes: Readonly<Record<string, SpritePalette>>;
+  readonly body?: ImageBody;
 }
 
 /** One frame's row-major indices of a declared extent, as a pattern. */
@@ -164,6 +184,7 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
       ...(has(value, 'extend') ? ['extend'] : []),
       ...(has(value, 'lies') ? ['lies'] : []),
       ...(has(value, 'terrain') ? ['terrain'] : []),
+      ...(has(value, 'body') ? ['body'] : []),
     ],
     'superoutride.course-image',
     10,
@@ -221,20 +242,98 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
     paletteRgb555: palettes[defaultPalette]!.colors,
     shadow: document.lies || document.terrain ? null : castBoardShadow(picture, area),
   });
+  const worldWidthMeters = width / SPRITE_SOURCE_TEXELS_PER_METER;
+  const body = document.body === undefined ? undefined : readImageBody(document.body, '/body');
+  // A body lies within its image's columns, metres from its base point.
+  const left = -(anchorX + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER;
+  body?.parts.forEach((part, i) => {
+    requireAdmission(
+      part.width <= worldWidthMeters,
+      'invalid_value',
+      `/body/parts/${i}/width`,
+      'A solid width cannot exceed its image width',
+    );
+    requireAdmission(
+      part.across >= left && part.across <= left + worldWidthMeters,
+      'invalid_value',
+      `/body/parts/${i}/across`,
+      "A solid part's middle lies within its image's columns",
+    );
+  });
+  // A movable thing stands, flies and breaks as its picture does: one with something to show, casting its shadow, on
+  // its bottom edge.
+  requireAdmission(
+    !body?.movable || (full.shadow !== null && anchorY === height - 0.5),
+    'invalid_value',
+    '/body/movable',
+    "A movable thing's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
+  );
   return Object.freeze({
     name,
     width,
     height,
     anchorX,
     anchorY,
-    worldWidthMeters: width / SPRITE_SOURCE_TEXELS_PER_METER,
+    worldWidthMeters,
     levels: Object.freeze([full]),
     defaultPalette,
     palettes,
     ...extend,
     ...lies,
+    ...(body && { body }),
   });
 }
+
+/** The most parts a body has: the most solid parts one original's thing has (two), with room to spare. */
+export const IMAGE_BODY_PARTS = 16;
+/** The widest a movable body is, metres: the widest an original has, BIG RUN's 8.6 m, × 4, rounded down to a power of two. */
+export const MOVABLE_BODY_METERS = 32;
+
+/** An image's body, a movable one a single part at its base point. */
+export function readImageBody(value: unknown, path: string): ImageBody {
+  const record = readRecord(value, path, ['movable', 'parts']);
+  const movable = readBoolean(record.movable, `${path}/movable`);
+  const parts = readArray(
+    record.parts,
+    `${path}/parts`,
+    (item, at) => {
+      const part = readRecord(item, at, ['across', 'width']);
+      return Object.freeze({
+        across: readNumber(part.across, `${at}/across`),
+        width: readNumber(part.width, `${at}/width`, {
+          min: 0,
+          exclusiveMin: true,
+          ...(movable && { max: MOVABLE_BODY_METERS }),
+        }),
+      });
+    },
+    { min: 1, max: IMAGE_BODY_PARTS },
+  );
+  parts.forEach((part, i) =>
+    requireAdmission(
+      i === 0 || part.across > parts[i - 1]!.across,
+      'invalid_value',
+      `${path}/parts/${i}/across`,
+      "A body's parts go from left to right",
+    ),
+  );
+  requireAdmission(
+    !movable || (parts.length === 1 && parts[0]!.across === 0),
+    'invalid_value',
+    `${path}/movable`,
+    'A movable body is one part at its base point',
+  );
+  return Object.freeze({ movable, parts });
+}
+
+/** `body` as the mirror of its image has it: its parts on their other sides. */
+export const mirroredBody = ({ movable, parts }: ImageBody): ImageBody =>
+  Object.freeze({
+    movable,
+    parts: Object.freeze(
+      parts.map(({ across, width }) => Object.freeze({ across: across && -across, width })).reverse(),
+    ),
+  });
 
 /**
  * An `extend`: one or more sides, each a whole number of columns (`left`, `right`) or rows (`up`), of an image at most

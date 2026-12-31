@@ -22,7 +22,8 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
   indices: [row-major indices],
   extend?: {left?: N, right?: N, up?: N},
   lies?: true,
-  terrain?: true
+  terrain?: true,
+  body?: {movable: true | false, parts: [{across, width}]}
 }
 ```
 
@@ -48,13 +49,22 @@ texels), as many as it names, repeat outward within its plane to the frame's edg
 rows lie on the frame ([Architecture](architecture.md#sprites-and-painter)); an image without it is drawn once. Where
 it names a side and `up`, the corner beyond both repeats its outermost columns of its top rows. A lying image does not
 continue up (`invalid_value`). A band beyond a picture is its picture continuing by the band's columns (a board
-repeating whole names its width). The continuation is for looks alone: a solid image's body lies within its own
-columns ([Sprites and environment](courses.md#sprites-and-environment)).
+repeating whole names its width). The continuation is for looks alone: an image's body lies within its own
+columns.
 `lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it
 lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)). Its rows reach at most
 50 m beyond its base point (`LYING_REACH_METERS`), so its base point is at most 71 rows below its top; it is for looks alone, a picture lying on the
 road no material. Neither does it cast a shadow. `terrain` is optional and only `true`: the image is the ground's own
 shape, a face between two roads a conversion raised, not a thing on the ground, and casts no shadow.
+`body` is optional: what a vehicle meets where the image stands, the same at every place of every course (K,
+2026-12-31); without it vehicles pass through. Its `parts`, one to `IMAGE_BODY_PARTS` (16: the most one original's thing
+has is two, with room to spare), are one body however many (K, 2026-11-06), as a gate's two legs or a row of buildings
+under one board, from left to right (`invalid_value` otherwise), each its middle `across`, metres right of the base
+point, within the image's columns, and its `width`, metres, no wider than the image. `movable` is whether a hit throws
+it and breaks it ([Roadside objects](courses.md#roadside-objects)) or it stands fast: a movable body is one part with
+`across` 0, at most `MOVABLE_BODY_METERS` (32 m: the widest an original has, BIG RUN's 8.6 m, × 4, rounded down to a power
+of two; its depth too, so the road is held half as far behind every vehicle that may meet one), and its image casts a
+shadow and stands on its bottom edge. A reflection's body is reflected with it.
 Course sprites select one declared palette by its required name, including an explicit default name.
 The course compiler validates that reference and shares image/name resources. Rendering applies each
 selected palette once; no raw course replacement palettes remain.
@@ -355,7 +365,7 @@ The fields marked `?` may be omitted, which means a recipe without them. `anchor
 texel-centre coordinates; `dither` chooses the nearest colors (`none`), an ordered 4×4 Bayer dither or error diffusion;
 `mirror: true` also writes `<name>-mirrored`, the picture reflected; `extend`, in the
 master's texels, is its master's `extend`; `lies: true` makes a picture that lies on the road,
-its master's `lies`.
+its master's `lies`; `body` is its master's `body`.
 
 Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
 takes alpha zero, and a shown one gets its source alpha back. `palettes.colors` names one or more palettes of 16 slots:
