@@ -965,8 +965,8 @@ straight to a whole interval of the stripes, so that every Section's stripes beg
 
 Their two lanes are 7.2 m each and fill the track, from kerb to kerb (K, 2026-12-31): what drivers drive is what lies
 inside the kerbs, 14.4 m, where the originals' lanes end at the edge lines. Outside it are the kerbs, a pattern on
-asphalt, then the ground, grass and TEST's earth. The course limits stand one lane, 3.6 m, outside it (K, 2026-12-31),
-2.53 m beyond the kerbs, where the originals' stand 3.11 m outside it, at the player's x's word's end.
+asphalt, then the ground, grass and TEST's earth. The course limits stand two lanes, 7.2 m, outside it (K, 2026-12-31),
+6.13 m beyond the kerbs, where the originals' stand 3.11 m outside it, at the player's x's word's end.
 
 Their Strips' colors are RGB333 (K, 2026-12-30): each channel one of eight levels, a level `v` the RGB555 value
 `(v << 2) | (v >> 1)`. A color is the original's nearest, with two exceptions.
