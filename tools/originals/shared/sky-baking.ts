@@ -4,7 +4,7 @@
  * ramp, its back plane, the bands the plane before it.
  */
 import { SKY_HEIGHT, type SkyPictureDocument } from '../../../src/image/sky-picture.js';
-import { drawSkyPicture } from '../../graphics/sky-planes.js';
+import { CLEAR, drawSkyPicture, linesPlane } from '../../graphics/sky-planes.js';
 import { chosenGrid } from './pixel-grid.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { skyBelow, skyGrounds, type SkyGround, type SkyGroundCourse } from './sky-ground.js';
@@ -233,6 +233,7 @@ function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | 
   const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : (below ?? 0));
   const rampRows = skyRows(aspect, 1, (r) => [rampColor(r)]);
   const colors = new Int32Array(SKY_WIDTH * SKY_HEIGHT),
+    front = new Int32Array(SKY_WIDTH * SKY_HEIGHT),
     back = new Uint16Array(SKY_HEIGHT);
   for (let y = 0; y < SKY_HEIGHT; y++) {
     const sky = rampColor(rampRows[y]!);
@@ -247,9 +248,11 @@ function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | 
       colors[y * SKY_WIDTH + x] = color === TRANSPARENT ? colors[(y - 1) * SKY_WIDTH + x]! : color;
     }
     const line = colors.subarray(y * SKY_WIDTH, (y + 1) * SKY_WIDTH);
-    back[y] = line.includes(sky) ? sky : mostUsed(line);
+    const behind = line.includes(sky) ? sky : mostUsed(line);
+    back[y] = behind;
+    for (let x = 0; x < SKY_WIDTH; x++) front[y * SKY_WIDTH + x] = line[x] === behind ? CLEAR : line[x]!;
   }
-  return drawSkyPicture(name, colors, SKY_WIDTH, back);
+  return drawSkyPicture(name, { back: linesPlane(back), front: { width: SKY_WIDTH, pixels: front } });
 }
 
 /**

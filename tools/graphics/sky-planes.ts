@@ -5,10 +5,11 @@ import {
   SKY_PICTURE_FORMAT,
   SKY_TILE_SIZE,
   type SkyPictureDocument,
+  type SkyPlaneDocument,
 } from '../../src/image/sky-picture.js';
 
-/** The opaque colors of one palette: its 16 entries less the transparent slot 0. */
-const INKS = 15;
+/** The entries of one palette. */
+const ENTRIES = 16;
 /** The starts the palettes are sought from where the colors do not all fit. */
 const STARTS = 6;
 /** The rounds one start takes at most to settle. */
@@ -34,15 +35,15 @@ interface TileColors {
 }
 
 /** The palettes that hold every tile's colors whole, the most colored tiles first, each where most is held; or null. */
-function wholePalettes(tiles: readonly TileColors[]): number[][] | null {
+function wholePalettes(tiles: readonly TileColors[], inks: number): number[][] | null {
   const palettes: Set<number>[] = [];
   for (const { colors } of [...tiles].sort((a, b) => b.colors.length - a.colors.length)) {
-    if (colors.length > INKS) return null;
+    if (colors.length > inks) return null;
     let best: Set<number> | null = null,
       held = -1;
     for (const palette of palettes) {
       const shared = colors.filter((c) => palette.has(c)).length;
-      if (palette.size + colors.length - shared <= INKS && shared > held) [best, held] = [palette, shared];
+      if (palette.size + colors.length - shared <= inks && shared > held) [best, held] = [palette, shared];
     }
     if (!best) palettes.push((best = new Set()));
     for (const c of colors) best.add(c);
@@ -51,21 +52,25 @@ function wholePalettes(tiles: readonly TileColors[]): number[][] | null {
 }
 
 /**
- * The palettes, `SKY_PALETTES` at most of `INKS` of the sky's colors at most, whose tiles, each in the one that suits it
+ * The palettes, `SKY_PALETTES` at most of `inks` of the plane's colors at most, whose tiles, each in the one that suits it
  * best, lie nearest their own colors: the least sum over pixels of the squared distance (`far`) to the nearest color in
  * the tile's palette. Where not every color fits, palettes are added at the tiles worst served and tiles and palettes
  * settled in turn, from several starts, the best kept.
  */
-function choosePalettes(tiles: readonly TileColors[], far: readonly Float64Array[]): readonly (readonly number[])[] {
-  const whole = wholePalettes(tiles);
+function choosePalettes(
+  tiles: readonly TileColors[],
+  far: readonly Float64Array[],
+  inks: number,
+): readonly (readonly number[])[] {
+  const whole = wholePalettes(tiles, inks);
   if (whole) return whole;
   const count = far.length;
-  /** The `INKS` colors nearest `members`' together: added one by one, then exchanged while that brings them nearer. */
+  /** The `inks` colors nearest `members`' together: added one by one, then exchanged while that brings them nearer. */
   const choose = (members: readonly TileColors[]): number[] => {
     const weight = new Float64Array(count);
     for (const { colors, pixels } of members) colors.forEach((c, i) => (weight[c]! += pixels[i]!));
     const used = [...weight.keys()].filter((c) => weight[c]!);
-    if (used.length <= INKS) return used;
+    if (used.length <= inks) return used;
     /** The color that serves best beside those already `near`, and the distance left. */
     const add = (near: Float64Array) => {
       let best = 0,
@@ -86,14 +91,14 @@ function choosePalettes(tiles: readonly TileColors[], far: readonly Float64Array
       return near;
     };
     let cost = Infinity;
-    while (kept.length < INKS) {
+    while (kept.length < inks) {
       const [k, left] = add(nearest(-1));
       kept.push(k);
       cost = left;
     }
     for (let better = true; better;) {
       better = false;
-      for (let i = 0; i < INKS; i++) {
+      for (let i = 0; i < inks; i++) {
         const [k, left] = add(nearest(i));
         if (left < cost - 1e-12) [kept[i], cost, better] = [k, left, true];
       }
@@ -153,29 +158,33 @@ function choosePalettes(tiles: readonly TileColors[], far: readonly Float64Array
   return best;
 }
 
+/** One plane's pixels, `width` a line, RGB555 or `CLEAR`. */
+export interface PlanePixels {
+  readonly width: number;
+  readonly pixels: ArrayLike<number>;
+}
+
+/** A front plane's pixel that shows the back. */
+export const CLEAR = -1;
+
 /**
- * Draw sky `name` from its RGB555 pixels, `width` a line: a pixel of its line's `back` color is the back plane's, every
- * other the tiles', in at most 16 palettes of its own colors (`choosePalettes`), each pixel its color or the nearest its
- * tile's palette holds. No color is mixed or made; identical patterns are saved once. `changed` counts the pixels whose
- * color changed.
+ * Draw one plane: at most 16 palettes of its own colors (`choosePalettes`), 16 a palette, or 15 after slot 0 where some
+ * pixel is `CLEAR` or `clear` says one may be; each pixel its color or the nearest its tile's palette holds. No color is
+ * mixed or made; identical patterns are saved once. `changed` counts the pixels whose color changed.
  */
-export function drawSkyPicture(
-  name: string,
-  pixels: ArrayLike<number>,
-  width: number,
-  back: ArrayLike<number>,
-): { readonly document: SkyPictureDocument; readonly changed: number } {
+function drawPlane({ width, pixels }: PlanePixels, clear: boolean): { plane: SkyPlaneDocument; changed: number } {
   const columns = width / SKY_TILE_SIZE;
-  if (!Number.isInteger(columns) || pixels.length !== width * SKY_HEIGHT || back.length !== SKY_HEIGHT)
-    throw new RangeError(`A sky is whole tiles wide and ${SKY_HEIGHT} lines high`);
-  const texels = Array.from({ length: (pixels.length / SKY_TILE_SIZE ** 2) | 0 }, (_, t) => {
+  if (!Number.isInteger(columns) || pixels.length !== width * SKY_HEIGHT)
+    throw new RangeError(`A sky's plane is whole tiles wide and ${SKY_HEIGHT} lines high`);
+  if (!clear && Array.prototype.includes.call(pixels, CLEAR)) throw new RangeError("A sky's back plane is opaque");
+  const slot0 = clear ? 1 : 0;
+  const texels = Array.from({ length: pixels.length / SKY_TILE_SIZE ** 2 }, (_, t) => {
     const top = Math.floor(t / columns) * SKY_TILE_SIZE,
       left = (t % columns) * SKY_TILE_SIZE;
-    return Array.from({ length: SKY_TILE_SIZE ** 2 }, (_, i) => {
-      const y = top + Math.floor(i / SKY_TILE_SIZE),
-        color = pixels[y * width + left + (i % SKY_TILE_SIZE)]!;
-      return color === back[y] ? -1 : color;
-    });
+    return Array.from(
+      { length: SKY_TILE_SIZE ** 2 },
+      (_, i) => pixels[(top + Math.floor(i / SKY_TILE_SIZE)) * width + left + (i % SKY_TILE_SIZE)]!,
+    );
   });
   const colors = [...new Set(texels.flat())].filter((c) => c >= 0).sort((a, b) => a - b);
   const number = new Map(colors.map((color, i) => [color, i]));
@@ -191,6 +200,7 @@ export function drawSkyPicture(
   const palettes = choosePalettes(
     tiles.filter((tile) => tile.colors.length),
     far,
+    ENTRIES - slot0,
   ).map((palette) => [...palette].sort((a, b) => a - b));
   const patterns = new Map<string, number>(),
     saved: { indices: number[] }[] = [];
@@ -214,7 +224,7 @@ export function drawSkyPicture(
     tiles[t]!.colors.forEach((c, i) => {
       if (palettes[best]![slots.get(c)!] !== c) changed += tiles[t]!.pixels[i]!;
     });
-    const indices = tile.map((color) => (color < 0 ? 0 : 1 + slots.get(number.get(color)!)!));
+    const indices = tile.map((color) => (color < 0 ? 0 : slot0 + slots.get(number.get(color)!)!));
     const key = indices.join();
     if (!patterns.has(key)) {
       patterns.set(key, saved.length);
@@ -222,20 +232,34 @@ export function drawSkyPicture(
     }
     return [patterns.get(key)!, best];
   });
-  const lines = Array.from(back);
-  const document: SkyPictureDocument = {
-    format: SKY_PICTURE_FORMAT,
-    version: 1,
-    name,
+  const plane: SkyPlaneDocument = {
     columns,
-    back: lines.flatMap((color, line): [number, number][] => (color === lines[line - 1] ? [] : [[line, color]])),
     patterns: saved,
-    palettes: (palettes.length ? palettes : [[]]).map((palette) => [
-      0,
-      ...palette.map((k) => colors[k]!),
-      ...Array<number>(INKS - palette.length).fill(0),
-    ]),
+    palettes: (palettes.length ? palettes : [[]]).map((palette) => {
+      const entries = Array<number>(ENTRIES).fill(0);
+      palette.forEach((k, i) => (entries[slot0 + i] = colors[k]!));
+      return entries;
+    }),
     tiles: bound,
   };
-  return { document, changed };
+  return { plane, changed };
 }
+
+/** Draw sky `name` from its two planes' pixels (`drawPlane`), the front's `CLEAR` where the back shows. */
+export function drawSkyPicture(
+  name: string,
+  { back, front }: { readonly back: PlanePixels; readonly front: PlanePixels },
+): { readonly document: SkyPictureDocument; readonly changed: number } {
+  const behind = drawPlane(back, false),
+    before = drawPlane(front, true);
+  return {
+    document: { format: SKY_PICTURE_FORMAT, version: 2, name, back: behind.plane, front: before.plane },
+    changed: behind.changed + before.changed,
+  };
+}
+
+/** A back plane of one color a line, one tile wide. */
+export const linesPlane = (lines: ArrayLike<number>): PlanePixels => ({
+  width: SKY_TILE_SIZE,
+  pixels: Array.from(lines).flatMap((color) => Array<number>(SKY_TILE_SIZE).fill(color)),
+});

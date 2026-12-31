@@ -1,76 +1,49 @@
 import { readArray, readDocument, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 import { COURSE_PICTURE_AREA, PictureArea } from './picture-area.js';
-import { readRgb555 } from './rgb555.js';
 
 /** A sky tile's side in pixels, 2^`TILE_SHIFT`. */
 const TILE_SHIFT = 4;
 export const SKY_TILE_SIZE = 1 << TILE_SHIFT;
 const TILE_MASK = SKY_TILE_SIZE - 1;
-/** A sky's tile rows, 640 pixels, and the most columns, 4096 pixels. */
+/** A plane's tile rows, 640 pixels, and the most columns, 4096 pixels. */
 const SKY_TILE_ROWS = 40;
 const SKY_TILE_COLUMNS = 256;
-/** The palettes one sky's tiles choose among, at most. */
+/** The palettes one plane's tiles choose among, at most. */
 export const SKY_PALETTES = 16;
 export const SKY_HEIGHT = SKY_TILE_ROWS * SKY_TILE_SIZE;
 
 export const SKY_PICTURE_FORMAT = 'superoutride.sky-picture';
 
 /**
- * A sky as two planes that turn together: `back`, one RGB555 color a line, saved as `[line, color]` where it changes,
- * the first at line 0; and before it a map of 16×16 patterns of 4-bit indices, `columns` a row, each tile binding a
- * pattern and one of at most 16 palettes. Index 0 shows the back plane.
+ * One plane of a sky: a map of 16×16 patterns of 4-bit indices, `columns` a row, each tile binding a pattern and one of
+ * at most 16 palettes of 16 RGB555 colors.
  */
-export interface SkyPictureDocument {
-  readonly format: typeof SKY_PICTURE_FORMAT;
-  readonly version: 1;
-  readonly name: string;
+export interface SkyPlaneDocument {
   readonly columns: number;
-  readonly back: readonly (readonly [line: number, color: number])[];
   readonly patterns: readonly { readonly indices: readonly number[] }[];
   readonly palettes: readonly (readonly number[])[];
   readonly tiles: readonly (readonly [patternId: number, paletteId: number])[];
 }
 
-/** The back plane's color on each of the sky's lines, from its saved changes. */
-export function readSkyBack(value: unknown, path: string): Uint16Array {
-  const changes = readArray(
-    value,
-    path,
-    (value, path) => {
-      const [line, color] = readArray(value, path, (value) => value, { length: 2 });
-      return [
-        readNumber(line, `${path}/0`, { min: 0, max: SKY_HEIGHT - 1, integer: true }),
-        readRgb555(color, `${path}/1`),
-      ] as const;
-    },
-    { min: 1 },
-  );
-  requireAdmission(
-    changes.every(([line], i) => (i === 0 ? line === 0 : line > changes[i - 1]![0])),
-    'invalid_value',
-    path,
-    'The back plane begins at line 0 and its changes go down',
-  );
-  const lines = new Uint16Array(SKY_HEIGHT);
-  for (const [line, color] of changes) lines.fill(color, line);
-  return lines;
+/**
+ * A sky as two planes that turn together: `back`, opaque, its index 0 a color as any other; and before it `front`, whose
+ * index 0 shows the back. The front's width is the sky's; the back's goes into it a whole number of times.
+ */
+export interface SkyPictureDocument {
+  readonly format: typeof SKY_PICTURE_FORMAT;
+  readonly version: 2;
+  readonly name: string;
+  readonly back: SkyPlaneDocument;
+  readonly front: SkyPlaneDocument;
 }
 
-/** Admit a saved sky and build its immutable raster reader, its patterns' texels taken from `area`. */
-export function compileSkyPicture(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): SkyPicture {
-  const document = readDocument(
-    value,
-    ['format', 'version', 'name', 'columns', 'back', 'patterns', 'palettes', 'tiles'],
-    SKY_PICTURE_FORMAT,
-    1,
-  );
-  const name = readString(document.name, '/name');
-  const columns = readNumber(document.columns, '/columns', { min: 1, max: SKY_TILE_COLUMNS, integer: true });
-  const back = readSkyBack(document.back, '/back');
+function readPlane(value: unknown, path: string, opaque: boolean, area: PictureArea): SkyPlane {
+  const plane = readRecord(value, path, ['columns', 'patterns', 'palettes', 'tiles']);
+  const columns = readNumber(plane.columns, `${path}/columns`, { min: 1, max: SKY_TILE_COLUMNS, integer: true });
   const patterns = readArray(
-    document.patterns,
-    '/patterns',
+    plane.patterns,
+    `${path}/patterns`,
     (value, path) => {
       const size = SKY_TILE_SIZE * SKY_TILE_SIZE;
       const indices = readPatternSymbols(readRecord(value, path, ['indices']).indices, `${path}/indices`, size);
@@ -79,10 +52,10 @@ export function compileSkyPicture(value: unknown, area = new PictureArea(COURSE_
     },
     { min: 1 },
   );
-  const palettes = readArray(document.palettes, '/palettes', readIndexedPalette, { min: 1, max: SKY_PALETTES });
+  const palettes = readArray(plane.palettes, `${path}/palettes`, readIndexedPalette, { min: 1, max: SKY_PALETTES });
   const tiles = readArray(
-    document.tiles,
-    '/tiles',
+    plane.tiles,
+    `${path}/tiles`,
     (value, path) => {
       const [pattern, palette] = readArray(value, path, (value) => value, { length: 2 });
       return [
@@ -92,32 +65,44 @@ export function compileSkyPicture(value: unknown, area = new PictureArea(COURSE_
     },
     { length: columns * SKY_TILE_ROWS },
   );
-  return new SkyPicture(name, columns, back, patterns, palettes, tiles);
+  return new SkyPlane(opaque, columns, patterns, palettes, tiles);
 }
 
-/** Private lines, packed patterns, palette table and tile bindings are borrowed read-only by the raster. */
-export class SkyPicture {
-  /** In pixels: its tile columns times the tile's side. */
+/** Admit a saved sky and build its immutable raster reader, its patterns' texels taken from `area`. */
+export function compileSkyPicture(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): SkyPicture {
+  const document = readDocument(value, ['format', 'version', 'name', 'back', 'front'], SKY_PICTURE_FORMAT, 2);
+  const name = readString(document.name, '/name');
+  const back = readPlane(document.back, '/back', true, area),
+    front = readPlane(document.front, '/front', false, area);
+  requireAdmission(
+    front.width % back.width === 0,
+    'invalid_value',
+    '/back/columns',
+    "The back plane's columns go into the front's a whole number of times",
+  );
+  return new SkyPicture(name, back, front);
+}
+
+/** Private packed patterns, palette table and tile bindings are borrowed read-only by the raster. */
+class SkyPlane {
   readonly width: number;
-  readonly height = SKY_HEIGHT;
+  readonly #opaque: boolean;
   readonly #columns: number;
-  readonly #back: Uint16Array;
   readonly #patterns: readonly IndexedPattern[];
   readonly #palettes: Uint16Array;
   readonly #tiles: Uint32Array;
 
-  /** Admitted parts alone (`compileSkyPicture`). */
+  /** Admitted parts alone (`readPlane`). */
   constructor(
-    readonly name: string,
+    opaque: boolean,
     columns: number,
-    back: Uint16Array,
     patterns: readonly IndexedPattern[],
     palettes: readonly (readonly number[])[],
     tiles: readonly (readonly [patternId: number, paletteId: number])[],
   ) {
+    this.#opaque = opaque;
     this.#columns = columns;
     this.width = columns * SKY_TILE_SIZE;
-    this.#back = back;
     this.#patterns = patterns;
     this.#palettes = new Uint16Array(palettes.length * 16);
     palettes.forEach((palette, id) => this.#palettes.set(palette, id << 4));
@@ -125,13 +110,8 @@ export class SkyPicture {
     Object.freeze(this);
   }
 
-  /**
-   * Writes every destination pixel of one row, the picture repeating horizontally: pixel `i` shows the picture's column
-   * `floor(imageX + i × step)`, `step` at most 1. The back plane's line is filled at once, then the opaque runs of the
-   * tiles' rows over it, each run of pixels showing one column filled at once.
-   */
-  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step = 1): void {
-    target.fill(this.#back[imageY]!, destination, destination + width);
+  /** Writes the plane's opaque pixels of one row (`SkyPicture.paintRow`), each run of pixels of one color filled at once. */
+  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step: number) {
     const tileRow = (imageY >>> TILE_SHIFT) * this.#columns,
       row = imageY & TILE_MASK,
       texels = row << TILE_SHIFT;
@@ -149,21 +129,49 @@ export class SkyPicture {
         tile = (tileRow + (((column % this.#columns) + this.#columns) % this.#columns)) * 2,
         pattern = this.#patterns[this.#tiles[tile]!]!,
         palette = this.#tiles[tile + 1]! << 4;
-      for (let run = pattern.firstRun(row); run < pattern.firstRun(row + 1); run++) {
-        const end = pattern.runEnd(run);
-        let x = Math.max(pattern.runStart(run), first - left);
-        if (x >= end) continue;
-        let i = pixelAt(left + x);
-        for (; x < end && i < width; x++) {
-          const color = this.#palettes[palette + pattern.indexAt(texels + x)]!;
-          if (step === 1) target[destination + i++] = color;
-          else {
-            const next = pixelAt(left + x + 1);
-            target.fill(color, destination + i, destination + next);
-            i = next;
-          }
-        }
+      let i = -1;
+      for (let x = Math.max(0, first - left); x < SKY_TILE_SIZE && left + x <= last;) {
+        const index = pattern.indexAt(texels + x);
+        let end = x + 1;
+        while (end < SKY_TILE_SIZE && pattern.indexAt(texels + end) === index) end++;
+        if (index || this.#opaque) {
+          if (i < 0) i = pixelAt(left + x);
+          const next = step === 1 ? Math.min(width, i + end - x) : pixelAt(left + end),
+            color = this.#palettes[palette + index]!;
+          while (i < next) target[destination + i++] = color;
+        } else i = -1;
+        x = end;
       }
     }
+  }
+}
+
+/** A sky's two planes as one raster. */
+export class SkyPicture {
+  /** In pixels: its front plane's. */
+  readonly width: number;
+  readonly height = SKY_HEIGHT;
+  readonly #back: SkyPlane;
+  readonly #front: SkyPlane;
+
+  /** Admitted planes alone (`compileSkyPicture`). */
+  constructor(
+    readonly name: string,
+    back: SkyPlane,
+    front: SkyPlane,
+  ) {
+    this.width = front.width;
+    this.#back = back;
+    this.#front = front;
+    Object.freeze(this);
+  }
+
+  /**
+   * Writes every destination pixel of one row, the picture repeating horizontally: pixel `i` shows the picture's column
+   * `floor(imageX + i × step)`, `step` at most 1: the back plane's row, then the front's opaque pixels over it.
+   */
+  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step = 1): void {
+    this.#back.paintRow(target, destination, imageX, imageY, width, step);
+    this.#front.paintRow(target, destination, imageX, imageY, width, step);
   }
 }
