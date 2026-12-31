@@ -915,18 +915,24 @@ laps, roads, grids, start gates, puddles and arches. Their boards follow the ROM
   running. Each side shows its own advertisements in its kinds' order, as in the ROM: four on the left, six on the right.
   Where the row begins is the place that keeps it clear of the road's other passages and farthest from the
   arrows, the gantry and the arch.
+- **Every second board of an advertisement** round the lap, from the start line on, is another sponsor of the races of 1982
+  in its place (K, 2026-12-31), on the same frame: PENTAX for S.E.V. MARCHAL, John Player Special for Marlboro, GOODYEAR for
+  Canon, MICHELIN for namco, elf for Agip, オロナミンC for PEPSI, CIBIÉ for CHAMPION, ROTHMANS for MARTINI, GITANES for
+  But Clyde! and ADVAN for HRC.
 - **Arrows** stand on the road's left, two of the curve table's intervals before each bend whose sharpest value is at
   least half its course's: the rule that gives the ROM's 14 arrows and no other bend but SUZUKA's last chicane, whose two
   turns so get theirs. The ROM's stand −2 to 8 intervals before their bends, two the most common and their median. An
   arrow within a quarter of the row's spacing of an advertisement on its side stands in that one's place (one, on
   SUZUKA, before its first bend).
 
-Their pictures are its product pictures, 18, `product-polepos2-<picture>`, and `-<palette>` where the original's palettes
-are different advertisements, each redrawn from its original and brought to its size (K, 2026-12-30). Each source PNG
+Their pictures are its product pictures, `product-polepos2-<picture>`, and `-<palette>` where the original's palettes
+are different advertisements, each redrawn from its original and brought to its size (K, 2026-12-30), and an added
+sponsor's `product-polepos2-<sponsor>`. What a board says is the real thing's of 1982, the year of the first POLE POSITION,
+in the real thing's colors (K, 2026-12-31). Each source PNG
 is the picture itself, a pixel a texel, so its import keeps every color. Their colors are RGB333's levels, 0, 4, 9, 13,
-18, 22, 27 and 31 a channel, as the roads' are. The ten boards share one frame, turned with the board's thick side, and
-the two long ones another; the airship and the plane tow their banners by one gear; the start gate's lamps are dark, for
-the game lights its own.
+18, 22, 27 and 31 a channel, as the roads' are. The boards of a shape share one frame and its colors, one for each thick
+side and one for the long boards; the airship and the plane tow their banners by one gear, in one palette; the start
+gate's lamps are dark, for the game lights its own.
 
 What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): a body's parts are the widths that stand in the
 picture's lowest 0.25 m, posts within 0.5 m of each other one leg. A board has two, a long one four, the gate and the arch one a
