@@ -295,6 +295,15 @@ eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; 
 traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
 (provisional).
 
+ARCADE TRIBUTE - WEC LE MANS 24 is delivered on its [product
+course](courses.md#wec-le-mans-24s-product-course), its cars for now (K, 2026-12-31): no Group C car is in the catalog, so
+each part is played by one Formula One car, to be replaced by name in its document: the player's by the MP4/4
+(`fixedColors`), its rivals' by the FERRARI 640 and its traffic's by the LOTUS 79 ARCADE SPEC. It is one run of the
+original's three laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
+running program: the player third, in the grid's slot 2 (`own`), as the original's own car is behind the two on either
+side of it. Its traffic is of one group, on the racing line, at 5.5 a kilometre and up to 270 km/h, as the original's
+other cars ran in one drive of it. It is silent until its music comes.
+
 ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
 Turbo of 1986 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,
 of one group, on the racing line; no traffic drives the lanes. Cars stand parked on its streets: the Firebird Trans Am
