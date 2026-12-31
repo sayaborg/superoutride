@@ -128,11 +128,10 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   `roadsNotTaken`): its lanes on its side by its first record's mask, out from its own P, its body, lines and edge as
   the course's, at its P the fork picture's band ([Its forks](#top-speeds-courses)), striped as the course's, drawn over
   it, of no material, as the original slows a car by its lateral alone, its P and its outer side two of its Section's
-  Boundaries, the Section beginning with it. On REJOINED alone ([TOP SPEED REJOINED](#top-speed-rejoined)) that Section
-  begins at a `parting`, those two its `roadNotTaken` and the side the one the course's road takes, which the HUD shows
-  and where a rival leaves by the road not taken ([Race time and
-  events](../../specifications/series-and-races.md#race-time-and-events)); A to D keep their HUD as it was (K,
-  2026-12-20). Its P lies where the other branch's line lies from the course's, the two leaving the fork's end on one
+  Boundaries, the Section beginning with it. That Section begins
+  at a `parting`, those two its `roadNotTaken` and the side the one the course's road takes, which the HUD shows, whose
+  [barricades](../../specifications/courses.md#barricades) close the road not taken (K, 2026-12-31) and where a rival of
+  REJOINED leaves by it ([Race time and events](../../specifications/series-and-races.md#race-time-and-events)). Its P lies where the other branch's line lies from the course's, the two leaving the fork's end on one
   heading, each turned by its own records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance
   since the branch's start over 32 pixels on every line (M 0x5F46 to 0x5F8A) up to 0x2800 positions (M 0x5F62), a pixel
   taken at the nearest line, 24.3 mm, 7.8 m in all (the original slides it the same pixels on every line, more laterals

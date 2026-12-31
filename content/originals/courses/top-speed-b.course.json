@@ -27830,7 +27830,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-0-centre", "leaving-0-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -45827,7 +45830,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-1-centre", "leaving-1-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -64010,7 +64016,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-2-centre", "leaving-2-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -69343,7 +69352,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "right",
+        "roadNotTaken": ["leaving-3-centre", "leaving-3-outer"]
+      },
       "exit": { "lane": "d" }
     },
     {
@@ -75972,7 +75984,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "right",
+        "roadNotTaken": ["leaving-4-centre", "leaving-4-outer"]
+      },
       "exit": { "lane": "d" }
     },
     {
@@ -88761,7 +88776,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-5-centre", "leaving-5-outer"]
+      },
       "exit": { "lane": "d" }
     },
     {
@@ -97832,7 +97850,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "right",
+        "roadNotTaken": ["leaving-6-centre", "leaving-6-outer"]
+      },
       "exit": { "lane": "d" }
     },
     {
