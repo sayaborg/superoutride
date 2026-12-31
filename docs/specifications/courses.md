@@ -900,7 +900,8 @@ change of the original reaches it only when K takes it. Nothing derives it. POLE
 2026-12-29; [below](#pole-position-iis-product-courses)), WEC LE MANS 24's (K, 2026-12-30;
 [below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)),
 SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), TOP SPEED's four (K, 2026-12-31;
-[below](#top-speeds-product-courses)) and FINAL LAP 2's four (K, 2026-12-31;
+[below](#top-speeds-product-courses)), CONTINENTAL CIRCUS's eight (K, 2026-12-31;
+[below](#continental-circuss-product-courses)) and FINAL LAP 2's four (K, 2026-12-31;
 [below](#final-lap-2s-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
@@ -1094,6 +1095,29 @@ every thing's place. The rejoined courses have none. Their pictures are its prod
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike.
+
+### CONTINENTAL CIRCUS's product courses
+
+`continental-circus-<country>-product`, one for each of the eight, keep their originals' roads, gates and skies. Their
+pictures are its product pictures, `product-contcirc-<picture>`, each redrawn from its original and brought to its size, a
+source pixel a texel, in RGB555 (K, 2026-12-31). The signs and the gates have their drawings' colors; every other thing's go
+half the way to its original's.
+
+- **A thing is one picture**: 57 pictures stand for the original's 150. What the original draws turned is the picture mirrored, its
+  letters too (K, 2026-12-31); two boards or three drums drawn as one are as many placements; a sign in other colors is
+  `-<color>`.
+- **An advertisement names the real company** its original's pun is on (K, 2026-12-31): Marlboro for Marldoro, Honda for
+  DANHO. The names that are the original's own invention, and TAITO's, stay.
+- **Ten sponsors of 1987 are added** (K, 2026-12-31): each country's take the place of some of the signs its original
+  repeats, two or three companies a country. A sponsor's board is 6 m wide; its edge towards the road is where that of the
+  sign before it was, and one board takes a pair's place.
+- **The guardrail** stands on a level line and rises to one side, every line of it in proportion (K, 2026-12-31).
+- **A row is a repeat**, and nothing is moved into one: every thing stands where the original has it, within 0.02 m, but
+  for the sponsors, and FRANCE's rear trees, which stand on the ground. The road is wide bands painted over each other,
+  their stripes repeats, and shows the original's colors and materials everywhere.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike. The tunnels keep their originals' bodies.
 
 ### FINAL LAP 2's product courses
 
