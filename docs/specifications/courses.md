@@ -996,6 +996,13 @@ KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought
 2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
 and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them).
 
+Its flags wave in four pictures each, 0.27 s a picture, and the man with the chequered flag in eight, 2 s a turn
+(`cycle`; K, 2026-12-31). A thing's pictures share one set of 15 colors, and its pole or his feet keep their place. The man
+stands past the finish alone, 28.06 m past the line as the original's table has him, but on the grass past the right kerb,
+as far from the road's middle as the flags on the left, not on the road, 2.35 m right of its middle, where cars would pass
+through him. The original's own race never shows him: its program puts his place out while the third lap still runs. Like
+every person he has no body.
+
 What a sign says and what a thing is shaped like are the real thing's of 1986 before the original's (K, 2026-12-30), and
 every foot stands on one level line. Nine rows of repeated signs are another sponsor's of 1986, on every lap alike (K,
 2026-12-31), each as large as fits where the old sign stood and its middle where that one's was:

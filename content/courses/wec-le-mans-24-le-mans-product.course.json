@@ -153,7 +153,11 @@
           "palette": "day",
           "at": { "joint": "end", "offset": -38.417333 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17f-wave-1", "product-weclemana-17f-wave-2", "product-weclemana-17f-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -161,7 +165,11 @@
           "palette": "day",
           "at": { "joint": "end", "offset": -38.417333 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17f-wave-1", "product-weclemana-17f-wave-2", "product-weclemana-17f-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -169,7 +177,11 @@
           "palette": "day",
           "at": { "joint": "end", "offset": -14.14474 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-183-wave-1", "product-weclemana-183-wave-2", "product-weclemana-183-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -177,7 +189,11 @@
           "palette": "day",
           "at": { "joint": "end", "offset": -14.14474 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-183-wave-1", "product-weclemana-183-wave-2", "product-weclemana-183-wave-3"],
+            "seconds": 0.27
+          }
         }
       ],
       "crossings": [],
@@ -658,7 +674,15 @@
               "palette": "day",
               "at": { "joint": "s0", "offset": 52.317519 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17b-italy-wave-1",
+                  "product-weclemana-17b-italy-wave-2",
+                  "product-weclemana-17b-italy-wave-3"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -666,7 +690,15 @@
               "palette": "day",
               "at": { "joint": "s0", "offset": 64.453815 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17f-wave-1",
+                  "product-weclemana-17f-wave-2",
+                  "product-weclemana-17f-wave-3"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -674,7 +706,15 @@
               "palette": "day",
               "at": { "joint": "s0", "offset": 76.590111 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-183-wave-1",
+                  "product-weclemana-183-wave-2",
+                  "product-weclemana-183-wave-3"
+                ],
+                "seconds": 0.27
+              }
             }
           ]
         },
@@ -684,7 +724,11 @@
           "palette": "day",
           "at": { "joint": "s0", "offset": 88.726408 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-187-wave-1", "product-weclemana-187-wave-2", "product-weclemana-187-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -692,7 +736,11 @@
           "palette": "day",
           "at": { "joint": "s0", "offset": 100.862704 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-177-wave-1", "product-weclemana-177-wave-2", "product-weclemana-177-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -700,7 +748,11 @@
           "palette": "day",
           "at": { "joint": "s0", "offset": 112.999 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17b-wave-1", "product-weclemana-17b-wave-2", "product-weclemana-17b-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "repeat",
@@ -3779,7 +3831,15 @@
           "palette": "evening",
           "at": { "joint": "end", "offset": -38.417482 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17f-wave-1-mirrored",
+              "product-weclemana-17f-wave-2-mirrored",
+              "product-weclemana-17f-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -3787,7 +3847,15 @@
           "palette": "evening",
           "at": { "joint": "end", "offset": -38.417482 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17f-wave-1-mirrored",
+              "product-weclemana-17f-wave-2-mirrored",
+              "product-weclemana-17f-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -3795,7 +3863,15 @@
           "palette": "evening",
           "at": { "joint": "end", "offset": -14.14489 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-183-wave-1-mirrored",
+              "product-weclemana-183-wave-2-mirrored",
+              "product-weclemana-183-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -3803,7 +3879,15 @@
           "palette": "evening",
           "at": { "joint": "end", "offset": -14.14489 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-183-wave-1-mirrored",
+              "product-weclemana-183-wave-2-mirrored",
+              "product-weclemana-183-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         }
       ],
       "crossings": [],
@@ -4153,7 +4237,15 @@
               "palette": "evening",
               "at": { "joint": "s0", "offset": 52.318852 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17b-italy-wave-1-mirrored",
+                  "product-weclemana-17b-italy-wave-2-mirrored",
+                  "product-weclemana-17b-italy-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -4161,7 +4253,15 @@
               "palette": "evening",
               "at": { "joint": "s0", "offset": 64.455148 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17f-wave-1-mirrored",
+                  "product-weclemana-17f-wave-2-mirrored",
+                  "product-weclemana-17f-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -4169,7 +4269,15 @@
               "palette": "evening",
               "at": { "joint": "s0", "offset": 76.591444 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-183-wave-1-mirrored",
+                  "product-weclemana-183-wave-2-mirrored",
+                  "product-weclemana-183-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             }
           ]
         },
@@ -4179,7 +4287,15 @@
           "palette": "evening",
           "at": { "joint": "s0", "offset": 88.727741 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-187-wave-1-mirrored",
+              "product-weclemana-187-wave-2-mirrored",
+              "product-weclemana-187-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -4187,7 +4303,15 @@
           "palette": "evening",
           "at": { "joint": "s0", "offset": 100.864037 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-177-wave-1-mirrored",
+              "product-weclemana-177-wave-2-mirrored",
+              "product-weclemana-177-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -4195,7 +4319,15 @@
           "palette": "evening",
           "at": { "joint": "s0", "offset": 113.000333 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17b-wave-1-mirrored",
+              "product-weclemana-17b-wave-2-mirrored",
+              "product-weclemana-17b-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "repeat",
@@ -7310,7 +7442,11 @@
           "palette": "dawn",
           "at": { "joint": "end", "offset": -38.417297 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17f-wave-1", "product-weclemana-17f-wave-2", "product-weclemana-17f-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -7318,7 +7454,11 @@
           "palette": "dawn",
           "at": { "joint": "end", "offset": -38.417297 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17f-wave-1", "product-weclemana-17f-wave-2", "product-weclemana-17f-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -7326,7 +7466,11 @@
           "palette": "dawn",
           "at": { "joint": "end", "offset": -14.144705 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-183-wave-1", "product-weclemana-183-wave-2", "product-weclemana-183-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -7334,7 +7478,11 @@
           "palette": "dawn",
           "at": { "joint": "end", "offset": -14.144705 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-183-wave-1", "product-weclemana-183-wave-2", "product-weclemana-183-wave-3"],
+            "seconds": 0.27
+          }
         }
       ],
       "crossings": [],
@@ -7684,7 +7832,15 @@
               "palette": "dawn",
               "at": { "joint": "s0", "offset": 52.317556 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17b-italy-wave-1",
+                  "product-weclemana-17b-italy-wave-2",
+                  "product-weclemana-17b-italy-wave-3"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -7692,7 +7848,15 @@
               "palette": "dawn",
               "at": { "joint": "s0", "offset": 64.453852 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17f-wave-1",
+                  "product-weclemana-17f-wave-2",
+                  "product-weclemana-17f-wave-3"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -7700,7 +7864,15 @@
               "palette": "dawn",
               "at": { "joint": "s0", "offset": 76.590148 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-183-wave-1",
+                  "product-weclemana-183-wave-2",
+                  "product-weclemana-183-wave-3"
+                ],
+                "seconds": 0.27
+              }
             }
           ]
         },
@@ -7710,7 +7882,11 @@
           "palette": "dawn",
           "at": { "joint": "s0", "offset": 88.726445 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-187-wave-1", "product-weclemana-187-wave-2", "product-weclemana-187-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -7718,7 +7894,11 @@
           "palette": "dawn",
           "at": { "joint": "s0", "offset": 100.862741 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-177-wave-1", "product-weclemana-177-wave-2", "product-weclemana-177-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -7726,7 +7906,11 @@
           "palette": "dawn",
           "at": { "joint": "s0", "offset": 112.999037 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": ["product-weclemana-17b-wave-1", "product-weclemana-17b-wave-2", "product-weclemana-17b-wave-3"],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "repeat",
@@ -10840,7 +11024,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 76.308147 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17f-wave-1-mirrored",
+              "product-weclemana-17f-wave-2-mirrored",
+              "product-weclemana-17f-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10848,7 +11040,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 76.308147 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17f-wave-1-mirrored",
+              "product-weclemana-17f-wave-2-mirrored",
+              "product-weclemana-17f-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10856,7 +11056,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 100.58074 },
           "lateral": -9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-183-wave-1-mirrored",
+              "product-weclemana-183-wave-2-mirrored",
+              "product-weclemana-183-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10864,7 +11072,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 100.58074 },
           "lateral": 9.875474,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-183-wave-1-mirrored",
+              "product-weclemana-183-wave-2-mirrored",
+              "product-weclemana-183-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10881,6 +11097,26 @@
           "at": { "joint": "s95", "offset": 126.089111 },
           "lateral": 0.093685,
           "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-weclemana-flag-man",
+          "palette": "day",
+          "at": { "joint": "s95", "offset": 142.785185 },
+          "lateral": 8.934953,
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-flag-man-1",
+              "product-weclemana-flag-man-2",
+              "product-weclemana-flag-man-3",
+              "product-weclemana-flag-man-4",
+              "product-weclemana-flag-man-5",
+              "product-weclemana-flag-man-6",
+              "product-weclemana-flag-man-7"
+            ],
+            "seconds": 0.25
+          }
         },
         {
           "kind": "sprite",
@@ -10909,7 +11145,15 @@
               "palette": "day",
               "at": { "joint": "s95", "offset": 167.062221 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17b-italy-wave-1-mirrored",
+                  "product-weclemana-17b-italy-wave-2-mirrored",
+                  "product-weclemana-17b-italy-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -10917,7 +11161,15 @@
               "palette": "day",
               "at": { "joint": "s95", "offset": 179.198517 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-17f-wave-1-mirrored",
+                  "product-weclemana-17f-wave-2-mirrored",
+                  "product-weclemana-17f-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             },
             {
               "kind": "sprite",
@@ -10925,7 +11177,15 @@
               "palette": "day",
               "at": { "joint": "s95", "offset": 191.334814 },
               "lateral": -8.934953,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "cycle": {
+                "images": [
+                  "product-weclemana-183-wave-1-mirrored",
+                  "product-weclemana-183-wave-2-mirrored",
+                  "product-weclemana-183-wave-3-mirrored"
+                ],
+                "seconds": 0.27
+              }
             }
           ]
         },
@@ -10935,7 +11195,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 203.47111 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-187-wave-1-mirrored",
+              "product-weclemana-187-wave-2-mirrored",
+              "product-weclemana-187-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10943,7 +11211,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 215.607406 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-177-wave-1-mirrored",
+              "product-weclemana-177-wave-2-mirrored",
+              "product-weclemana-177-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "sprite",
@@ -10951,7 +11227,15 @@
           "palette": "day",
           "at": { "joint": "s95", "offset": 227.743703 },
           "lateral": -8.934953,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "cycle": {
+            "images": [
+              "product-weclemana-17b-wave-1-mirrored",
+              "product-weclemana-17b-wave-2-mirrored",
+              "product-weclemana-17b-wave-3-mirrored"
+            ],
+            "seconds": 0.27
+          }
         },
         {
           "kind": "repeat",
