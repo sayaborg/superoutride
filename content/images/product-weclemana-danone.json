@@ -1687,9 +1687,6 @@
   ],
   "body": {
     "movable": false,
-    "parts": [
-      { "across": -2.5375, "width": 0.65 },
-      { "across": 2.5125, "width": 0.65 }
-    ]
+    "parts": [{ "across": -0.0125, "width": 5.7 }]
   }
 }

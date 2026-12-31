@@ -8,9 +8,6 @@
   "palettes": null,
   "body": {
     "movable": false,
-    "parts": [
-      { "across": -1.7185, "width": 0.25 },
-      { "across": 1.944, "width": 0.225 }
-    ]
+    "parts": [{ "across": 0.1065, "width": 3.9 }]
   }
 }

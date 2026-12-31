@@ -9,9 +9,6 @@
   "mirror": true,
   "body": {
     "movable": false,
-    "parts": [
-      { "across": -1.3625, "width": 0.35 },
-      { "across": 1.325, "width": 0.375 }
-    ]
+    "parts": [{ "across": -0.0125, "width": 3.05 }]
   }
 }
