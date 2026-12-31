@@ -1029,11 +1029,13 @@ Its skies are `wec-le-mans-24-le-mans-product-sky-<time>`, one a time of day, K'
 and at the overcast time (K, 2026-12-30), in RGB555 with a hard edge:
 
 - By evening, night and dawn the day's clouds take that time's five shades, by the order of their lightness, in the
-  shares the original has them. The open sky is the original's, row by row, and below the horizon is the ground's color.
-- Before the clouds stand the woods, a town and hills, which the original's course does not lay: a part of [its front
+  shares the original has them but for the lightest, a grain or two a cloud, which is left out. The open sky is the
+  original's, row by row, and below the horizon is the ground's color. Sky and clouds are the back plane.
+- Before the clouds, the front plane, stand the woods, a town and hills, which the original's course does not lay: a part of [its front
   layer](../originals/wec-le-mans-24/road-data.md#its-sky), its columns 1,838 to 3,438, a strip along the lap, laid as
   one turn at scale 0.94. It is a picture of a turn, so the town is not where the original passes it. By night the
-  town's windows and the lights at the trees' feet are lit.
+  town's windows and the lights at the trees' feet are lit. A window is one pixel, one apart, as the drawing sets them out.
+- The times between day and dawn are one drawing in other colors: the same tiles show them all, front and back.
 
 No picture has a shadow drawn at its foot (K, 2026-12-30), for the game casts one; the signals' lamps are dark, for the
 game lights its own. What a vehicle strikes is an object's legs as drawn, by the rule of

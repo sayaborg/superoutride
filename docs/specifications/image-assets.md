@@ -123,27 +123,26 @@ and palette. Each use of the format states its own size and opacity where it adm
 
 ## Sky pictures
 
-A course sky is two planes (K, 2026-12-31), as a tile plane before a raster of line colors, that turn together: behind,
-one color a line, the open sky's gradation and the ground's color below the horizon; before it, the scenery in tiles:
+A course sky is two planes of tiles that turn together (K, 2026-12-31): behind, an opaque one, the open sky with its
+gradation, the ground's color below the horizon and whatever clouds are drawn with them; before it, the scenery:
 
 ```text
 {
-  format: "superoutride.sky-picture", version, name, columns,
-  back: [[line, RGB555 color], ...],
-  patterns: [{indices}], palettes,
-  tiles: [[patternId,paletteId], ...]
+  format: "superoutride.sky-picture", version, name,
+  back: {columns, patterns: [{indices}], palettes, tiles: [[patternId,paletteId], ...]},
+  front: {columns, patterns, palettes, tiles}
 }
 ```
 
-`back` names each line where the color changes, the first line 0. A sky is 640 lines, 40 rows of 16×16 tiles, and
-1–256 tiles wide. A pattern's 256 indices are 4 bits, index 0 showing the back plane, and a sky has at most 16 palettes
-of 16 RGB555 entries: no tile can show more than 15 colors beside its lines', nor a sky more palettes, whatever draws
-it. `compileSkyPicture` admits this document and builds the immutable `SkyPicture` reader, which writes a row's back
-color and then the tiles' opaque runs.
+A plane is 640 lines, 40 rows of 16×16 tiles, and 1–256 tiles wide. A pattern's 256 indices are 4 bits, and a plane has at
+most 16 palettes of 16 RGB555 entries. Index 0 of the front shows the back; of the back it is a color as any other. So
+a tile of the back shows at most 16 colors and one of the front 15, whatever draws them. The front's width is the
+sky's, and the back's goes into it a whole number of times (`invalid_value` at `/back/columns`): a gradation alone is one
+tile wide. `compileSkyPicture` admits this document and builds the immutable `SkyPicture` reader, which writes a row
+of the back and then the front's opaque runs.
 
-A sky is drawn into this form from its pixels and its lines' back colors (`drawSkyPicture`), for a redrawn sky and an
-original's alike: a pixel of its line's back color is the back plane's. Where the tiles' colors do not all fit, the
-palettes are the sky's own colors chosen nearest what its tiles show, by the squared difference in OKLab, hue counted
+`drawSkyPicture` draws a redrawn sky and an original's alike from their planes' pixels. Where a plane's colors do not all
+fit, its palettes are its own colors chosen nearest what its tiles show, by the squared difference in OKLab, hue counted
 twice, summed over the pixels; each other pixel takes the nearest color of its tile's palette. No color is mixed or
 made, and nothing is dithered.
 
