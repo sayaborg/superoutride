@@ -351,7 +351,8 @@ the rival at the goal; nothing stops a rival by contact.
 When the player finishes, the driver takes over the player's vehicle and brakes it to a stop on the runout while the
 rest of the field keeps driving; RESULT follows after 3 seconds. Each work has an ending of its own (K, 2026-12-31): at
 POLE POSITION II's and ENDURO RACER's the camera stands still short of the line and the player's vehicle drives on and
-away through the gate, at the former by the flag girl waving. A rival that finishes first drives on out of view and is
+away through the gate, at the former by the flag girl waving. At WEC LE MANS 24's a crowd runs in
+round the player where it stops, and RESULT follows 3 seconds after it has gathered. A rival that finishes first drives on out of view and is
 then gone, its place kept. The player's rank is fixed at the finish: competitors unfinished at that moment rank behind.
 After GAME OVER the player's throttle is released and the vehicle coasts, still answering the player's steering and
 brake; RESULT follows after the same delay.

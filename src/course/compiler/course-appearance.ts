@@ -1,7 +1,7 @@
 import { oncePer } from '../../core/once-per.js';
 import { expandCourseElements, expansionWork, shiftedCoursePosition } from '../course-repeat.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import type { CoursePosition, SectionDocument } from '../course-document.js';
+import { finishCrowd, type CoursePosition, type SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import type { CourseAppearance, CourseSpriteImage, CourseSpriteResource } from '../course-appearance.js';
@@ -231,4 +231,26 @@ export function compileCourseParticles(
       }),
     ),
   );
+}
+
+/** The crowd at the Section's finish, its pictures in its palette; null where it has none. */
+export function compileCourseCrowd(
+  section: SectionDocument,
+  assets: ReadonlyMap<string, CompiledCourseImageSource>,
+  resource: ReturnType<typeof createCourseSpriteResources>,
+  path: string,
+): CourseAppearance['crowd'] {
+  const crowd = finishCrowd(section);
+  if (!crowd) return null;
+  const at = `${path}/gates/${section.gates.findIndex(({ kind }) => kind === 'finish')}/crowd`;
+  return Object.freeze({
+    pictures: Object.freeze(
+      crowd.images.map((name, i) =>
+        resource(namedSprite(assets, name, `${at}/images/${i}`), crowd.palette, `${at}/palette`),
+      ),
+    ),
+    seconds: crowd.seconds,
+    run: crowd.run,
+    groups: crowd.groups,
+  });
 }

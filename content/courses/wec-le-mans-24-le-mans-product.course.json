@@ -11352,7 +11352,37 @@
         {
           "kind": "finish",
           "id": "wec-le-mans-24-le-mans-GOAL",
-          "at": { "joint": "s95", "offset": 114.725926 }
+          "at": { "joint": "s95", "offset": 114.725926 },
+          "crowd": {
+            "images": [
+              "product-weclemana-crowd",
+              "product-weclemana-crowd-1",
+              "product-weclemana-crowd-2",
+              "product-weclemana-crowd-3",
+              "product-weclemana-crowd-4",
+              "product-weclemana-crowd-5",
+              "product-weclemana-crowd-6",
+              "product-weclemana-crowd-7",
+              "product-weclemana-crowd-8",
+              "product-weclemana-crowd-9",
+              "product-weclemana-crowd-10",
+              "product-weclemana-crowd-11",
+              "product-weclemana-crowd-12",
+              "product-weclemana-crowd-13"
+            ],
+            "palette": "day",
+            "seconds": 0.033333,
+            "run": 4,
+            "groups": [
+              { "ahead": 8, "from": 18, "to": 3.2 },
+              { "ahead": 6.5, "from": -18, "to": -3.2 },
+              { "ahead": 5, "from": 17, "to": 3.1 },
+              { "ahead": 3, "from": -17, "to": -3.1 },
+              { "ahead": 2, "from": 16, "to": 3 },
+              { "ahead": -0.4, "from": -16, "to": -3 },
+              { "ahead": -0.8, "from": 15.5, "to": 3 }
+            ]
+          }
         }
       ],
       "parting": null,

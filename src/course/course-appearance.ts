@@ -1,3 +1,4 @@
+import type { CrowdGroupDocument } from './course-document.js';
 import type { CompiledCoursePosition } from './course-geometry.js';
 import type { SkyPicture } from '../image/sky-picture.js';
 import type { CourseImage, SpriteAsset } from '../image/sprite.js';
@@ -93,4 +94,11 @@ export interface CourseAppearance {
     readonly stretch: CourseWeather;
     readonly pictures: readonly CourseSpriteResource[];
   }[];
+  /** The crowd at its finish (`CrowdDocument`); null where it has none. */
+  readonly crowd: {
+    readonly pictures: readonly CourseSpriteResource[];
+    readonly seconds: number;
+    readonly run: number;
+    readonly groups: readonly CrowdGroupDocument[];
+  } | null;
 }

@@ -10,6 +10,7 @@ import { recordingId } from '../audio/recordings.js';
 import { readMp4Audio } from '../content/mp4-audio.js';
 import { SILENT } from './recording-player.js';
 import { mountRunDevControls } from './run-controls.js';
+import { createCrowd } from '../view/crowd.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
 import { RUN_RULE_LIMITS } from '../course/run-rules.js';
 import { createCameraRig, RENDER_FAR_DEPTH_METERS, type CameraState } from '../view/camera.js';
@@ -400,7 +401,7 @@ function hudRun(page: RunPage, { course, entries }: RunSetup) {
   };
 }
 
-/** Seconds from GOAL or GAME OVER to RESULT, counted in fixed steps while the loop, the field and sound continue. */
+/** Seconds from GOAL, or from its crowd's gathering, or GAME OVER to RESULT, counted in fixed steps while the loop, the field and sound continue. */
 const RESULT_DELAY_SECONDS = 3;
 
 /** One race on one Route. Its camera follows even while the director uses a different view. */
@@ -430,6 +431,8 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 
   });
   const puffs = createPuffs(page.puffs, page.vehicles, page.puffRecords);
   const weather = createWeather();
+  const { crowd: gathering } = course.sections.at(-1)!.appearance;
+  const crowd = gathering && createCrowd(gathering);
   // Puffs and explosions see exactly these vehicles, even on a frame before the first step or after RECOVER.
   const actors: CompetitorObservation[] = [];
   function vehicles() {
@@ -447,6 +450,7 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 
     lifecycle,
     puffs,
     weather,
+    crowd,
     vehicles,
     /**
      * The player has driven so far on from the finish that the camera standing there sees none of the live window about
@@ -465,12 +469,14 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 
     animate(camera: CameraState | null) {
       puffs.advance(vehicles(), camera ?? lifecycle.camera, scene);
       weather.advance();
+      crowd?.advance(race.crowdComes);
       scene.advance();
     },
-    // Count from the ending step itself (zero).
+    // Count from the ending step itself (zero), or once the crowd has gathered where one comes.
     finishIfDue(state: Pick<RunScreenState, 'finish'>) {
       const { status } = race.outcome;
       if (status !== 'GOAL' && status !== 'GAME_OVER') return;
+      if (status === 'GOAL' && crowd && !crowd.gathered) return;
       if (afterEndingSteps >= RESULT_DELAY_SECONDS * STEPS_PER_SECOND) state.finish();
       else afterEndingSteps++;
     },
@@ -492,7 +498,7 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
     measurements: RenderMeasurements | null = null,
     opponent: string | null = null,
   ) => {
-    const { race, scene, lifecycle, puffs, weather } = drive;
+    const { race, scene, lifecycle, puffs, weather, crowd } = drive;
     const { player, rivals, traffic, crossings, knocked } = race.observe();
     const camera = onlooker ?? lifecycle.camera;
     // Only rivals and traffic are voiced with the player. Crossing cars are drawn, never voiced or exploding.
@@ -507,6 +513,7 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
     pictures.length = 0;
     pictures.push(...puffs.sprites(scene.world.coordinates));
     pictures.push(...weather.sprites(camera, scene));
+    if (crowd) pictures.push(...crowd.sprites(player.course, scene.world));
     pictures.push(...explosions(drive.vehicles(), scene.world.coordinates));
     // The renderer reads no clock. DEV times only the scene render.
     const started = measurements ? performance.now() : 0;

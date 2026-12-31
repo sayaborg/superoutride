@@ -447,16 +447,22 @@ Section `gates` is an array with these records. Every `at` uses the enclosing Se
 those IDs are unique across the whole course, including across the two kinds. They are stable keys
 for author-confirmed time limits. Array order supplies checkpoint order within each Section.
 
-| Kind         | Fields after `kind`                | Placement                                                                                                         |
-| ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `start`      | `grid`, `bikeGrid`                 | Exactly one, in the first Section or a circuit's last                                                             |
-| `checkpoint` | `id`, `at`                         | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
-| `finish`     | `id`, `at`, optional `seesOff`     | One, in the last Section; on a circuit, at its end                                                                |
-| `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
+| Kind         | Fields after `kind`                       | Placement                                                                                                         |
+| ------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `start`      | `grid`, `bikeGrid`                        | Exactly one, in the first Section or a circuit's last                                                             |
+| `checkpoint` | `id`, `at`                                | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
+| `finish`     | `id`, `at`, optional `seesOff` or `crowd` | One, in the last Section; on a circuit, at its end                                                                |
+| `joining`    | `at`, `lane`, `parting`, `courses`        | Increasing Section positions from zero through its end                                                            |
 
 A finish's `seesOff`, `{before, over}`, makes the run's ending there the camera standing `before` metres short of the
 line, having slowed over its last `over` metres of road, while the player drives on and away
 ([Architecture](architecture.md#camera-and-fixed-metric)); absent, the camera follows the player to its stop.
+
+A finish's `crowd`, `{images, seconds, palette, run, groups}`, never with `seesOff`, runs in round the player once it
+stands past the line ([Series and races](series-and-races.md)). It is people drawn as one, running left: `images` shown in
+turn in `palette`, each for `seconds`. Each of `groups`, `{ahead, from, to}`, runs straight across the road, `ahead` metres on
+from the player, from `from` metres beside it to `to` (right positive) in `run` seconds, and runs on the spot there. One
+running right is drawn mirrored, and the groups are spread over the pictures' turn, so that no two step alike.
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it is
 not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from `grid`. Which
@@ -1002,6 +1008,11 @@ stands past the finish alone, 28.06 m past the line as the original's table has 
 as far from the road's middle as the flags on the left, not on the road, 2.35 m right of its middle, where cars would pass
 through him. The original's own race never shows him: its program puts his place out while the third lap still runs. Like
 every person he has no body.
+
+Its ending is its original's (K, 2026-12-31): the player stops past the line and a crowd runs in round it (`crowd`), four
+groups from the right and three from the left, gathered in 4 s, each as bright as the next. Its podium is not shown. Every
+group is the ten people of K's moving picture (K, 2026-12-31), 14 pictures of 1/30 s, half a stride. The front man is
+1.75 m tall, where the original's scale makes him 2.3 m and its cars 2.5 m wide.
 
 What a sign says and what a thing is shaped like are the real thing's of 1986 before the original's (K, 2026-12-30), and
 every foot stands on one level line. Nine rows of repeated signs are another sponsor's of 1986, on every lap alike (K,
