@@ -956,7 +956,7 @@ They share one set of 15 colors, and her feet keep their place. Their finish alo
 Their airship and plane fly (K, 2026-12-31), as a point a vehicle coming near sets off ([Points](puffs.md#points)): from
 right to left at 39.55 m/s, the ROM's 2 pixels a frame at the craft's scale, from 100 m right of the road's middle, out
 of sight from the grid's first four rows. The ROM flies its craft once, in the 3.0 s before the gantry and the field
-appear; here it sets off as READY begins and its banner is over the road at GO. On every later lap it sets off when the
+appear; here it sets off as READY begins, as the start jingle's voice does, and its banner has passed the road by GO. On every later lap it sets off when the
 first vehicle is 210 m short of it, about as far as a picture is drawn, so that nobody sees it wait.
 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
@@ -1209,13 +1209,15 @@ course document, so that changing them changes no course identity, record or mea
 courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
 in the [course texts](#course-texts));
 `race` names its race tracks, delivered music tracks by ID, 0 to 16, unique, in order. `jingles` names recordings
-of `content/jingles/` by the effect each sounds in place of (`countdown-lamp`, `countdown-go`, `checkpoint`, `extend`,
+of `content/jingles/` by jingle: `start`, which sounds before the signal and which the signal waits for ([the start
+phase](series-and-races.md#race-time-and-events)), or the effect it sounds in place of (`countdown-lamp`, `countdown-go`, `checkpoint`, `extend`,
 `lap`, `final-lap`, `goal`, `game-over`), any of them or none. A course is in at most one
 document; a document may name a course not yet raised. The build admits them and the [course index](#course-index)
 carries each course's race tracks and jingles, none for a course no document names. A run requested from the selection screens
 plays its course's first race track ([run music](series-and-races.md#run-setup)): from GO, after the signal (K, 2026-11-11), looped, pausing while the run is not live,
-fading out at GOAL or GAME OVER. A jingle its course does not name is the game's own effect. POLE POSITION II's four courses sound K's
-recording at GOAL (K, 2026-12-31), on into RESULT, and have no race track yet.
+fading out at GOAL or GAME OVER. A jingle its course does not name is the game's own effect, and
+the start has none. POLE POSITION II's four courses sound the
+original's voice saying 「予選通過 グランプリスタートです」 at the start and K's recording at GOAL, on into RESULT (K, 2026-12-31), and have no race track yet.
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON

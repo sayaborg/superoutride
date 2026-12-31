@@ -15,7 +15,8 @@ export interface RecordingHandle {
   fadeOut(seconds?: number): void;
 }
 
-const SILENT: RecordingHandle = Object.freeze({ pause() {}, resume() {}, stop() {}, fadeOut() {} });
+/** The handle of a request that never sounds. */
+export const SILENT: RecordingHandle = Object.freeze({ pause() {}, resume() {}, stop() {}, fadeOut() {} });
 
 /** A scene and what was decoded on it, by recording. */
 interface SceneDecodes {

@@ -4,7 +4,7 @@ import { courseTextId, readCourseTextId } from './course-texts.js';
 
 /**
  * A course's sounds, kept outside its course document: the courses it serves (an original's courses share one, and a product course
- * takes its original's), the race tracks they play, in order, and the jingles they sound in place of the game's effects.
+ * takes its original's), the race tracks they play, in order, and their own jingles.
  */
 export interface CourseSounds {
   readonly courses: readonly string[];

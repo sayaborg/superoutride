@@ -9,6 +9,7 @@
   ],
   "race": [],
   "jingles": {
+    "start": "pole-position-ii-start",
     "goal": "pole-position-ii-goal"
   }
 }
