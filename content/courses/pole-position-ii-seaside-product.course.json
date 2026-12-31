@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 77,
+  "version": 78,
   "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
@@ -473,7 +473,6 @@
           "at": { "joint": "s0", "offset": 0.540802 },
           "lateral": -5.93012,
           "groundOffset": 0,
-          "body": null,
           "goal": true,
           "cycle": {
             "seconds": 0.18,
@@ -498,11 +497,7 @@
           "palette": "original",
           "at": { "joint": "s0", "offset": 1.442138 },
           "lateral": 0,
-          "groundOffset": 0,
-          "body": [
-            { "across": -7.7375, "width": 1.025, "movable": null },
-            { "across": 7.7375, "width": 1.025, "movable": null }
-          ]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -511,16 +506,7 @@
           "at": { "joint": "s0", "offset": 53.363797 },
           "lateral": 100,
           "groundOffset": 12.357315,
-          "body": [
-            {
-              "across": 0,
-              "width": 10.5,
-              "movable": {
-                "launchDegrees": 30,
-                "near": { "meters": 210, "along": 0, "across": -39.55, "up": 0 }
-              }
-            }
-          ]
+          "near": { "meters": 210, "along": 0, "across": -39.55, "up": 0 }
         },
         {
           "kind": "sprite",
@@ -528,8 +514,7 @@
           "palette": "original",
           "at": { "joint": "s15", "offset": 0 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -537,8 +522,7 @@
           "palette": "original",
           "at": { "joint": "s23", "offset": 0 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -546,8 +530,7 @@
           "palette": "original",
           "at": { "joint": "s64", "offset": 13.559564 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -556,7 +539,6 @@
           "at": { "joint": "c69", "offset": -4.314752 },
           "lateral": -3.222892,
           "groundOffset": 0,
-          "body": null,
           "tread": { "material": "WATER" }
         },
         {
@@ -565,8 +547,7 @@
           "palette": "original",
           "at": { "joint": "c1", "offset": -31.958016 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -574,8 +555,7 @@
           "palette": "original",
           "at": { "joint": "c5", "offset": 36.164972 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -583,8 +563,7 @@
           "palette": "original",
           "at": { "joint": "s9", "offset": 34.379368 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -592,8 +571,7 @@
           "palette": "original",
           "at": { "joint": "c10", "offset": -108.689245 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -601,8 +579,7 @@
           "palette": "original",
           "at": { "joint": "c11", "offset": 1.316918 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -610,8 +587,7 @@
           "palette": "original",
           "at": { "joint": "c18", "offset": 1.616305 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -619,8 +595,7 @@
           "palette": "original",
           "at": { "joint": "c26", "offset": 6.073169 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -628,8 +603,7 @@
           "palette": "original",
           "at": { "joint": "c35", "offset": -3.416113 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -637,8 +611,7 @@
           "palette": "original",
           "at": { "joint": "c43", "offset": -0.944898 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -646,8 +619,7 @@
           "palette": "original",
           "at": { "joint": "c52", "offset": -1.247286 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -655,8 +627,7 @@
           "palette": "original",
           "at": { "joint": "c61", "offset": -5.222672 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -664,8 +635,7 @@
           "palette": "original",
           "at": { "joint": "c68", "offset": -1.316422 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -673,8 +643,7 @@
           "palette": "original",
           "at": { "joint": "s73", "offset": 67.504604 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -884,8 +853,7 @@
           "palette": "original",
           "at": { "joint": "s7", "offset": 0 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -893,8 +861,7 @@
           "palette": "original",
           "at": { "joint": "s16", "offset": 27.756646 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -903,7 +870,6 @@
           "at": { "joint": "c19", "offset": -5.988792 },
           "lateral": -3.222892,
           "groundOffset": 0,
-          "body": null,
           "tread": { "material": "WATER" }
         },
         {
@@ -912,8 +878,7 @@
           "palette": "original",
           "at": { "joint": "s0", "offset": 38.740046 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -921,8 +886,7 @@
           "palette": "original",
           "at": { "joint": "c1", "offset": -0.246786 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -930,8 +894,7 @@
           "palette": "original",
           "at": { "joint": "c8", "offset": 6.896701 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -939,8 +902,7 @@
           "palette": "original",
           "at": { "joint": "s16", "offset": 11.071102 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -948,8 +910,7 @@
           "palette": "original",
           "at": { "joint": "c22", "offset": 2.951134 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -957,8 +918,7 @@
           "palette": "original",
           "at": { "joint": "c30", "offset": 6.709279 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -966,8 +926,7 @@
           "palette": "original",
           "at": { "joint": "c37", "offset": -4.325071 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -975,8 +934,7 @@
           "palette": "original",
           "at": { "joint": "end", "offset": -15.531768 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -1188,8 +1146,7 @@
           "palette": "original",
           "at": { "joint": "c1", "offset": -29.377872 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1198,7 +1155,6 @@
           "at": { "joint": "c18", "offset": -6.280393 },
           "lateral": 0,
           "groundOffset": 0,
-          "body": null,
           "tread": { "material": "WATER" }
         },
         {
@@ -1207,8 +1163,7 @@
           "palette": "original",
           "at": { "joint": "c5", "offset": 0.819556 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1216,8 +1171,7 @@
           "palette": "original",
           "at": { "joint": "s11", "offset": 60.698407 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1225,8 +1179,7 @@
           "palette": "original",
           "at": { "joint": "c13", "offset": -13.477202 },
           "lateral": -12.375904,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 6.9, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1234,8 +1187,7 @@
           "palette": "original",
           "at": { "joint": "c20", "offset": 0.623786 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1243,8 +1195,7 @@
           "palette": "original",
           "at": { "joint": "c31", "offset": 5.028025 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1252,8 +1203,7 @@
           "palette": "original",
           "at": { "joint": "c38", "offset": -0.161138 },
           "lateral": 11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": 0.0375, "width": 4.825, "movable": null }]
+          "groundOffset": 0
         },
         {
           "kind": "sprite",
@@ -1261,8 +1211,7 @@
           "palette": "original",
           "at": { "joint": "end", "offset": -29.099722 },
           "lateral": -11.344578,
-          "groundOffset": 0,
-          "body": [{ "across": -0.025, "width": 4.85, "movable": null }]
+          "groundOffset": 0
         }
       ],
       "crossings": [],

@@ -1,4 +1,4 @@
-import { mirroredExtend, type CourseImageDocument } from '../../src/image/sprite.js';
+import { mirroredBody, mirroredExtend, type CourseImageDocument } from '../../src/image/sprite.js';
 
 /** What a picture's reflection adds to its name: `<name>-mirrored` is only ever `<name>`'s reflection. */
 export const REFLECTION = '-mirrored';
@@ -18,6 +18,7 @@ export function mirrorSprite(master: CourseImageDocument): CourseImageDocument {
     name: reflectionName(master.name),
     anchorX: master.width - 1 - master.anchorX,
     ...(master.extend && { extend: mirroredExtend(master.extend) }),
+    ...(master.body && { body: mirroredBody(master.body) }),
     indices: mirror(master.indices, master.width),
   };
 }

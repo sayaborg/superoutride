@@ -8,6 +8,7 @@ import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet } from './shared/rom-set.js';
 import { originalFile, OriginalOutputs, type Conversion } from './shared/conversion.js';
 import { takeFootShadows } from './shared/foot-shadows.js';
+import { bodiesOnImages } from './shared/image-bodies.js';
 import { clearGrids } from './shared/clear-grids.js';
 import { compileSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { authoredDocumentSource } from '../../src/content/document-catalog.js';
@@ -40,7 +41,8 @@ export async function authoredMaterials(store: ContentStore) {
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
- * feet](../../docs/originals/README.md#shadows-at-the-feet)) and told in its report (`footShadows`), its courses' grids
+ * feet](../../docs/originals/README.md#shadows-at-the-feet)) and told in its report (`footShadows`), each picture its things' body
+ * (`bodies`, those written once a body, `bodiesOnImages`), its courses' grids
  * laid where their places are clear and told in it too (`grids`, `clearGrids`), and its courses as they are written,
  * each read as the program reads one, by its id.
  */
@@ -51,6 +53,7 @@ export async function raise(
 ) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
+  const bodies = bodiesOnImages(outputs);
   const grids = await clearGrids(outputs, materials);
   const courses = new Map(
     outputs.courses.map(({ name }) => {
@@ -58,7 +61,7 @@ export async function raise(
       return [name, requireLoaded(readCourseDocumentBytes(outputs.bytes(place), originalFile(place)))];
     }),
   );
-  return { outputs, courses, report: { ...report, footShadows, grids } };
+  return { outputs, courses, report: { ...report, footShadows, bodies, grids } };
 }
 
 /**

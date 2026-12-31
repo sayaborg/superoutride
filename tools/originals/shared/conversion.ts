@@ -17,6 +17,7 @@ import { steepestGrade } from './screen-pieces.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 import type { SkyGroundCourse } from './sky-ground.js';
 import { writtenGate } from './grid-rule.js';
+import { withoutBodies } from './image-bodies.js';
 
 /** Where a conversion's file lies in the repository: `path` under the originals' place (`courses/…`, `images/…`). */
 export const originalFile = (path: string) => `content/${ORIGINALS_PLACE}/${path}`;
@@ -91,11 +92,17 @@ export class OriginalOutputs {
   }
 }
 
-/** A laid course as it is written: each start gate by the rule without what it was laid from (`writtenGate`). */
-const writtenCourse = (document: CourseDocument): CourseDocument => ({
-  ...document,
-  sections: document.sections.map((section) => ({ ...section, gates: section.gates.map(writtenGate) })),
-});
+/**
+ * A laid course as it is written: each start gate by the rule without what it was laid from (`writtenGate`), and each
+ * placement without its body, which its picture has (`withoutBodies`).
+ */
+const writtenCourse = (document: CourseDocument): CourseDocument => {
+  const course = withoutBodies(document);
+  return {
+    ...course,
+    sections: course.sections.map((section) => ({ ...section, gates: section.gates.map(writtenGate) })),
+  } as CourseDocument;
+};
 
 /**
  * A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it

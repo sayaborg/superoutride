@@ -4,6 +4,7 @@
  * once and where it comes near itself, its plan and profile, its course limits and the ground reaching them, its start
  * and gates; the lanes, the road's own Strips and the skies each original gives a Section.
  */
+import type { RaisedSprite } from './image-bodies.js';
 import type {
   BoundaryDocument,
   CourseDocument,
@@ -15,7 +16,6 @@ import type {
   LaneDocument,
   Lateral,
   SectionPartingDocument,
-  SpriteDocument,
   StripElementDocument,
 } from '../../../src/course/course-document.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -66,7 +66,7 @@ export interface SectionParts {
   readonly boundaries?: readonly BoundaryDocument[];
   readonly over?: readonly StripElementDocument[];
   /** Its sprites, in station order, those of one picture and no body repeated where they stand at a period. */
-  readonly sprites?: readonly SpriteDocument[];
+  readonly sprites?: readonly RaisedSprite[];
   /** Its cars that cross the road by themselves. */
   readonly crossings?: readonly CrossingDocument[];
   /** Where roads join its own, and whose come in. */

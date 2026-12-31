@@ -7,7 +7,7 @@ import { resolveCourseLateral } from './course-lateral.js';
 import type { CourseLines } from '../course-lanes.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { requireCourse } from '../course-diagnostics.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type ImageBody } from '../../image/sprite.js';
 import type { CourseSpriteResource } from '../course-appearance.js';
 import { namedSprite, type CompiledCourseImageSource, type CompiledSpriteSource } from './course-image-source.js';
 import type { createCourseSpriteResources } from './course-appearance.js';
@@ -18,6 +18,9 @@ import { brokenPieces, centreHeight } from '../../image/broken-pieces.js';
  * one at which the median face of what BIG RUN's program breaks weighs 40 kg.
  */
 export const MOVABLE_DENSITY = 1.5;
+
+/** The elevation a hit throws a movable object at, 30°: one value for every one (Stage MO). */
+export const LAUNCH_RADIANS = (30 * Math.PI) / 180;
 
 /** The one piece an object started moves as, whole. */
 const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreAcross: 0, centreUp: 0 })]);
@@ -78,17 +81,30 @@ export function compileCourseSpritePlacements(
         'A picture not anchored at its bottom edge stands at height 0',
         'invalid_placement',
       );
-      // A movable object stands, flies and breaks as its picture does: one with something to show, casting its shadow, on
-      // its bottom edge.
-      if (source.body?.[0]!.movable)
-        requireCourse(
+      const { body } = instance.asset.image;
+      requireCourse(
+        !(source.passable && !body),
+        `${at}/passable`,
+        'Vehicles pass through what has no body',
+        'invalid_placement',
+      );
+      requireCourse(
+        !source.near || (!!body?.movable && !source.passable),
+        `${at}/near`,
+        'Only a movable thing starts by itself',
+        'invalid_placement',
+      );
+      // What moves goes on through its pictures: each stands on its bottom edge and casts a shadow, as its own does.
+      requireCourse(
+        !body?.movable ||
+          source.passable ||
           pictures.every(
             ({ asset: { image } }) => image.levels[0]!.shadow !== null && image.anchorY === image.height - 0.5,
           ),
-          `${at}/image`,
-          "A movable object's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
-          'invalid_placement',
-        );
+        `${at}/cycle`,
+        "A movable thing's pictures stand on their bottom edges and cast shadows",
+        'invalid_placement',
+      );
       requireCourse(!(source.goal && source.tread), `${at}/goal`, 'A tread lies on every lap', 'invalid_placement');
       requireCourse(!(source.cycle && source.tread), `${at}/cycle`, 'A tread shows one picture', 'invalid_placement');
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
@@ -109,71 +125,60 @@ export function compileCourseSpritePlacements(
   return Object.freeze(placements);
 }
 
+/** The body a placement stands with: its image's, or null where it has none or vehicles pass through the placement. */
+export const placedBody = ({ source, instance }: CourseSpritePlacement): ImageBody | null =>
+  source.passable ? null : (instance.asset.image.body ?? null);
+
 /**
- * The Section's solid sprites as objects, one per part of each placement's body: its middle `across` beside the
- * placement's lateral and its width, within the image's columns and no wider than its world width, from the road height
- * plus `groundOffset` up the image's world height, and, for a movable part, its mass, launch elevation and start; a placement's
- * parts in their order. The image's size is read here once; a state-selected sign cannot be solid, and an image
- * continuing sideways is solid within its own columns alone, its continuation for looks. The objects are in station
- * order, and `pictures` holds each one's placement index, the picture it is drawn by: the run reads the objects, the
- * frame their pictures.
+ * The Section's solid sprites as objects, one per part of each placement's body (`placedBody`): its middle `across`
+ * beside the placement's lateral and its width, from the road height plus `groundOffset` up the image's world height,
+ * and, for a movable body, its mass, launch elevation and start; a placement's parts in their order. A state-selected
+ * sign cannot be solid, and an image continuing sideways is solid within its own columns alone, its continuation for
+ * looks. The objects are in station order, and `pictures` holds each one's placement index, the picture it is drawn by:
+ * the run reads the objects, the frame their pictures.
  */
 export function compileCourseSpriteObjects(
   placements: readonly CourseSpritePlacement[],
   height: ProfileReader,
 ): { readonly objects: readonly CourseObject[]; readonly pictures: readonly number[] } {
   const parts: { readonly object: CourseObject; readonly picture: number }[] = [];
-  placements.forEach(({ source, path, at, l, instance }, sprite) => {
-    const body = source.body;
+  placements.forEach((placement, sprite) => {
+    const body = placedBody(placement);
     if (body === null) return;
+    const { source, at, l, instance } = placement;
     const { image } = instance.asset;
-    // The image's columns, metres from the placement's lateral.
-    const left = -(image.anchorX + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER;
-    const right = left + image.worldWidthMeters;
+    const near = source.near ?? null;
     const bottom = height.sample(at.s) + source.groundOffset;
     const top = bottom + image.height / SPRITE_SOURCE_TEXELS_PER_METER;
-    body.forEach((part, i) => {
-      requireCourse(
-        part.width <= image.worldWidthMeters,
-        `${path}/body/${i}/width`,
-        'A solid width cannot exceed its image width',
-        'invalid_placement',
-      );
-      requireCourse(
-        part.across >= left && part.across <= right,
-        `${path}/body/${i}/across`,
-        "A solid part's middle lies within its image's columns",
-        'invalid_placement',
-      );
+    for (const { across, width } of body.parts)
       parts.push({
         picture: sprite,
         object: Object.freeze({
           s: at.s,
-          l: l + part.across,
-          width: part.width,
+          l: l + across,
+          width,
           bottom,
           top,
           ...(source.goal && { goal: source.goal }),
-          movable: part.movable
+          movable: body.movable
             ? Object.freeze({
-                mass: MOVABLE_DENSITY * part.width * (top - bottom),
-                launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
-                pieces: part.movable.near === null ? brokenPieces(image).bodies : WHOLE,
+                mass: MOVABLE_DENSITY * width * (top - bottom),
+                launchRadians: LAUNCH_RADIANS,
+                pieces: near === null ? brokenPieces(image).bodies : WHOLE,
                 centreHeight: centreHeight(image),
-                near: part.movable.near
-                  ? Object.freeze({
-                      meters: part.movable.near.meters,
-                      speedS: part.movable.near.along,
-                      speedL: part.movable.near.across,
-                      speedY: part.movable.near.up,
-                      between: part.movable.near.between ?? null,
-                    })
-                  : null,
+                near:
+                  near &&
+                  Object.freeze({
+                    meters: near.meters,
+                    speedS: near.along,
+                    speedL: near.across,
+                    speedY: near.up,
+                    between: near.between ?? null,
+                  }),
               })
             : null,
         }),
       });
-    });
   });
   parts.sort((a, b) => a.object.s - b.object.s);
   return {

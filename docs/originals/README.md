@@ -331,7 +331,6 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 | `OPEN`                        | 0.5 m                                  | the ground between [two roads](#two-roads) no wider is their asphalt                                                                                                                                                                                                                                |
 | `GRID_FORMS`                  | cars 1 a row, 12 m; bikes 4 a row, 3 m | K's [general grids](#the-grid) (2026-10-25)                                                                                                                                                                                                                                                         |
 | `BEARING`                     | 0°                                     | a course's compass bearing at its entry: an original's ROMs hold no compass direction                                                                                                                                                                                                               |
-| `THROWN`                      | 30°                                    | what an original throws or breaks when hit is a movable body thrown at this elevation (Stage MO); its mass is its body's (`MOVABLE_DENSITY`): the programs move their things by their own frames and steps, so one value serves them all                                                            |
 | `RUN_UNITS`, `VECTOR_UNIT`    | 1.5 units; 1/4096                      | a fitted table's runs hold its values within a unit and a half of its own units (K, 2026-12-02), where the vector tables' runs stop growing fewer; a vector table's unit, its vectors 4096 long ([plan from a heading table](#plan-from-a-heading-table), [rise table](#profile-from-a-rise-table)) |
 | `CELL_METRES`                 | 10 m                                   | the [grades' rule](#profile-from-the-originals-screen)'s cells, the whole number of the original's positions nearest it: 5 (10.01 m) OUTRUN's, 8 (9.48 m) ENDURO RACER's; the solve's fineness: the near half of OUTRUN's lines spans 4.78 positions (9.58 m), and ENDURO RACER's cycle is 32 cells |
 | `DISTANCE_STEP_ROWS`          | 1/5 row                                | the rule's distance steps on the reading camera's level road: the fineness at which this game's road bands are counted                                                                                                                                                                              |
@@ -1439,8 +1438,17 @@ letters' strokes, poles) neither break nor change their width: every texel is a 
 
 Base points and hit widths are each original's own rules ([Boards](outrun/road-data.md#boards), [SUPER
 HANG-ON's courses](super-hang-on/road-data.md#super-hang-ons-courses)); in every original a body is as wide as its hit
-width, at most its picture's colored columns (`coloredColumns`), and is written as one part on
-its placement's lateral (`spriteElement`: `[{ across: 0, width, movable: null }]`).
+width, at most its picture's colored columns (`coloredColumns`), one part at its base point.
+
+### A thing's body
+
+An original holds its hits by its things, the course format by their pictures (K, 2026-12-31): a conversion raises each
+placement with its thing's body (`spriteElement`), and once its courses are written each picture takes the body its
+things have (`bodiesOnImages`). Bodies less than a texel apart are one. A picture that stands for things of more than one
+body is written once for each: the body most of them have under its own name, each other as `<name>-2`, `-3` and on (six
+pictures: CHASE H.Q.'s 3AB and 38B, TOP SPEED's 038, 051 and 082, TURBO OUTRUN's 26A30). A placement its original lets
+vehicles through, or that the car never reaches, is `passable` where its picture has a body. The conversion's report
+names the pictures written more than once (`bodies`).
 
 ### Pictures from the extract
 

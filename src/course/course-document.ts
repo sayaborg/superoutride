@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 77;
+export const COURSE_DOCUMENT_VERSION = 78;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -164,8 +164,10 @@ export interface SpriteDocument {
   readonly at: CoursePosition;
   readonly lateral: Lateral;
   readonly groundOffset: number;
-  /** The placement's solid parts, or null when vehicles pass through it. */
-  readonly body: SpriteBodyDocument | null;
+  /** Optional: vehicles pass through it though its image has a body; absent, it is solid as its image is. */
+  readonly passable?: true;
+  /** Optional: a movable thing's start by itself; absent, only a hit moves it. */
+  readonly near?: NearStartDocument;
   /**
    * Optional: a lying picture that is a tread, its layer's material (a surface material's ID), which a tire on it
    * stands on and pushes aside; absent, no tire treads it.
@@ -181,31 +183,6 @@ export interface SpriteDocument {
 export interface SpriteCycleDocument {
   readonly seconds: number;
   readonly images: readonly string[];
-}
-
-/**
- * A solid placement's body: its parts, one or more, each standing across the road beside the placement. One body
- * however many parts; a movable body is one part on the placement's lateral.
- */
-export type SpriteBodyDocument = readonly SpriteBodyPartDocument[];
-
-/**
- * A body's part: its middle `across` metres from the placement's lateral (in the lateral's direction), its width
- * across the road (m) and, for a movable one, how it moves (null: fixed).
- */
-export interface SpriteBodyPartDocument {
-  readonly across: number;
-  readonly width: number;
-  readonly movable: MovableBodyDocument | null;
-}
-/**
- * How a movable body moves: the elevation `launchDegrees` (0 or more, under 90) at which a hit throws it, the vehicle
- * coming near that starts it moving by itself (`near`, null: none does). A hit breaks it into the pieces its own
- * picture breaks into, one for a small one (Stage MO-5); one started moves whole. Its mass is its body's.
- */
-export interface MovableBodyDocument {
-  readonly launchDegrees: number;
-  readonly near: NearStartDocument | null;
 }
 
 /**
@@ -627,8 +604,9 @@ function sprite(value: unknown, path: string): SpriteDocument {
     'at',
     'lateral',
     'groundOffset',
-    'body',
-    ...['tread', 'goal', 'cycle'].filter((key) => value !== null && typeof value === 'object' && key in value),
+    ...['passable', 'near', 'tread', 'goal', 'cycle'].filter(
+      (key) => value !== null && typeof value === 'object' && key in value,
+    ),
   ]);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
   return Object.freeze({
@@ -641,7 +619,8 @@ function sprite(value: unknown, path: string): SpriteDocument {
       min: -COURSE_DOCUMENT_LIMITS.heightMeters,
       max: COURSE_DOCUMENT_LIMITS.heightMeters,
     }),
-    body: s.body === null ? null : spriteBody(s.body, `${path}/body`),
+    ...(s.passable !== undefined && { passable: spritePassable(s.passable, `${path}/passable`) }),
+    ...(s.near !== undefined && { near: nearStart(s.near, `${path}/near`) }),
     ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
     ...(s.goal !== undefined && { goal: spriteGoal(s.goal, `${path}/goal`) }),
     ...(s.cycle !== undefined && { cycle: spriteCycle(s.cycle, `${path}/cycle`) }),
@@ -657,6 +636,11 @@ function spriteCycle(value: unknown, path: string): SpriteCycleDocument {
     }),
   });
 }
+function spritePassable(value: unknown, path: string): true {
+  if (value !== true)
+    throw new CourseInputError('invalid_value', path, 'Vehicles pass through a placement or it names no passable');
+  return true;
+}
 function spriteGoal(value: unknown, path: string): true {
   if (value !== true)
     throw new CourseInputError('invalid_value', path, 'A placement stands at the GOAL alone or names no goal');
@@ -665,40 +649,6 @@ function spriteGoal(value: unknown, path: string): true {
 function spriteTread(value: unknown, path: string): { readonly material: string } {
   const t = readRecord(value, path, ['material']);
   return Object.freeze({ material: readString(t.material, `${path}/material`, ID) });
-}
-function spriteBody(value: unknown, path: string): SpriteBodyDocument {
-  const parts = readArray(value, path, bodyPart, { min: 1, max: COURSE_DOCUMENT_LIMITS.bodyParts });
-  parts.forEach((part, i) => {
-    if (part.movable !== null && (parts.length > 1 || part.across !== 0))
-      throw new CourseInputError(
-        'invalid_placement',
-        `${path}/${i}/movable`,
-        "A movable body is one part on its placement's lateral",
-      );
-  });
-  return parts;
-}
-function bodyPart(value: unknown, path: string): SpriteBodyPartDocument {
-  const b = readRecord(value, path, ['across', 'width', 'movable']);
-  return Object.freeze({
-    across: readNumber(b.across, `${path}/across`, {
-      min: -COURSE_DOCUMENT_LIMITS.lateralMeters,
-      max: COURSE_DOCUMENT_LIMITS.lateralMeters,
-    }),
-    width: readNumber(b.width, `${path}/width`, {
-      min: 0,
-      max: b.movable === null ? COURSE_DOCUMENT_LIMITS.lateralMeters : COURSE_DOCUMENT_LIMITS.movableMeters,
-      exclusiveMin: true,
-    }),
-    movable: b.movable === null ? null : movableBody(b.movable, `${path}/movable`),
-  });
-}
-function movableBody(value: unknown, path: string): MovableBodyDocument {
-  const m = readRecord(value, path, ['launchDegrees', 'near']);
-  return Object.freeze({
-    launchDegrees: readNumber(m.launchDegrees, `${path}/launchDegrees`, { min: 0, max: 90, exclusiveMax: true }),
-    near: m.near === null ? null : nearStart(m.near, `${path}/near`),
-  });
 }
 function crossing(value: unknown, path: string): CrossingDocument {
   const v = readRecord(value, path, ['vehicle', 'palette', 'at', 'lateral', 'to', 'near']);

@@ -1,16 +1,9 @@
 {
   "format": "superoutride.sprite-recipe",
-  "version": 7,
-  "crop": {
-    "x": 0,
-    "y": 0,
-    "width": 28,
-    "height": 93
-  },
+  "version": 8,
+  "crop": { "x": 0, "y": 0, "width": 28, "height": 93 },
   "widthMeters": 0.7,
-  "anchor": {
-    "x": 14.0
-  },
+  "anchor": { "x": 14 },
   "mask": [],
   "palettes": null,
   "mirror": true

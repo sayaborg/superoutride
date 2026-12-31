@@ -19,7 +19,9 @@ import {
   groundLineY,
   readCourseImage,
   readExtend,
+  readImageBody,
   type CourseImageDocument,
+  type ImageBody,
   type SpriteExtend,
 } from '../../src/image/sprite.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
@@ -31,7 +33,7 @@ import { sampleSpriteCrop, type SourceImage, type SpriteCrop } from './sprite-so
  * production-only data, saved beside its PNG under `content/sprite-sources/`, which the build does not deliver.
  */
 export const SPRITE_RECIPE_FORMAT = 'superoutride.sprite-recipe';
-export const SPRITE_RECIPE_VERSION = 7;
+export const SPRITE_RECIPE_VERSION = 8;
 /** The directory of sources and recipes: `<name>.png` and `<name>.json`, the master's name being `<name>`. */
 export const SPRITE_SOURCES_DIRECTORY = 'sprite-sources';
 
@@ -78,10 +80,12 @@ export interface SpriteRecipe {
   readonly extend?: SpriteExtend;
   /** All of the picture lies on the road, as a puddle does (`CourseImageDocument.lies`). */
   readonly lies?: true;
+  /** What a vehicle meets where the picture stands (`CourseImageDocument.body`), absent where vehicles pass through it. */
+  readonly body?: ImageBody;
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'extend', 'lies'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'extend', 'lies', 'body'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -166,6 +170,7 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
     ...(document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') }),
     ...(document.lies === undefined ? {} : { lies: true as const }),
+    ...(document.body === undefined ? {} : { body: readImageBody(document.body, '/body') }),
   };
 }
 
@@ -213,6 +218,7 @@ function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): C
     indices: quantizeSpriteSamples(samples, width, palettes.colors[palettes.default]!, recipe.dither ?? 'none'),
     ...(recipe.extend ? { extend: recipe.extend } : {}),
     ...(recipe.lies ? { lies: true as const } : {}),
+    ...(recipe.body ? { body: recipe.body } : {}),
   };
 }
 
