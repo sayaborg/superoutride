@@ -15,7 +15,13 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
-import { groundLineY, readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
+import {
+  groundLineY,
+  readCourseImage,
+  readExtend,
+  type CourseImageDocument,
+  type SpriteExtend,
+} from '../../src/image/sprite.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
 import { mirrorSprite, reflectedOf, reflectionName } from './sprite-mirror.js';
 import { sampleSpriteCrop, type SourceImage, type SpriteCrop } from './sprite-source-compiler.js';
@@ -68,12 +74,14 @@ export interface SpriteRecipe {
   readonly dither?: SpriteDither;
   /** Import also writes `<name>-mirrored`, the picture reflected (`reflectionName`). */
   readonly mirror?: true;
+  /** How the picture continues beyond its sides, in the master's texels (`CourseImageDocument.extend`). */
+  readonly extend?: SpriteExtend;
   /** All of the picture lies on the road, as a puddle does (`CourseImageDocument.lies`). */
   readonly lies?: true;
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'lies'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'extend', 'lies'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -156,6 +164,7 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
     palettes,
     ...(document.dither === undefined ? {} : { dither: readEnum(document.dither, SPRITE_DITHERS, '/dither') }),
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
+    ...(document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') }),
     ...(document.lies === undefined ? {} : { lies: true as const }),
   };
 }
@@ -202,6 +211,7 @@ function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): C
     defaultPalette: palettes.default,
     palettes: Object.fromEntries(Object.entries(palettes.colors).map(([palette, colors]) => [palette, { colors }])),
     indices: quantizeSpriteSamples(samples, width, palettes.colors[palettes.default]!, recipe.dither ?? 'none'),
+    ...(recipe.extend ? { extend: recipe.extend } : {}),
     ...(recipe.lies ? { lies: true as const } : {}),
   };
 }
