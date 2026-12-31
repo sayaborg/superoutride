@@ -243,7 +243,8 @@ GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from
 passes are traffic of one group, NSR500s driven hard on the racing line (`path: line`) in any of its liveries, at 0.2
 to 2.1 a kilometre by course and up to 150 km/h (provisional). The original's turbo is not made.
 
-ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its original roads A, B, C LEFT, C RIGHT, D
+ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
+courses](courses.md#outruns-product-courses) A, B, C LEFT, C RIGHT, D
 and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
 rivals. Its traffic is of two groups, after the original's (K, 2026-12-01). In the lanes, seven vehicles of equal
 weight: the Beetle 1500 of 1968, the Corvette Stingray of 1970, the Cargo CF6000 of 1986, the 325i Convertible of 1986,

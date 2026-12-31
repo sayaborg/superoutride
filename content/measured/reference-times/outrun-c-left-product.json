@@ -1,0 +1,21 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "03fa1926ac8b78425df5fdc91a117264f6d24428453bea9a914d43319e1e5b8d",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "f8953d6fd21f1e235f646e08c4a67be90967cfb0c40222333380ff2d32491d8c",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "TESTAROSSA",
+      "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
+      "initialSeconds": 98.08925019832347,
+      "after": [
+        ["GATEWAY-CP", [93.95020004500466]],
+        ["DESERT-CP", [115.12387953165677]],
+        ["OLD CAPITAL-CP", [89.68034159674363]],
+        ["DESOLATION HILL-CP", [95.36057157226782]]
+      ]
+    }
+  ]
+}

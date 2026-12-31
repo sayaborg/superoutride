@@ -5,7 +5,14 @@
   "procedureSha256": "7c5c221bc507326cebaba0c982952032401542f43fa79e176c5bb81a266afefc",
   "spacing": 5,
   "lengthWeight": 0,
-  "vehicles": [],
+  "vehicles": [
+    {
+      "vehicleId": "TESTAROSSA",
+      "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
+      "seconds": 438.836,
+      "minimumCurvatureSeconds": 438.836
+    }
+  ],
   "lines": [
     {
       "section": "coconut-beach",

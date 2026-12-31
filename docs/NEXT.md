@@ -421,9 +421,9 @@ runs. TOP SPEED's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs; to come are its
 skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
-its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are started (K, 2026-12-31): its six [product
-courses](specifications/courses.md#outruns-product-courses) are in DEV; to come are K's look at them, its flag waver's
-pictures, its skies and its series' move to them. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are made (K, 2026-12-31): its six [product
+courses](specifications/courses.md#outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are its flag
+waver's pictures and its skies, drawn again, and the other series' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -433,9 +433,9 @@ The courses and pictures of the originals and their products are of two kinds al
 
 - An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
   `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
-  in no series, to the end, but for one exception: until OUTRUN's
-  and TURBO OUTRUN's product courses are made, their ARCADE TRIBUTE series run their original courses, so
-  that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); their classes move to the
+  in no series, to the end, but for one exception: until TURBO
+  OUTRUN's product courses are made, its ARCADE TRIBUTE series runs its original courses, so
+  that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); its classes move to the
   product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
   `content/sprite-sources/`, never mixed with them.
 - A **product course** or **product picture** is an original's pictures, course and placements mended by hand; the

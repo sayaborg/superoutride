@@ -16,7 +16,7 @@
       "title": "OUTRUN",
       "courses": [
         {
-          "course": "outrun-a",
+          "course": "outrun-a-product",
           "traffic": [
             {
               "density": 8.8,
@@ -72,7 +72,7 @@
           "timeMargin": null
         },
         {
-          "course": "outrun-b",
+          "course": "outrun-b-product",
           "traffic": [
             {
               "density": 8.9,
@@ -127,7 +127,7 @@
           ]
         },
         {
-          "course": "outrun-c-left",
+          "course": "outrun-c-left-product",
           "traffic": [
             {
               "density": 8.8,
@@ -182,7 +182,7 @@
           ]
         },
         {
-          "course": "outrun-c-right",
+          "course": "outrun-c-right-product",
           "traffic": [
             {
               "density": 10.2,
@@ -237,7 +237,7 @@
           ]
         },
         {
-          "course": "outrun-d",
+          "course": "outrun-d-product",
           "traffic": [
             {
               "density": 10.2,
@@ -292,7 +292,7 @@
           ]
         },
         {
-          "course": "outrun-e",
+          "course": "outrun-e-product",
           "traffic": [
             {
               "density": 10.9,
