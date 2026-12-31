@@ -350,6 +350,9 @@ delivered menu and race effects are two-operator FM tones, AAC-LC mono at 44.1 k
 The contact explosion is POLE POSITION II's own (K, 2026-12-31): one explosion of its sound chip's, the 54XX, recorded
 in MAME with every other sound off, AAC-LC mono at 48 kHz, 4 dB below the recording so that its loudest moment is as
 loud as GOAL's.
+POLE POSITION II's title music (K, 2026-12-31) is what the original plays from a coin to the qualifying start: the
+coin's sound, the game-start song and the starter's voice, each made from the ROM with no other sound, AAC-LC stereo at
+48 kHz, as loud as OUTRUN's.
 ENDURO RACER's title, race and GOAL music (K, 2026-12-31) are its sound program's own songs, recorded in MAME with no
 other sound, AAC-LC mono at 48 kHz, as loud as K's recordings of the others. The title song's parts repeat after
 lengths of their own and never all at once; its loop, 85.9 s, is the shortest at which only the held chord does not
