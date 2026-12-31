@@ -5,7 +5,14 @@
   "procedureSha256": "7c5c221bc507326cebaba0c982952032401542f43fa79e176c5bb81a266afefc",
   "spacing": 5,
   "lengthWeight": 0,
-  "vehicles": [],
+  "vehicles": [
+    {
+      "vehicleId": "MCLAREN_MP4_4",
+      "vehicleSha256": "d93e095d2f8436354ad103315a7ddbdb8002d60ca8c42784584e8598601294ec",
+      "seconds": 39.026,
+      "minimumCurvatureSeconds": 39.026
+    }
+  ],
   "lines": [
     {
       "section": "usa-1",
