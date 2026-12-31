@@ -417,7 +417,9 @@ course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with
 skies. ENDURO RACER's is made (K, 2026-12-30): its [product
 course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
-runs. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+runs. TOP SPEED's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs; to come are its
+skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
