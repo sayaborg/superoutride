@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 78,
+  "version": 79,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -23231,7 +23231,7 @@
           "kind": "finish",
           "id": "enduro-racer-GOAL",
           "at": { "joint": "s0", "offset": 16.592593 },
-          "seesOff": true
+          "seesOff": { "before": 7, "over": 15 }
         }
       ],
       "parting": null,

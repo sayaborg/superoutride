@@ -454,9 +454,9 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 | `finish`     | `id`, `at`, optional `seesOff`     | One, in the last Section; on a circuit, at its end                                                                |
 | `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
 
-A finish's `seesOff`, `true` alone, makes the run's ending there the camera standing short of the line while the player
-drives on and away ([Architecture](architecture.md#camera-and-fixed-metric)); absent, the camera follows the player to
-its stop.
+A finish's `seesOff`, `{before, over}`, makes the run's ending there the camera standing `before` metres short of the
+line, having slowed over its last `over` metres of road, while the player drives on and away
+([Architecture](architecture.md#camera-and-fixed-metric)); absent, the camera follows the player to its stop.
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it is
 not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from `grid`. Which
@@ -945,6 +945,8 @@ once, on the last lap's last quarter, and she waves beside the gantry's left foo
 qualifying lap, no start and no lap before. She waves in 12 pictures (`cycle`), 2.16 s a turn; the ROM's 11 take 1.45 s.
 They share one set of 15 colors, and her feet keep their place. Their finish sees the player off (`seesOff`; K,
 2026-12-31: each work has an ending of its own), as the original's camera stops short of the gantry and the car goes on.
+It stands 15 m before the line, where the gantry's posts and what stands at their feet are in the picture, having slowed
+over 40 m.
 
 Their airship and plane fly (K, 2026-12-31), as a point a vehicle coming near sets off ([Points](puffs.md#points)): from
 right to left at 39.55 m/s, the ROM's 2 pixels a frame at the craft's scale, from 100 m right of the road's middle, out
@@ -1057,9 +1059,11 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
   outside each lane, a middle band between two narrow ones. What is driven is what lies inside them, the two lanes, 9 m.
 - **The course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes** (K, 2026-12-31), 11.7 m from the road's middle;
   its original's stand at 12 m, the bike's own limit.
-- **Its finish sees the player off** (`seesOff`; K, 2026-12-31), as the original's camera stops short of its gate and the
-  bike rides away. Its road past the goal, with its palms, is 475.259 m longer than its original's, to a
-  whole stripe pair, so that the bike is out of the drawing depth before it brakes for the road's end.
+- **Its finish sees the player off** (`seesOff`; K, 2026-12-31), as the original's camera stops short of its gate and
+  the bike rides away. It stands and slows as the original's does (K, 2026-12-31, by MAME): 7 m before the line, where
+  the gate fills the picture as the original's does, having slowed evenly over 15 m, 1.3 s at the original's 78 km/h.
+  Its road past the goal, with its palms, is 475.259 m longer than its original's, to a whole stripe pair, so that the
+  bike is out of the drawing depth before it brakes for the road's end.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and

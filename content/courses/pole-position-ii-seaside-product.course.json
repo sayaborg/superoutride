@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 78,
+  "version": 79,
   "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
@@ -1230,7 +1230,7 @@
           "kind": "finish",
           "id": "seaside-GOAL",
           "at": { "joint": "end", "offset": 0 },
-          "seesOff": true
+          "seesOff": { "before": 15, "over": 40 }
         },
         {
           "kind": "start",

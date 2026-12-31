@@ -15,7 +15,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 78;
+export const COURSE_DOCUMENT_VERSION = 79;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -240,6 +240,12 @@ export interface SectionDocument {
   readonly exit: SectionExitDocument | null;
 }
 
+/** How the camera sees the player off at a finish: it stands `before` metres short of the line, having slowed over its last `over` metres of road. */
+export interface SeesOffDocument {
+  readonly before: number;
+  readonly over: number;
+}
+
 export interface CourseLandmarkDocument {
   readonly kind: 'checkpoint' | 'finish';
   readonly id: string;
@@ -248,7 +254,7 @@ export interface CourseLandmarkDocument {
    * A finish's alone: the run's ending here is the camera standing short of the line while the player drives on and away
    * (K, 2026-12-31). Absent: the camera follows the player to its stop.
    */
-  readonly seesOff?: true;
+  readonly seesOff?: SeesOffDocument;
 }
 
 export interface CourseGridSlotDocument {
@@ -795,6 +801,14 @@ function sectionExit(value: unknown, path: string): SectionExitDocument {
   return Object.freeze({ lane: readString(v.lane, `${path}/lane`, ID) });
 }
 
+function seesOff(value: unknown, path: string): SeesOffDocument {
+  const v = readRecord(value, path, ['before', 'over']);
+  return Object.freeze({
+    before: readNumber(v.before, `${path}/before`, { min: 0 }),
+    over: readNumber(v.over, `${path}/over`, { min: 0, exclusiveMin: true }),
+  });
+}
+
 function gate(value: unknown, path: string): CourseGateDocument {
   const kind = value && typeof value === 'object' ? (value as Record<string, unknown>).kind : undefined;
   if (kind === 'start') {
@@ -818,17 +832,11 @@ function gate(value: unknown, path: string): CourseGateDocument {
   if (kind === 'checkpoint' || kind === 'finish') {
     const seen = kind === 'finish' && 'seesOff' in (value as object);
     const v = readRecord(value, path, ['kind', 'id', 'at', ...(seen ? ['seesOff'] : [])]);
-    if (seen && v.seesOff !== true)
-      throw new CourseInputError(
-        'invalid_value',
-        `${path}/seesOff`,
-        'A finish sees the player off or names no seesOff',
-      );
     return Object.freeze({
       kind,
       id: readString(v.id, `${path}/id`, ID),
       at: position(v.at, `${path}/at`),
-      ...(seen && { seesOff: true as const }),
+      ...(seen && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
     });
   }
   if (kind === 'joining') {
