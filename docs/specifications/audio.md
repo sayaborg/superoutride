@@ -349,7 +349,11 @@ delivered menu and race effects are two-operator FM tones, AAC-LC mono at 44.1 k
 The contact explosion is POLE POSITION II's own (K, 2026-12-31): one explosion of its sound chip's, the 54XX, recorded
 in MAME with every other sound off, AAC-LC mono at 48 kHz, 4 dB below the recording so that its loudest moment is as
 loud as GOAL's.
-Its playback and lifetime follow the [contact response](driving-and-contact.md#authored-contact-response). The
+ENDURO RACER's title, race and GOAL music (K, 2026-12-31) are its sound program's own songs, recorded in MAME with no
+other sound, AAC-LC mono at 48 kHz, as loud as K's recordings of the others. The title song's parts repeat after
+lengths of their own and never all at once; its loop, 85.9 s, is the shortest at which only the held chord does not
+meet, and its end is blended over 50 ms into what comes before its start.
+The explosion's playback and lifetime follow the [contact response](driving-and-contact.md#authored-contact-response). The
 scene decodes every effect when it is built, so the first of each sounds when it happens.
 
 The [run effects](../../src/shell/run-effects.ts) read only race facts, after every fixed step of the run: `countdown-lamp`

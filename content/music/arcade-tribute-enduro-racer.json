@@ -2,5 +2,8 @@
   "format": "superoutride.music",
   "version": 2,
   "selectionOrder": 4,
-  "loop": { "start": 0, "end": 31.858 }
+  "loop": {
+    "start": 6.759208,
+    "end": 92.640812
+  }
 }

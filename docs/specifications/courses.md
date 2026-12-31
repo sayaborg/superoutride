@@ -1238,7 +1238,8 @@ original's voice saying 「予選通過 グランプリスタートです」 at 
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
-BEAT, and ENDURO RACER's ENDURO RACER IN GAME.
+BEAT. ENDURO RACER's plays its original's music during the race and at GOAL, there twice through,
+81 s, and fading out (K, 2026-12-31).
 
 ## Course texts
 

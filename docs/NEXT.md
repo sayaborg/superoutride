@@ -635,7 +635,7 @@ replace them under the same names, with no code change
 
 - Music (`content/music/`): `placeholder-one.m4a` and `placeholder-two.m4a`, each with its music document; the product
   tracks bring their own names and documents. CLUBMAN's title track is `placeholder-one` until K delivers one. An ARCADE
-  TRIBUTE series' title track is named by its series' ID. Those K has delivered are K's recordings, which stand in until
+  TRIBUTE series' title track is named by its series' ID. Those K has delivered, and ENDURO RACER's own, stand in until
   the game's internal sound source plays the series' music (K, 2026-11-09); each other series the [front end
   selection](specifications/series-and-races.md#front-end-selection-document) lists without a document yet has
   `placeholder-two` until K delivers its track.
