@@ -52,7 +52,7 @@ export interface CameraWorld {
 }
 
 /**
- * The camera at the finish (K, 2026-12-31): it stands still `before` metres short of the line, having slowed over its
+ * The camera at a finish that sees the player off (`seesOff`; K, 2026-12-31): it stands still `before` metres short of the line, having slowed over its
  * last `over` metres of road, while the player drives on and away.
  */
 export const FINISH_CAMERA = Object.freeze({ before: 15, over: 40 });

@@ -16,7 +16,7 @@ export interface DrivingLifecycleOptions {
   readonly cameraDefinition: () => CameraDefinition;
   /** The player's borrowed competitor observation, current after each step and each manual recovery. */
   readonly observation: () => VehicleMotionRead;
-  /** The finish as seen from the player; null while another race line comes before it. */
+  /** The finish that sees the player off, as seen from it; null while another race line comes before it, or it does not. */
   readonly finishAhead: () => FinishAhead | null;
   /** What the camera yaw follows: the player's setting for the vehicle's form. */
   readonly yawSource: CameraYawSource;

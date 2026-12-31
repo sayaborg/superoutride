@@ -120,7 +120,7 @@ export function createCourseRace(options: {
     get lap() {
       return Math.min(plan.laps, player.progress.acceptedFinishCount + 1);
     },
-    /** The finish as seen from the player; null while another race line comes before it. */
+    /** The finish that sees the player off, as seen from it; null while another race line comes before it, or it does not. */
     get finishAhead() {
       return player.tally.observer.finishFrom(player.actor.vehicle.course);
     },

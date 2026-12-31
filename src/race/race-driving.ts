@@ -11,7 +11,7 @@ import type { createCourseLaneField } from './course-lane-field.js';
 import { createCrossingCars } from './crossing-cars.js';
 import { createLaneDriving } from './lane-driving.js';
 import { createRoadsideObjects } from './object-contacts.js';
-import { PLANNED_DRIVER, plannedSpeed } from './planned-driver.js';
+import { drivingDomainBefore, PLANNED_DRIVER, plannedSpeed, type DrivingDomain } from './planned-driver.js';
 import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
 import { isPresent, liveWindow, type Competitor, type PresentCompetitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
@@ -176,15 +176,24 @@ export function createRaceDriving(options: {
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };
   // The player's run driver: it drives the player's vehicle, on the racing line from where the player is then, while the
   // composition asks (an advance without input) and after GOAL, when the player's input no longer reaches the
-  // vehicle. It then drives on as any finished vehicle does (K, 2026-12-31).
+  // vehicle. It then plans a stop its runout distance past where the run ended, within any Route terminal, or drives on
+  // where the finish sees it off.
   const runDriver = setup.driverOf(playerEntry.vehicle);
+  const stopDomain = { start: 0, end: 0, terminal: null as number | null };
+  let stopS: number | null = null;
   const handOver = (body: PresentVehicle, own: DrivingInput | null) => {
     const { s, l } = body.vehicle.course;
     if (own) body.driving = null;
     else body.driving ??= createVehicleDriving(runDriver, laneField.racingLine, s, l);
   };
-  // Holds the road loaded about the competitors in the run, and about the finish the player has passed, where the camera
-  // stands.
+  // The Route, and up to the stop once the player has finished, unless its finish sees it off.
+  const playerDomain = ({ body: { vehicle }, tally }: PresentCompetitor, over: boolean): DrivingDomain => {
+    if (!over || tally.observer.finishFrom(vehicle.course)) return runtime.route;
+    stopS ??= vehicle.course.s + runDriver.speedCap ** 2 / (2 * runDriver.braking);
+    return drivingDomainBefore(runtime.route, stopS, stopDomain);
+  };
+  // Holds the road loaded about the competitors in the run, and about the finish that sees the player off, where the
+  // camera stands.
   const holdRoad = (present: readonly PresentCompetitor[]) => {
     const player = present[0]!;
     const { course } = player.actor.vehicle;
@@ -234,7 +243,8 @@ export function createRaceDriving(options: {
     ) {
       const present = competitors.filter(isPresent);
       const [player, ...rivals] = present as [PresentCompetitor, ...PresentCompetitor[]];
-      const own = status === 'GOAL' ? null : input;
+      const over = status === 'GOAL';
+      const own = over ? null : input;
       pushedIds.length = 0;
       handOver(player.body, own);
       // Drivers see the present vehicles as they stand at the step's start.
@@ -261,7 +271,8 @@ export function createRaceDriving(options: {
       driven.push(...traffic);
       // Every driver decides before anyone moves, from the front of the road to the back: whom a driver goes among ahead
       // has decided already.
-      for (const body of [...driven].sort(frontFirst)) body.step.input = laneDriving.drive(body, runtime.route);
+      for (const body of [...driven].sort(frontFirst))
+        body.step.input = laneDriving.drive(body, body === player.body ? playerDomain(player, over) : runtime.route);
       // After GAME OVER the player's throttle is released; its steering and brake still apply.
       const given = (input: DrivingInput) => (status === 'GAME_OVER' ? { ...input, throttle: false } : input);
       if (status === 'READY') hold(player.body, own ?? revving);

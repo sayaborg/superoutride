@@ -212,6 +212,18 @@ export interface DrivingDomain {
   readonly terminal: number | null;
 }
 
+/** `domain` with the terminal at `terminal` when that comes first, written to `out`. */
+export function drivingDomainBefore(
+  domain: DrivingDomain,
+  terminal: number,
+  out: { start: number; end: number; terminal: number | null },
+): DrivingDomain {
+  out.start = domain.start;
+  out.end = domain.end;
+  out.terminal = Math.min(domain.terminal ?? Infinity, terminal);
+  return out;
+}
+
 const CELLS = Math.ceil(PLANNED_DRIVER.lookahead / PLANNED_DRIVER.spacing) + 2;
 
 /** Where what is kept of the route's cell `index` lies, among that of the `CELLS` cells a driver reads. */

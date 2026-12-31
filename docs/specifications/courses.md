@@ -456,8 +456,12 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 | ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `start`      | `grid`, `bikeGrid`                 | Exactly one, in the first Section or a circuit's last                                                             |
 | `checkpoint` | `id`, `at`                         | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
-| `finish`     | `id`, `at`                         | One, in the last Section; on a circuit, at its end                                                                |
+| `finish`     | `id`, `at`, optional `seesOff`     | One, in the last Section; on a circuit, at its end                                                                |
 | `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
+
+A finish's `seesOff`, `true` alone, makes the run's ending there the camera standing short of the line while the player
+drives on and away ([Architecture](architecture.md#camera-and-fixed-metric)); absent, the camera follows the player to
+its stop.
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it is
 not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from `grid`. Which
@@ -945,7 +949,8 @@ side; between them, and under a board, the way is open. A puddle and what flies 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
 qualifying lap, no start and no lap before. She waves in 8 pictures (`cycle`), 1.44 s a turn; the ROM's 11 take 1.45 s.
-They share one palette, and her feet keep their place.
+They share one palette, and her feet keep their place. Their finish alone sees the player off (`seesOff`; K,
+2026-12-31: each work has an ending of its own), as the original's camera stops short of the gantry and the car goes on.
 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its

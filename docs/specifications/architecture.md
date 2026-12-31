@@ -470,7 +470,7 @@ camera height grows without bound, since `cos(phi)` approaches zero. The frequen
 value ([Calibration](calibration.md#camera-settings)). A new camera, recovery, a run rebuild and START place the
 sprung height at the base point, at rest relative to it; route seams need no reset.
 
-At the finish the camera stands still short of the line while the player drives on and away through it (K, 2026-12-31;
+At a finish that sees the player off (`seesOff`, [Courses](courses.md)) the camera stands still short of the line while the player drives on and away through it (K, 2026-12-31;
 `FINISH_CAMERA`): `B` = 15 m before the line, where a gate's posts and what stands at their feet are in the picture,
 having slowed over its last `L` = 40 m of road. The point it follows, else the player's base point, falls behind it by
 the player's way `u` since the camera stood `L` short of its stand:
@@ -485,7 +485,8 @@ the player's place alone decides, so it is the same at any speed and after a rec
 share of the player's offset from the middle of the finish's road, height over the road, turn from the road's heading and
 pitch, and stands at last in the middle of the road, looking along it. The player the camera has left is drawn as any other vehicle, and the race holds
 the road loaded about the finish too while the player drives on. The race publishes the
-finish as seen from the player (`finishAhead`), null while another race line comes before it.
+finish as seen from the player (`finishAhead`), null while another race line comes before it
+and at every other finish, where the camera follows the player.
 
 ### A camera looking back
 
