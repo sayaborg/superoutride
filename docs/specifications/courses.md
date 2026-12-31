@@ -1244,8 +1244,11 @@ and nothing where the original has nothing to strike.
 
 ### CHASE H.Q.'s product courses
 
-`chase-hq-1-product` to `-5-product` keep their originals' roads, forks, gates and every thing's place, and add no
-thing. Their pictures are its product pictures, `product-chasehq-<picture>`, each redrawn from its original and brought to
+`chase-hq-1-product` to `-5-product` keep their originals' roads, gates and every thing's place, and add no thing. They
+have no fork: the game takes one road, so theirs is one road (K, 2027-01-01). Where the original parts, the three lanes of
+the road not taken end over the 98.3 m before, and where the original's roads meet again they open over as much, or over what
+the lanes' change before leaves. The road not taken goes with everything beside it, and so do the poles between the
+two and the signs of the fork and the merge. Their pictures are its product pictures, `product-chasehq-<picture>`, each redrawn from its original and brought to
 its size, a source pixel a texel, in RGB555 (K, 2026-12-31). Signs and what blocks a road have their drawings' colors; every
 other thing's go half the way to its original's.
 
