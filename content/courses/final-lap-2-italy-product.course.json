@@ -9090,35 +9090,35 @@
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-1", "horizonY": 320, "yawOrigin": 327.693947 },
           "window": null,
-          "transition": 881.711371
+          "transition": 84
         },
         {
           "at": { "joint": "c33", "offset": -4.6e-8 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-2", "horizonY": 320, "yawOrigin": 327.693947 },
           "window": null,
-          "transition": 126.88188
+          "transition": 84
         },
         {
           "at": { "joint": "c41", "offset": -4.76e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-3", "horizonY": 320, "yawOrigin": 327.693947 },
           "window": null,
-          "transition": 940.032004
+          "transition": 84
         },
         {
           "at": { "joint": "c47", "offset": 4.98e-7 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-4", "horizonY": 320, "yawOrigin": 327.693947 },
           "window": null,
-          "transition": 90.350913
+          "transition": 84
         },
         {
           "at": { "joint": "end", "offset": -63.096662645 },
           "name": "ITALY",
           "background": { "image": "final-lap-2-italy-sky-0", "horizonY": 320, "yawOrigin": 327.693947 },
           "window": null,
-          "transition": 1439.600429
+          "transition": 84
         }
       ],
       "weather": [],

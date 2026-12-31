@@ -16755,7 +16755,7 @@
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -31282,7 +31282,7 @@
           "name": "ALPS",
           "background": { "image": "outrun-alps-sky", "horizonY": 320, "yawOrigin": 76.062245 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -44893,7 +44893,7 @@
           "name": "OLD CAPITAL",
           "background": { "image": "outrun-old-capital-sky", "horizonY": 320, "yawOrigin": -284.401402 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -58341,7 +58341,7 @@
           "name": "DEATH VALLEY",
           "background": { "image": "outrun-death-valley-sky", "horizonY": 320, "yawOrigin": 75.134951 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],

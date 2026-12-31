@@ -16578,7 +16578,7 @@
           "name": "GATEWAY",
           "background": { "image": "outrun-gateway-sky", "horizonY": 320, "yawOrigin": 76.545046 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -34455,7 +34455,7 @@
           "name": "DESERT",
           "background": { "image": "outrun-desert-sky", "horizonY": 320, "yawOrigin": 77.027848 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -53775,7 +53775,7 @@
           "name": "WILDERNESS",
           "background": { "image": "outrun-wilderness-sky", "horizonY": 320, "yawOrigin": 77.51065 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -69075,7 +69075,7 @@
           "name": "VINEYARD",
           "background": { "image": "outrun-vineyard-sky", "horizonY": 320, "yawOrigin": 77.047003 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],

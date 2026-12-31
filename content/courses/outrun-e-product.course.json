@@ -16755,7 +16755,7 @@
           "name": "DEVIL'S CANYON",
           "background": { "image": "outrun-devils-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -31515,7 +31515,7 @@
           "name": "CLOUDY MOUNTAIN",
           "background": { "image": "outrun-cloudy-mountain-sky", "horizonY": 320, "yawOrigin": 76.062245 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -47599,7 +47599,7 @@
           "name": "SEASIDE TOWN",
           "background": { "image": "outrun-seaside-town-sky", "horizonY": 320, "yawOrigin": -283.474109 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
@@ -65632,7 +65632,7 @@
           "name": "LAKESIDE",
           "background": { "image": "outrun-lakeside-sky", "horizonY": 320, "yawOrigin": 76.989538 },
           "window": null,
-          "transition": 260.444444
+          "transition": 84
         }
       ],
       "weather": [],
