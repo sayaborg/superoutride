@@ -13,7 +13,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { faceImage, facePieces } from '../shared/across-face.js';
-import { bandBoards } from '../shared/band-boards.js';
+import { bandBoards, deckRow } from '../shared/band-boards.js';
 import { croppedPieces, joinedColors, layPieces, type Laid } from '../shared/joined-pictures.js';
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid } from '../shared/sprite-rules.js';
@@ -166,10 +166,10 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
 
 /**
  * Gates' middles as bands across the road ([Strips](../../../docs/originals/README.md#strips)), by `sprites`, a pixel
- * `pixel` metres across: each kind its picture drawn once, its point the thing's, and beyond its edges its band, the
- * columns of its outermost piece (the last 128 of the picture's), right and mirrored left, one image cut from one grid
- * continuing outward by them (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A bank of
- * cloud (`clear`) is one too, keeping its ragged edges' clear pixels.
+ * `pixel` metres across: each kind its deck (`deckRow`) drawn once, its point the thing's, and beyond its edges its
+ * band, the columns of its outermost piece (the last 128 of the picture's), right and mirrored left, one image cut from
+ * one grid continuing outward by them (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A
+ * bank of cloud (`clear`) is one too, all its pieces, keeping its ragged edges' clear pixels.
  */
 export function chaseHqBands(
   main: Uint8Array,
@@ -183,7 +183,7 @@ export function chaseHqBands(
     .sort((a, b) => a - b)
     .map((kind) => {
       const name = thingName(kind);
-      const pieces = d.things(kind);
+      const pieces = clear ? d.things(kind) : deckRow(d.things(kind));
       const laid = d.laidOf(name, pieces);
       // The laid grid with its last columns beyond its right edge and their mirror beyond its left.
       const [w, h] = [laid.width, laid.height];

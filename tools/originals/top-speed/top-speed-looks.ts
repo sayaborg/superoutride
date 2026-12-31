@@ -70,7 +70,7 @@ export const partColors =
 function darkPlaces(
   { sub }: TopSpeedReads,
   { run, records, along }: TopSpeedRoad,
-  { mouths, lines }: TopSpeedPlaced['own'],
+  { mouths, overpasses }: TopSpeedPlaced['own'],
 ) {
   const walledBy = tunnelWalls(sub);
   const isExit = (m: (typeof mouths)[number]) => walledBy(records[m.record]!.record)?.[0] === 0;
@@ -81,10 +81,7 @@ function darkPlaces(
       throw contractUnmet(`${run.name}'s tunnel's near mouth at ${round1(entry.s)} m has no far one`);
     return [{ entry, exit }];
   });
-  const under = lines.flatMap((l, k) =>
-    l.line === 1 && lines[k + 1]?.line === 2 ? [{ from: l.s, to: lines[k + 1]!.s }] : [],
-  );
-  return { tunnels, under, dark: [...along.filter((x) => x.walled), ...under] };
+  return { tunnels, dark: [...along.filter((x) => x.walled), ...overpasses] };
 }
 
 /**
@@ -95,7 +92,7 @@ function darkPlaces(
 export function topSpeedLooks(reads: TopSpeedReads, road: TopSpeedRoad, own: TopSpeedPlaced['own']) {
   const { main, colorSet, roadColors, ground } = reads;
   const { records, changesSky, inForce, back, length, recordOf } = road;
-  const { tunnels, under, dark } = darkPlaces(reads, road, own);
+  const { tunnels, dark } = darkPlaces(reads, road, own);
   const recordSkies = skyChanges(main, records);
   const colorsOf = ({ set, scene }: SceneColors) => [roadColors.surface(set, scene), ground(set, scene)];
   const sceneOf = (i: number): SceneColors => {
@@ -162,7 +159,7 @@ export function topSpeedLooks(reads: TopSpeedReads, road: TopSpeedRoad, own: Top
       pictures: skyKnots.flatMap((k) => [`horizon ${k.state.a}`, `clouds ${k.state.b}`]),
       sets: skyKnots.map((k) => k.state.sky),
       colors: joined.colors.map((c) => colorsOf(c).join()),
-      overpasses: under.length,
+      overpasses: own.overpasses.length,
     },
   };
 }

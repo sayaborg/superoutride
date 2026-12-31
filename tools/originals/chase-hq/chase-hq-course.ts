@@ -77,7 +77,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 38;
+export const CHASE_HQ_CONVERSION_VERSION = 39;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -396,7 +396,15 @@ export function chaseHqCourses(set: RomSet) {
         reached.push({ at: round1(s), lateral: round3(lateral), image: sprites[0]?.image ?? '' });
       return [{ s, lateral, kind: thing.kind, record: thing.record, across: thing.across, hit: thing.hit, sprites }];
     });
-    const standing = [...things, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
+    // Its gates ([Overpasses](../../../docs/originals/README.md#overpasses)), each its record's two middles, and their
+    // undersides, each its far middle again midway between the two.
+    const middles = things.filter((t) => t.across === 'gate');
+    const overpasses = middles.flatMap((near, k) => {
+      const far = middles[k + 1];
+      return far?.record === near.record ? [{ near, far }] : [];
+    });
+    const undersides = overpasses.map(({ near, far }) => ({ ...far, s: (near.s + far.s) / 2 }));
+    const standing = [...things, ...undersides, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
     // Its Sections' cuts: where its limits change and where the fork narrows.
     const cuts = [
       ...limitsCut.map(
@@ -495,10 +503,7 @@ export function chaseHqCourses(set: RomSet) {
     // Under each gate, from its first middle to its second, the course's road is dark: the main program gives the sub
     // program the two middles' places (M 0x45A30 to 0x45A96, 0x4064C), which darkens road A's rows between them
     // (S 0x33B0), at once at both ends.
-    const gates = [...new Set(things.filter((t) => t.across === 'gate').map((t) => t.record))].map((record) => {
-      const middles = things.filter((t) => t.across === 'gate' && t.record === record).map((t) => t.s);
-      return [Math.min(...middles), Math.max(...middles)] as const;
-    });
+    const gates = overpasses.map(({ near, far }) => [near.s, far.s] as const);
     const placesOf =
       (recs: readonly ChaseHqRecord[], course: boolean) =>
       (s: number): Place => {

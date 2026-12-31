@@ -21687,10 +21687,25 @@
         {
           "kind": "sprite",
           "image": "chasehq-3de",
-          "palette": "p130+p191",
+          "palette": "p130",
           "at": { "joint": "end", "offset": -12.284832 },
           "lateral": 0,
-          "groundOffset": 10.259177
+          "groundOffset": 12.311013
+        },
+        {
+          "kind": "repeat",
+          "every": 5.566564,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "chasehq-3df",
+              "palette": "p191",
+              "at": { "joint": "end", "offset": -6.718267 },
+              "lateral": 0,
+              "groundOffset": 12.311013
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -21743,14 +21758,6 @@
           "lateral": 91.731473,
           "groundOffset": 0,
           "passable": true
-        },
-        {
-          "kind": "sprite",
-          "image": "chasehq-3df",
-          "palette": "p191",
-          "at": { "joint": "end", "offset": -1.151703 },
-          "lateral": 0,
-          "groundOffset": 12.311013
         }
       ],
       "crossings": [],

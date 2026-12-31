@@ -239,7 +239,7 @@ export function topSpeedMouthFaces(art: TopSpeedArt, pairs: readonly MouthPair[]
 }
 
 /**
- * The descriptors' pieces across the view (`across`: by default their type 5, at screen columns) as bands across the road
+ * The descriptors' pieces across the view (`across`) as bands across the road
  * ([Strips](../../../docs/originals/README.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
  * pieces drawn once at their full size, laid by their screen columns, its middle the thing's lateral, and beyond its
  * edges its last column (every piece there), right and mirrored left, one image cut from one grid continuing outward by them
@@ -250,7 +250,7 @@ export function topSpeedBands(
   art: TopSpeedArt,
   indices: readonly number[],
   pixel: number,
-  across: (piece: TopSpeedPiece) => boolean = (p) => p.type === SCREEN_WIDE,
+  across: (pieces: readonly PicturedPiece[]) => readonly PicturedPiece[],
   clear = false,
 ) {
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
@@ -258,7 +258,7 @@ export function topSpeedBands(
     .sort((a, b) => a - b)
     .map((index) => {
       const name = `${thingName(index)}-across`;
-      const pieces = art.pieces(index).filter(across);
+      const pieces = across(art.pieces(index));
       if (!pieces.length) throw contractUnmet(`${name} has no piece across the view`);
       // The pieces laid by their columns, and beyond the right edge its last column (every piece there, so every row),
       // their mirror left.

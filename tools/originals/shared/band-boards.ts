@@ -8,6 +8,13 @@ import { chosenGrid, namedBoardMaster, turned } from './pixel-grid.js';
 import { partsOnGrid, type ExtractPicture } from './sprite-rules.js';
 
 /**
+ * An overpass's deck's pieces ([Overpasses](../../../docs/originals/README.md#overpasses)): those on its first piece's
+ * row, the one height its near face and its far one share.
+ */
+export const deckRow = <T extends { readonly y: number }>(pieces: readonly T[]): readonly T[] =>
+  pieces.filter((p) => p.y === pieces[0]!.y);
+
+/**
  * `source` (its body and base row, `parts`) on one grid of `texels` a pixel, cut at its columns `edges`: one image, the
  * picture between them, its base point the column edge `point` (source pixels from its left), with its band on each of
  * its `sides`, continuing that way (`extend`) by the band's columns: on `both`, the band beyond its right edge beyond

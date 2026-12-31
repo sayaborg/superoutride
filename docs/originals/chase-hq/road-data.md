@@ -317,8 +317,8 @@ Each course's things stand where its main program places them (`chase-hq-objects
   it. A gate's
   record (M 0x9374) lays two middles at P, 0x3DF 0xE80 positions (11.1 m) beyond 0x3DE, each with six posts (its kind
   less 0x40) one position before it, 0x3000 laterals (9.2 m) apart from 0x800, the two 4.59 m beside P hit from their
-  own side, the others by nothing. A middle, the concrete across the road, is a band across the road
-  ([Strips](../README.md#strips)): its picture once and the columns of its outermost piece beyond each edge
+  own side, the others by nothing. The two middles, the concrete across the road, are an overpass's decks
+  ([Overpasses](../README.md#overpasses)), each a band across the road ([Strips](../README.md#strips)): its deck once and the columns of its outermost piece beyond each edge
   one image continuing both ways by them (`chasehq-<kind>`), floating where the original draws it. A tunnel is two knots with windows ([Tunnels](../README.md#tunnels)): its
   near mouth (its kind's bit 3 clear, as the mouths' composers test it, M 0x45206, 0x4678E) and the far mouth after it,
   each placed once, the tunnel's walls its course limits. A mouth's window is its face's opening; the inside's color is its far mouths' palette line's (M 0x2D6B2, line 127: 15 words, each
