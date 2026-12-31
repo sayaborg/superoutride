@@ -22,6 +22,9 @@ import { countSafetyNet, placeSafetyNet } from './safety-net.js';
 import { createVehicleDriving, drivenLateral } from './vehicle-driving.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 
+/** How far behind the player's stop everyone behind it stops where a crowd runs in round it, metres: out of the camera's sight. */
+const CROWD_CLEAR = 30;
+
 /**
  * What moves the vehicles: the contacts between them, course limits, standing objects and crossing cars, their drivers'
  * lane decisions, the player's hand-over to its run driver, recovery and the safety net. It alone moves a vehicle, one
@@ -192,6 +195,12 @@ export function createRaceDriving(options: {
     stopS ??= vehicle.course.s + runDriver.speedCap ** 2 / (2 * runDriver.braking);
     return drivingDomainBefore(runtime.route, stopS, stopDomain);
   };
+  // Everyone else's: the Route, but behind a player a crowd runs in round, up to `CROWD_CLEAR` short of the player's stop.
+  const crowdDomain = { start: 0, end: 0, terminal: null as number | null };
+  const fieldDomain = ({ vehicle }: PresentVehicle, player: PresentCompetitor): DrivingDomain =>
+    stopS !== null && player.tally.observer.crowded && vehicle.course.s < player.body.vehicle.course.s
+      ? drivingDomainBefore(runtime.route, stopS - CROWD_CLEAR, crowdDomain)
+      : runtime.route;
   // Holds the road loaded about the competitors in the run, and about the finish that sees the player off, where the
   // camera stands.
   const holdRoad = (present: readonly PresentCompetitor[]) => {
@@ -274,7 +283,7 @@ export function createRaceDriving(options: {
       // Every driver decides before anyone moves, from the front of the road to the back: whom a driver goes among ahead
       // has decided already.
       for (const body of [...driven].sort(frontFirst))
-        body.step.input = laneDriving.drive(body, body === player.body ? playerDomain(player, over) : runtime.route);
+        body.step.input = laneDriving.drive(body, body === player.body ? playerDomain(player, over) : fieldDomain(body, player));
       // After GAME OVER the player's throttle is released; its steering and brake still apply.
       const given = (input: DrivingInput) => (status === 'GAME_OVER' ? { ...input, throttle: false } : input);
       if (status === 'READY') hold(player.body, own ?? revving);

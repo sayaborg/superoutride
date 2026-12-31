@@ -246,6 +246,26 @@ export interface SeesOffDocument {
   readonly over: number;
 }
 
+/**
+ * The crowd that runs in round the player once it stands past a finish: its groups, each showing its `images` in turn, each
+ * for `seconds`, all in `palette`. Every group sets off as the player comes to a stand and runs straight across the road
+ * for `run` seconds.
+ */
+export interface CrowdDocument {
+  readonly palette: string;
+  readonly seconds: number;
+  readonly run: number;
+  readonly groups: readonly CrowdGroupDocument[];
+}
+
+/** A crowd's group: `ahead` metres before the player along the road (negative behind), it runs from `from` metres beside it to `to` (right positive). Its pictures run left. */
+export interface CrowdGroupDocument {
+  readonly images: readonly string[];
+  readonly ahead: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 export interface CourseLandmarkDocument {
   readonly kind: 'checkpoint' | 'finish';
   readonly id: string;
@@ -255,6 +275,8 @@ export interface CourseLandmarkDocument {
    * (K, 2026-12-31). Absent: the camera follows the player to its stop.
    */
   readonly seesOff?: SeesOffDocument;
+  /** A finish's alone, never with `seesOff`: the player stops past it and a crowd runs in round it (K, 2026-12-31). */
+  readonly crowd?: CrowdDocument;
 }
 
 export interface CourseGridSlotDocument {
@@ -809,6 +831,33 @@ function seesOff(value: unknown, path: string): SeesOffDocument {
   });
 }
 
+function crowd(value: unknown, path: string): CrowdDocument {
+  const v = readRecord(value, path, ['palette', 'seconds', 'run', 'groups']);
+  const beside = { min: -COURSE_DOCUMENT_LIMITS.lateralMeters, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
+  return Object.freeze({
+    palette: readString(v.palette, `${path}/palette`, ID),
+    seconds: readNumber(v.seconds, `${path}/seconds`, { min: 0, exclusiveMin: true }),
+    run: readNumber(v.run, `${path}/run`, { min: 0, exclusiveMin: true }),
+    groups: readArray(
+      v.groups,
+      `${path}/groups`,
+      (item, at) => {
+        const g = readRecord(item, at, ['images', 'ahead', 'from', 'to']);
+        return Object.freeze({
+          images: readArray(g.images, `${at}/images`, (image, at) => readString(image, at, ID), {
+            min: 1,
+            max: COURSE_DOCUMENT_LIMITS.spriteCycle,
+          }),
+          ahead: readNumber(g.ahead, `${at}/ahead`, beside),
+          from: readNumber(g.from, `${at}/from`, beside),
+          to: readNumber(g.to, `${at}/to`, beside),
+        });
+      },
+      { min: 1, max: COURSE_DOCUMENT_LIMITS.spriteCycle },
+    ),
+  });
+}
+
 function gate(value: unknown, path: string): CourseGateDocument {
   const kind = value && typeof value === 'object' ? (value as Record<string, unknown>).kind : undefined;
   if (kind === 'start') {
@@ -830,13 +879,15 @@ function gate(value: unknown, path: string): CourseGateDocument {
     });
   }
   if (kind === 'checkpoint' || kind === 'finish') {
-    const seen = kind === 'finish' && 'seesOff' in (value as object);
-    const v = readRecord(value, path, ['kind', 'id', 'at', ...(seen ? ['seesOff'] : [])]);
+    // A finish has one ending: the player seen off, or a crowd round it, or neither.
+    const ending = kind === 'finish' ? (['seesOff', 'crowd'] as const).find((key) => key in (value as object)) : undefined;
+    const v = readRecord(value, path, ['kind', 'id', 'at', ...(ending ? [ending] : [])]);
     return Object.freeze({
       kind,
       id: readString(v.id, `${path}/id`, ID),
       at: position(v.at, `${path}/at`),
-      ...(seen && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
+      ...(ending === 'seesOff' && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
+      ...(ending === 'crowd' && { crowd: crowd(v.crowd, `${path}/crowd`) }),
     });
   }
   if (kind === 'joining') {
@@ -923,8 +974,15 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       for (const turned of cycle?.images ?? []) names.add(turned);
     });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
+    for (const { images } of finishCrowd(section)?.groups ?? []) for (const image of images) names.add(image);
   }
   return [...names];
+}
+
+/** The crowd at the finish in `section`; null where it has none. */
+export function finishCrowd(section: SectionDocument): CrowdDocument | null {
+  for (const gate of section.gates) if (gate.kind === 'finish') return gate.crowd ?? null;
+  return null;
 }
 
 function visitElements<T>(elements: readonly RepeatElement<T>[], leaf: (element: T) => void): void {

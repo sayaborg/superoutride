@@ -11068,7 +11068,91 @@
         {
           "kind": "finish",
           "id": "wec-le-mans-24-le-mans-GOAL",
-          "at": { "joint": "s95", "offset": 114.725926 }
+          "at": { "joint": "s95", "offset": 114.725926 },
+          "crowd": {
+            "palette": "all",
+            "seconds": 0.066667,
+            "run": 4,
+            "groups": [
+              {
+                "images": [
+                  "product-weclemana-crowd-a-0",
+                  "product-weclemana-crowd-a-1",
+                  "product-weclemana-crowd-a-2",
+                  "product-weclemana-crowd-a-3"
+                ],
+                "ahead": 8,
+                "from": 18,
+                "to": 3.6
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-b-0",
+                  "product-weclemana-crowd-b-1",
+                  "product-weclemana-crowd-b-2",
+                  "product-weclemana-crowd-b-3"
+                ],
+                "ahead": 6.5,
+                "from": -18,
+                "to": -3.6
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-b-0",
+                  "product-weclemana-crowd-b-1",
+                  "product-weclemana-crowd-b-2",
+                  "product-weclemana-crowd-b-3"
+                ],
+                "ahead": 5,
+                "from": 17,
+                "to": 3.4
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-a-0",
+                  "product-weclemana-crowd-a-1",
+                  "product-weclemana-crowd-a-2",
+                  "product-weclemana-crowd-a-3"
+                ],
+                "ahead": 3,
+                "from": -17,
+                "to": -3.4
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-a-0",
+                  "product-weclemana-crowd-a-1",
+                  "product-weclemana-crowd-a-2",
+                  "product-weclemana-crowd-a-3"
+                ],
+                "ahead": 2,
+                "from": 16,
+                "to": 3.2
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-b-0",
+                  "product-weclemana-crowd-b-1",
+                  "product-weclemana-crowd-b-2",
+                  "product-weclemana-crowd-b-3"
+                ],
+                "ahead": -0.4,
+                "from": -16,
+                "to": -3.2
+              },
+              {
+                "images": [
+                  "product-weclemana-crowd-b-0",
+                  "product-weclemana-crowd-b-1",
+                  "product-weclemana-crowd-b-2",
+                  "product-weclemana-crowd-b-3"
+                ],
+                "ahead": -0.8,
+                "from": 15.5,
+                "to": 3.1
+              }
+            ]
+          }
         }
       ],
       "parting": null,

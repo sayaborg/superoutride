@@ -27,6 +27,7 @@ import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requ
 import type { CompiledCourseImageSource } from './course-image-source.js';
 import {
   compileCourseEnvironments,
+  compileCourseCrowd,
   compileCourseParticles,
   compileCourseSpriteAppearance,
   createCourseSpriteResources,
@@ -183,6 +184,7 @@ async function compileSection(
       objectPictures: pictures,
       crossingPalettes: Object.freeze(crossings.map(({ source }) => source.palette)),
       weather: compileCourseParticles(section, physical.weather, assets, resources, path),
+      crowd: compileCourseCrowd(section, assets, resources, path),
     }),
     // Set once every Section is compiled: the Link to the next.
     exit: null,

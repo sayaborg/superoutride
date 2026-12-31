@@ -16,6 +16,9 @@ import type { createRouteRuntime } from './route-runtime.js';
 import type { RunSetup } from './run-setup.js';
 import { createSlowDown } from './slow-down.js';
 
+/** The speed below which the player stands where a crowd runs in round it, m/s. */
+const STANDING_SPEED = 1;
+
 type RouteRuntime = ReturnType<typeof createRouteRuntime>;
 
 /**
@@ -123,6 +126,11 @@ export function createCourseRace(options: {
     /** The finish that sees the player off, as seen from it; null while another race line comes before it, or it does not. */
     get finishAhead() {
       return player.tally.observer.finishFrom(player.actor.vehicle.course);
+    },
+    /** Whether the player stands past a finish where a crowd runs in round it. */
+    get crowdComes() {
+      const { crowded } = player.tally.observer;
+      return crowded && Math.abs(player.actor.vehicle.speed) < STANDING_SPEED;
     },
     /**
      * The player's rank among the competitors present in the run or finished (`rankRaceProgress`) and their count: the one

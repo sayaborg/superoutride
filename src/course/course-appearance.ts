@@ -93,4 +93,15 @@ export interface CourseAppearance {
     readonly stretch: CourseWeather;
     readonly pictures: readonly CourseSpriteResource[];
   }[];
+  /** The crowd at its finish (`CrowdDocument`), its groups with their pictures; null where it has none. */
+  readonly crowd: {
+    readonly seconds: number;
+    readonly run: number;
+    readonly groups: readonly {
+      readonly pictures: readonly CourseSpriteResource[];
+      readonly ahead: number;
+      readonly from: number;
+      readonly to: number;
+    }[];
+  } | null;
 }
