@@ -5,7 +5,7 @@ import {
   type RouteRaceLine,
 } from '../course/route-cross-sections.js';
 
-/** The finish as seen from a place: how far ahead it lies, metres, negative once past, and the middle of its road. */
+/** A finish that sees the player off (`seesOff`), as seen from a place: how far ahead it lies, metres, negative once past, and the middle of its road. */
 export interface FinishAhead {
   readonly ahead: number;
   readonly middle: number;
@@ -76,10 +76,12 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
       finish = line;
       return true;
     },
-    /** The finish as seen from `current`; null while another line comes before it. */
+    /** The finish that sees the player off, as seen from `current`; null while another line comes before it, or it does not. */
     finishFrom(current: RoadPosition): FinishAhead | null {
       const line = finish ?? state.next;
-      return line?.finish ? { ahead: line.s - lines.nearest(current.s, state.s), middle: line.middle } : null;
+      return line?.finish && line.landmark.seesOff
+        ? { ahead: line.s - lines.nearest(current.s, state.s), middle: line.middle }
+        : null;
     },
     /** The competitor is at `current` by no motion of its own: no line crossed. */
     resync: (current: RoadPosition) => void reach(current),

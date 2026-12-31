@@ -170,7 +170,8 @@ driver holds the brake when its target speed is within the speed deadzone of zer
 residual speed), using ordinary vehicle physics. It does not inspect finish status or introduce a finished-driving
 state. Thus a finished LINEAR rival decelerates and stops on the runout while the run
 continues; a finished CIRCUIT rival drives on until it leaves the live window, and the run
-with it. The player's takeover after GOAL is the same driver and drives on in the same way.
+with it. The player's takeover after GOAL is the same driver with a stop
+station as its terminal, or none at a finish that sees the player off.
 
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
 itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and its

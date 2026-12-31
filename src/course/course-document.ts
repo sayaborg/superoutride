@@ -267,6 +267,11 @@ export interface CourseLandmarkDocument {
   readonly kind: 'checkpoint' | 'finish';
   readonly id: string;
   readonly at: CoursePosition;
+  /**
+   * A finish's alone: the run's ending here is the camera standing short of the line while the player drives on and away
+   * (K, 2026-12-31). Absent: the camera follows the player to its stop.
+   */
+  readonly seesOff?: true;
 }
 
 export interface CourseGridSlotDocument {
@@ -861,11 +866,19 @@ function gate(value: unknown, path: string): CourseGateDocument {
     });
   }
   if (kind === 'checkpoint' || kind === 'finish') {
-    const v = readRecord(value, path, ['kind', 'id', 'at']);
+    const seen = kind === 'finish' && 'seesOff' in (value as object);
+    const v = readRecord(value, path, ['kind', 'id', 'at', ...(seen ? ['seesOff'] : [])]);
+    if (seen && v.seesOff !== true)
+      throw new CourseInputError(
+        'invalid_value',
+        `${path}/seesOff`,
+        'A finish sees the player off or names no seesOff',
+      );
     return Object.freeze({
       kind,
       id: readString(v.id, `${path}/id`, ID),
       at: position(v.at, `${path}/at`),
+      ...(seen && { seesOff: true as const }),
     });
   }
   if (kind === 'joining') {

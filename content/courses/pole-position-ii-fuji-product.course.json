@@ -1185,7 +1185,8 @@
         {
           "kind": "finish",
           "id": "fuji-GOAL",
-          "at": { "joint": "end", "offset": 0 }
+          "at": { "joint": "end", "offset": 0 },
+          "seesOff": true
         },
         {
           "kind": "start",

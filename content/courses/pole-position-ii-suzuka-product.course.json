@@ -1487,7 +1487,8 @@
         {
           "kind": "finish",
           "id": "suzuka-GOAL",
-          "at": { "joint": "end", "offset": 0 }
+          "at": { "joint": "end", "offset": 0 },
+          "seesOff": true
         },
         {
           "kind": "start",

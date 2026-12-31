@@ -20,6 +20,8 @@ export interface CompiledCourseLandmark {
   readonly id: string;
   readonly section: CompiledSection;
   readonly at: CompiledCoursePosition;
+  /** A finish that sees the player off (`CourseLandmarkDocument`). */
+  readonly seesOff?: true;
 }
 
 /** Canonical references and ordinary geometry; no live race, driver or vehicle catalog dependency. */
@@ -77,7 +79,7 @@ export function compileCourseGates(
       path,
       'Landmark requires supported lanes',
     );
-    return Object.freeze({ id: g.id, section, at: position });
+    return Object.freeze({ id: g.id, section, at: position, ...(g.seesOff && { seesOff: g.seesOff }) });
   };
   const landmarks = authored.flatMap(({ gate, section, path }) =>
     gate.kind === 'checkpoint' || gate.kind === 'finish'
