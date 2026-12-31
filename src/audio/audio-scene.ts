@@ -132,27 +132,30 @@ export async function createAudioScene(
     configure,
     /**
      * The player's and the nearest vehicle's voices. `engineOf` names each vehicle's engine sound and its measured
-     * loudness (null when not measured), which sets its gain.
+     * loudness (null when not measured), which sets its gain. All are heard from `listener`, the player's own place
+     * unless given.
      */
     update(
       player: VehicleAudioEmitter,
       rivals: readonly VehicleAudioEmitter[],
       engineOf: (vehicleId: string) => { readonly sound: VehicleEngineSound; readonly lufs: number | null },
+      listener: AudioPose = player,
     ): void {
       const {
         rival,
         control,
         mix: { engineDriveLufs },
       } = settings;
+      const own = rivalSpatialization(listener, player, rival).gain;
       const playerSound = engineOf(player.vehicleId);
-      playerEngine.update(player.id, player, playerSound.sound, engineGain(engineDriveLufs, playerSound.lufs));
-      tires.update(player);
-      const nearest = nearestAudibleRival(player, rivals, rival.audibleMeters);
+      playerEngine.update(player.id, player, playerSound.sound, engineGain(engineDriveLufs, playerSound.lufs), own);
+      tires.update(player, own);
+      const nearest = nearestAudibleRival(listener, rivals, rival.audibleMeters);
       if (!nearest) {
         rivalEngine.silence();
         return;
       }
-      const { gain, pan } = rivalSpatialization(player, nearest, rival);
+      const { gain, pan } = rivalSpatialization(listener, nearest, rival);
       const rivalSound = engineOf(nearest.vehicleId);
       const rivalGain = engineGain(engineDriveLufs, rivalSound.lufs);
       if (rivalEngine.update(nearest.id, nearest, rivalSound.sound, rivalGain, gain))

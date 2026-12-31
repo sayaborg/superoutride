@@ -1,4 +1,5 @@
 import {
+  followedPoint,
   resetCameraRig,
   updateCamera,
   type CameraDefinition,
@@ -47,6 +48,10 @@ export function createDrivingLifecycle(cameraRig: CameraRig, options: DrivingLif
   return {
     get camera() {
       return camera;
+    },
+    /** Where the player's ears are: the point the camera follows once it has left the player, else null, at the player. */
+    get listener() {
+      return camera.follows === options.observation().course.s ? null : followedPoint(camera);
     },
     update,
     reset,

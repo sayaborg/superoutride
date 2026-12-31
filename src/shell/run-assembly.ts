@@ -8,7 +8,8 @@ import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
 import { mountRunDevControls } from './run-controls.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
-import { createCameraRig, type CameraState } from '../view/camera.js';
+import { RUN_RULE_LIMITS } from '../course/run-rules.js';
+import { createCameraRig, RENDER_FAR_DEPTH_METERS, type CameraState } from '../view/camera.js';
 import { loadDeliveredCourse } from '../content/load-delivered-course.js';
 import type { loadVehicleDefinitions } from '../content/vehicle-catalog.js';
 import { createCourseRace } from '../race/course-race.js';
@@ -316,6 +317,7 @@ export async function assemblePlayedRun(
     tick() {
       const started = performanceHud ? performance.now() : 0;
       const { drive, messages } = active;
+      if (drive.unseen) return drive.animate(null);
       const { race } = drive;
       const { player } = drive.advance(shell.inputManager.sample());
       drive.animate(null);
@@ -354,7 +356,7 @@ export async function assemblePlayedRun(
           );
         },
         present() {
-          shell.updateAudio(player, others);
+          shell.updateAudio(player, others, drive.lifecycle.listener);
           music.update(race, race.outcome.status, state.live);
           shell.present(
             measurements && player.form === 'bike'
@@ -435,6 +437,14 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
     puffs,
     weather,
     vehicles,
+    /**
+     * The player has driven so far on from the finish that the camera standing there sees none of the live window about
+     * it: the race has nothing left to show, and stands, while the scene goes on.
+     */
+    get unseen() {
+      const finish = race.finishAhead;
+      return finish !== null && -finish.ahead > RUN_RULE_LIMITS.liveWindow + RENDER_FAR_DEPTH_METERS;
+    },
     advance(input: DrivingInput | null) {
       const step = race.advance(input);
       lifecycle.update(step.recovered);
