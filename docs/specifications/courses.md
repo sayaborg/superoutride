@@ -1080,7 +1080,11 @@ crew on their stand have no body.
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 read in the picture's lowest 0.5 m where it spreads just above its foot (K, 2026-12-31): the GRAND LODGE sign, the
 cypress and the driftwood. The truck, the rocks lying in the water, the felucca and the GOAL's gate posts, which the
-original lets through, are solid too (K, 2026-12-31). The people, the bushes and the banners have no body.
+original lets through, are solid too (K, 2026-12-31). The people and the banners have no body.
+
+Its three rocks (`10456`, `10456-green`, `105e6`), its oil drum and its bushes break when hit, wherever they stand (K,
+2026-12-31), into the pieces of their own pictures ([Roadside objects](#roadside-objects)), thrown at 30°. In the
+original a rock stops the bike and a bush does nothing. What is heavy stays: the jeep and the rock towers.
 
 ### SUPER HANG-ON's product courses
 
