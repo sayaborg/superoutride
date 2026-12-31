@@ -273,7 +273,7 @@ interface Surfaces {
 }
 
 /**
- * The sky at the focus: the road's yaw, its maps (the one in force, then the one a change replaces), each its picture's
+ * The sky at the focus: the road's yaw, its maps (the one in force, then the one a change replaces), each its colors'
  * or its one color's (`of`), and the share of lines already the first's.
  */
 interface Sky {
@@ -838,7 +838,7 @@ function showFocus({ layout, focus }: Loaded) {
 function skyOf(layout: CourseLayout, held: GpuHoldings, focus: Focus, before: Sky | null): Sky {
   const sky = layout.sky.skyAt(focus.routeS);
   const backgrounds = sky.from ? [sky.to, sky.from] : [sky.to];
-  const of = backgrounds.map((background) => ('color' in background ? background.color : background.image));
+  const of = backgrounds.map((background) => ('color' in background ? background.color : background.colors));
   // The pictures stay while the maps are the same.
   const pictures =
     before?.maps.length === of.length && of.every((each, i) => each === before.maps[i]!.of)
@@ -867,7 +867,7 @@ function skyImage(background: SkyBackground): SkyImage {
   else {
     const image = background.image;
     [pixels, width, height] = [new Uint16Array(image.width * image.height), image.width, image.height];
-    for (let y = 0; y < height; y++) image.paintRow(pixels, y * width, 0, y, width);
+    for (let y = 0; y < height; y++) image.paintRow(pixels, y * width, 0, y, width, 1, background.colors);
   }
   const rgba = new Uint32Array(pixels.length);
   expandRgb555Pixels(pixels, rgba);

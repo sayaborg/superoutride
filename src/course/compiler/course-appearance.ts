@@ -92,8 +92,16 @@ export function compileCourseEnvironments(
           'Background horizon must be an image row',
           'invalid_image_role',
         );
+        const palette = b.palette ?? null;
+        requireCourse(
+          asset.image.colorsOf(palette) !== null,
+          `${at}/background/palette`,
+          `Unknown sky palette ${JSON.stringify(palette)}`,
+          'unresolved_reference',
+        );
         background = Object.freeze({
           asset,
+          palette,
           horizonY: b.horizonY,
           yawOriginRadians: (b.yawOrigin * Math.PI) / 180,
         });
@@ -133,6 +141,7 @@ export function compileCourseEnvironments(
           background,
           window,
           transition: environment.transition,
+          swap: environment.swap ?? environment.transition,
         }),
       );
     },
@@ -183,6 +192,7 @@ export function compileCourseSpriteAppearance(
       placements.map((placement) =>
         Object.freeze({
           instance: placement.instance,
+          paletteFrom: placement.paletteFrom,
           cycle: placement.cycle,
           at: placement.at,
           l: placement.l,

@@ -36,6 +36,8 @@ export interface CourseSpritePlacement {
   readonly at: CompiledCoursePosition;
   readonly l: number;
   readonly instance: CourseSpriteResource<CompiledSpriteSource>;
+  /** The palette its pictures' change begins in (`SpritePalettePair`); null for one palette. */
+  readonly paletteFrom: string | null;
   /** The pictures it shows in turn, `instance` first, each for `seconds`; null where it shows that alone. */
   readonly cycle: {
     readonly seconds: number;
@@ -68,10 +70,17 @@ export function compileCourseSpritePlacements(
         'Expanded sprite placement limit exceeded',
         'resource_limit',
       );
-      const instance = resource(namedSprite(assets, source.image, `${at}/image`), source.palette, `${at}/palette`);
+      const { from, to } = typeof source.palette === 'string' ? { from: null, to: source.palette } : source.palette;
+      /** Picture `name` in the placement's palette; each of a pair is the picture's own. */
+      const inPalette = (name: string, path: string, palettePath: string) => {
+        const asset = namedSprite(assets, name, path);
+        if (from !== null) resource(asset, from, palettePath);
+        return resource(asset, to, palettePath);
+      };
+      const instance = inPalette(source.image, `${at}/image`, `${at}/palette`);
       const turn = (source.cycle?.images ?? []).map((name, i) => {
         const path = `${at}/cycle/images/${i}`;
-        return resource(namedSprite(assets, name, path), source.palette, path);
+        return inPalette(name, path, path);
       });
       const pictures = [instance, ...turn];
       // A picture folding at an anchor above its bottom edge lies on the ground below it: it stands at the ground alone.
@@ -106,6 +115,12 @@ export function compileCourseSpritePlacements(
         'invalid_placement',
       );
       requireCourse(!(source.goal && source.tread), `${at}/goal`, 'A tread lies on every lap', 'invalid_placement');
+      requireCourse(
+        from === null || !(body?.movable || source.tread),
+        `${at}/palette`,
+        'A movable thing and a tread have one palette',
+        'invalid_placement',
+      );
       requireCourse(!(source.cycle && source.tread), `${at}/cycle`, 'A tread shows one picture', 'invalid_placement');
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
@@ -115,6 +130,7 @@ export function compileCourseSpritePlacements(
           at: position,
           l: resolveCourseLateral(source.lateral, position.s, lines, `${at}/lateral`),
           instance,
+          paletteFrom: from,
           cycle: source.cycle
             ? Object.freeze({ seconds: source.cycle.seconds, pictures: Object.freeze(pictures) })
             : null,

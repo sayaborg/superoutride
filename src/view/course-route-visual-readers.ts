@@ -54,16 +54,20 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
 /** Visual content over the same route ruler as the physical readers. Derived lists change with the route. */
 export function createCourseRouteVisualReaders(route: CourseRoute) {
   const resources = createCourseRenderResources();
+  const sky = createRoadSky(route.lap);
   const sections = new Map<CompiledSection, ReturnType<typeof resources.createSectionReaders>>();
   const sectionReaders = (section: CompiledSection) => {
     let readers = sections.get(section);
     if (!readers) {
-      readers = resources.createSectionReaders(section.appearance, section, section.height);
+      // The same on every lap, as the sky is.
+      const start = route.lap.startOf(route.lap.sections.indexOf(section));
+      readers = resources.createSectionReaders(section.appearance, section, section.height, (s) =>
+        sky.shareAt(start + s),
+      );
       sections.set(section, readers);
     }
     return readers;
   };
-  const sky = createRoadSky(route.lap);
   let indexed: CourseRoute['occurrences'] | null = null;
   let snapshot: ReturnType<typeof build>;
   function build() {

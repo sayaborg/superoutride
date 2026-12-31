@@ -22,7 +22,10 @@ export interface CourseWindow {
   readonly before: SkyBackground;
 }
 
-/** The sky at a route station: `to`, and while a change runs, `from` with the share `p` of lines already `to`. */
+/**
+ * The sky at a route station, each background in its colors there: `to`, and while one picture replaces another, `from`
+ * with the share `p` of lines already `to`.
+ */
 export interface RouteSky {
   readonly from: SkyBackground | null;
   readonly to: SkyBackground;
@@ -40,7 +43,7 @@ export type SkyPainter = (target: SoftwareSurface, top: number, bottom: number, 
  * assets](../../docs/specifications/image-assets.md#background-transitions)) into a frame of `height` display rows at
  * fineness `k`: every line from one map, each by its own scroll, by line thinning counted in the frame's `height / k`
  * logical lines: the display rows whose centres lie in the logical lines ranked below `newLineCount` from `to` and the
- * rest from `from`. No palette is rewritten and no color mixed.
+ * rest from `from`, each in its colors.
  */
 export function skyPainter(sky: RouteSky, camera: PseudoCamera, yaw: number, height: number, k = 1): SkyPainter {
   const yH = backgroundHorizon(camera);

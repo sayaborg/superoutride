@@ -29,6 +29,16 @@ export function linearToRgb555(red: number, green: number, blue: number): number
   return (linearToChannel5(red) << 10) | (linearToChannel5(green) << 5) | linearToChannel5(blue);
 }
 
+/** RGB555 color `from` mixed toward `to` in linear light by the share `p`, 0 to 1: a change of sky's one mix. */
+export function mixRgb555(from: number, to: number, p: number): number {
+  if (from === to) return to;
+  const channel = (shift: number) => {
+    const old = rgb555LinearChannel((from >>> shift) & 31);
+    return old + p * (rgb555LinearChannel((to >>> shift) & 31) - old);
+  };
+  return linearToRgb555(channel(10), channel(5), channel(0));
+}
+
 /** The linear-light mean of RGB555 colors. */
 export function meanColor(colors: readonly number[]): number {
   const sum = [0, 0, 0];

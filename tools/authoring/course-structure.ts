@@ -5,6 +5,7 @@ import {
   type CoursePosition,
   type Lateral,
   type SectionDocument,
+  type SpritePalettePair,
 } from '../../src/course/course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../../src/course/course-geometry.js';
 import {
@@ -32,6 +33,10 @@ import {
   type CompiledLanes,
   type CourseLines,
 } from '../../src/course/course-lanes.js';
+
+/** A placement's palette as it is written: its name, or a change of sky's two. */
+const paletteText = (palette: string | SpritePalettePair) =>
+  typeof palette === 'string' ? palette : `${palette.from} > ${palette.to}`;
 
 /** The lanes of a Section whose lanes do not compile: none, so lane references do not resolve. */
 const NO_LANES: CompiledLanes = Object.freeze({
@@ -743,7 +748,10 @@ function readSection(section: SectionDocument, pointer: string): SectionStructur
         ...copy,
         positions: ['at'],
         laterals: ['lateral'],
-        values: { image: v.image, palette: v.palette },
+        values: {
+          image: v.image,
+          palette: paletteText(v.palette as string | SpritePalettePair),
+        },
       }),
     ]),
     ...expanded('environments', (v, at, copy) => [

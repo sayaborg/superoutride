@@ -1,4 +1,4 @@
-import { linearToRgb555, rgb555LinearChannel } from '../image/image-filter.js';
+import { mixRgb555 } from '../image/image-filter.js';
 import type { StripGround, StripStationTarget } from '../course/strip-ground.js';
 import { pixelCentre } from './display-scale.js';
 import { NO_SHADE, paintRun } from './texel-row.js';
@@ -122,16 +122,14 @@ export function createStripGroundSampler(
     before = stationRead(),
     // The last mixed pair, its old and new colors and share, and the color they mix to.
     mixed = [TRANSPARENT, TRANSPARENT, NaN, 0];
-  const linear = (color: number, shift: number) => rgb555LinearChannel((color >>> shift) & 31);
   const mix = (old: number, color: number, p: number) => {
     if (old === TRANSPARENT || old === color) return color;
     if (color === TRANSPARENT) return old;
     if (old !== mixed[0] || color !== mixed[1] || p !== mixed[2]) {
-      const channel = (shift: number) => linear(old, shift) + p * (linear(color, shift) - linear(old, shift));
       mixed[0] = old;
       mixed[1] = color;
       mixed[2] = p;
-      mixed[3] = linearToRgb555(channel(10), channel(5), channel(0));
+      mixed[3] = mixRgb555(old, color, p);
     }
     return mixed[3]!;
   };
