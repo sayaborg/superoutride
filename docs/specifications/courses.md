@@ -950,7 +950,7 @@ side; between them, and under a board, the way is open. A puddle and what flies 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
 qualifying lap, no start and no lap before. She waves in 12 pictures (`cycle`), 2.16 s a turn; the ROM's 11 take 1.45 s.
-They share one set of 15 colors, and her feet keep their place. Their finish alone sees the player off (`seesOff`; K,
+They share one set of 15 colors, and her feet keep their place. Their finish sees the player off (`seesOff`; K,
 2026-12-31: each work has an ending of its own), as the original's camera stops short of the gantry and the car goes on.
 
 Their airship and plane fly (K, 2026-12-31), as a point a vehicle coming near sets off ([Points](puffs.md#points)): from
@@ -1057,6 +1057,9 @@ crew on their stand have no body.
   outside each lane, a middle band between two narrow ones. What is driven is what lies inside them, the two lanes, 9 m.
 - **The course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes** (K, 2026-12-31), 11.7 m from the road's middle;
   its original's stand at 12 m, the bike's own limit.
+- **Its finish sees the player off** (`seesOff`; K, 2026-12-31), as the original's camera stops short of its gate and the
+  bike rides away. Its road past the goal, with its palms, is 474.074 m longer than its original's, 100 of the road's
+  stripes, so that the bike is out of the drawing depth before it brakes for the road's end.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and

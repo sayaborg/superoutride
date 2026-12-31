@@ -24968,7 +24968,7 @@
     },
     {
       "id": "goal",
-      "plan": [{ "kind": "straight", "id": "s0", "length": 122.074074 }],
+      "plan": [{ "kind": "straight", "id": "s0", "length": 596.148174 }],
       "profile": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -24977,7 +24977,7 @@
         },
         {
           "at": { "joint": "end", "offset": 0 },
-          "y": 688.5342100200114,
+          "y": 688.5342172152015,
           "curveLength": 0
         }
       ],
@@ -25010,7 +25010,7 @@
         {
           "kind": "repeat",
           "every": 4.740741,
-          "count": 25,
+          "count": 125,
           "elements": [
             {
               "kind": "strip",
@@ -25053,7 +25053,7 @@
         {
           "kind": "repeat",
           "every": 4.740741,
-          "count": 25,
+          "count": 125,
           "elements": [
             {
               "kind": "strip",
@@ -25141,7 +25141,7 @@
         {
           "kind": "repeat",
           "every": 4.740741,
-          "count": 25,
+          "count": 125,
           "elements": [
             {
               "kind": "strip",
@@ -25357,7 +25357,7 @@
         {
           "kind": "repeat",
           "every": 11.851852,
-          "count": 8,
+          "count": 48,
           "elements": [
             {
               "kind": "sprite",
@@ -25386,7 +25386,8 @@
         {
           "kind": "finish",
           "id": "enduro-racer-GOAL",
-          "at": { "joint": "s0", "offset": 16.592593 }
+          "at": { "joint": "s0", "offset": 16.592593 },
+          "seesOff": true
         }
       ],
       "parting": null,

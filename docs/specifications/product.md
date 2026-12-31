@@ -348,13 +348,12 @@ through their last 3 as in every run, and the race clock starts at GO. From its 
 does, from its top speed, so it may not make the first corner (K: part of the fun). A CHASE is won by being ahead of
 the rival at the goal; nothing stops a rival by contact.
 
-When the player finishes, the driver takes over the player's vehicle and brakes it to a stop on the
-runout while the rest of the field keeps driving; RESULT follows after 3 seconds. Each work has an ending of its own
-(K, 2026-12-31): at POLE POSITION II's the camera stands still short of the line and the player's vehicle drives on and
-away through the gate, by the flag girl waving. A rival that finishes first drives
-on out of view and is then gone, its place kept. The player's rank is
-fixed at the finish: competitors unfinished at that moment rank behind. After GAME OVER the player's
-throttle is released and the vehicle coasts, still answering the player's steering and
+When the player finishes, the driver takes over the player's vehicle and brakes it to a stop on the runout while the
+rest of the field keeps driving; RESULT follows after 3 seconds. Each work has an ending of its own (K, 2026-12-31): at
+POLE POSITION II's and ENDURO RACER's the camera stands still short of the line and the player's vehicle drives on and
+away through the gate, at the former by the flag girl waving. A rival that finishes first drives on out of view and is
+then gone, its place kept. The player's rank is fixed at the finish: competitors unfinished at that moment rank behind.
+After GAME OVER the player's throttle is released and the vehicle coasts, still answering the player's steering and
 brake; RESULT follows after the same delay.
 
 ## 8. Camera
