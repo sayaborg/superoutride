@@ -9575,27 +9575,11 @@
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c2", "offset": 105.185185 },
           "left": null,
           "right": null,
           "color": 17052,
           "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 61,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "s0", "offset": 2.37037 },
-              "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
-              "right": null,
-              "color": 18107,
-              "material": null
-            }
-          ]
         },
         {
           "kind": "strip",
@@ -9994,31 +9978,6 @@
       "centerLateral": -2.25,
       "boundaries": [],
       "strips": [
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": null,
-          "right": null,
-          "color": 17052,
-          "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 137,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "c1", "offset": -2.370355 },
-              "end": { "joint": "c1", "offset": 0.000015 },
-              "left": null,
-              "right": null,
-              "color": 18107,
-              "material": null
-            }
-          ]
-        },
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
@@ -10879,31 +10838,6 @@
       "centerLateral": -2.25,
       "boundaries": [],
       "strips": [
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": null,
-          "right": null,
-          "color": 17052,
-          "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 314,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "s0", "offset": 2.37037 },
-              "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
-              "right": null,
-              "color": 18107,
-              "material": null
-            }
-          ]
-        },
         {
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
@@ -19171,7 +19105,7 @@
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": null,
+          "left": 0,
           "right": null,
           "color": 32765,
           "material": null
@@ -19185,7 +19119,7 @@
               "kind": "strip",
               "start": { "joint": "s0", "offset": 2.37037 },
               "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
+              "left": 0,
               "right": null,
               "color": 31708,
               "material": null
@@ -19200,22 +19134,6 @@
           "right": 0,
           "color": 8860,
           "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 78,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "s0", "offset": 2.37037 },
-              "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
-              "right": 0,
-              "color": 7803,
-              "material": null
-            }
-          ]
         },
         {
           "kind": "strip",
@@ -20253,7 +20171,7 @@
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": null,
+          "left": 0,
           "right": null,
           "color": 32765,
           "material": null
@@ -20267,7 +20185,7 @@
               "kind": "strip",
               "start": { "joint": "c0", "offset": 2.37037 },
               "end": { "joint": "c0", "offset": 4.74074 },
-              "left": null,
+              "left": 0,
               "right": null,
               "color": 31708,
               "material": null
@@ -20277,27 +20195,11 @@
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
+          "end": { "joint": "c5", "offset": -17.629609 },
           "left": null,
           "right": 0,
           "color": 8860,
           "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 186,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "c0", "offset": 2.37037 },
-              "end": { "joint": "c0", "offset": 4.74074 },
-              "left": null,
-              "right": 0,
-              "color": 7803,
-              "material": null
-            }
-          ]
         },
         {
           "kind": "strip",
@@ -21965,7 +21867,7 @@
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": null,
+          "left": 0,
           "right": null,
           "color": 32765,
           "material": null
@@ -21979,34 +21881,9 @@
               "kind": "strip",
               "start": { "joint": "s0", "offset": 2.37037 },
               "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
+              "left": 0,
               "right": null,
               "color": 31708,
-              "material": null
-            }
-          ]
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": null,
-          "right": 0,
-          "color": 8860,
-          "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 248,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "s0", "offset": 2.37037 },
-              "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
-              "right": 0,
-              "color": 7803,
               "material": null
             }
           ]
@@ -23080,7 +22957,7 @@
           "kind": "strip",
           "start": { "joint": "s0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
-          "left": null,
+          "left": 0,
           "right": null,
           "color": 32765,
           "material": null
@@ -23094,34 +22971,9 @@
               "kind": "strip",
               "start": { "joint": "s0", "offset": 2.37037 },
               "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
+              "left": 0,
               "right": null,
               "color": 31708,
-              "material": null
-            }
-          ]
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "s0", "offset": 0 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": null,
-          "right": 0,
-          "color": 8860,
-          "material": null
-        },
-        {
-          "kind": "repeat",
-          "every": 4.740741,
-          "count": 126,
-          "elements": [
-            {
-              "kind": "strip",
-              "start": { "joint": "s0", "offset": 2.37037 },
-              "end": { "joint": "s0", "offset": 4.74074 },
-              "left": null,
-              "right": 0,
-              "color": 7803,
               "material": null
             }
           ]
