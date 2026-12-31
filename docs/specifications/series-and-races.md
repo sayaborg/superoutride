@@ -265,7 +265,7 @@ of 1986 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre 
 (K, 2026-12-01). The densities and speeds are OUTRUN's, for now.
 
 ARCADE TRIBUTE - CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
-nothing new: STAGE 1 to 5, the roads [the product](product.md#arcade-tribute) names,
+nothing new, on its [product courses](courses.md#chase-hqs-product-courses) STAGE 1 to 5 (K, 2026-12-31),
 each one run without a clock. The player drives the 928 S4 of 1987, in BLACK (`fixedColors`), from the
 grid's first slot, and each stage's car passes it from behind as every CHASE's rival does, GO coming 3 seconds after it
 passes in every class for now (`chase: { "seconds": 3 }`; K, 2026-11-28, each class's to be set): the Turbo Esprit of
