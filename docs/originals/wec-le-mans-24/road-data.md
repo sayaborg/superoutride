@@ -211,7 +211,10 @@ kept).
   steps its time of day; its finish the line's fourth crossing (M 0x27C6). Its Sections begin at each, and where a
   stretch comes near itself ([Sections' cuts](../README.md#sections-cuts)): thirteen.
 - **Its grids**: [the grid](../README.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
-  lateral 0); its rivals, which its program starts ahead of it, are its traffic, not its grid.
+  lateral 0); its rivals are its traffic, not its grid. Its program lines up twelve
+  cars at GO, its own among them, by MAME: along the road from its own, two at +1.90 m, two at -1.36 m, one at -3.79 m, two at -7.59 m,
+  one at -11.38 m, two at -15.17 m and one at -18.96 m, the pairs 144 units (4.23 m) to either side of the middle and the
+  others on it.
 - **Its road across** is its road picture's ([Its road](#its-road)), N = 3.5 lanes, its limit and ground read at day.
 - **Its times of day** in its original's order through the race (K, 2026-12-13), by
   [its times of day on its race](#its-times-of-day-on-its-race). Its race starts at the step its count of races'

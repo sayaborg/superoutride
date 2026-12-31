@@ -124,9 +124,7 @@ series](specifications/series-and-races.md#series-documents)). To come:
 
 - its Group C cars, once K's car model exists: the player's, its rivals' and its traffic's, each named in the series'
   document;
-- its title and race music, once K has chosen from the original's;
-- the product course's grid in K's pattern (2026-12-31): a pair on either side and one in the middle by turns, the player
-  third.
+- its title and race music, once K has chosen from the original's.
 
 - WE-7: its chapter, research note and measured products; this section removed (by K's word).
 

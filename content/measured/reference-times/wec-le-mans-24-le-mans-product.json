@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "363b872570b9da14ea64b1cb865d0b4110241898deaf0fc96f726a2816e9c5fc",
+  "courseBuildSha256": "588e3f9eb7a31991f05674ea3429d80b34b352f0f103870303f01834d07f1d12",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "4582808370c44630bf3e6d48fcc47fc6aed7a7c7e7fdb4c095614326f385e394",
   "crossings": [],
@@ -9,17 +9,17 @@
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "d93e095d2f8436354ad103315a7ddbdb8002d60ca8c42784584e8598601294ec",
-      "initialSeconds": 6.574571884043581,
+      "initialSeconds": 4.723336482068365,
       "after": [
-        ["wec-le-mans-24-le-mans-CP1", [48.83950517511241]],
-        ["wec-le-mans-24-le-mans-CP2", [54.25941101604178]],
-        ["wec-le-mans-24-le-mans-CP3", [42.81182441008583]],
-        ["wec-le-mans-24-le-mans-CP4", [48.57023263588641]],
-        ["wec-le-mans-24-le-mans-CP5", [54.25315094864095]],
-        ["wec-le-mans-24-le-mans-CP6", [42.85156049794787]],
-        ["wec-le-mans-24-le-mans-CP7", [48.89702279036965]],
-        ["wec-le-mans-24-le-mans-CP8", [54.223492093341804]],
-        ["wec-le-mans-24-le-mans-CP9", [42.81986294238584]]
+        ["wec-le-mans-24-le-mans-CP1", [49.26401402201533]],
+        ["wec-le-mans-24-le-mans-CP2", [54.28628905340004]],
+        ["wec-le-mans-24-le-mans-CP3", [42.811635888982124]],
+        ["wec-le-mans-24-le-mans-CP4", [48.57063176530471]],
+        ["wec-le-mans-24-le-mans-CP5", [54.25291633117493]],
+        ["wec-le-mans-24-le-mans-CP6", [42.85134887276641]],
+        ["wec-le-mans-24-le-mans-CP7", [48.901778294231406]],
+        ["wec-le-mans-24-le-mans-CP8", [54.22508261975901]],
+        ["wec-le-mans-24-le-mans-CP9", [42.81883391135864]]
       ]
     }
   ]

@@ -979,8 +979,8 @@ ground color: a course whose ground changes color has its sky's changed too.
 
 ### WEC LE MANS 24's product course
 
-`wec-le-mans-24-le-mans-product` keeps its original's gates, times of day and rows of objects, and its road's lengths,
-heights and lanes. Its bearing alone closes (K, 2026-12-30): each of its three laps turns once round, where its original's turns 290°,
+`wec-le-mans-24-le-mans-product` keeps its original's gates and times of day, and its road's lengths, heights and
+lanes; its objects stand in the original's rows, brought into line. Its bearing alone closes (K, 2026-12-30): each of its three laps turns once round, where its original's turns 290°,
 by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
 bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
@@ -1010,11 +1010,22 @@ every foot stands on one level line. Nine rows of repeated signs are another spo
 
 Its document is as small as what it draws allows (K, 2026-12-30):
 
-- **A row is a repeat**: every object of the original stands on one lattice, 819 of its positions (12.133 m) apart, so its
-  rows are repeats where they stood, none moved by more than 2 cm. An object the original lays twice in one place is laid
-  once.
-- **A Section's road is a few wide bands painted over each other and its stripes one repeat**, a whole number of them in the
-  Section, 15.08 to 15.20 m apart where the original's are 15.17 m.
+- **A row is a repeat**: every object of the original stands on one lattice, ten steps to 0x2000 of its positions, 12.136 m
+  each, so its rows are repeats where they stood, within 3 cm. An object the original lays twice in one place is laid once.
+- **A Section's stripes are one repeat**, a whole number of them in the Section, 15.08 to 15.20 m apart where the original's
+  are 15.17 m: the kerb's black band is painted first and the road over it.
+- **Its heights are one point an arc**, where the original's table is cut into many along each, within 1 cm of it.
+
+Its rows are brought into line where the original's break their own rule, and nothing leaves its row (K, 2026-12-31): of its
+three laps' objects 30 move one step along the road, 63 move across it to their row's distance, 1.58 m at the most, and 27
+fill a gap in a row with the row's own picture. No other kind of object is added.
+
+Its course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes (K, 2026-12-31), 13.5 m from the road's middle; its
+original's stand at 11.29 m.
+
+Its grid (K, 2026-12-31) is rows of two and one by turns, 6 m apart: two cars 4.23 m to either side of the middle, as far as
+the original's line-up has them, then one on it. The third place, the first on the middle, is where the original's own car
+stands at GO.
 
 What the original draws of parts, or as one, the product places as things:
 
