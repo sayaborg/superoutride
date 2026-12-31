@@ -1054,6 +1054,16 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
 - **A row is a repeat** (K, 2026-12-30): what the original sets in a row, on one side or on both by turns, stands evenly, 10,
   15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
   and one out of line is brought into it. What the original scatters stands where the original has it.
+- **Everything stands there for a reason** (K, 2026-12-31): the original's places are kept, and what stands in them is chosen.
+  Each stage has one picture that marks the way: the cypress, the acacia, the date palm in the water, the oil drum, the
+  coconut palm. It stands in the row outside a curve of 120 m or tighter, alone or by turns, and at a jump, in a pair but on stage 5, where the sea is on
+  one side. Stage 1's pair stands before the ramp, as its original's do; stage 3's
+  stands a place, 11.85 m, before the crest, and also marks the road where it runs through water; the others' at the
+  crest. Whatever is not a mark is the land's: signs stand in a village, no hut or house stands alone, the rock towers
+  end in the baobabs' grove, Agadez is one town the caravan nears, the truck stands by a wreck, and on the beach people
+  watch the jumps.
+- **On water nothing stands where the road rises to a jump** (K, 2026-12-31): the water rises with it, 1.5 m over 4.5 m each
+  side of the crest, and a thing there would show it.
 - **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them. Every Section
   begins and ends at a whole stripe pair, 4.740741 m, so none is cut short: its Sections' cuts lie up to 11 m from its original's (K,
   2026-12-31), and its road begins 4.519 m before its original's.
@@ -1075,10 +1085,10 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
 - **Different things are different pictures**: the caravan `10f46` is a camel, two people and baggage; the film crew
   `1154a` three people. The rocks `10456` are two pictures, brown and `10456-green`, not one in two palettes. The jeep in the
   sand, `1189c`, is the jeep `1186a`, whole on the ground (K, 2026-12-31).
-- **Ten things of the road from Paris to Dakar in 1986, and of flooded Luxor, are added** (K, 2026-12-31): they take the place
-  of 190 of the 1,559 the original repeats, so nothing is added or moved. A cypress; an acacia and a baobab; the colossus of
-  Memnon, a felucca and a date palm in the water; Agadez's minaret, an oil drum that marks the way and Honda Italia's truck; a
-  coconut palm. What stands in the water is cut where the water meets it, and none there is taller than the colossus.
+- **Ten things of the road from Paris to Dakar in 1986, and of flooded Luxor, are added** (K, 2026-12-31): a cypress; an
+  acacia and a baobab; the colossus of Memnon, a felucca and a date palm in the water; Agadez's minaret, an oil drum and
+  Honda Italia's truck; a coconut palm. The colossi are two, as the real ones, and the road jumps between them. What
+  stands in the water is cut where the water meets it, and none there is taller than the colossus.
 - **Its skies** are `enduro-racer-product-1-sky` to `-5-sky`, one a stage: the original's bands of open sky with the
   scenery redrawn. Each replaces the last from its stage's start, over 84 m (K, 2026-12-31: one short change).
 
