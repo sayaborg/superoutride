@@ -52,7 +52,7 @@ import { compileScreenPictures, SCREEN_PICTURES_DIRECTORY } from '../../src/cont
 import { COURSE_INDEX_ID, compileCourseIndex } from '../../src/content/course-index.js';
 import { VEHICLE_SPRITE_INDEX_ID, vehicleSpriteIndexDocument } from '../../src/content/vehicle-sprite-index.js';
 import { COURSE_TEXTS_PATH, courseTextsOf, readCourseTexts } from '../../src/content/course-texts.js';
-import { COURSE_SOUNDS_DIRECTORY, courseRaceTracks, readCourseSounds } from '../../src/content/course-sounds.js';
+import { COURSE_SOUNDS_DIRECTORY, readCourseSounds, soundsByCourse } from '../../src/content/course-sounds.js';
 import { compileFrontEndSelectionSources, FRONT_END_DIRECTORY } from '../../src/content/front-end-selection.js';
 import { RECORDING_GROUPS, recordingId } from '../../src/audio/recordings.js';
 import { compileMusicCatalog, compileRecordings, type RecordingSource } from '../../src/content/recording-catalog.js';
@@ -379,6 +379,7 @@ async function recordingStep(from: ContentStore) {
   const music = await documents(from, 'music');
   return {
     tracks: requireLoaded(compileMusicCatalog(music, admitted)),
+    jingles: [...admitted.keys()].filter((id) => id.startsWith('jingles/')).map((id) => id.slice('jingles/'.length)),
     files: [
       ...recordingSources.map((source) => deliveredFile('recording', source.id, source.bytes)),
       ...delivered('music', music),
@@ -388,12 +389,12 @@ async function recordingStep(from: ContentStore) {
 
 /**
  * The index takes each course's name and description from the course texts, which every course has an entry in, and
- * its race tracks from the course sounds naming it.
+ * its race tracks and jingles from the course sounds naming it.
  */
 async function courseIndexStep(
   from: ContentStore,
   compiledCourses: readonly CompiledCourse[],
-  tracks: Awaited<ReturnType<typeof presentationSteps>>['recordings']['tracks'],
+  { tracks, jingles }: Awaited<ReturnType<typeof presentationSteps>>['recordings'],
 ) {
   const document = `content/${COURSE_TEXTS_PATH}`;
   const value = parseJson(await from.read(COURSE_TEXTS_PATH), document);
@@ -409,11 +410,11 @@ async function courseIndexStep(
   const courseSounds = (await read(from, COURSE_SOUNDS_DIRECTORY)).map((file) => {
     const path = `content/${COURSE_SOUNDS_DIRECTORY}/${file.name}`;
     const parsed = parseJson(file.bytes, path);
-    return requireLoaded(admit(path, () => readCourseSounds(parsed, trackIds)));
+    return requireLoaded(admit(path, () => readCourseSounds(parsed, trackIds, jingles)));
   });
-  const raceTracks = requireLoaded(
+  const sounds = requireLoaded(
     admit(`content/${COURSE_SOUNDS_DIRECTORY}`, () =>
-      courseRaceTracks(
+      soundsByCourse(
         courseSounds,
         compiledCourses.map((course) => course.id),
       ),
@@ -430,7 +431,7 @@ async function courseIndexStep(
             compileCourseIndex(
               texts.ordered.map((id) => compiledCourses.find((course) => course.id === id)!),
               texts.byCourse,
-              raceTracks,
+              sounds,
             ),
           ),
         ),
@@ -580,7 +581,7 @@ async function selectionSteps(
   shown: Awaited<ReturnType<typeof presentationSteps>>,
 ) {
   const compiledCourses = run.courses.map((course) => course.compiled);
-  const courseIndex = await courseIndexStep(from, compiledCourses, shown.recordings.tracks);
+  const courseIndex = await courseIndexStep(from, compiledCourses, shown.recordings);
   const series = await seriesStep(from, run, compiledCourses, shown);
   const frontEnd = await frontEndStep(from, series, shown);
   return { courseIndex, series, frontEnd };

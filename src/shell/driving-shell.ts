@@ -63,6 +63,8 @@ export interface BrowserDrivingShell extends Omit<BrowserDevices, 'joinAudio'> {
   playImpact(counterpart: ImpactRecording, work: number): void;
   /** Play the delivered recording `id` on `bus`; it sounds once decoded. */
   playRecording(id: string, bus: SoundBus, options?: PlaybackOptions): RecordingHandle;
+  /** Decode the delivered recording `id` ahead, so that it sounds when it is played. */
+  prepareRecording(id: string): void;
   /** DEV only: the audio timing HUD's source. */
   readonly audioTiming: AudioTimingSource;
 }
@@ -133,6 +135,7 @@ export function createBrowserDevices(): BrowserDevices {
         ...shown,
         setVolume: (name, percent) => joined.setVolume(name, percent),
         playRecording: (id, bus, options) => joined.playRecording(id, bus, options),
+        prepareRecording: (id) => joined.prepareRecording(id),
         playImpact: (counterpart, work) => joined.playImpact(counterpart, work),
         updateAudio: (player, rivals, listener) => joined.update(player, rivals, listener),
         audioTiming: joined.timing,

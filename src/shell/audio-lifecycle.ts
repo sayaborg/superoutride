@@ -318,6 +318,8 @@ export function createAudioLifecycle(
     setVolume,
     /** Play a recording on a bus; see {@link createRecordingPlayer}. Without audio it stays silent. */
     playRecording: recordings.play,
+    /** Decode a recording ahead of its first play, on the present scene. */
+    prepareRecording: recordings.prepare,
     /**
      * A contact of the player's that began, with its damper term's work `work` (J): its counterpart's impact recording
      * once on the contact bus, at `W / (W + reference)` with the IMPACT settings' reference work.

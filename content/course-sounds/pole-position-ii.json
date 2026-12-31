@@ -1,0 +1,14 @@
+{
+  "format": "superoutride.course-sounds",
+  "version": 2,
+  "courses": [
+    "pole-position-ii-fuji",
+    "pole-position-ii-test",
+    "pole-position-ii-suzuka",
+    "pole-position-ii-seaside"
+  ],
+  "race": [],
+  "jingles": {
+    "goal": "pole-position-ii-goal"
+  }
+}

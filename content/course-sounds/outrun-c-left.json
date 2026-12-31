@@ -1,10 +1,11 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 1,
+  "version": 2,
   "courses": [
     "outrun-c-left"
   ],
   "race": [
     "splash-wave"
-  ]
+  ],
+  "jingles": {}
 }

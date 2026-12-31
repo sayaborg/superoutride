@@ -6,6 +6,7 @@ import { STEPS_PER_SECOND } from '../race/fixed-step.js';
 import { createVehicleSprites } from '../view/vehicle-sprites.js';
 import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
+import { recordingId } from '../audio/recordings.js';
 import { mountRunDevControls } from './run-controls.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
 import { RUN_RULE_LIMITS } from '../course/run-rules.js';
@@ -291,7 +292,13 @@ export async function assemblePlayedRun(
   });
   const measurements = page.dev ? createRenderMeasurements() : null;
   const music = createRunMusic(shell, track);
-  const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
+  // A jingle of the course's own sounds in place of the game's effect.
+  const { jingles } = page.courses.find((entry) => entry.id === course.id)!;
+  for (const name of Object.values(jingles)) shell.prepareRecording(recordingId('jingles', name));
+  const effects = createRunEffects((effect) => {
+    const jingle = jingles[effect];
+    return shell.playRecording(jingle ? recordingId('jingles', jingle) : recordingId('effects', effect), 'effects');
+  });
   const { entries } = active.setup;
   report.prepared({
     field: entries.length,

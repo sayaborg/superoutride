@@ -646,8 +646,7 @@ K's decision (2026-10-31): physical sound is the game's, and a course's music an
 sound effects](specifications/product.md#13-music-and-sound-effects)). Its race tracks are its [course
 sounds](specifications/courses.md#course-sounds)' (K, 2026-11-11), and a run plays the first. What remains:
 
-- Each jingle (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER) in the course sounds,
-  a recording or none, the game's own then; until then the jingles are the game's effects.
+- POLE POSITION II's start jingle, when K delivers it.
 - Which of a course's race tracks plays when it has several.
 - The local originals of an original's voices (`outrun-sounds`) become that original's jingles instead of the game's
   effects; the original's impacts are physical sound and are no longer replaced.

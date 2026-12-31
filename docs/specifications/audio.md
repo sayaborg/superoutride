@@ -263,8 +263,9 @@ neither their shape nor their values.
 ## Recordings and music documents
 
 A recording is an authored audio file played as it is: AAC-LC in an MP4 container (`.m4a`), one format with no
-fallback and no conversion. Recordings are content in three groups, each an authored directory: `content/music/<id>.m4a`,
-`content/effects/<name>.m4a` and `content/impacts/<name>.m4a`. Each is delivered as its authored bytes under manifest
+fallback and no conversion. Recordings are content in four groups, each an authored directory: `content/music/<id>.m4a`,
+`content/effects/<name>.m4a`, `content/jingles/<name>.m4a` (a course's own, named by its
+[course sounds](courses.md#course-sounds)) and `content/impacts/<name>.m4a`. Each is delivered as its authored bytes under manifest
 kind `recording` with the ID `<group>/<name>` (such as `effects/goal`), verified by SHA-256 like every delivered file.
 [`recordings.ts`](../../src/audio/recordings.ts) is the one list of the 16 effect names (`countdown-lamp`, `countdown-go`,
 `checkpoint`, `lap`, `extend`, `goal`, `game-over`, `menu-move`, `menu-confirm`, `menu-back`, `menu-deny`,
@@ -307,7 +308,8 @@ at once and sounds when its recording is decoded, unless it was stopped first. O
 started, the player owns every looped request until it is stopped: one made while there is no audio scene (while the
 audio initializes, or after a failure), or whose scene a retry replaced, sounds from its recording's beginning on the
 next scene, paused if it is paused. A request made before the audio was ever started is silent, and a recording played
-once belongs to the scene it was asked of and is dropped with it. Decoded effects and impacts are kept;
+once belongs to the scene it was asked of and is dropped with it. Decoded effects, jingles and impacts are kept;
+a run's course's jingles are decoded as the run is assembled;
 one music track is kept at a time, and a request for another releases the previous. Decodes belong to the scene they
 were made on and go with it, at a failure or a retry: a new scene starts without them, and a request bound again takes only its latest binding's decode, so a
 decode that finishes after a newer request or scene makes nothing. A decoded stereo track takes
