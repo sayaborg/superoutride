@@ -483,7 +483,8 @@ lag   = u - L          share = 0                u > 2*L
 `share`, the camera's speed over the player's, falls evenly from 1 to 0, so at a steady speed the camera brakes evenly;
 the player's place alone decides, so it is the same at any speed and after a recovery. The followed point keeps that
 share of the player's offset from the middle of the finish's road, height over the road, turn from the road's heading and
-pitch, and stands at last in the middle of the road, looking along it. The player the camera has left is drawn as any other vehicle. The race publishes the
+pitch, and stands at last in the middle of the road, looking along it. The player the camera has left is drawn as any other vehicle, and the race holds
+the road loaded about the finish too while the player drives on. The race publishes the
 finish as seen from the player (`finishAhead`), null while another race line comes before it.
 
 ### A camera looking back

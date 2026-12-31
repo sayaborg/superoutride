@@ -145,8 +145,8 @@ outside the frame, except when the page cannot start before the frame can write 
 cannot be read): the page says from the start, by itself, that it is opening, with a Retry that reloads it
 ([Browser tool](../guide/development.md#browser-tool)); the game takes that away once the frame can write text, and puts the
 reason in its place when it cannot. The run screen holds the run and its state: running, paused (manual PAUSE)
-or finished (the run reached RESULT). The run runs only while neither holds: paused and finished advance no race,
-and driving input and sound stop, so no touch indicator is drawn. Every
+or finished (the run reached RESULT). It is live only while neither holds: paused and finished stop
+driving input and its sound, so no touch indicator is drawn, and paused alone stops the race. Every
 frame still draws the scene. While paused, the PAUSE menu is drawn over the stopped frame, which is first halved to
 half brightness while the text layer, the HUD included, stays at full brightness: the title `PAUSED` and
 RESUME, RETRY and QUIT, starting on RESUME at every PAUSE. RESUME, BACK and PAUSE resume; RETRY requests the same run again, which passes the PRE-RACE card with a
@@ -480,8 +480,10 @@ DEV series and courses in no series are offered only with `dev=1`, which the com
 
 RESULT follows GOAL or GAME OVER after the RESULT delay (`RESULT_DELAY_SECONDS`, 3 s), which the shell counts in fixed simulation steps after the step that ended the run. Until then the loop,
 the field, rendering and sound continue and PAUSE stays available; a pause stops the count with the simulation.
-At RESULT the run finishes: the race stops and the RESULT menu
-is drawn over the stopped frame at half brightness and takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
+At RESULT the run finishes: driving input and its sound stop, and the RESULT menu
+is drawn over the scene at half brightness, which goes on (K, 2026-12-31: the flag girl keeps waving). Once the player
+has driven a live window and the far depth past the finish, the camera there sees no vehicle about it: the race stands,
+and the scene alone goes on. RESULT takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
 SUNSET or GAME OVER in RED; its lines are RANK n/m (ornate large, SUNSET) when two or more competitors are ranked (the POS rule), TIME (race time) and, on a circuit, BEST LAP. Its items are RETRY (the same run again, through the PRE-RACE card with
 a new seed), CHANGE VEHICLE (SELECT VEHICLE with the run's selection), SELECT (the course's row: SELECT CLASS in the
 series' world, or SELECT COURSE in the course's group) and TITLE (K, 2026-11-09); the rows above are rebuilt from the

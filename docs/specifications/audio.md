@@ -390,7 +390,10 @@ rival engine with its panner, player tires) on those buses, and owns rival selec
 spatialization; the RIVAL settings (`RivalSettings`) own the audible distance, reference distance and pan floor. The nearest observed vehicle within `audibleMeters` occupies the rival slot; candidates are the
 rivals and traffic vehicles the race observes on the resident Route. That cutoff is game policy, not acoustics. The gain follows the
 inverse-distance law `referenceMeters/max(referenceMeters, distance)` over the 3D physical world distance, and the
-pan is lateral displacement in the player's yaw frame divided by `max(panMinimumMeters, distance)`. Each engine
+pan is lateral displacement in the listener's yaw frame divided by `max(panMinimumMeters, distance)`. The listener is
+the player, and once the camera has left the player at the finish the point the camera follows
+([Architecture](architecture.md#camera-and-fixed-metric)): the player's engine and tires then take the same gain for
+their distance, and fade as it drives away. Each engine
 voice sounds the engine sound of its competitor's vehicle (the observation's vehicle ID, resolved through the
 vehicle catalog) at its gain, one source at a time. A source ends when its slot is silenced or given to another competitor, or when its sound, gain or
 `observationSeconds` changes, and it ends whole: it fades to silence and the blip scheduled for it is dropped. When it

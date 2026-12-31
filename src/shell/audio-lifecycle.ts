@@ -1,5 +1,5 @@
 import { mountSoundControls } from './controls/sound-controls.js';
-import { createAudioScene } from '../audio/audio-scene.js';
+import { createAudioScene, type AudioPose } from '../audio/audio-scene.js';
 import type { EngineSoundCatalog } from '../audio/engine-sound-document.js';
 import { compileVehicleEngineSound, type VehicleEngineSound } from '../audio/vehicle-engine-sound.js';
 import { resolveSurfaceSoundRecords, type CompiledSurfaceSounds, type SurfaceSound } from '../audio/surface-sounds.js';
@@ -327,7 +327,11 @@ export function createAudioLifecycle(
       if (volume > 0) recordings.play(recordingId('impacts', counterpart), 'contact', { volume });
     },
     enable,
-    update(player: CompetitorObservation, rivals: readonly CompetitorObservation[]): void {
+    update(
+      player: CompetitorObservation,
+      rivals: readonly CompetitorObservation[],
+      listener: AudioPose | null = null,
+    ): void {
       const { context, scene } = state;
       if (!scene || context.state !== 'running' || !enabled || route !== 'live') return;
       try {
@@ -338,7 +342,7 @@ export function createAudioLifecycle(
           readVehicleAudio(rivals[i]!, rivalEmitters[i]!);
           presentRivals[i] = rivalEmitters[i]!;
         }
-        scene.update(playerEmitter, presentRivals, engineOf);
+        scene.update(playerEmitter, presentRivals, engineOf, listener ?? undefined);
       } catch {
         release('retry');
       }

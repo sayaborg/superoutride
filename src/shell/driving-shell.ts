@@ -11,6 +11,7 @@ import { createTouchIndicators } from './touch-indicators.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import type { VolumeName } from './player-record.js';
 import type { RecordingHandle } from './recording-player.js';
+import type { AudioPose } from '../audio/audio-scene.js';
 import type { PlaybackOptions } from '../audio/recording-playback.js';
 import type { SoundBus } from '../audio/sound-graph.js';
 import type { EffectRecording, ImpactRecording } from '../audio/recordings.js';
@@ -51,7 +52,11 @@ export type PageAudio = ReturnType<typeof createAudioLifecycle>;
 /** The page's browser devices with its audio joined. */
 export interface BrowserDrivingShell extends Omit<BrowserDevices, 'joinAudio'> {
   /** The run's vehicles for the audio scene. */
-  updateAudio(player: CompetitorObservation, rivals: readonly CompetitorObservation[]): void;
+  updateAudio(
+    player: CompetitorObservation,
+    rivals: readonly CompetitorObservation[],
+    listener?: AudioPose | null,
+  ): void;
   /** Set a volume in percent: the player record keeps it and the sound follows at once. */
   setVolume(name: VolumeName, percent: number): void;
   /** A player contact that began: its counterpart's impact at a volume from its work (J). */
@@ -129,7 +134,7 @@ export function createBrowserDevices(): BrowserDevices {
         setVolume: (name, percent) => joined.setVolume(name, percent),
         playRecording: (id, bus, options) => joined.playRecording(id, bus, options),
         playImpact: (counterpart, work) => joined.playImpact(counterpart, work),
-        updateAudio: (player, rivals) => joined.update(player, rivals),
+        updateAudio: (player, rivals, listener) => joined.update(player, rivals, listener),
         audioTiming: joined.timing,
       };
       return Object.freeze(shell);

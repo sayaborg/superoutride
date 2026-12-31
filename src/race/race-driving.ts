@@ -183,9 +183,13 @@ export function createRaceDriving(options: {
     if (own) body.driving = null;
     else body.driving ??= createVehicleDriving(runDriver, laneField.racingLine, s, l);
   };
-  // Holds the road loaded about the competitors in the run.
+  // Holds the road loaded about the competitors in the run, and about the finish the player has passed, where the camera
+  // stands.
   const holdRoad = (present: readonly PresentCompetitor[]) => {
-    const stations = present.map((c) => nearest(c, present[0]!));
+    const player = present[0]!;
+    const { course } = player.actor.vehicle;
+    const stations = present.map((c) => nearest(c, player));
+    stations.push(course.s + Math.min(0, player.tally.observer.finishFrom(course)?.ahead ?? 0));
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
   // What touches in the step: the contact forces, from the state at its start, which hold through it.

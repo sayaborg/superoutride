@@ -328,8 +328,8 @@ circuits. Its RETRY runs the same race again through the PRE-RACE card, CHANGE V
 VEHICLE, SELECT to the row the run was chosen on (SELECT COURSE for a class of several courses or of any, else
 SELECT CLASS) and TITLE to TITLE (K,
 2026-11-09). While a run loads, the frame shows the PRE-RACE card (class, course map, laps, field and
-start slot); a failed load shows LOAD FAILED with RETRY and BACK. RESULT and the PAUSE
-menu are drawn over the stopped frame, dimmed to half brightness. A URL that names a class or a course starts that run
+start slot); a failed load shows LOAD FAILED with RETRY and BACK. The PAUSE menu is
+drawn over the stopped frame and RESULT over the scene as it goes on, dimmed to half brightness. A URL that names a class or a course starts that run
 directly, for development and tests: `series`, `class` and `course` name a class's run on one of its courses, `course` left out only for a class of one course, and `course` alone
 names FREE PLAY's SOLO on it.
 

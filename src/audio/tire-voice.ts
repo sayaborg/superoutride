@@ -42,6 +42,8 @@ export function createTireVoice(
   let wanted = identified(initial);
   let active: typeof wanted | null = null;
   let silentAt: number | null = null;
+  // The gain it was last asked to sound at.
+  let heard = 1;
   let disposed = false;
   const requireProcessor = watchProcessor(node, 'tire sound');
   return {
@@ -50,7 +52,8 @@ export function createTireVoice(
       const next = identified(value);
       wanted = next.identity === active?.identity ? active : next;
     },
-    update(state: VehicleAudioObservation): void {
+    /** Sound the tires as observed, at `gain` for their distance. */
+    update(state: VehicleAudioObservation, gain: number): void {
       if (disposed) return;
       requireProcessor();
       const now = context.currentTime;
@@ -61,14 +64,15 @@ export function createTireVoice(
       }
       if (active === wanted) {
         // Asked back before it was replaced: it sounds on.
-        if (silentAt !== null) follow(output.gain, 1, now, control.gainSeconds);
+        if (silentAt !== null || gain !== heard) follow(output.gain, gain, now, control.gainSeconds);
       } else {
         if (active) silentAt ??= fadeToSilence(output.gain, now, control.fadeSeconds);
         if (silentAt !== null && now < silentAt) return;
         node.port.postMessage(wanted.configuration);
         active = wanted;
-        follow(output.gain, 1, now, control.gainSeconds);
+        follow(output.gain, gain, now, control.gainSeconds);
       }
+      heard = gain;
       silentAt = null;
     },
     /** Rest the worklet from context time `at` (its kernels stop and it renders silence), or wake it with null. */

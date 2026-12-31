@@ -15,8 +15,8 @@ export interface RunFacts {
 }
 
 /**
- * The run screen's one state: running, paused or finished. The run runs only while neither fact holds; PAUSE and
- * finishing stop the race, driving input and sound. Every change is reported to `observe`.
+ * The run screen's one state: running, paused or finished. The run is live, driven and heard, only while neither fact
+ * holds; PAUSE alone stops the race, which goes on under RESULT. Every change is reported to `observe`.
  */
 export function createRunScreenState(observe: (facts: RunFacts) => void) {
   let paused = false,
@@ -32,7 +32,7 @@ export function createRunScreenState(observe: (facts: RunFacts) => void) {
     get live() {
       return stop === null;
     },
-    /** The stop the run stands in, by which what lasts as long as it is held: another each time; null while it runs. */
+    /** The hold the run's menu stands for, by which what lasts as long as it does: another each time; null while live. */
     get stop() {
       return stop;
     },
@@ -119,10 +119,10 @@ function resultMenu(run: RunFrame, actions: RunScreenActions): MenuDefinition {
 }
 
 /**
- * The run screen: the race advances only while running, and every frame draws the scene. While paused, the PAUSE menu
+ * The run screen: the race advances unless paused, and every frame draws the scene. While paused, the PAUSE menu
  * (RESUME / RETRY / QUIT) is drawn over the stopped frame, dimmed to half brightness, and takes the menu commands;
- * PAUSE and BACK resume, and QUIT leaves the run for TITLE. Once finished, RESULT is drawn over the dimmed stopped frame and takes
- * the menu commands.
+ * PAUSE and BACK resume, and QUIT leaves the run for TITLE. Once finished, RESULT is drawn over the dimmed
+ * scene, which goes on (K, 2026-12-31: the flag girl keeps waving), and takes the menu commands.
  */
 export function createRunScreen(
   state: RunScreenState,
@@ -137,7 +137,7 @@ export function createRunScreen(
     { label: 'RETRY', confirm: () => actions.retry() },
     { label: 'QUIT', confirm: () => actions.title() },
   ]);
-  // The menu over the stopped frame, RESULT's once finished, else PAUSE's: it goes, and its choice with it, when the
+  // The menu over the scene, RESULT's once finished, else PAUSE's: it goes, and its choice with it, when the
   // stop it stands for ends.
   let held: { readonly stop: object | null; readonly menu: Menu } | null = null;
   const current = () => {
@@ -154,7 +154,7 @@ export function createRunScreen(
       return state.live;
     },
     tick() {
-      if (state.live) run.tick();
+      if (!state.paused) run.tick();
     },
     /** PAUSE opening the PAUSE menu confirms, and PAUSE closing it goes back; the menus say what theirs did. */
     command(command: MenuCommand): MenuResponse | null {
@@ -166,7 +166,7 @@ export function createRunScreen(
       return state.paused ? current().command(command) : null;
     },
     render() {
-      // The PAUSE menu and RESULT sit over the stopped frame at half brightness; the scene is drawn anew each frame, so
+      // The PAUSE menu and RESULT sit over the scene at half brightness; the scene is drawn anew each frame, so
       // the halving never compounds, and the text layer, the HUD included, stays at full brightness.
       const drawn = run.draw(!state.live);
       text.clear();

@@ -94,6 +94,12 @@ export interface CameraState extends PseudoCamera {
   readonly heldAtLimit: -1 | 0 | 1;
 }
 
+/** The point `camera` follows, in the world at the camera's height, and the way it looks. */
+export function followedPoint({ x, y, z, yaw, s, follows }: CameraState) {
+  const ahead = follows - s;
+  return { x: x + ahead * Math.sin(yaw), y, z: z + ahead * Math.cos(yaw), yaw };
+}
+
 const planWorkspaces = new WeakMap<
   CameraRig,
   {
