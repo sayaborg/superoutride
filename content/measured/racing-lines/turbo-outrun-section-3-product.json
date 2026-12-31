@@ -5,7 +5,14 @@
   "procedureSha256": "7c5c221bc507326cebaba0c982952032401542f43fa79e176c5bb81a266afefc",
   "spacing": 5,
   "lengthWeight": 0,
-  "vehicles": [],
+  "vehicles": [
+    {
+      "vehicleId": "FERRARI_F40_1988",
+      "vehicleSha256": "f98fdaf0f7b8ed97ead85beae8332b9955d25d03ea5b02001b54fa43beb8757c",
+      "seconds": 222.182,
+      "minimumCurvatureSeconds": 222.182
+    }
+  ],
   "lines": [
     {
       "section": "miami",

@@ -423,7 +423,10 @@ skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
 its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are made (K, 2026-12-31): its six [product
 courses](specifications/courses.md#outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are its flag
-waver's pictures and its skies, drawn again, and the other series' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+waver's pictures and its skies, drawn again, and the other series' move to the products. TURBO OUTRUN's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#turbo-outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are the
+pictures of its three boards that flash, nine of its lit windows and lamps drawn for the night, its skies, drawn again, and
+the other series' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -433,10 +436,8 @@ The courses and pictures of the originals and their products are of two kinds al
 
 - An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
   `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
-  in no series, to the end, but for one exception: until TURBO
-  OUTRUN's product courses are made, its ARCADE TRIBUTE series runs its original courses, so
-  that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); its classes move to the
-  product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
+  in no series, to the end, but for one exception: until an original's product courses are made and a series moves to
+  them, the series runs its original courses, so that K can try its play for the card UI (K, 2026-11-09 and 2026-11-10). Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
   `content/sprite-sources/`, never mixed with them.
 - A **product course** or **product picture** is an original's pictures, course and placements mended by hand; the
   game ships these. Write the two words: alone, `product` keeps the compile's meaning (its products). A product course
@@ -745,10 +746,8 @@ Left by the stages that raised them, beside what follows:
   has driven against its time limits yet; K may take it out again. To come are its other vehicles, the turbo, sounds and
   race music, the mini ride-on cabinets' courses (their programs are encrypted), and the ending's motion (its last frame
   alone stands; when the motion is made, `ENDING` is read again from the program's run).
-- TURBO OUTRUN: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10); then the original's time
-  extensions, turbo, tune-ups and traffic tables, the ending's picture as a screen picture, sounds and music, the other cabinets' courses (`toutrun2` among them), and the
-  product's pictures drawn again. Until its class is made the finish gates' posts over lanes a and f are shown in
-  drawings; whether a reference run hits them is checked then. A run through all 16 stages, if made, belongs to the game's own
+- TURBO OUTRUN: to come in its ARCADE TRIBUTE series are the original's time extensions, turbo, tune-ups and traffic tables, the ending's picture as a screen picture, sounds and music, and the other cabinets' courses (`toutrun2` among them). Whether a
+  reference run hits the finish gates' posts over lanes a and f is not checked. A run through all 16 stages, if made, belongs to the game's own
   series of joined roads, as one course joining the four (K, 2026-10-31). At a leg's start the original adds figures
   beside the 959 by the leg before's result (0xC2B0, 0xC318, by 0x60B72 and 0x60B76); they are not made.
 - ENDURO RACER: its ARCADE TRIBUTE series runs without a clock, since no driver avoids the rocks
