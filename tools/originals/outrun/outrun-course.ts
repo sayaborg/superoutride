@@ -47,7 +47,7 @@ import { assemblePrograms, assembleTiles, assembleSprites } from './outrun-rom.j
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONVERSION_VERSION = 102;
+export const CONVERSION_VERSION = 103;
 
 /** outrun's conversion: its courses, pictures and skies raised from the ROMs, and its report. */
 export const OUTRUN_CONVERSION: Conversion = (set) => {
@@ -196,6 +196,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
       skyStacked: skyBands.stacked,
+      skyRecolored: skyBands.recolored,
       account: outrunAccount(programs.main, {
         stages: rows.flat().map((number) => stages.get(number)!),
         far: new Set(far.map((c) => c.index)),

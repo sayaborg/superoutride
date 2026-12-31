@@ -524,14 +524,16 @@ it never enters Git, a PR body or a PR image. None of them decrypts or lists a p
 ### Skies command
 
 The skies command draws every course sky that has a source, `content/sky-sources/<name>.png` with its entry in that
-directory's `recipes.json`, as a tile picture 80 tiles high and opaque, and writes it as the course image
-`content/images/<name>.json`, printing one JSON result (or the diagnostics, exiting 1):
+directory's `recipes.json`, as a [sky picture](../specifications/image-assets.md#sky-pictures), and writes it as the
+course image `content/images/<name>.json`, printing one JSON result (or the diagnostics, exiting 1), with how many of
+each sky's pixels its palettes changed. The source is the whole sky at its own size, 640 lines high; its entry gives its
+back plane's colors, `back`, as the sky picture saves them, and every pixel of another color is the scenery's:
 
 ```sh
 npm run skies
 ```
 
-Skies without a source are left as they are; with no `recipes.json` it draws none.
+Skies without a source are left as they are.
 
 ### Screens smoke
 

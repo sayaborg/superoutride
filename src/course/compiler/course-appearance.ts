@@ -23,9 +23,6 @@ const windowOpening = oncePer((face: CourseImage): SpriteAsset | null => {
   return open && openingPicture(face, open);
 });
 
-/** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
-export const SKY_TILE_ROWS = 80;
-
 /** Share one immutable image/palette binding across every Section in a compilation. */
 export function createCourseSpriteResources() {
   const images = new Map<CourseSpriteImage['image'], Map<string, CourseSpriteResource>>();
@@ -87,14 +84,8 @@ export function compileCourseEnvironments(
           throw new CourseInputError(
             'invalid_image_role',
             `${at}/background/image`,
-            'Background requires the tile picture format',
+            'Background requires the sky picture format',
           );
-        requireCourse(
-          asset.image.rows === SKY_TILE_ROWS && asset.image.opaque,
-          `${at}/background/image`,
-          `A sky is an opaque tile picture ${SKY_TILE_ROWS} tiles high`,
-          'invalid_image_role',
-        );
         requireCourse(
           Number.isInteger(b.horizonY) && b.horizonY < asset.image.height,
           `${at}/background/horizonY`,

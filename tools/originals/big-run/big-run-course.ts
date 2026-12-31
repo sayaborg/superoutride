@@ -73,7 +73,7 @@ import {
 import type { HeldStretch, RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
-export const BIG_RUN_CONVERSION_VERSION = 34;
+export const BIG_RUN_CONVERSION_VERSION = 35;
 
 /**
  * The course's heights, metres, `f` times its roads' profiles: the profile of the road it takes (`taken.course`: the
@@ -658,6 +658,7 @@ export function bigRunCourses(set: RomSet) {
       acrossMetres: Number(ACROSS.toPrecision(6)),
       factor: round3(f),
       skies: skies.size,
+      skyRecolored: skyBands.recolored,
       courses,
       account: readAccount(account),
     },

@@ -1,5 +1,5 @@
 import type { CompiledCoursePosition } from './course-geometry.js';
-import type { TilePicture } from '../image/tile-picture.js';
+import type { SkyPicture } from '../image/sky-picture.js';
 import type { CourseImage, SpriteAsset } from '../image/sprite.js';
 import type { StripGround } from './strip-ground.js';
 import type { CourseWeather } from './course-weather.js';
@@ -20,7 +20,7 @@ export interface CourseSpriteResource<Image extends CourseSpriteImage = CourseSp
 /** An environment's background: a sky picture, or one color over the whole frame. */
 export type CourseBackground =
   | {
-      readonly asset: DecodedImage<TilePicture>;
+      readonly asset: DecodedImage<SkyPicture>;
       readonly horizonY: number;
       readonly yawOriginRadians: number;
     }

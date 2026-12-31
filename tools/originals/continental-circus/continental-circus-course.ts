@@ -72,7 +72,7 @@ import {
 } from './continental-circus-rom.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 27;
+export const CONTINENTAL_CIRCUS_CONVERSION_VERSION = 28;
 
 /** The conversion's course ids, by the program's course numbers. */
 export const COURSE_IDS = CONTINENTAL_CIRCUS_COURSES.map((name) => `continental-circus-${name.toLowerCase()}`);
@@ -808,6 +808,7 @@ export function continentalCircusCourses(set: RomSet) {
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
       skyStacked: skyBands.stacked,
+      skyRecolored: skyBands.recolored,
       laps: LAPS,
       lateralMetres: Number(lateral.toPrecision(5)),
       // Its things' pictures: how many, those joined of several descriptions, and the most body parts one has.

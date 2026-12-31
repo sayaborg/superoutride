@@ -8,7 +8,7 @@ import {
   type CourseResult,
 } from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import { compileTilePicture, TILE_PICTURE_FORMAT, type TilePicture } from '../../image/tile-picture.js';
+import { compileSkyPicture, SKY_PICTURE_FORMAT, type SkyPicture } from '../../image/sky-picture.js';
 import { COURSE_PICTURE_AREA, PictureArea } from '../../image/picture-area.js';
 import { readCourseImage, type CourseImage } from '../../image/sprite.js';
 
@@ -27,8 +27,7 @@ export type CompiledCourseImageSource = {
   readonly encodedBytes: number;
   readonly texels: number;
 } & (
-  | { readonly kind: 'sprite'; readonly image: CourseImage }
-  | { readonly kind: 'background'; readonly image: TilePicture }
+  { readonly kind: 'sprite'; readonly image: CourseImage } | { readonly kind: 'background'; readonly image: SkyPicture }
 );
 
 export type CompiledSpriteSource = CompiledCourseImageSource & { readonly kind: 'sprite' };
@@ -65,8 +64,8 @@ export function compileCourseImageSource({ name, bytes }: CourseImageBytes): {
   const area = new PictureArea(COURSE_PICTURE_AREA);
   try {
     const decoded =
-      format === TILE_PICTURE_FORMAT
-        ? { kind: 'background' as const, image: compileTilePicture(document, area) }
+      format === SKY_PICTURE_FORMAT
+        ? { kind: 'background' as const, image: compileSkyPicture(document, area) }
         : { kind: 'sprite' as const, image: readCourseImage(document, area) };
     return { source: Object.freeze({ id: name, encodedBytes, texels: area.texels, ...decoded }), document };
   } catch (cause) {

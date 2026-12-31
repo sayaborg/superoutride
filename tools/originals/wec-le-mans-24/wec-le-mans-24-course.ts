@@ -30,7 +30,7 @@ import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
 import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 17;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 18;
 
 /** Its original's id, which its skies are named by. */
 const ORIGINAL = 'wec-le-mans-24';
@@ -358,6 +358,7 @@ function wecLeMans24Course(set: RomSet) {
       ground: { color: ground, material: groundIs },
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
+      skyRecolored: skyBands.recolored,
     },
   };
 }

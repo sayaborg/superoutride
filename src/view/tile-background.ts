@@ -1,10 +1,10 @@
 import { horizonY, type PseudoCamera } from './projection.js';
-import type { TilePicture } from '../image/tile-picture.js';
+import type { SkyPicture } from '../image/sky-picture.js';
 import type { SoftwareSurface } from './software-surface.js';
 import { pixelCentre } from './display-scale.js';
 
 export interface TileBackground {
-  readonly image: TilePicture;
+  readonly image: SkyPicture;
   readonly imageHorizonY: number;
   readonly yawOriginRadians: number;
 }

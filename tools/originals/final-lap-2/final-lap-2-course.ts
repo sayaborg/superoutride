@@ -64,7 +64,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 37;
+export const FINAL_LAP_2_CONVERSION_VERSION = 38;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -621,6 +621,7 @@ export function finalLap2Courses(set: RomSet) {
       skyBands: skyBands.bands,
       skyBelow: skyBands.below,
       skyStacked: skyBands.stacked,
+      skyRecolored: skyBands.recolored,
       names,
       unitMetres: Number(unit.toPrecision(6)),
       intervalMetres: round3(interval),

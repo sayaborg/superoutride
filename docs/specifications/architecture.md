@@ -532,8 +532,8 @@ logical frame, and at `k = 1` every pixel is the one drawn before fineness exist
 
 ## Ground and background
 
-BG is one infinite tiled plane, the frame's only picture layer, and no palette is rewritten while driving (K,
-2026-09-21, 2026-10-12). Yaw and pitch change its view; translation does not.
+BG is one infinite [sky picture](image-assets.md#sky-pictures), scenery tiles before a color a line that turn
+together, and no palette is rewritten while driving (K, 2026-09-21, 2026-10-12, 2026-12-31). Yaw and pitch change its view; translation does not.
 Its yaw origin uses the Route's continued heading, never wrapped: the camera's yaw reaches it as the road's heading
 at the point the camera follows plus the camera's turn from the road within ±180° (`skyYawAt`), so the sky moves only
 as the camera turns, across the yaw's wrap, Section borders and a lap's line (a lap's turn drifts it by the picture's
