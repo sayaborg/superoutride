@@ -4,10 +4,10 @@
   "crop": {
     "x": 0,
     "y": 0,
-    "width": 74,
-    "height": 187
+    "width": 75,
+    "height": 186
   },
-  "widthMeters": 1.85,
+  "widthMeters": 1.875,
   "anchor": {
     "x": 37.0
   },

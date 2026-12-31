@@ -4,12 +4,12 @@
   "crop": {
     "x": 0,
     "y": 0,
-    "width": 59,
+    "width": 57,
     "height": 41
   },
-  "widthMeters": 1.475,
+  "widthMeters": 1.425,
   "anchor": {
-    "x": 29.0
+    "x": 28.0
   },
   "mask": [],
   "palettes": null
