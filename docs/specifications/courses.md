@@ -944,8 +944,10 @@ side and one for the long boards; the airship and the plane tow their banners by
 gate's lamps are dark, for the game lights its own.
 
 What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): a body's parts are the widths that stand in the
-picture's lowest 0.25 m, posts within 0.5 m of each other one leg. A board has two, a long one four, the gate and the arch one a
-side; between them, and under a board, the way is open. A puddle and what flies have none.
+picture's lowest 0.25 m, posts within 0.5 m of each other one leg. The gate and the arch have one a side, and the way
+between is open. Here and on [ENDURO RACER's](#enduro-racers-product-course) a board on legs is one, from its first
+leg's outer edge to its last's (K, 2026-12-31): the board hangs 0.65 m up, lower than a car. A person has none (K,
+2026-12-31), nor a puddle or what flies.
 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
@@ -1076,7 +1078,9 @@ crew on their stand have no body.
   scenery redrawn.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
-and nothing where the original has nothing to strike: its people, bushes, banners and the rocks lying in the water.
+read in the picture's lowest 0.5 m where it spreads just above its foot (K, 2026-12-31): the GRAND LODGE sign, the
+cypress and the driftwood. The truck, the rocks lying in the water, the felucca and the GOAL's gate posts, which the
+original lets through, are solid too (K, 2026-12-31). The people, the bushes and the banners have no body.
 
 ### SUPER HANG-ON's product courses
 
