@@ -439,7 +439,8 @@ settings.
 The race computes body contact once per fixed step, from the state at the step's start, over the vehicles present
 in the run (the competitors in competitor order, then the traffic in order of appearance); the force on each holds through that step and enters its vehicle mechanics as
 the external force ([Vehicle physics](vehicle-physics.md#body-contact)). There is no contact during READY,
-no explosion, and no object or crossing car moves: they meet the field from GO. A
+no explosion, and no crossing car moves: they meet the field from GO. What a vehicle standing near sets off by itself
+([Points](puffs.md#points)) goes through READY too. A
 vehicle's contact shape is its footprint, the square of its overall width (`footprint`), laid along the road at its
 route position (s, l): it does not turn with the vehicle's yaw, since a long side would collide unintuitively once the
 vehicle is yawed. Its height range runs from its bottom, its world centre-of-mass height less `desiredCgHeight`, to its

@@ -250,7 +250,9 @@ export function createRaceDriving(options: {
       // Drivers see the present vehicles as they stand at the step's start.
       laneDriving.observe();
       holdRoad(present);
-      // Before GO nothing touches and no object moves; from GO they meet as they stand.
+      // What a vehicle standing near sets off goes by itself, before GO too; nothing touches until GO, from when they meet
+      // as they stand.
+      roadsideObjects.setOff(road.vehicles);
       if (status !== 'READY') meet();
       // The vehicles their drivers drive this step.
       const points: PresentCompetitor[] = [];
@@ -281,10 +283,8 @@ export function createRaceDriving(options: {
       for (const c of points) runPoint(c, nearest(c, player), player.actor.vehicle.course.s);
       // Only a running step counts: READY holds the field, and after the run ends nothing counts.
       for (const body of road.vehicles) safetyNet(body, status === 'RUNNING');
-      if (status !== 'READY') {
-        roadsideObjects.advance();
-        crossingCars.advance();
-      }
+      roadsideObjects.advance();
+      if (status !== 'READY') crossingCars.advance();
       holdRoad(present);
       stepObservation.recovered = player.body.recovered;
       playerContacts = contactLog.publish();

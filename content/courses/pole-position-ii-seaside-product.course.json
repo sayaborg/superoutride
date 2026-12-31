@@ -539,9 +539,18 @@
           "image": "product-polepos2-16fc-61",
           "palette": "original",
           "at": { "joint": "s0", "offset": 53.363797 },
-          "lateral": 0,
+          "lateral": 100,
           "groundOffset": 12.357315,
-          "body": null
+          "body": [
+            {
+              "across": 0,
+              "width": 10.5,
+              "movable": {
+                "launchDegrees": 30,
+                "near": { "meters": 210, "along": 0, "across": -39.55, "up": 0 }
+              }
+            }
+          ]
         },
         {
           "kind": "sprite",
