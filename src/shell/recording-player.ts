@@ -38,7 +38,7 @@ interface Request {
 /**
  * Recordings for the current audio scene, decoded from their delivered bytes off the frame and menu path. Decodes
  * belong to the scene they were made on and a new scene starts without them; decoded effects, jingles and impacts are kept; one
- * music track is kept at a time (a request for another releases the previous). A request bound again (to a new scene)
+ * music track is kept at a time (a request for another, or its decoding ahead, releases the previous). A request bound again (to a new scene)
  * takes only its latest binding's decode, so an earlier one finishing later makes nothing.
  * A recording that cannot be read or decoded on the current scene reports once through `onFailure` and stays silent for
  * the page's life: it is not read again. A failure on a scene already replaced is that scene's (its context closed), not

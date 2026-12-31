@@ -1,18 +1,24 @@
 import { JINGLES, type CourseJingles } from '../audio/recordings.js';
-import { readArray, readDocument, readRecord, readString, requireAdmission } from '../core/admission.js';
+import { readArray, readDocument, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
 import { courseTextId, readCourseTextId } from './course-texts.js';
+
+/** One of a course's race tracks, and the STAGE it plays from: 1 from GO, each later one from the crossing that begins it. */
+export interface RaceTrack {
+  readonly stage: number;
+  readonly track: string;
+}
 
 /**
  * A course's sounds, kept outside its course document: the courses it serves (an original's courses share one, and a product course
- * takes its original's), the race tracks they play, in order, and their own jingles.
+ * takes its original's), the race tracks they play, by STAGE, and their own jingles.
  */
 export interface CourseSounds {
   readonly courses: readonly string[];
-  readonly race: readonly string[];
+  readonly race: readonly RaceTrack[];
   readonly jingles: CourseJingles;
 }
 
-export const COURSE_SOUNDS_FORMAT = Object.freeze({ format: 'superoutride.course-sounds', version: 2 } as const);
+export const COURSE_SOUNDS_FORMAT = Object.freeze({ format: 'superoutride.course-sounds', version: 3 } as const);
 /** The course sounds' directory under `content/`. */
 export const COURSE_SOUNDS_DIRECTORY = 'course-sounds';
 /** The most race tracks a course plays. */
@@ -24,7 +30,7 @@ const unique = (values: readonly string[], path: string, kind: string) =>
   );
 
 /**
- * Admit one course sounds document: unique course ids, unique race tracks among `tracks`, and for any of a run's
+ * Admit one course sounds document: unique course ids, race tracks among `tracks`, and for any of a run's
  * jingles a recording among `recordings`.
  */
 export function readCourseSounds(
@@ -45,10 +51,30 @@ export function readCourseSounds(
     requireAdmission(names.includes(id), 'unresolved_reference', at, `Unknown ${kind} ${id}`);
     return id;
   };
-  const race = readArray(data.race, '/race', oneOf(tracks, 'track'), { max: MAX_RACE_TRACKS });
-  unique(race, '/race', 'track');
+  const race = readRaceTracks(data.race, '/race', oneOf(tracks, 'track'));
   const jingles = readCourseJingles(data.jingles, '/jingles', oneOf(recordings, 'jingle recording'));
-  return Object.freeze({ courses: Object.freeze(courses), race: Object.freeze(race), jingles });
+  return Object.freeze({ courses: Object.freeze(courses), race, jingles });
+}
+
+/** Admit a course's race tracks, each read by `read`: the first from STAGE 1, each other from a later one than the last. */
+export function readRaceTracks(
+  value: unknown,
+  path: string,
+  read: (value: unknown, path: string) => string,
+): readonly RaceTrack[] {
+  let last = 0;
+  const race = readArray(
+    value,
+    path,
+    (entry, at) => {
+      const { stage, track } = readRecord(entry, at, ['stage', 'track']);
+      const max = last === 0 ? 1 : Infinity;
+      last = readNumber(stage, `${at}/stage`, { min: last + 1, max, integer: true });
+      return Object.freeze({ stage: last, track: read(track, `${at}/track`) });
+    },
+    { max: MAX_RACE_TRACKS },
+  );
+  return Object.freeze(race);
 }
 
 /** Admit a course's jingles, each read by `read`. */

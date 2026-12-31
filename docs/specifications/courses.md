@@ -1252,13 +1252,15 @@ K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course
 course document, so that changing them changes no course identity, record or measured product. `courses` names the
 courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
 in the [course texts](#course-texts));
-`race` names its race tracks, delivered music tracks by ID, 0 to 16, unique, in order. `jingles` names recordings
+`race` names its race tracks, 0 to 16, as `{stage, track}`: a delivered music track by ID and the STAGE of the player's it plays
+from, as the HUD counts them: 1, the first's, from GO, and each other's, later than the last's, from the crossing that
+begins it, across laps. `jingles` names recordings
 of `content/jingles/` by jingle: `start`, which sounds before the signal and which the signal waits for ([the start
 phase](series-and-races.md#race-time-and-events)), or the effect it sounds in place of (`countdown-lamp`, `countdown-go`, `checkpoint`, `extend`,
 `lap`, `final-lap`, `goal`, `game-over`), any of them or none. A course is in at most one
 document; a document may name a course not yet raised. The build admits them and the [course index](#course-index)
 carries each course's race tracks and jingles, none for a course no document names. A run requested from the selection screens
-plays its course's first race track ([run music](series-and-races.md#run-setup)): from GO, after the signal (K, 2026-11-11), looped, pausing while the run is not live,
+plays its course's race tracks ([run music](audio.md#music)): the first from GO, after the signal (K, 2026-11-11), each other in place of the one before, looped, pausing while the run is not live,
 fading out at GOAL or GAME OVER. A jingle its course does not name is the game's own effect, and
 the start has none. POLE POSITION II's four courses sound the
 original's voice saying 「予選通過 グランプリスタートです」 at the start and K's recording at GOAL, on into RESULT (K, 2026-12-31), and have no race track yet.
@@ -1267,6 +1269,9 @@ SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal s
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
 BEAT. ENDURO RACER's plays its original's music during the race and at GOAL, there twice through,
 81 s, and fading out (K, 2026-12-31).
+WEC LE MANS 24's plays its original's music, as the original does (K, 2026-12-31): the song before its start as the start
+jingle, 7.4 s; in the race its four songs in turn, changing at each lap's second checkpoint, so at STAGES 3, 6 and 9 of the three
+laps laid end to end; and its goal's song at GOAL.
 
 ## Course texts
 
@@ -1287,7 +1292,7 @@ The content build delivers one course index (`superoutride.course-index`) so men
 without loading them. It lists every compiled course once, in the [course texts'](#course-texts) order, a product
 course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
 `{id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, jingles, map, figures}`: the course ID, its
-[course texts'](#course-texts) display name and description, its [course sounds'](#course-sounds) race track IDs and jingles, the compiled topology type
+[course texts'](#course-texts) display name and description, its [course sounds'](#course-sounds) race tracks and jingles, the compiled topology type
 (`CIRCUIT` or `LINEAR`), the document's `rules.maxLaps` and the number of grid slots of its start gate
 that every run can use: the fewer of its grids' slots in use, 1 to 16 (`courseGridCapacity`), the compiled
 course's build identity, against which records are kept, its map and its figures. Every other value comes from

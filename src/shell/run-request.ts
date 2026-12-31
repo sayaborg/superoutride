@@ -4,15 +4,15 @@ import type { CompiledVehicleDefinition } from '../vehicle/definition-document.j
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 import type { PlayerRecord } from './player-record.js';
 
-/** A requested run: the run, the player's color and the track. The run's assembly plans it (`planRun`), which admits it. */
+/** A requested run: the run, the player's color and whether it has music. The run's assembly plans it (`planRun`), which admits it. */
 export interface RunRequest extends RunAddress {
   /** The player's color; null for the run's own. */
   readonly color: string | null;
   /**
-   * The run's track; null is MUSIC OFF, a race without music. The selection screens request the course's first race
-   * track, or none (K, 2026-11-11). Like the color, no rule.
+   * Whether the run plays its course's race tracks, as the selection screens request (K, 2026-11-11); false is MUSIC
+   * OFF, a race without music. Like the color, no rule.
    */
-  readonly track: string | null;
+  readonly music: boolean;
 }
 
 /** The player record's color for `vehicle` when its sprite set has it, else null. */
@@ -56,7 +56,7 @@ export function readUrlRunRequest(
   return Object.freeze({
     vehicleId,
     color: vehicle ? recordedColor(player, vehicle) : null,
-    track: null,
+    music: false,
     seriesId: named.series.id,
     classId: named.id,
     courseId: course,

@@ -95,7 +95,7 @@ export interface RunPage extends RunSettings {
   readonly series: Awaited<ReturnType<typeof loadSeriesCatalog>>;
   /** The course index, whose display names the HUD shows. */
   readonly courses: CourseIndex;
-  /** The delivered tracks; a run plays its request's. */
+  /** The delivered tracks; a run plays its course's. */
   readonly music: MusicCatalog;
   readonly vehicles: Awaited<ReturnType<typeof loadVehicleDefinitions>>['vehicles'];
   readonly driving: Awaited<ReturnType<typeof loadVehicleDefinitions>>['driving'];
@@ -181,16 +181,13 @@ function requestedClass(page: RunPage, request: RunRequest) {
 async function loadRun(page: RunPage, request: RunRequest, named: SeriesClass, course: CompiledCourse) {
   const { content, vehicles, driving } = page;
   const { vehicleId, color } = request;
-  // Even a silent run admits its request. MUSIC OFF names no track.
-  const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
-  if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
   const document = content.files.series.get(named.series.id)!;
   const plan = requireLoaded(planRun({ runClass: named, vehicleId, color }, course, vehicles, document.path));
   const prepared = await prepareRun(content, { vehicles, driving }, plan);
   await page.spriteSets.read(
     plan.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
   );
-  return { prepared, track };
+  return prepared;
 }
 
 /**
@@ -209,7 +206,7 @@ export async function assembleWatchedRun(
   );
   try {
     const course = await held.compiling;
-    const { prepared } = await loadRun(page, request, named, course);
+    const prepared = await loadRun(page, request, named, course);
     const setup = prepared.resolve(page.drawSeed());
     // The director can look back, so the scene keeps the drawing depth behind the field.
     const drive = createDrive(page, setup, true);
@@ -266,8 +263,8 @@ export async function assemblePlayedRun(
     },
   );
   report.progress(LOADING_SHARES.compiled);
-  const { prepared, track } = await loadRun(page, request, named, course);
-  const { jingles } = page.courses.find((entry) => entry.id === course.id)!;
+  const prepared = await loadRun(page, request, named, course);
+  const { jingles, raceTracks } = page.courses.find((entry) => entry.id === course.id)!;
   // The signal waits for the course's start jingle, as long as its recording is.
   const lead = jingles.start
     ? readMp4Audio(await page.content.bytes('recording', recordingId('jingles', jingles.start))).durationSeconds
@@ -298,7 +295,7 @@ export async function assemblePlayedRun(
     ),
   });
   const measurements = page.dev ? createRenderMeasurements() : null;
-  const music = createRunMusic(shell, track);
+  const music = createRunMusic(shell, page.music, request.music ? raceTracks : []);
   // A jingle of the course's own sounds in place of the game's effect; only a course has one for the start.
   for (const name of Object.values(jingles)) shell.prepareRecording(recordingId('jingles', name));
   const effects = createRunEffects((effect) => {
@@ -371,7 +368,7 @@ export async function assemblePlayedRun(
         },
         present() {
           shell.updateAudio(player, others, drive.lifecycle.listener);
-          music.update(race, race.outcome.status, state.live);
+          music.update(race, state.live);
           shell.present(
             measurements && player.form === 'bike'
               ? (ctx) => drawVehicleLeanDebug(ctx, measurements.playerScreenX, measurements.playerScreenY, player)

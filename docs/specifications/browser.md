@@ -452,7 +452,7 @@ over 0.25 s, and so does BACK to TITLE. Entering the series' world, and returnin
 it plays on; it fades out over the black transition into READY, and CHANGE VEHICLE and SELECT from RESULT play it from
 its start again in the world. TITLE and FREE PLAY's rows are silent. SETTINGS keeps what plays in the row it was opened
 from: in a series' world its title track plays on and is what the MUSIC entry is heard on; where the rows are silent,
-the SETTINGS audition plays while the MUSIC entry is in focus. A run from the rows plays its course's first race track
+the SETTINGS audition plays while the MUSIC entry is in focus. A run from the rows plays its course's race tracks
 ([Course sounds](courses.md#course-sounds)).
 
 SETTINGS' entries are MASTER, MUSIC and EFFECTS with their volumes, which LEFT and RIGHT change in steps of 5 within
@@ -503,14 +503,14 @@ A run is requested as a typed run request ([`run-request.ts`](../../src/shell/ru
 and one of its classes, and the class
 names the course, or the request does for a class of any course, and gives the laps, field and traffic. It carries the
 vehicle,
-the player's color and the track ([Audio](audio.md)). There is no front-end mode: FREE PLAY is a series. No class setting is
+the player's color and whether it has music ([Audio](audio.md)). There is no front-end mode: FREE PLAY is a series. No class setting is
 looked up from a course. The run's assembly resolves the request once, against the course, its class and the vehicle
 catalog, into the run's plan (`planRun`, [Run setup](series-and-races.md#run-setup)); a request from the URL, the
 selection screens or RETRY is resolved the same way, and a DEV rebuild drives its plan's player alone.
 
 The URL is read once at startup, as a DEV and test entry point; selections inside the page never rewrite it. A URL
 with `series` and `class`, or `course` alone, builds that run's request and starts the run directly: its PRE-RACE card leaves as soon as the run is assembled, with no minimum stay and no black before READY, so a headless check reaches its first frame; a URL with
-neither starts at TITLE. The player's color is the player record's color for the vehicle, and its track MUSIC OFF. A
+neither starts at TITLE. The player's color is the player record's color for the vehicle, and it has MUSIC OFF. A
 URL request that cannot be built fails like an assembly.
 
 Run parameters are case-sensitive:

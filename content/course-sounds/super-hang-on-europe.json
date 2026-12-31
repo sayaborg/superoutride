@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "super-hang-on-europe"
   ],
   "race": [
-    "hard-road"
+    {
+      "stage": 1,
+      "track": "hard-road"
+    }
   ],
   "jingles": {}
 }

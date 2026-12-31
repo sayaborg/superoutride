@@ -520,7 +520,7 @@ beginning once the row has rested for half a second, and a move fades it out ove
 on in the series' world, fades out into READY, and starts again from its beginning when RESULT returns to the world.
 TITLE, FREE PLAY's card and FREE PLAY's rows have no music (K, 2026-11-09), and SETTINGS keeps what plays where it was
 opened. A course has zero or more race tracks, which go with the course; there is no SELECT MUSIC (K, 2026-11-08), and
-a run from the rows plays its course's first ([Audio](audio.md)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
+a run from the rows plays its course's, each from its STAGE on ([Audio](audio.md)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
 no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,

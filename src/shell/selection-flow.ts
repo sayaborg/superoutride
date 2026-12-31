@@ -97,7 +97,7 @@ export interface SelectionDevices {
  * VEHICLE (the class's vehicles, or every vehicle that stands on a grid). PAUSE opens SETTINGS, one list card, from any
  * row, standing in that row's world, and BACK or PAUSE returns to the row it was opened from. Every row is shown, even
  * with one card, and BACK returns to the row before. SELECT VEHICLE's CONFIRM requests the class's RACE, which plays
- * its course's first race track, if it has one (K, 2026-11-11). Each row starts from the current choice, else the
+ * its course's race tracks, if it has any (K, 2026-11-11). Each row starts from the current choice, else the
  * player record's latest, else its first.
  */
 export function createSelectionFlow(catalog: SelectionCatalog, devices: SelectionDevices) {
@@ -326,11 +326,9 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       courseId: courseId!,
       vehicleId: id,
       color,
-      track: raceTrack(courseId!),
+      music: true,
     });
   };
-  // A run plays its course's first race track, or none.
-  const raceTrack = (id: string) => courseOf(id).raceTracks[0] ?? null;
 
   // SETTINGS: one list card of the settings, out of the path, which PAUSE opens from any row, standing on what that row
   // stands on, and BACK or PAUSE closes, back to that row as it was (K, 2026-11-19); CONTROLS opens its

@@ -6,7 +6,7 @@
   "description": "KONAMI, 1986. The 24 hours of Le Mans in a Group C car: three laps from day through night to dawn and day again, against the clock. Its big cabinet spun round with the car.",
   "image": "arcade-tribute-wec-le-mans-24",
   "music": {
-    "title": null
+    "title": "arcade-tribute-wec-le-mans-24"
   },
   "dev": false,
   "racingLines": "own",

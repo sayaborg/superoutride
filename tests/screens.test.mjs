@@ -122,8 +122,7 @@ test('the front end screens render from the delivered content', async () => {
   await capture('select-vehicle');
   send('CONFIRM');
   assert.ok(requested);
-  // The run requests its course's first race track.
-  assert.equal(requested.track, courses.find((c) => c.id === requested.courseId).raceTracks[0] ?? null);
+  assert.equal(requested.music, true);
 
   // In a series the PRE-RACE card stands on the series' picture at once: through the screen host, it is current on the
   // next frame at full brightness.
