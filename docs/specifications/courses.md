@@ -1051,10 +1051,11 @@ crew on their stand have no body.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and
-  its foot stands on the ground. The temple is cut where its original meets the water.
+  its foot stands on the ground, at a `groundOffset` of 0: what stands in water or sand is cut there, none is sunk (K,
+  2026-12-31). The temple is cut where its original meets the water.
 - **Different things are different pictures**: the caravan `10f46` is a camel, two people and baggage; the film crew
   `1154a` three people. The rocks `10456` are two pictures, brown and `10456-green`, not one in two palettes. The jeep in the
-  sand, `1189c`, is the jeep `1186a` stood 0.375 m into the ground.
+  sand, `1189c`, is the jeep `1186a`, whole on the ground (K, 2026-12-31).
 - **Ten things of the road from Paris to Dakar in 1986, and of flooded Luxor, are added** (K, 2026-12-31): they take the place
   of 190 of the 1,559 the original repeats, so nothing is added or moved. A cypress; an acacia and a baobab; the colossus of
   Memnon, a felucca and a date palm in the water; Agadez's minaret, an oil drum that marks the way and Honda Italia's truck; a
