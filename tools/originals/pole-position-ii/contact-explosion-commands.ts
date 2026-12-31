@@ -1,36 +1,18 @@
 /**
  * The contact explosion every vehicle plays ([Authored contact
  * response](../../../docs/specifications/driving-and-contact.md#authored-contact-response)), made alone: its script
- * and pictures POLE POSITION II's, from its ROMs, and its sound this game's own, synthesized.
+ * and pictures, POLE POSITION II's, from its ROMs.
  */
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
-import { sequence } from '../../../src/core/sequence.js';
 import { CONTACT_EXPLOSION_SCRIPT } from '../../../src/content/contact-explosion-pictures.js';
 import { explosionPath, imagePath, readContentPlaces } from '../../authoring/content-places.js';
 import { openContent, openContentToRead } from '../../node/node-content-store.js';
-import { aac, encoderVersion } from '../shared/aac.js';
 import { round3 } from '../shared/conversion.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
 import { polePositionIIExplosion } from './pole-position-ii-explosion.js';
 import { assemblePolePositionII, POLE_POSITION_II_ROMS } from './pole-position-ii-rom.js';
 
-/** The sound: seeded noise and a falling tone, 1.2 s of samples `RATE` a second. */
-const SOUND = 'effects/explosion.m4a';
-const RATE = 48000;
-
 const NAME = 'npm run contact-explosion';
-
-function explosionSound(): Int16Array {
-  const noise = sequence(0x1978);
-  let low = 0;
-  return Int16Array.from({ length: Math.round(RATE * 1.2) }, (_, sample) => {
-    const t = sample / RATE,
-      envelope = Math.min(1, t / 0.003) * Math.exp(-t * 5) * Math.min(1, (1.2 - t) / 0.08);
-    low += 0.12 * (noise() * 2 - 1 - low);
-    const tone = Math.sin(2 * Math.PI * (105 * t - 30 * t * t));
-    return Math.round(Math.tanh((low * 3 + tone * 0.4) * 1.7) * envelope * 0.85 * 32767);
-  });
-}
 
 /**
  * The explosion as the report gives it: the player's car's depth, road line and size, a screen pixel there, the
@@ -57,7 +39,7 @@ function explosionReport(explosion: ReturnType<typeof polePositionIIExplosion>) 
 }
 
 export const CONTACT_EXPLOSION_COMMANDS: RoadDataCommands = Object.freeze({
-  // With `--check`, its script and pictures compared with the saved ones: the sound's bytes are its encoder's too.
+  // With `--check`, its script and pictures compared with the saved ones.
   'contact-explosion': command(
     { ...zipOptions(POLE_POSITION_II_ROMS), '--check': 'flag' },
     async function* (options) {
@@ -83,10 +65,8 @@ export const CONTACT_EXPLOSION_COMMANDS: RoadDataCommands = Object.freeze({
         yield { ok: !changed.length, ...told };
         return;
       }
-      const encoder = encoderVersion();
-      const sound = await aac(SOUND, explosionSound(), RATE, { encodedRate: RATE, bitrate: '128k' });
-      await content.apply([...changed, { path: SOUND, bytes: sound }]);
-      yield { ok: true, ...told, encoder, sound: SOUND };
+      if (changed.length) await content.apply(changed);
+      yield { ok: true, ...told };
     },
     [POLE_POSITION_II_ROMS],
   ),

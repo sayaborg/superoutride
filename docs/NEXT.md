@@ -629,7 +629,7 @@ not yet scheduled.
 ### Placeholder recordings
 
 The impact recordings and the two placeholder tracks delivered today are placeholders (electronic tones) for building
-Stage 14; the 17 effects are K's provisional two-operator FM recordings (Stage FE). Before the product, K's files
+Stage 14; the effects but `explosion` are K's provisional two-operator FM recordings (Stage FE). Before the product, K's files
 replace them under the same names, with no code change
 ([Audio](specifications/audio.md#recordings-and-music-documents)):
 

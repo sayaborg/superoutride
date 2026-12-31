@@ -604,10 +604,9 @@ alike). Fireball and debris cast no shadow and enter the scene's ordinary depth 
 `recovering` neither the vehicle nor a blast is drawn; recovery makes the vehicle visible again. The player's sequence
 increment sounds one `explosion` recording and suppresses the ordinary impact recordings while stopped. Leaving or
 replacing the run stops the recording; other vehicles' explosions are visual only, like their ordinary contacts. `npm
-run contact-explosion` makes it whole, with no course of an original's: the script (`content/explosions/`) and the
-pictures (`content/images/`) from POLE POSITION II's ROMs, which its `--check` compares alone, and the sound with
-FFmpeg: the 1.2 s synthesized AAC recording under `content/effects/`, an original provisional game sound, not a sampled
-recording from POLE POSITION.
+run contact-explosion` makes the script (`content/explosions/`) and the pictures (`content/images/`) from POLE POSITION
+II's ROMs, with no course of an original's, and its `--check` compares them. The sound is POLE POSITION II's too, a
+recording of 2.2 s ([Sound effects](audio.md#sound-effects)).
 
 ## Recovery
 
