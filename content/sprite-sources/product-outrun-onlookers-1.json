@@ -5,9 +5,5 @@
   "widthMeters": 0.45,
   "anchor": { "x": 8.5 },
   "mask": [],
-  "palettes": null,
-  "body": {
-    "movable": false,
-    "parts": [{ "across": -0.0125, "width": 0.425 }]
-  }
+  "palettes": null
 }

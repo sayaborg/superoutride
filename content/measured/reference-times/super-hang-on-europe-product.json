@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "ee0f17c64449fde3df410e0462522db8dcf35ee20f2b6d6686c7f9eba3851168",
+  "courseBuildSha256": "8956b756f0aed9867d337ae98d42741bacb94f3171722e4dd6212d2f98c704bd",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "bc914f0f551bd06dc168590afde9a29a422b98fe8b2f773a44f1ad2f3a0a71f2",
   "crossings": [],

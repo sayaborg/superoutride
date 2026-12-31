@@ -936,9 +936,9 @@ gate's lamps are dark, for the game lights its own.
 
 What a vehicle strikes is an object's legs, as drawn (K, 2026-12-30): its picture's body's parts are the widths that stand in the
 picture's lowest 0.25 m, posts within 0.5 m of each other one leg. The gate and the arch have one a side, and the way
-between is open. Here and on [ENDURO RACER's](#enduro-racers-product-course) a board on legs is one, from its first
-leg's outer edge to its last's (K, 2026-12-31): the board hangs 0.65 m up, lower than a car. A person has none (K,
-2026-12-31), nor a puddle or what flies.
+between is open. On every product course a board on legs is one body, from its first leg's outer edge to its last's (K,
+2026-12-31), for a board hangs lower than a car: here 0.65 m up. A person has none (K, 2026-12-31), nor a puddle or what
+flies.
 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
@@ -1203,7 +1203,8 @@ own is a picture of its own (`boat-house`, `boat-house-pink`).
 - **The flag waver** is the original's until his pictures are drawn.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
-and nothing where the original has nothing to strike. What a tire treads is the original's.
+and nothing where the original has nothing to strike. The crowd's stand is a board on legs. What a tire treads is the
+original's.
 
 ### TURBO OUTRUN's product courses
 
@@ -1226,7 +1227,9 @@ rocks go half the way to their originals'.
   everywhere.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses), a
-car's or a wreck's all its width, and nothing where the original has nothing to strike. What can be thrown is one body.
+car's or a wreck's all its width, and nothing where the original has nothing to strike. What can be thrown is one body. The
+man who walks on the CHECK POINT gate keeps his, for only a movable thing starts by itself; he is 6.65 m up, over every
+vehicle.
 
 ## Course sounds
 

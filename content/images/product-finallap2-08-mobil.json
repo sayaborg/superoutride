@@ -1033,12 +1033,6 @@
   ],
   "body": {
     "movable": false,
-    "parts": [
-      { "across": -2.825, "width": 0.25 },
-      { "across": -0.85, "width": 0.25 },
-      { "across": 0.7125, "width": 0.225 },
-      { "across": 1.95, "width": 0.2 },
-      { "across": 2.95, "width": 0.2 }
-    ]
+    "parts": [{ "across": 0.05, "width": 6 }]
   }
 }

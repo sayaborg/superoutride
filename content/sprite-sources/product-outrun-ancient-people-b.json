@@ -6,9 +6,5 @@
   "anchor": { "x": -4 },
   "mask": [],
   "palettes": null,
-  "mirror": true,
-  "body": {
-    "movable": false,
-    "parts": [{ "across": 2.85, "width": 5.425 }]
-  }
+  "mirror": true
 }
