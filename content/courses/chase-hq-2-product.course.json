@@ -1053,7 +1053,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-7", "horizonY": 320, "yawOrigin": 356.342944 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-7",
+            "horizonY": 320,
+            "yawOrigin": 356.342944
+          },
           "window": null,
           "transition": 0
         }
@@ -1968,7 +1973,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-6", "horizonY": 320, "yawOrigin": 279.350756 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-6",
+            "horizonY": 320,
+            "yawOrigin": 279.350756
+          },
           "window": null,
           "transition": 29.632359
         }
@@ -2230,7 +2240,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-6", "horizonY": 320, "yawOrigin": 20.902674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-6",
+            "horizonY": 320,
+            "yawOrigin": 20.902674
+          },
           "window": null,
           "transition": 0
         }
@@ -2712,7 +2727,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-6", "horizonY": 320, "yawOrigin": 24.652674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-6",
+            "horizonY": 320,
+            "yawOrigin": 24.652674
+          },
           "window": null,
           "transition": 0
         }
@@ -6498,7 +6518,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 24.652674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 24.652674
+          },
           "window": null,
           "transition": 29.632359
         }
@@ -6997,7 +7022,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 174.652674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 174.652674
+          },
           "window": null,
           "transition": 0
         }
@@ -7878,14 +7908,24 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 174.652674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 174.652674
+          },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c2", "offset": -24.56966399999999 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 174.652674 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 174.652674
+          },
           "window": null,
           "transition": 82.970605
         }
@@ -9106,7 +9146,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 134.574549 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 134.574549
+          },
           "window": null,
           "transition": 0
         }
@@ -9652,7 +9697,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 120.160486 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 120.160486
+          },
           "window": null,
           "transition": 0
         }
@@ -10160,14 +10210,19 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-5", "horizonY": 320, "yawOrigin": 120.160486 },
+          "background": {
+            "image": "chase-hq-product-sky-sea-cumulus",
+            "palette": "set-5",
+            "horizonY": 320,
+            "yawOrigin": 120.160486
+          },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "s0", "offset": 24.569664 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-1-4-4", "horizonY": 320, "yawOrigin": 120.160486 },
+          "background": { "image": "chase-hq-product-sky-sea-cumulus", "horizonY": 320, "yawOrigin": 120.160486 },
           "window": null,
           "transition": 29.632359
         }
@@ -11209,7 +11264,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-4", "horizonY": 320, "yawOrigin": 38.363611 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-4",
+            "horizonY": 320,
+            "yawOrigin": 38.363611
+          },
           "window": { "image": "product-chasehq-489", "lateral": 0, "groundOffset": 0 },
           "transition": 0
         }
@@ -11910,7 +11970,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-4", "horizonY": 320, "yawOrigin": 28.988611 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-4",
+            "horizonY": 320,
+            "yawOrigin": 28.988611
+          },
           "window": null,
           "transition": 0
         }
@@ -12152,7 +12217,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-4", "horizonY": 320, "yawOrigin": 20.668299 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-4",
+            "horizonY": 320,
+            "yawOrigin": 20.668299
+          },
           "window": null,
           "transition": 0
         }
@@ -12671,7 +12741,12 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-4", "horizonY": 320, "yawOrigin": 20.668299 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-4",
+            "horizonY": 320,
+            "yawOrigin": 20.668299
+          },
           "window": null,
           "transition": 0
         }
@@ -13401,7 +13476,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-3", "horizonY": 320, "yawOrigin": 20.668299 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-3",
+            "horizonY": 320,
+            "yawOrigin": 20.668299
+          },
           "window": null,
           "transition": 29.632359
         }
@@ -13951,7 +14031,12 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-3", "horizonY": 320, "yawOrigin": 28.988611 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-3",
+            "horizonY": 320,
+            "yawOrigin": 28.988611
+          },
           "window": null,
           "transition": 0
         }
@@ -16490,28 +16575,43 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-3", "horizonY": 320, "yawOrigin": 56.351892 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-3",
+            "horizonY": 320,
+            "yawOrigin": 56.351892
+          },
           "window": null,
           "transition": 0
         },
         {
           "at": { "joint": "c13", "offset": -73.708993 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-2", "horizonY": 320, "yawOrigin": 56.351892 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-2",
+            "horizonY": 320,
+            "yawOrigin": 56.351892
+          },
           "window": null,
           "transition": 59.264718
         },
         {
           "at": { "joint": "c26", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-1", "horizonY": 320, "yawOrigin": 56.351892 },
+          "background": {
+            "image": "chase-hq-product-sky-canyon-cloudlets",
+            "palette": "set-1",
+            "horizonY": 320,
+            "yawOrigin": 56.351892
+          },
           "window": null,
           "transition": 29.632359
         },
         {
           "at": { "joint": "c38", "offset": -24.569665 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 56.351892 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 56.351892 },
           "window": null,
           "transition": 29.632359
         }
@@ -17080,7 +17180,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 326.987475 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 326.987475 },
           "window": null,
           "transition": 0
         }
@@ -17999,7 +18099,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 319.487475 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 319.487475 },
           "window": null,
           "transition": 0
         }
@@ -18525,7 +18625,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 273.3156 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 273.3156 },
           "window": null,
           "transition": 0
         }
@@ -19038,7 +19138,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 225.385913 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 225.385913 },
           "window": null,
           "transition": 0
         }
@@ -19303,7 +19403,7 @@
         {
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 2",
-          "background": { "image": "chase-hq-sky-2-2-0", "horizonY": 320, "yawOrigin": 226.382006 },
+          "background": { "image": "chase-hq-product-sky-canyon-cloudlets", "horizonY": 320, "yawOrigin": 226.382006 },
           "window": null,
           "transition": 0
         }

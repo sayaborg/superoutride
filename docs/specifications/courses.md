@@ -1238,11 +1238,14 @@ and nothing where the original has nothing to strike.
 
 ### CHASE H.Q.'s product courses
 
-`chase-hq-1-product` to `-5-product` keep their originals' roads, forks, gates, skies and every thing's place, and add no
+`chase-hq-1-product` to `-5-product` keep their originals' roads, forks, gates and every thing's place, and add no
 thing. Their pictures are its product pictures, `product-chasehq-<picture>`, each redrawn from its original and brought to
 its size, a source pixel a texel, in RGB555 (K, 2026-12-31). Signs and what blocks a road have their drawings' colors; every
 other thing's go half the way to its original's.
 
+- **The skies are drawn again** (K, 2026-12-31), as `chase-hq-product-sky-<front>-<clouds>`: its town, hills, canyon,
+  mountains or sea on the front plane, its clouds on the back one, two pictures a turn. The hours are the picture's
+  palettes, `set-<c>` the original's color set, and each stands where its original's does.
 - **A look is one picture**: a building in other colors is a picture of its own. What the original draws turned is the
   picture mirrored, its letters too (K, 2026-12-31), and two alike are one picture.
 - **What stands stands on the ground**: the warning signs, which the original lifts 1.03 m, and everything lifted or
