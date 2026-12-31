@@ -115,9 +115,11 @@ export async function drive(runClass, vehicleId, seconds) {
       frame.pixels.fill(0);
       scene.render(
         frame,
-        shown(player.contactResponse) ? { vehicle: player, set: player.brakeLampOn ? own.on : own.off } : null,
+        shown(player.contactResponse)
+          ? { vehicle: player, set: own(player.brakeLampOn, scene.lightAt(player.course.s)) }
+          : null,
         camera,
-        sprites([...others, ...crossings], camera, scene.world),
+        sprites([...others, ...crossings], camera, scene),
         [...puffs.sprites(coordinates), ...explosions([player, ...others], coordinates)],
         knocked,
       );

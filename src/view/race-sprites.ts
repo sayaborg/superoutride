@@ -1,4 +1,4 @@
-import { createVehicleSprites, type VehicleSpriteStates } from './vehicle-sprites.js';
+import { createVehicleSprites, type VehicleSprites } from './vehicle-sprites.js';
 import type { VehicleSpriteSetOf } from '../vehicle/vehicle-sprite-set.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
@@ -26,10 +26,16 @@ export type DrawnVehicle = Pick<
   | 'brakeLampOn'
 >;
 
+/** The course the vehicles are drawn on: its road, and the light at a route station. */
+interface RaceScenery {
+  readonly world: { readonly coordinates: PlanCoordinateReader; readonly height: Pick<ProfileReader, 'sample'> };
+  readonly lightAt: (s: number) => number;
+}
+
 /**
  * Observer-owned sprite assembly over borrowed, camera-independent competitor observations. Each competitor is
  * drawn from its own vehicle's sprite set (`setOf`) in its observed color, bound once per vehicle and color on first use,
- * standing at its base point on the scene's route coordinates and seen from the camera's direction of view to it, its
+ * in the light of its place, standing at its base point on the scene's route coordinates and seen from the camera's direction of view to it, its
  * shadow on the ground beneath that point. Each keeps its previous frame's yaw image near that image's sector. A stopped competitor is drawn where `shows` its contact response (its explosion's
  * frames that draw it standing).
  */
@@ -39,16 +45,16 @@ export function createRaceSprites(
   shows: (response: ContactResponseObservation) => boolean,
 ) {
   const sprites: CourseSprite[] = [];
-  const bound = new Map<string, VehicleSpriteStates>();
-  const statesOf = (vehicleId: string, color: string) => {
+  const bound = new Map<string, VehicleSprites>();
+  const spritesOf = (vehicleId: string, color: string) => {
     const key = `${vehicleId}\u0000${color}`;
-    let states = bound.get(key);
-    if (!states) {
+    let pictures = bound.get(key);
+    if (!pictures) {
       const vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
       if (!vehicle) throw new Error(`No sprite set for vehicle ${vehicleId}`);
-      bound.set(key, (states = createVehicleSprites(setOf(vehicle.spriteSet.id), color)));
+      bound.set(key, (pictures = createVehicleSprites(setOf(vehicle.spriteSet.id), color)));
     }
-    return states;
+    return pictures;
   };
   const base: BasePoint = { x: 0, y: 0, z: 0, s: 0 },
     sample = createPlanCoordinateSample();
@@ -57,17 +63,12 @@ export function createRaceSprites(
   // Each competitor's yaw image in the previous frame, held near its sector; only the previous frame's are kept.
   let held = new Map<string, number>(),
     shown = new Map<string, number>();
-  return (
-    actors: readonly DrawnVehicle[],
-    camera: CameraState,
-    world: { readonly coordinates: PlanCoordinateReader; readonly height: Pick<ProfileReader, 'sample'> },
-  ) => {
+  return (actors: readonly DrawnVehicle[], camera: CameraState, { world, lightAt }: RaceScenery) => {
     sprites.length = 0;
     [held, shown] = [shown, held];
     shown.clear();
     for (const actor of actors) {
       if (!shows(actor.contactResponse)) continue;
-      const states = statesOf(actor.vehicleId, actor.color);
       basePoint(world.coordinates, actor, base, sample);
       const place = (places[sprites.length] ??= { s: 0, l: 0, raise: 0 });
       place.s = actor.course.s;
@@ -80,7 +81,7 @@ export function createRaceSprites(
         base,
         place,
         camera,
-        actor.brakeLampOn ? states.on : states.off,
+        spritesOf(actor.vehicleId, actor.color)(actor.brakeLampOn, lightAt(actor.course.s)),
         held.get(actor.id),
       );
       shown.set(actor.id, yawIndex);

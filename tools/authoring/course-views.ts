@@ -150,7 +150,7 @@ export function createCourseFrameRenderer(
       const camera = updateCamera(createCameraRig(), scene.world, vehicle, CAMERA_DEFINITION, 'FACING'),
         target = createLogicalFrame();
       const stats = createRenderMeasurements();
-      const player = { vehicle, set: sprites.off };
+      const player = { vehicle, set: sprites(false, scene.lightAt(vehicle.course.s)) };
       scene.render(target, player, camera, [], [], [], stats);
       return {
         width: target.width,

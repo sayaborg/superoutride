@@ -826,14 +826,16 @@ so index 0 and empty tiles leave the scene visible.
 
 ### Vehicle color and brake lamps
 
-Vehicle documents choose a named sprite set and default color. `view/vehicle-sprites.ts` creates a vehicle's off/on
-pictures in one of its colors: the set's palette for that color with the brake lamp's off or on color in slot 15, one
-palette for every picture and size. Each run entry carries its color ([Run setup](series-and-races.md#run-setup)): the
+Vehicle documents choose a named sprite set and default color. `view/vehicle-sprites.ts` creates a vehicle's
+pictures in one of its colors, a lamp state and a light: the set's palette for that color with the brake lamp's off or on
+color in slot 15, one palette for every picture and size, seen in the light. The light is the course's where the
+vehicle stands ([Environments](courses.md#sprites-and-environment)), the color white has in it: each RGB555 code times the
+light's share of 31, rounded (`lightRgb555`). A lit brake lamp shines of itself and keeps its color. Each run entry carries its color ([Run setup](series-and-races.md#run-setup)): the
 player's is the series entry's, the chosen color or the vehicle's default color, and each rival's is its series entry's
 or its drawn FREE PLAY pair's; each traffic vehicle's color is drawn from its sprite set's colors by the run seed.
 Player rendering binds the player's vehicle in its entry's color at assembly; `createRaceSprites` draws every other
 vehicle from the sprite set of its observed vehicle ID in its observed color, binding each vehicle and color once on
-first use. No per-frame palette evaluation occurs. Every competitor observation, the player's included, publishes
+first use, and each light and lamp state once when first seen. The sheets and cards show a vehicle in white light. Every competitor observation, the player's included, publishes
 boolean `brakeLampOn`: that competitor's brake request in its latest step input is greater than 0.
 
 ### Vehicle picture size selection
