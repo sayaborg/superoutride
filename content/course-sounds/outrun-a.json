@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "outrun-a"
   ],
   "race": [
-    "magical-sound-shower"
+    {
+      "stage": 1,
+      "track": "magical-sound-shower"
+    }
   ],
   "jingles": {}
 }

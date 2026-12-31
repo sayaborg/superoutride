@@ -1,0 +1,29 @@
+{
+  "format": "superoutride.course-sounds",
+  "version": 3,
+  "courses": [
+    "wec-le-mans-24-le-mans"
+  ],
+  "race": [
+    {
+      "stage": 1,
+      "track": "wec-le-mans-24-race-1"
+    },
+    {
+      "stage": 3,
+      "track": "wec-le-mans-24-race-2"
+    },
+    {
+      "stage": 6,
+      "track": "wec-le-mans-24-race-3"
+    },
+    {
+      "stage": 9,
+      "track": "wec-le-mans-24-race-4"
+    }
+  ],
+  "jingles": {
+    "start": "wec-le-mans-24-start",
+    "goal": "wec-le-mans-24-goal"
+  }
+}

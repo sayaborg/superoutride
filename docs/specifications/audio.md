@@ -310,7 +310,7 @@ audio initializes, or after a failure), or whose scene a retry replaced, sounds 
 next scene, paused if it is paused. A request made before the audio was ever started is silent, and a recording played
 once belongs to the scene it was asked of and is dropped with it. Decoded effects, jingles and impacts are kept;
 a run's course's jingles are decoded as the run is assembled;
-one music track is kept at a time, and a request for another releases the previous. Decodes belong to the scene they
+one music track is kept at a time beside those that sound, and a request for another, or its decoding ahead, releases the previous. Decodes belong to the scene they
 were made on and go with it, at a failure or a retry: a new scene starts without them, and a request bound again takes only its latest binding's decode, so a
 decode that finishes after a newer request or scene makes nothing. A decoded stereo track takes
 `duration × sampleRate × 2 × 4` bytes (about 63 MB for three minutes at 44.1 kHz, 3.9 MB for an 11-second placeholder).
@@ -321,14 +321,15 @@ nothing and leaves the current scene's decodes as they are.
 
 ## Music
 
-The run request carries its track, as it carries the color; the track is neither a run rule nor a record
-condition; a run with MUSIC OFF has none and plays no music, while its effects still sound. There is no SELECT MUSIC:
-a course's race tracks go with the course (K, 2026-11-08): a run from the rows requests its course's first race track
-([Course sounds](courses.md#course-sounds)), or MUSIC OFF when it has none, and a run from the URL MUSIC
+The run request says whether the run has music, as it carries the color; it is neither a run rule nor a record
+condition; a run with MUSIC OFF plays no music, while its effects still sound. There is no SELECT MUSIC:
+a course's race tracks go with the course (K, 2026-11-08): a run from the rows plays its course's race tracks
+([Course sounds](courses.md#course-sounds)), if it has any, and a run from the URL has MUSIC
 OFF. The [run music](../../src/shell/run-music.ts) is the
-one owner of when a run's track plays, and it reads only the race's status and whether the run is live, never a clock
-or a HUD timer. When a run's race goes RUNNING at GO, after the signal (K, 2026-11-11), its track starts from
-its beginning and loops. While the run is not live (paused, or the page hidden) the track pauses, and it continues from where it paused
+one owner of when a run's tracks play, and it reads only the race's status and STAGE and whether the run is live, never a clock
+or a HUD timer. When a run's race goes RUNNING at GO, after the signal (K, 2026-11-11), its first track starts from
+its beginning and loops, and each later one does as the player comes to its STAGE, in place of the one before; the next
+is decoded ahead. While the run is not live (paused, or the page hidden) the track pauses, and it continues from where it paused
 when the run is live again. At GOAL or GAME OVER it fades out over the TIMING `musicFadeSeconds` and stays silent
 through RESULT. Leaving the run (RETRY, QUIT or a RESULT item) stops it, and a new run, whether RETRY's or a DEV
 rebuild's, starts its track from the beginning at its own GO. Menus, the PRE-RACE card and RESULT play no run track. A run the
@@ -353,6 +354,9 @@ ENDURO RACER's title, race and GOAL music (K, 2026-12-31) are its sound program'
 other sound, AAC-LC mono at 48 kHz, as loud as K's recordings of the others. The title song's parts repeat after
 lengths of their own and never all at once; its loop, 85.9 s, is the shortest at which only the held chord does not
 meet, and its end is blended over 50 ms into what comes before its start.
+WEC LE MANS 24's title, start, race and GOAL music (K, 2026-12-31) are its sound program's own songs, recorded the same way, AAC-LC
+stereo at 48 kHz, each as loud as OUTRUN's; its title song is the one the original plays once a coin is in. Each
+looped song's loop is the program's own, taken 3 s into it, its end blended the same way.
 The explosion's playback and lifetime follow the [contact response](driving-and-contact.md#authored-contact-response). The
 scene decodes every effect when it is built, so the first of each sounds when it happens.
 

@@ -113,7 +113,7 @@ export function createAttractDemo(
         courseId,
         vehicleId: vehicle.compiledVehicle.id,
         color,
-        track: null,
+        music: false,
       }),
       subjects: {
         course: subject(course?.name ?? courseId, course?.description ?? ''),

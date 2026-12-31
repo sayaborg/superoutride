@@ -20,7 +20,7 @@ import type { ContentDelivery } from './content-delivery.js';
 import { admitProduct } from './delivered-product.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CourseJingles } from '../audio/recordings.js';
-import { readCourseJingles, type CourseSounds } from './course-sounds.js';
+import { readCourseJingles, readRaceTracks, type CourseSounds, type RaceTrack } from './course-sounds.js';
 import { courseTextString, type CourseText } from './course-texts.js';
 
 /** What a menu shows of a delivered course before loading it. */
@@ -35,8 +35,8 @@ export interface CourseIndexEntry {
   readonly gridSlots: number;
   /** The compiled course's build identity, which records are kept against. */
   readonly buildSha256: string;
-  /** The music tracks its course sounds give its races, in order; none when no document names it. */
-  readonly raceTracks: readonly string[];
+  /** The music tracks its course sounds give its races, by STAGE; none when no document names it. */
+  readonly raceTracks: readonly RaceTrack[];
   /** The recordings its course sounds give for a run's jingles; none where the game's own effects sound. */
   readonly jingles: CourseJingles;
   /** Its map, as the course's compilation draws it, for the cards and the PRE-RACE card before it loads. */
@@ -46,7 +46,7 @@ export interface CourseIndexEntry {
 }
 export type CourseIndex = readonly CourseIndexEntry[];
 
-export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 12 } as const);
+export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 13 } as const);
 /** The course index's manifest ID. */
 export const COURSE_INDEX_ID = 'courses';
 const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
@@ -377,9 +377,7 @@ function readCourseIndex(
         integer: true,
       });
       const buildSha256 = readString(entry.buildSha256, `${at}/buildSha256`, SHA256_TEXT);
-      const raceTracks = Object.freeze(
-        readArray(entry.raceTracks, `${at}/raceTracks`, (track, t) => readString(track, t)),
-      );
+      const raceTracks = readRaceTracks(entry.raceTracks, `${at}/raceTracks`, readString);
       const jingles = readCourseJingles(entry.jingles, `${at}/jingles`, readString);
       const map = readCourseMap(entry.map, `${at}/map`);
       const figures = readCourseFigures(entry.figures, `${at}/figures`);

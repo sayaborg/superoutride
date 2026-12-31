@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "outrun-c-right"
   ],
   "race": [
-    "cruising-line"
+    {
+      "stage": 1,
+      "track": "cruising-line"
+    }
   ],
   "jingles": {}
 }

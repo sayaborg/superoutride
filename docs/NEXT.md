@@ -123,8 +123,7 @@ Its series runs its product course with a stand-in for each part, the MP4/4 the 
 series](specifications/series-and-races.md#series-documents)). To come:
 
 - its Group C cars, once K's car model exists: the player's, its rivals' and its traffic's, each named in the series'
-  document;
-- its title and race music, once K has chosen from the original's.
+  document.
 
 - WE-7: its chapter, research note and measured products; this section removed (by K's word).
 
@@ -648,9 +647,8 @@ replace them under the same names, with no code change
 
 K's decision (2026-10-31): physical sound is the game's, and a course's music and jingles go with the course ([Music and
 sound effects](specifications/product.md#13-music-and-sound-effects)). Its race tracks are its [course
-sounds](specifications/courses.md#course-sounds)' (K, 2026-11-11), and a run plays the first. What remains:
+sounds](specifications/courses.md#course-sounds)' (K, 2026-11-11). What remains:
 
-- Which of a course's race tracks plays when it has several.
 - The local originals of an original's voices (`outrun-sounds`) become that original's jingles instead of the game's
   effects; the original's impacts are physical sound and are no longer replaced.
 - The other ARCADE TRIBUTE courses' race tracks, as K delivers them.

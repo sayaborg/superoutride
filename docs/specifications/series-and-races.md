@@ -70,7 +70,7 @@ series alone and never of how a mode is played. An ARCADE TRIBUTE series' descri
 year, and what it was. `image` names its series image, an opaque 40×30-tile [screen
 picture](image-assets.md#screen-pictures), or is null for a series without a world of its own, which stands in the
 main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or null for a silent series, a delivered track
-by ID, which plays on its SELECT SERIES card and in its world; a run's race track is its course's ([Course
+by ID, which plays on its SELECT SERIES card and in its world; a run's race tracks are its course's ([Course
 sounds](courses.md#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it
 is visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its
 vehicles time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's
@@ -302,7 +302,7 @@ each part is played by one Formula One car, to be replaced by name in its docume
 original's three laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
 running program: the player third, in the grid's slot 2 (`own`), as the original's own car is behind the two on either
 side of it. Its traffic is of one group, on the racing line, at 5.5 a kilometre and up to 270 km/h, as the original's
-other cars ran in one drive of it. It is silent until its music comes.
+other cars ran in one drive of it. Its title track is its original's own.
 
 ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
 Turbo of 1986 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,

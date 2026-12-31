@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "super-hang-on-asia"
   ],
   "race": [
-    "sprinter"
+    {
+      "stage": 1,
+      "track": "sprinter"
+    }
   ],
   "jingles": {}
 }

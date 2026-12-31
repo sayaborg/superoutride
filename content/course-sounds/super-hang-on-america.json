@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "super-hang-on-america"
   ],
   "race": [
-    "winning-run"
+    {
+      "stage": 1,
+      "track": "winning-run"
+    }
   ],
   "jingles": {}
 }

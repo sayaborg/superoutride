@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "outrun-b"
   ],
   "race": [
-    "passing-breeze"
+    {
+      "stage": 1,
+      "track": "passing-breeze"
+    }
   ],
   "jingles": {}
 }

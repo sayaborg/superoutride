@@ -1,11 +1,14 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 2,
+  "version": 3,
   "courses": [
     "outrun-d"
   ],
   "race": [
-    "camino-a-mi-amor"
+    {
+      "stage": 1,
+      "track": "camino-a-mi-amor"
+    }
   ],
   "jingles": {}
 }
