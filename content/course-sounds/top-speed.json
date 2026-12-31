@@ -1,0 +1,39 @@
+{
+  "format": "superoutride.course-sounds",
+  "version": 3,
+  "courses": [
+    "top-speed-a",
+    "top-speed-b",
+    "top-speed-c",
+    "top-speed-d",
+    "top-speed-a-rejoined",
+    "top-speed-b-rejoined",
+    "top-speed-c-rejoined",
+    "top-speed-d-rejoined"
+  ],
+  "race": [
+    {
+      "stage": 1,
+      "track": "arcade-tribute-top-speed"
+    },
+    {
+      "stage": 2,
+      "track": "top-speed-stage-2"
+    },
+    {
+      "stage": 3,
+      "track": "top-speed-stage-3"
+    },
+    {
+      "stage": 4,
+      "track": "top-speed-stage-4"
+    },
+    {
+      "stage": 5,
+      "track": "top-speed-stage-5"
+    }
+  ],
+  "jingles": {
+    "goal": "top-speed-goal"
+  }
+}

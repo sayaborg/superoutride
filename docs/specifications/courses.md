@@ -1375,6 +1375,9 @@ BEAT. ENDURO RACER's plays its original's music during the race and at GOAL, the
 WEC LE MANS 24's plays its original's music, as the original does (K, 2026-12-31): the song before its start as the start
 jingle, 7.4 s; in the race its four songs in turn, changing at each lap's second checkpoint, so at STAGES 3, 6 and 9 of the three
 laps laid end to end; and its goal's song at GOAL.
+TOP SPEED's eight, REJOINED's among them, play its original's music, as the original does (K, 2027-01-01): a song for each of the
+five stages, changing at each check point, the first also its series' title track; and its ending's at GOAL, fading from 62.0 s
+and over at 68.7 s, as there.
 
 ## Course texts
 
