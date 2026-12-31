@@ -2,8 +2,10 @@ import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.j
 import { wrapAngle } from '../core/math.js';
 import type { PseudoCamera } from './projection.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
+import type { FinishAhead } from '../race/route-progress.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import { PLAYER_DEPTH_PIXELS_PER_METER } from './display-scale.js';
+import type { ProfileReader } from '../course/geometry/profile.js';
 import { basePoint, type BasePoint } from './base-point.js';
 import type { VehicleMotionRead } from '../vehicle/physics/vehicle-contract.js';
 
@@ -43,9 +45,29 @@ export function cameraDistance(definition: Pick<CameraDefinition, 'focalLength'>
   return definition.focalLength / PLAYER_DEPTH_PIXELS_PER_METER;
 }
 
-/** The camera's reader: the plan, for the player's base point and the road heading. */
+/** The camera's readers: the plan, for the followed point and the road heading, and the road's height. */
 export interface CameraWorld {
   readonly coordinates: PlanCoordinateReader;
+  readonly height: Pick<ProfileReader, 'sample'>;
+}
+
+/**
+ * The camera at the finish (K, 2026-12-31): it stands still `before` metres short of the line, having slowed over its
+ * last `over` metres of road, while the player drives on and away.
+ */
+export const FINISH_CAMERA = Object.freeze({ before: 15, over: 40 });
+
+/**
+ * How far behind the player the point the camera follows has fallen, metres, and the share of the player's motion it
+ * still takes, from the finish as seen from the player (null while another race line comes before it). The share falls
+ * in proportion to the player's way from 1 to 0, so at a steady speed the camera brakes evenly from it to a stand, and
+ * the place alone decides: it is the same at any speed, and after a recovery.
+ */
+function finishLag(finish: FinishAhead | null, distance: number): { readonly lag: number; readonly share: number } {
+  const { before, over } = FINISH_CAMERA;
+  // The player's way since the camera began to slow, `over` short of its stand.
+  const way = finish ? Math.max(0, before - distance + over - finish.ahead) : 0;
+  return way < 2 * over ? { lag: way ** 2 / (4 * over), share: 1 - way / (2 * over) } : { lag: way - over, share: 0 };
 }
 
 /**
@@ -60,7 +82,10 @@ export interface CameraRig {
 }
 
 export interface CameraState extends PseudoCamera {
-  /** The position on its ruler of the point the camera follows, the player's base point, `D_cam` ahead of its own `s`. */
+  /**
+   * The position on its ruler of the point the camera follows, `D_cam` ahead of its own `s`: the player's base point,
+   * until the camera slows at the finish (`FINISH_CAMERA`).
+   */
   readonly follows: number;
   /**
    * Whether the camera is held at its yaw limit, and on which side of the road heading: 1 when its source has turned
@@ -104,14 +129,17 @@ export function resetCameraRig(rig: CameraRig): void {
 
 /**
  * One fixed step of the camera (SIM_DT) behind the player, its yaw following `yawSource`. A reset or new rig starts at
- * the base point's height; afterwards that height reaches the camera through the sprung mount.
+ * the base point's height; afterwards that height reaches the camera through the sprung mount. At `finish`, as seen
+ * from the player, the camera slows to its stand (`FINISH_CAMERA`), going over to the road's own middle, height and
+ * heading as its share of the player's motion falls.
  */
 export function updateCamera(
   rig: CameraRig,
-  { coordinates }: CameraWorld,
+  { coordinates, height }: CameraWorld,
   vehicle: VehicleMotionRead,
   definition: CameraDefinition,
   yawSource: CameraYawSource,
+  finish: FinishAhead | null = null,
 ): CameraState {
   let workspace = planWorkspaces.get(rig);
   if (!workspace) {
@@ -129,11 +157,22 @@ export function updateCamera(
   const sourceYaw = yawSource === 'MOVING' ? travelYaw(vehicle) : vehicle.yaw;
   const sourcePlanYawDelta = wrapAngle(sourceYaw - planAtCar.heading);
   const heldAtLimit = Math.abs(sourcePlanYawDelta) <= definition.yawLimit ? 0 : sourcePlanYawDelta > 0 ? 1 : -1;
-  const yaw = heldAtLimit ? wrapAngle(planAtCar.heading + heldAtLimit * definition.yawLimit) : sourceYaw;
+  const turn = heldAtLimit ? heldAtLimit * definition.yawLimit : sourcePlanYawDelta;
 
   const dCam = cameraDistance(definition);
   // The player's picture stands at its base point: the camera keeps that point at D_cam.
   const base = basePoint(coordinates, vehicle, workspace.base, workspace.baseSample);
+  const { lag, share } = finishLag(finish, dCam);
+  if (finish && lag > 0) {
+    const raise = base.y - height.sample(base.s);
+    base.s -= lag;
+    const l = finish.middle + share * (vehicle.course.l - finish.middle);
+    const at = coordinates.toWorld(base.s, l, workspace.baseSample);
+    base.x = at.x;
+    base.z = at.z;
+    base.y = height.sample(base.s) + share * raise;
+  }
+  const yaw = wrapAngle(coordinates.toWorld(base.s, 0, workspace.point).heading + share * turn);
   const sCamera = base.s - dCam;
   // The camera occupies its yaw ray behind the player's base point. Its camera-right displacement to that point is
   // therefore exactly zero, so the renderer's projection places the player at centerX by construction; the camera
@@ -143,7 +182,7 @@ export function updateCamera(
 
   // Constant depth D_cam and pitch following the body: body pitch is nose-up-positive, pseudo-camera pitch
   // downward-positive.
-  const pitch = -vehicle.sprungPitch;
+  const pitch = -share * vehicle.sprungPitch;
   const target = base.y;
   if (!rig.initialized) {
     rig.height = target;

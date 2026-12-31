@@ -447,7 +447,7 @@ projection of its base point, its one authority, and the camera on that point's 
 column by construction. Camera roll is zero.
 
 The player's depth `D_cam` and the camera pitch relative to the body stay constant, so the player's base point's row
-and its width never change on screen; its height is drawn at `cos(phi)`, as every standing picture's. The camera's
+and its width never change on screen until the finish; its height is drawn at `cos(phi)`, as every standing picture's. The camera's
 pitch is the body's: `phi = -theta` for body pitch `theta` (nose-up positive), whatever the body's yaw relative to the
 road. With a level body the horizon is the horizon row `cy` (120) and the
 camera stands `h` = 2 m above the player's base point, which therefore lies on row `y_t = cy + f*h/D_cam` (200): the
@@ -469,6 +469,22 @@ it. The camera may pass below the road; nothing holds it above. Near `|phi|=90` 
 camera height grows without bound, since `cos(phi)` approaches zero. The frequency `f` (2 Hz) is a camera definition
 value ([Calibration](calibration.md#camera-settings)). A new camera, recovery, a run rebuild and START place the
 sprung height at the base point, at rest relative to it; route seams need no reset.
+
+At the finish the camera stands still short of the line while the player drives on and away through it (K, 2026-12-31;
+`FINISH_CAMERA`): `B` = 15 m before the line, where a gate's posts and what stands at their feet are in the picture,
+having slowed over its last `L` = 40 m of road. The point it follows, else the player's base point, falls behind it by
+the player's way `u` since the camera stood `L` short of its stand:
+
+```text
+lag   = u^2/(4*L)      share = 1 - u/(2*L)      0 <= u <= 2*L
+lag   = u - L          share = 0                u > 2*L
+```
+
+`share`, the camera's speed over the player's, falls evenly from 1 to 0, so at a steady speed the camera brakes evenly;
+the player's place alone decides, so it is the same at any speed and after a recovery. The followed point keeps that
+share of the player's offset from the middle of the finish's road, height over the road, turn from the road's heading and
+pitch, and stands at last in the middle of the road, looking along it. The player the camera has left is drawn as any other vehicle. The race publishes the
+finish as seen from the player (`finishAhead`), null while another race line comes before it.
 
 ### A camera looking back
 

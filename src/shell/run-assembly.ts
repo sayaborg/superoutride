@@ -412,6 +412,7 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean) {
     world: () => scene.world,
     cameraDefinition: page.cameraDefinition,
     observation: () => race.observe().player,
+    finishAhead: () => race.finishAhead,
     yawSource: settings.cameras[form],
   });
   const puffs = createPuffs(page.puffs, page.vehicles, page.puffRecords);
@@ -477,7 +478,9 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
     others.length = 0;
     others.push(...rivals, ...traffic);
     drawn.length = 0;
-    if (onlooker) drawn.push(player);
+    // The player the camera has left at the finish is drawn as any other vehicle, behind a crest too.
+    const left = onlooker !== null || camera.follows !== player.course.s;
+    if (left) drawn.push(player);
     drawn.push(...others, ...crossings);
     const vehicles = page.raceSprites(drawn, camera, scene.world);
     pictures.length = 0;
@@ -488,7 +491,7 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
     const started = measurements ? performance.now() : 0;
     const marked = scene.render(
       frame,
-      onlooker || !explosionShowsVehicle(page.explosion.script, player.contactResponse)
+      left || !explosionShowsVehicle(page.explosion.script, player.contactResponse)
         ? null
         : { vehicle: player, set: player.brakeLampOn ? sprites.on : sprites.off },
       camera,

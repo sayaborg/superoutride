@@ -5,6 +5,12 @@ import {
   type RouteRaceLine,
 } from '../course/route-cross-sections.js';
 
+/** The finish as seen from a place: how far ahead it lies, metres, negative once past, and the middle of its road. */
+export interface FinishAhead {
+  readonly ahead: number;
+  readonly middle: number;
+}
+
 export interface RouteRaceEvent {
   readonly landmark: RouteRaceLine['landmark'];
   readonly kind: RouteRaceLine['kind'];
@@ -31,6 +37,8 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
   const candidates: RouteRaceEvent[] = [];
   const crossed: RouteRaceLine[] = [];
   let accepted = 0;
+  /** The line it finished at. */
+  let finish: RouteRaceLine | null = null;
   // The competitor has come to `current`: how much farther than its station that is.
   const reach = (current: RoadPosition) => {
     state.s = lines.nearest(current.s, state.s);
@@ -65,7 +73,13 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
       if (!line.finish) return false;
       state.status = 'FINISHED';
       state.next = null;
+      finish = line;
       return true;
+    },
+    /** The finish as seen from `current`; null while another line comes before it. */
+    finishFrom(current: RoadPosition): FinishAhead | null {
+      const line = finish ?? state.next;
+      return line?.finish ? { ahead: line.s - lines.nearest(current.s, state.s), middle: line.middle } : null;
     },
     /** The competitor is at `current` by no motion of its own: no line crossed. */
     resync: (current: RoadPosition) => void reach(current),

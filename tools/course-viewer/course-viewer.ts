@@ -934,7 +934,6 @@ function viewGame() {
   if (!loaded) return;
   const pose = loaded.drive.pose(loaded.drive.car(loaded.focus.routeS, chosenLane(), driveSettings.speed / 3.6));
   const { occurrence } = pose;
-  const coordinates = occurrence.section.coordinates;
   const vehicle = {
     x: 0,
     z: 0,
@@ -946,7 +945,7 @@ function viewGame() {
     longitudinalSpeed: 0,
     lateralSpeed: 0,
   };
-  const game = updateCamera(createCameraRig(), { coordinates }, vehicle, CAMERA_DEFINITION, 'FACING');
+  const game = updateCamera(createCameraRig(), occurrence.section, vehicle, CAMERA_DEFINITION, 'FACING');
   const world = transformPlanarPoint(occurrence.worldFromSection, game);
   camera.position = [world.x - loaded.layout.origin.x, game.y, world.z - loaded.layout.origin.z];
   setPerspective(true);
