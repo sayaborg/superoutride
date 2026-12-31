@@ -237,10 +237,10 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
 }
 
 /**
- * An image's `extend` of an image `width` by `height` texels: one or more sides, each a whole number of its columns
- * (`left`, `right`) or rows (`up`).
+ * An `extend`: one or more sides, each a whole number of columns (`left`, `right`) or rows (`up`), of an image at most
+ * `width` by `height` texels.
  */
-function readExtend(value: unknown, path: string, width: number, height: number): SpriteExtend {
+export function readExtend(value: unknown, path: string, width = Infinity, height = Infinity): SpriteExtend {
   const record = readRecord(value, path, [], ['left', 'right', 'up']);
   const sides = (['left', 'right', 'up'] as const).filter((side) => Object.hasOwn(record, side));
   requireAdmission(sides.length > 0, 'invalid_value', path, 'extend names left, right, up or more of them');
