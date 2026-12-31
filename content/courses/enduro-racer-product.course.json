@@ -1747,15 +1747,42 @@
           "body": [{ "across": 0.0875, "width": 3.775, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-1064a",
+          "palette": "original",
+          "at": { "joint": "c3", "offset": -120.888889 },
+          "lateral": -6.750436,
+          "groundOffset": 0,
+          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-49-cypress",
+          "palette": "original",
+          "at": { "joint": "c3", "offset": -97.185185 },
+          "lateral": -6.750436,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 6,
+          "every": 47.407408,
+          "count": 2,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-49-cypress",
+              "palette": "original",
+              "at": { "joint": "c3", "offset": -73.481481 },
+              "lateral": -6.750436,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.35, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-1064a",
               "palette": "original",
-              "at": { "joint": "c3", "offset": -120.888889 },
+              "at": { "joint": "c3", "offset": -49.777777 },
               "lateral": -6.750436,
               "groundOffset": 0,
               "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
@@ -1763,18 +1790,36 @@
           ]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-49-cypress",
+          "palette": "original",
+          "at": { "joint": "c3", "offset": -109.037037 },
+          "lateral": 6.750436,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 5,
+          "every": 47.407408,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-1064a",
               "palette": "original",
-              "at": { "joint": "c3", "offset": -109.037037 },
+              "at": { "joint": "c3", "offset": -85.333333 },
               "lateral": 6.750436,
               "groundOffset": 0,
               "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-49-cypress",
+              "palette": "original",
+              "at": { "joint": "c3", "offset": -61.629629 },
+              "lateral": 6.750436,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.35, "movable": null }]
             }
           ]
         },
@@ -2707,21 +2752,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s22", "offset": 10.666667 },
           "lateral": 11.813263,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s22", "offset": 14.222223 },
           "lateral": 16.126042,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -2743,21 +2788,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s22", "offset": 29.62963 },
           "lateral": 12.3758,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s22", "offset": 33.185185 },
           "lateral": 17.251115,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -2779,21 +2824,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s22", "offset": 47.407408 },
           "lateral": 17.813651,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "end", "offset": -55.111111 },
           "lateral": 15.188481,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -2815,21 +2860,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "end", "offset": -42.074074 },
           "lateral": 14.250921,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "end", "offset": -29.037037 },
           "lateral": 15.563506,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -3727,21 +3772,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s0", "offset": 18.37037 },
           "lateral": -11.813263,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s0", "offset": 27.851852 },
           "lateral": -10.875703,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -3763,21 +3808,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s0", "offset": 45.62963 },
           "lateral": 11.438239,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "s0", "offset": 51.555556 },
           "lateral": -17.063602,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -3799,21 +3844,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "c1", "offset": -42.666667 },
           "lateral": 12.563312,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "c1", "offset": -36.740741 },
           "lateral": 13.500872,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -3835,21 +3880,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "c1", "offset": -22.518519 },
           "lateral": -12.3758,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "c1", "offset": -9.481482 },
           "lateral": 14.063409,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -3871,12 +3916,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1064a",
+          "image": "product-enduror-49-cypress",
           "palette": "original",
           "at": { "joint": "c2", "offset": 9.481482 },
           "lateral": -14.250921,
           "groundOffset": 0,
-          "body": [{ "across": 0.5625, "width": 1.175, "movable": null }]
+          "body": [{ "across": 0, "width": 0.35, "movable": null }]
         },
         {
           "kind": "repeat",
@@ -6544,16 +6589,43 @@
           "body": [{ "across": 0.0875, "width": 3, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10a6e",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 112.166667 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-50-acacia",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -105.481481 },
+          "lateral": -7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 5,
+          "every": 47.407408,
+          "count": 2,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -93.629629 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c0", "offset": 112.166667 },
-              "lateral": 7.12546,
+              "at": { "joint": "c1", "offset": -81.777777 },
+              "lateral": -7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
             },
@@ -6561,10 +6633,19 @@
               "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c1", "offset": -105.481481 },
-              "lateral": -7.12546,
+              "at": { "joint": "c1", "offset": -69.925925 },
+              "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -58.074073 },
+              "lateral": -7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
             }
           ]
         },
@@ -6579,12 +6660,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10a6e",
+          "image": "product-enduror-50-acacia",
           "palette": "original",
           "at": { "joint": "s3", "offset": 10.666667 },
           "lateral": 7.12546,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -6606,12 +6687,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10a6e",
+          "image": "product-enduror-50-acacia",
           "palette": "original",
           "at": { "joint": "c5", "offset": 20.148149 },
           "lateral": -7.12546,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -6623,24 +6704,60 @@
           "body": [{ "across": -0.025, "width": 2.725, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-50-acacia",
+          "palette": "original",
+          "at": { "joint": "c5", "offset": 32.000001 },
+          "lateral": -7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-10a6e",
+          "palette": "original",
+          "at": { "joint": "c5", "offset": 43.851853 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 5,
+          "every": 47.407408,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c5", "offset": 32.000001 },
+              "at": { "joint": "c5", "offset": 55.703705 },
               "lateral": -7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
             },
             {
               "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c6", "offset": -60.444443 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c6", "offset": -48.592591 },
+              "lateral": -7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
+            },
+            {
+              "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c5", "offset": 43.851853 },
+              "at": { "joint": "c6", "offset": -36.740739 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
@@ -9418,21 +9535,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10a6e",
+          "image": "product-enduror-50-acacia",
           "palette": "original",
           "at": { "joint": "c10", "offset": 201.481482 },
           "lateral": 7.125461,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10a6e",
+          "image": "product-enduror-50-acacia",
           "palette": "original",
           "at": { "joint": "c10", "offset": 201.481482 },
           "lateral": -7.125461,
           "groundOffset": 0,
-          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+          "body": [{ "across": 0, "width": 0.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -9480,15 +9597,33 @@
           "body": [{ "across": 0, "width": 1.85, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10a6e",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -203.851852 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.675, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 7,
+          "every": 47.407408,
+          "count": 3,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c11", "offset": -180.148148 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c11", "offset": -203.851852 },
+              "at": { "joint": "c11", "offset": -156.444444 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
@@ -9533,14 +9668,23 @@
         },
         {
           "kind": "repeat",
-          "every": 23.703704,
-          "count": 6,
+          "every": 47.407408,
+          "count": 3,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-50-acacia",
+              "palette": "original",
+              "at": { "joint": "c11", "offset": -192 },
+              "lateral": -7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.25, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-10a6e",
               "palette": "original",
-              "at": { "joint": "c11", "offset": -192 },
+              "at": { "joint": "c11", "offset": -168.296296 },
               "lateral": -7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0, "width": 0.675, "movable": null }]
@@ -9796,15 +9940,33 @@
           "body": [{ "across": 0, "width": 2.45, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-1099c",
+          "palette": "original",
+          "at": { "joint": "c19", "offset": -13.037037 },
+          "lateral": -7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-51-baobab",
+          "palette": "original",
+          "at": { "joint": "c22", "offset": 7.111111 },
+          "lateral": -7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 23.703704,
-          "count": 4,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-1099c",
               "palette": "original",
-              "at": { "joint": "c19", "offset": -13.037037 },
+              "at": { "joint": "c23", "offset": -4.74074 },
               "lateral": -7.12546,
               "groundOffset": 0,
               "body": [{ "across": 0.0875, "width": 3, "movable": null }]
@@ -9813,28 +9975,39 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "c19", "offset": -13.037037 },
           "lateral": 12.000775,
           "groundOffset": 0,
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-51-baobab",
+          "palette": "original",
+          "at": { "joint": "c19", "offset": -1.185185 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-1099c",
+          "palette": "original",
+          "at": { "joint": "c23", "offset": -16.592592 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
           "body": [{ "across": 0.0875, "width": 3, "movable": null }]
         },
         {
-          "kind": "repeat",
-          "every": 23.703704,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-enduror-1099c",
-              "palette": "original",
-              "at": { "joint": "c19", "offset": -1.185185 },
-              "lateral": 7.12546,
-              "groundOffset": 0,
-              "body": [{ "across": 0.0875, "width": 3, "movable": null }]
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-enduror-51-baobab",
+          "palette": "original",
+          "at": { "joint": "s25", "offset": 4.740741 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -9856,12 +10029,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "c22", "offset": 7.111111 },
           "lateral": 11.063215,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -9874,21 +10047,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "c23", "offset": -16.592592 },
           "lateral": -12.188287,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "c23", "offset": -8.296296 },
           "lateral": 16.313554,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -9901,12 +10074,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "s25", "offset": 7.111111 },
           "lateral": -17.251115,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -9919,21 +10092,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "end", "offset": -28.444444 },
           "lateral": 13.875897,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1099c",
+          "image": "product-enduror-51-baobab",
           "palette": "original",
           "at": { "joint": "end", "offset": -22.518518 },
           "lateral": -20.251308,
           "groundOffset": 0,
-          "body": [{ "across": 0.0875, "width": 3, "movable": null }]
+          "body": [{ "across": 0, "width": 1.975, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -10128,15 +10301,33 @@
           "body": [{ "across": -0.05, "width": 0.175, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 23.703704 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -14.222222 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 23.703704,
-          "count": 4,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "s0", "offset": 23.703704 },
+              "at": { "joint": "c2", "offset": 8.296297 },
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -10146,7 +10337,7 @@
         {
           "kind": "repeat",
           "every": 23.703704,
-          "count": 3,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
@@ -10158,6 +10349,15 @@
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c2", "offset": 20.148149 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -10802,18 +11002,54 @@
           "body": null
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c4", "offset": 21.333334 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c4", "offset": 33.185186 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 11,
+          "every": 35.555556,
+          "count": 3,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "c4", "offset": 21.333334 },
+              "at": { "joint": "c4", "offset": 45.037038 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c4", "offset": 56.88889 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c4", "offset": 68.740742 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
             }
           ]
         },
@@ -10882,8 +11118,8 @@
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 11,
+          "every": 35.555556,
+          "count": 3,
           "elements": [
             {
               "kind": "sprite",
@@ -10893,8 +11129,44 @@
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c9", "offset": 0.000001 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c12", "offset": 8.296298 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c13", "offset": -9.481479 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c15", "offset": 0.000002 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -10915,15 +11187,58 @@
           "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c17", "offset": -34.37037 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c17", "offset": -22.518518 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 11.851852,
-          "count": 10,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "c17", "offset": -34.37037 },
+              "at": { "joint": "c17", "offset": -10.666666 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 23.703704,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "s20", "offset": 27.259261 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -24.296295 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -10932,12 +11247,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11144",
+          "image": "product-enduror-54-date-palm",
           "palette": "original",
           "at": { "joint": "s20", "offset": 3.555557 },
           "lateral": 7.875509,
           "groundOffset": 0,
-          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -11912,15 +12227,24 @@
           "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 23.111112 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 23.703704,
-          "count": 4,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "s0", "offset": 23.111112 },
+              "at": { "joint": "c1", "offset": -16.592591 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -11928,20 +12252,40 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 23.703704,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-enduror-11144",
-              "palette": "original",
-              "at": { "joint": "c1", "offset": -28.444444 },
-              "lateral": 7.875509,
-              "groundOffset": 0,
-              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c4", "offset": 27.259261 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -28.444444 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -4.74074 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c4", "offset": 15.407408 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -11954,21 +12298,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c4", "offset": 62.814815 },
           "lateral": -18.001163,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c5", "offset": -46.222222 },
           "lateral": 14.438433,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -11990,21 +12334,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c8", "offset": 21.333334 },
           "lateral": -18.001163,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c8", "offset": 45.037038 },
           "lateral": 13.875897,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12026,28 +12370,39 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c9", "offset": -8.296296 },
           "lateral": -14.250921,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
-          "kind": "repeat",
-          "every": 35.555556,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-enduror-11144",
-              "palette": "original",
-              "at": { "joint": "c12", "offset": 0 },
-              "lateral": 7.875509,
-              "groundOffset": 0,
-              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c12", "offset": 0 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c12", "offset": 35.555556 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c13", "offset": -34.37037 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12060,12 +12415,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-10f78",
+          "image": "product-enduror-52-colossus",
           "palette": "original",
           "at": { "joint": "c12", "offset": 11.851853 },
           "lateral": 15.000969,
           "groundOffset": 0,
-          "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
+          "body": [{ "across": 0, "width": 2.25, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12077,18 +12432,27 @@
           "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c12", "offset": 35.555556 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
           "kind": "repeat",
           "every": 23.703704,
-          "count": 3,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-enduror-11144",
+              "image": "product-enduror-54-date-palm",
               "palette": "original",
-              "at": { "joint": "c12", "offset": 35.555556 },
+              "at": { "joint": "c13", "offset": -46.222222 },
               "lateral": -7.875509,
               "groundOffset": 0,
-              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
             }
           ]
         },
@@ -12129,15 +12493,42 @@
           "body": [{ "across": -0.0125, "width": 3.575, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c14", "offset": 47.407408 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 10,
+          "every": 35.555556,
+          "count": 3,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "c14", "offset": 47.407408 },
+              "at": { "joint": "c14", "offset": 59.25926 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c14", "offset": 71.111112 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c14", "offset": 82.962964 },
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12146,14 +12537,57 @@
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 9,
+          "every": 35.555556,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
               "at": { "joint": "c15", "offset": -50.962963 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c15", "offset": -39.111111 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c15", "offset": -27.259259 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "s18", "offset": 16.592594 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "repeat",
+          "every": 11.851852,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "s18", "offset": 28.444446 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12171,12 +12605,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11144",
+          "image": "product-enduror-54-date-palm",
           "palette": "original",
           "at": { "joint": "s18", "offset": 75.851853 },
           "lateral": -7.875509,
           "groundOffset": 0,
-          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12189,14 +12623,39 @@
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 7,
+          "every": 23.703704,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
               "at": { "joint": "s18", "offset": 111.407408 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "s18", "offset": 123.25926 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 11.851852,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c19", "offset": -101.925925 },
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12214,23 +12673,48 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11144",
+          "image": "product-enduror-54-date-palm",
           "palette": "original",
           "at": { "joint": "c19", "offset": -78.222222 },
           "lateral": -7.875509,
           "groundOffset": 0,
-          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 6,
+          "every": 23.703704,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
               "at": { "joint": "c19", "offset": -30.814814 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c19", "offset": -18.962962 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 11.851852,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c20", "offset": 15.407409 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12247,29 +12731,58 @@
           "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
-          "kind": "repeat",
-          "every": 23.703704,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-enduror-11144",
-              "palette": "original",
-              "at": { "joint": "c20", "offset": 39.111112 },
-              "lateral": 7.875509,
-              "groundOffset": 0,
-              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
-            },
-            {
-              "kind": "sprite",
-              "image": "product-enduror-11144",
-              "palette": "original",
-              "at": { "joint": "c20", "offset": 50.962964 },
-              "lateral": -7.875509,
-              "groundOffset": 0,
-              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 39.111112 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 50.962964 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 62.814816 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-54-date-palm",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 74.666668 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 86.51852 },
+          "lateral": 7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c20", "offset": 98.370372 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12282,7 +12795,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c21", "offset": -69.925925 },
           "lateral": -17.813651,
@@ -12300,7 +12813,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c21", "offset": -22.518518 },
           "lateral": -17.251115,
@@ -12309,12 +12822,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11144",
+          "image": "product-enduror-54-date-palm",
           "palette": "original",
           "at": { "joint": "c22", "offset": 0 },
           "lateral": -7.875509,
           "groundOffset": 0,
-          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+          "body": [{ "across": 0, "width": 0.225, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12336,7 +12849,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c24", "offset": 45.037037 },
           "lateral": 17.626139,
@@ -12354,7 +12867,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c24", "offset": 80.592593 },
           "lateral": 18.563699,
@@ -12372,7 +12885,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c25", "offset": -69.925925 },
           "lateral": 20.063796,
@@ -12390,7 +12903,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-11176",
+          "image": "product-enduror-53-felucca",
           "palette": "original",
           "at": { "joint": "c25", "offset": -46.222222 },
           "lateral": 15.751018,
@@ -12399,8 +12912,8 @@
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 6,
+          "every": 35.555556,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
@@ -12410,19 +12923,64 @@
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 11.851852,
-          "count": 7,
-          "elements": [
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c25", "offset": -22.518518 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "c28", "offset": 33.185186 },
+              "at": { "joint": "c25", "offset": -10.666666 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-11144",
+          "palette": "original",
+          "at": { "joint": "c28", "offset": 33.185186 },
+          "lateral": -7.875509,
+          "groundOffset": 0,
+          "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+        },
+        {
+          "kind": "repeat",
+          "every": 35.555556,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c28", "offset": 45.037038 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c28", "offset": 56.88889 },
+              "lateral": -7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "c29", "offset": -49.777777 },
               "lateral": -7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12431,14 +12989,32 @@
         },
         {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 6,
+          "every": 35.555556,
+          "count": 2,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-54-date-palm",
+              "palette": "original",
+              "at": { "joint": "c29", "offset": -2.37037 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.225, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-11144",
               "palette": "original",
-              "at": { "joint": "c29", "offset": -2.37037 },
+              "at": { "joint": "s31", "offset": 7.111112 },
+              "lateral": 7.875509,
+              "groundOffset": 0,
+              "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-11144",
+              "palette": "original",
+              "at": { "joint": "s31", "offset": 18.962964 },
               "lateral": 7.875509,
               "groundOffset": 0,
               "body": [{ "across": 0.1625, "width": 3.05, "movable": null }]
@@ -12955,12 +13531,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c2", "offset": 27.25926 },
           "lateral": -9.75063,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -12991,12 +13567,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c2", "offset": 50.962963 },
           "lateral": -11.813263,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -14231,12 +14807,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c1", "offset": -2.37037 },
           "lateral": 7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -14514,12 +15090,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-115b8",
+          "image": "product-enduror-55-agadez",
           "palette": "original",
           "at": { "joint": "c5", "offset": -69.925925 },
           "lateral": -20.626333,
           "groundOffset": 0,
-          "body": [{ "across": 0.5875, "width": 3.525, "movable": null }]
+          "body": [{ "across": 0, "width": 3.4, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -14817,12 +15393,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c8", "offset": 56.888889 },
           "lateral": 11.063215,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -15109,21 +15685,21 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c9", "offset": -8.296296 },
           "lateral": 7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c9", "offset": -8.296296 },
           "lateral": -7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -15190,12 +15766,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c12", "offset": 14.222223 },
           "lateral": -7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -15208,12 +15784,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c12", "offset": 22.518519 },
           "lateral": 7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -15476,12 +16052,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-115b8",
+          "image": "product-enduror-55-agadez",
           "palette": "original",
           "at": { "joint": "end", "offset": -6.080922 },
           "lateral": 20.626333,
           "groundOffset": 0,
-          "body": [{ "across": 0.5875, "width": 3.525, "movable": null }]
+          "body": [{ "across": 0, "width": 3.4, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16518,12 +17094,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c5", "offset": -68.740741 },
           "lateral": -8.438045,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16536,12 +17112,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c5", "offset": -56.888889 },
           "lateral": 9.938142,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16599,12 +17175,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c5", "offset": -21.333333 },
           "lateral": -7.875509,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16725,12 +17301,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c6", "offset": 48.592593 },
           "lateral": 9.375606,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16833,12 +17409,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "end", "offset": -49.935548 },
           "lateral": -8.813069,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -16851,12 +17427,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "end", "offset": -38.083696 },
           "lateral": 10.875703,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -17825,12 +18401,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c0", "offset": 9.323711 },
           "lateral": 7.687997,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -17843,12 +18419,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c0", "offset": 21.175563 },
           "lateral": -11.813263,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -17969,12 +18545,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c1", "offset": -55.703703 },
           "lateral": -10.313166,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -17987,12 +18563,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c1", "offset": -43.851851 },
           "lateral": 7.687997,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18050,12 +18626,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "s4", "offset": 0 },
           "lateral": 7.12546,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18194,7 +18770,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-105b4",
+          "image": "product-enduror-57-truck",
           "palette": "original",
           "at": { "joint": "c5", "offset": -40.296296 },
           "lateral": 15.563506,
@@ -18239,12 +18815,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c5", "offset": -4.74074 },
           "lateral": 7.500485,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18365,12 +18941,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c7", "offset": -27.259259 },
           "lateral": -11.813263,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18419,12 +18995,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c10", "offset": 4.740741 },
           "lateral": 7.687997,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18473,12 +19049,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c10", "offset": 40.296296 },
           "lateral": 6.375412,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18491,12 +19067,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "c10", "offset": 52.148148 },
           "lateral": -7.875509,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18536,7 +19112,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-105b4",
+          "image": "product-enduror-57-truck",
           "palette": "original",
           "at": { "joint": "c10", "offset": 81.777778 },
           "lateral": 13.31336,
@@ -18563,12 +19139,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "end", "offset": -82.666318 },
           "lateral": -8.813069,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -18581,12 +19157,12 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-1141e",
+          "image": "product-enduror-56-drum",
           "palette": "original",
           "at": { "joint": "end", "offset": -70.814467 },
           "lateral": 9.938142,
           "groundOffset": 0,
-          "body": [{ "across": -0.15, "width": 0.575, "movable": null }]
+          "body": [{ "across": 0, "width": 0.6, "movable": null }]
         },
         {
           "kind": "sprite",
@@ -19304,7 +19880,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-enduror-105b4",
+          "image": "product-enduror-57-truck",
           "palette": "original",
           "at": { "joint": "c5", "offset": -29.629629 },
           "lateral": 16.87609,
@@ -19967,15 +20543,42 @@
           "body": [{ "across": -0.05, "width": 0.175, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 11.851852 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 13,
+          "every": 53.333334,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "s0", "offset": 11.851852 },
+              "at": { "joint": "s0", "offset": 29.62963 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -13.037036 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c2", "offset": 3.555556 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -19992,15 +20595,42 @@
           "body": null
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c5", "offset": -1.185185 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 7,
+          "every": 53.333334,
+          "count": 2,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c6", "offset": 15.407408 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c5", "offset": -1.185185 },
+              "at": { "joint": "c6", "offset": 33.185186 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c6", "offset": 50.962964 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -21145,18 +21775,45 @@
       ],
       "sprites": [
         {
+          "kind": "sprite",
+          "image": "product-enduror-58-coconut",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 12.498929 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.2, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 10,
+          "every": 53.333334,
+          "count": 3,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c0", "offset": 12.498929 },
+              "at": { "joint": "c0", "offset": 30.276707 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -29.629629 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -11.851851 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
             }
           ]
         },
@@ -21233,15 +21890,42 @@
           "body": [{ "across": -0.0125, "width": 1.125, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c5", "offset": -2.37037 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 34,
+          "every": 35.555556,
+          "count": 11,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c5", "offset": -2.37037 },
+              "at": { "joint": "c8", "offset": 5.925926 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c8", "offset": 17.777778 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c8", "offset": 29.62963 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -21339,18 +22023,54 @@
           "body": [{ "across": 0, "width": 2.45, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c15", "offset": -21.333333 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-58-coconut",
+          "palette": "original",
+          "at": { "joint": "c15", "offset": -3.555555 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.2, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 17,
+          "every": 53.333334,
+          "count": 5,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c15", "offset": -21.333333 },
+              "at": { "joint": "c18", "offset": 10.666668 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c18", "offset": 28.444446 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c19", "offset": -39.11111 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
             }
           ]
         },
@@ -22820,8 +23540,8 @@
       "sprites": [
         {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 18,
+          "every": 53.333334,
+          "count": 6,
           "elements": [
             {
               "kind": "sprite",
@@ -22831,6 +23551,24 @@
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -5.925926 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c2", "offset": 10.666667 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
             }
           ]
         },
@@ -22898,15 +23636,42 @@
           "body": null
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c6", "offset": 46.222222 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 31,
+          "every": 35.555556,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c6", "offset": 46.222222 },
+              "at": { "joint": "c6", "offset": 58.074074 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c7", "offset": -47.407407 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c7", "offset": -35.555555 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -23086,14 +23851,32 @@
         },
         {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 12,
+          "every": 53.333334,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
               "at": { "joint": "c19", "offset": -26.074074 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c19", "offset": -8.296296 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "s21", "offset": 7.111112 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -23227,15 +24010,42 @@
           "body": null
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c27", "offset": 35.555556 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 11.851852,
-          "count": 10,
+          "every": 35.555556,
+          "count": 3,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c28", "offset": -33.185185 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c27", "offset": 35.555556 },
+              "at": { "joint": "c28", "offset": -21.333333 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c28", "offset": -9.481481 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
@@ -23324,15 +24134,51 @@
           "body": [{ "across": 0, "width": 2.45, "movable": null }]
         },
         {
+          "kind": "sprite",
+          "image": "product-enduror-58-coconut",
+          "palette": "original",
+          "at": { "joint": "c35", "offset": 29.62963 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": 0, "width": 0.2, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-enduror-10938",
+          "palette": "original",
+          "at": { "joint": "c35", "offset": 47.407408 },
+          "lateral": 7.12546,
+          "groundOffset": 0,
+          "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+        },
+        {
           "kind": "repeat",
-          "every": 17.777778,
-          "count": 8,
+          "every": 53.333334,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-enduror-10938",
               "palette": "original",
-              "at": { "joint": "c35", "offset": 29.62963 },
+              "at": { "joint": "c36", "offset": -37.925925 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-58-coconut",
+              "palette": "original",
+              "at": { "joint": "c36", "offset": -20.148147 },
+              "lateral": 7.12546,
+              "groundOffset": 0,
+              "body": [{ "across": 0, "width": 0.2, "movable": null }]
+            },
+            {
+              "kind": "sprite",
+              "image": "product-enduror-10938",
+              "palette": "original",
+              "at": { "joint": "c36", "offset": -2.370369 },
               "lateral": 7.12546,
               "groundOffset": 0,
               "body": [{ "across": -0.225, "width": 0.9, "movable": null }]
