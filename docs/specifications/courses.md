@@ -900,8 +900,9 @@ change of the original reaches it only when K takes it. Nothing derives it. POLE
 2026-12-29; [below](#pole-position-iis-product-courses)), WEC LE MANS 24's (K, 2026-12-30;
 [below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)),
 SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), TOP SPEED's four (K, 2026-12-31;
-[below](#top-speeds-product-courses)) and CONTINENTAL CIRCUS's eight (K,
-2026-12-31; [below](#continental-circuss-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#top-speeds-product-courses)), CONTINENTAL CIRCUS's eight (K, 2026-12-31;
+[below](#continental-circuss-product-courses)) and FINAL LAP 2's four (K, 2026-12-31;
+[below](#final-lap-2s-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1117,6 +1118,25 @@ half the way to its original's.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike. The tunnels keep their originals' bodies.
+
+### FINAL LAP 2's product courses
+
+`final-lap-2-japan-product`, `-monaco-product`, `-italy-product` and `-usa-product` keep their originals' roads, gates,
+skies and every thing's place. Their pictures are its product pictures, `product-finallap2-<picture>`, each redrawn from
+its original and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-31). A picture and its reflection are
+one source, its words reflected with it as the original's are (K, 2026-12-31). The flag woman is the original's.
+
+- **What an original cut away is whole**: the buildings and stands that lose their side away from the road are one
+  picture each, and the tree behind a rail is a tree and a rail.
+- **The road is wide bands and what differs from them**: the original reads its road off a picture row by row, on the left
+  from the road's left edge and on the right from its right one. What is one color from end to end is a band, and on it
+  only what differs is a Strip, each even run of them a repeat.
+- **A slant drawn in the road is straight across**: the ends of the kerbs' colors are stairs of a pixel each in the
+  original, 0.52 m along the road at most, and one line at their middle here.
+- **A profile** keeps only the places where its grade turns, within 0.1 mm.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike.
 
 ## Course sounds
 

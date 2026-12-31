@@ -419,7 +419,9 @@ course](specifications/courses.md#enduro-racers-product-course) is what its seri
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
 runs. TOP SPEED's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs; to come are its
-skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
+its three gate banners and of its Agip stairs, and its flag woman's. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -429,8 +431,8 @@ The courses and pictures of the originals and their products are of two kinds al
 
 - An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
   `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
-  in no series, to the end, but for one exception: until OUTRUN's,
-  TURBO OUTRUN's and FINAL LAP 2's product courses are made, their ARCADE TRIBUTE series run their original courses, so
+  in no series, to the end, but for one exception: until OUTRUN's
+  and TURBO OUTRUN's product courses are made, their ARCADE TRIBUTE series run their original courses, so
   that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); their classes move to the
   product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
   `content/sprite-sources/`, never mixed with them.
@@ -756,8 +758,7 @@ Left by the stages that raised them, beside what follows:
   (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
   craft](originals/pole-position-ii/road-data.md#its-craft)).
-- FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
-  product courses, sounds and race music, and the product's pictures drawn again. Its track, at USA's widest, is 4.5
+- FINAL LAP 2: the player's car in its ARCADE TRIBUTE series is to be decided; its sounds and race music. Its track, at USA's widest, is 4.5
   lanes, 16.2 m (Stage RW; K, 2026-12-08). K sees JAPAN's underpass in DEV ([FINAL LAP 2's
   objects](originals/final-lap-2/road-data.md#final-lap-2s-objects)). Its cells stay as they are (K, 2026-11-10).
 - CHASE H.Q.: its ARCADE TRIBUTE series is made for now, provisional (Stage HQ; K, 2026-11-27 and 2026-11-28), of CHASE

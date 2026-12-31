@@ -287,8 +287,8 @@ kilometre by section and up to 150 km/h. The densities and speeds are for now. T
 player (K, 2026-12-01); no vehicle chases the player in main, and the rules of a chasing car are not designed. The F40's
 reference runs recover 4 to 10 times a section.
 
-ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
-USA, 4 laps each with a margin of 1.35. The player drives the MP4/4, for now, from the last of
+ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its [product
+courses](courses.md#final-lap-2s-product-courses) JAPAN, MONACO, ITALY and USA (K, 2026-12-31), 4 laps each with a margin of 1.35. The player drives the MP4/4, for now, from the last of
 eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
 traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
 (provisional).
