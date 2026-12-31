@@ -10249,7 +10249,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "right",
+        "roadNotTaken": ["not-taken-left", "not-taken-right"]
+      },
       "exit": { "lane": "d" }
     },
     {

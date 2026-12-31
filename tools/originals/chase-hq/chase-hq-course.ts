@@ -77,7 +77,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 39;
+export const CHASE_HQ_CONVERSION_VERSION = 40;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -640,6 +640,14 @@ export function chaseHqCourses(set: RomSet) {
           linkLane: centreFrom(span.to).lane,
           strips: [...beyond, ...bandStrips, ...lineStrips, ...notTakenParts.strips],
           boundaries: notTakenParts.boundaries,
+          // Its parting, where the road not taken begins.
+          parting:
+            drawn && Math.abs(span.from - forkAt) < 1e-6
+              ? {
+                  side: notTaken.beside === 'right' ? 'left' : 'right',
+                  roadNotTaken: ['not-taken-left', 'not-taken-right'],
+                }
+              : null,
           over: notTakenParts.over,
           outermost: bands.outermost,
           limits: {

@@ -713,8 +713,7 @@ Left by the stages that raised them, beside what follows:
 
 - Every original, K's plan (2026-12-03): shadows become one with the sprites' extraction looked at again: the
   originals' own (those in a picture and the shadow pictures an original draws apart) go, every shadow is made by one
-  rule, and a sprite holds its thing alone. What flies or breaks when hit is [Stage MO](#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s. After that, every course's fork has a row of barriers across its road not taken's entrance;
-  RENDEZVOUS's rivals go into the road not taken (RV-3), so how they meet the barriers is K's to decide then.
+  rule, and a sprite holds its thing alone. What flies or breaks when hit is [Stage MO](#stage-mo--what-moves-beside-the-road-points-or-vehicles)'s.
 - Every original: what a vehicle passing over a lying picture shows, of the same kind as a movable object's knocked
   picture and never a material, is not decided (K, 2026-10-25): OUTRUN's drawings 1 (grass), 3 (sea and lakes) and 13
   (patches) set the road's surface effect for 12 frames while the car is on them, which draws a spray at the car and

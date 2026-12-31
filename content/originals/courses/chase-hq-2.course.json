@@ -16378,7 +16378,10 @@
       ],
       "weather": [],
       "gates": [],
-      "parting": null,
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["not-taken-left", "not-taken-right"]
+      },
       "exit": { "lane": "c" }
     },
     {
