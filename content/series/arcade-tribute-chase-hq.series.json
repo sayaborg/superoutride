@@ -16,7 +16,7 @@
       "title": "CHASE H.Q.",
       "courses": [
         {
-          "course": "chase-hq-1",
+          "course": "chase-hq-1-product",
           "entries": [
             {
               "vehicle": "PORSCHE_928_S4_1987",
@@ -71,7 +71,7 @@
           ]
         },
         {
-          "course": "chase-hq-2",
+          "course": "chase-hq-2-product",
           "entries": [
             {
               "vehicle": "PORSCHE_928_S4_1987",
@@ -126,7 +126,7 @@
           ]
         },
         {
-          "course": "chase-hq-3",
+          "course": "chase-hq-3-product",
           "entries": [
             {
               "vehicle": "PORSCHE_928_S4_1987",
@@ -181,7 +181,7 @@
           ]
         },
         {
-          "course": "chase-hq-4",
+          "course": "chase-hq-4-product",
           "entries": [
             {
               "vehicle": "PORSCHE_928_S4_1987",
@@ -236,7 +236,7 @@
           ]
         },
         {
-          "course": "chase-hq-5",
+          "course": "chase-hq-5-product",
           "entries": [
             {
               "vehicle": "PORSCHE_928_S4_1987",

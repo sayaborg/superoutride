@@ -428,7 +428,9 @@ courses](specifications/courses.md#outruns-product-courses) are what its ARCADE 
 waver's pictures and its skies, drawn again, and the other series' move to the products. TURBO OUTRUN's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#turbo-outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are the
 pictures of its three boards that flash, nine of its lit windows and lamps drawn for the night, its skies, drawn again, and
-the other series' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+the other series' move to the products. CHASE H.Q.'s are made (K, 2026-12-31): its five [product
+courses](specifications/courses.md#chase-hqs-product-courses) are what its ARCADE TRIBUTE series runs; to come are its
+skies, drawn again, and GHOST RIDERS' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 

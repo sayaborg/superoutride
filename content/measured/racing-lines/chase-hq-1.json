@@ -5,14 +5,7 @@
   "procedureSha256": "7c5c221bc507326cebaba0c982952032401542f43fa79e176c5bb81a266afefc",
   "spacing": 5,
   "lengthWeight": 0,
-  "vehicles": [
-    {
-      "vehicleId": "PORSCHE_928_S4_1987",
-      "vehicleSha256": "be0d7969173d9c521f876fb86dfda5ad8da4de0952df762d7ad391d9e2ebbfbb",
-      "seconds": 190.807,
-      "minimumCurvatureSeconds": 190.807
-    }
-  ],
+  "vehicles": [],
   "lines": [
     {
       "section": "chase-hq-1-1",
