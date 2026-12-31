@@ -1048,6 +1048,12 @@ Its rows are brought into line where the original's break their own rule, and no
 three laps' objects 30 move one step along the road, 63 move across it to their row's distance, 1.58 m at the most, and 27
 fill a gap in a row with the row's own picture. No other kind of object is added.
 
+Its chevrons follow the original's rule on every turn (K, 2026-12-31): a row on the outside starts no more than 15 m
+into the turn, and on the second turn of an S it is four, about where the turn starts. Two rows of the original's broke it, and 18 chevrons more
+on the three laps complete them: the left turn of 77 m at 9,169 m from the lap's start, whose two stood only at its
+tightest, has seven from its start, and the right turn of 71 m at 5,852 m has four, not three. The original's rows of one
+sign stand as it has them, each whole.
+
 Its course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes (K, 2026-12-31), 13.5 m from the road's middle; its
 original's stand at 11.29 m.
 

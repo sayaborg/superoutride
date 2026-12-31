@@ -2790,13 +2790,13 @@
         {
           "kind": "repeat",
           "every": 12.136296,
-          "count": 3,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-weclemana-01e-mirrored",
               "palette": "evening",
-              "at": { "joint": "c52", "offset": 3.397776 },
+              "at": { "joint": "c52", "offset": -8.73852 },
               "lateral": -9.875474,
               "groundOffset": 0
             }
@@ -3578,7 +3578,7 @@
               "image": "product-weclemana-139",
               "palette": "evening",
               "at": { "joint": "s58", "offset": 45.961777 },
-              "lateral": 10.94,
+              "lateral": 8.815,
               "groundOffset": 0
             }
           ]
@@ -3727,20 +3727,19 @@
           ]
         },
         {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "evening",
-          "at": { "joint": "c80", "offset": -5.036741 },
-          "lateral": 9.875474,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "evening",
-          "at": { "joint": "c81", "offset": -4.218964 },
-          "lateral": 9.875474,
-          "groundOffset": 0
+          "kind": "repeat",
+          "every": 12.136296,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-weclemana-01e",
+              "palette": "evening",
+              "at": { "joint": "c77", "offset": -2.695999 },
+              "lateral": 9.875474,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "repeat",
@@ -6409,13 +6408,13 @@
         {
           "kind": "repeat",
           "every": 12.136296,
-          "count": 3,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-weclemana-01e-mirrored",
               "palette": "night",
-              "at": { "joint": "c52", "offset": 3.397628 },
+              "at": { "joint": "c52", "offset": -8.738668 },
               "lateral": -9.875474,
               "groundOffset": 0
             }
@@ -7197,7 +7196,7 @@
               "image": "product-weclemana-139",
               "palette": "dawn",
               "at": { "joint": "s58", "offset": 45.961962 },
-              "lateral": 10.94,
+              "lateral": 8.815,
               "groundOffset": 0
             }
           ]
@@ -7338,20 +7337,19 @@
           ]
         },
         {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "dawn",
-          "at": { "joint": "c80", "offset": -5.036556 },
-          "lateral": 9.875474,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "dawn",
-          "at": { "joint": "c81", "offset": -4.218779 },
-          "lateral": 9.875474,
-          "groundOffset": 0
+          "kind": "repeat",
+          "every": 12.136296,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-weclemana-01e",
+              "palette": "dawn",
+              "at": { "joint": "c77", "offset": -2.695814 },
+              "lateral": 9.875474,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "repeat",
@@ -9995,13 +9993,13 @@
         {
           "kind": "repeat",
           "every": 12.136296,
-          "count": 3,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-weclemana-01e-mirrored",
               "palette": "day",
-              "at": { "joint": "c52", "offset": 3.397814 },
+              "at": { "joint": "c52", "offset": -8.738482 },
               "lateral": -9.875474,
               "groundOffset": 0
             }
@@ -10779,7 +10777,7 @@
               "image": "product-weclemana-139",
               "palette": "day",
               "at": { "joint": "s58", "offset": 45.96148 },
-              "lateral": 10.94,
+              "lateral": 8.815,
               "groundOffset": 0
             }
           ]
@@ -10920,20 +10918,19 @@
           ]
         },
         {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "day",
-          "at": { "joint": "c80", "offset": -5.037038 },
-          "lateral": 9.875474,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-weclemana-01e",
-          "palette": "day",
-          "at": { "joint": "c81", "offset": -4.219261 },
-          "lateral": 9.875474,
-          "groundOffset": 0
+          "kind": "repeat",
+          "every": 12.136296,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-weclemana-01e",
+              "palette": "day",
+              "at": { "joint": "c77", "offset": -2.696296 },
+              "lateral": 9.875474,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "repeat",
