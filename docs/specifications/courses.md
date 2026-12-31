@@ -965,6 +965,10 @@ Their documents hold a row as a `repeat` an advertisement, and their road as few
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.
 
+Their numbers, and ENDURO RACER's, are written to the micrometre, but for a lap's three lengths that close it and a
+road's height where two Sections meet; the road's edges, kerbs and limits are measured from its lanes' edges, and a grid slot
+from its lane's centre (K, 2026-12-31).
+
 Their two lanes are 7.2 m each and fill the track, from kerb to kerb (K, 2026-12-31): what drivers drive is what lies
 inside the kerbs, 14.4 m, where the originals' lanes end at the edge lines. Outside it are the kerbs, a pattern on
 asphalt, then the ground, grass and TEST's earth. The course limits stand two lanes, 7.2 m, outside it (K, 2026-12-31),
@@ -1054,14 +1058,16 @@ crew on their stand have no body.
 - **A row is a repeat** (K, 2026-12-30): what the original sets in a row, on one side or on both by turns, stands evenly, 10,
   15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
   and one out of line is brought into it. What the original scatters stands where the original has it.
-- **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them.
+- **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them. Every Section
+  begins and ends at a whole stripe pair, 4.740741 m, so none is cut short: its Sections' cuts lie up to 11 m from its original's (K,
+  2026-12-31), and its road begins 4.519 m before its original's.
 - **Its road's edge bands are its original's** (K, 2026-12-31), the ROM's colors, widths and pattern, as a kerb: 1.05 m
   outside each lane, a middle band between two narrow ones. What is driven is what lies inside them, the two lanes, 9 m.
 - **The course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes** (K, 2026-12-31), 11.7 m from the road's middle;
   its original's stand at 12 m, the bike's own limit.
 - **Its finish sees the player off** (`seesOff`; K, 2026-12-31), as the original's camera stops short of its gate and the
-  bike rides away. Its road past the goal, with its palms, is 474.074 m longer than its original's, 100 of the road's
-  stripes, so that the bike is out of the drawing depth before it brakes for the road's end.
+  bike rides away. Its road past the goal, with its palms, is 475.259 m longer than its original's, to a
+  whole stripe pair, so that the bike is out of the drawing depth before it brakes for the road's end.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and
