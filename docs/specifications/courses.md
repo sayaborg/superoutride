@@ -1026,8 +1026,8 @@ crew on their stand have no body.
 
 `enduro-racer-product` keeps its original's road and gates. Its pictures are its product pictures,
 `product-enduror-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555 (K,
-2026-12-30). The signs and the gates have their drawings' colors; every other thing's, as the skies' scenery, go half the way to
-its original's.
+2026-12-30), in its drawing's colors; the skies' scenery goes half the way to its original's. They are the second drawings (K,
+2026-12-31): what a sign says and what a thing is shaped like are the real thing's, and every foot stands on one level line.
 
 - **A row is a repeat** (K, 2026-12-30): what the original sets in a row, on one side or on both by turns, stands evenly, 10,
   15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
