@@ -1067,7 +1067,8 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
   Its road past the goal, with its palms, is 475.259 m longer than its original's, to a whole stripe pair, so that the
   bike is out of the drawing depth before it brakes for the road's end.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
-  stripes, the ground takes its two colors by turns, a stripe of the road each.
+  stripes, the ground takes its two colors by turns, a stripe of the road each. Water, stage 3's and stage 5's sea, is one
+  color, the first (K, 2026-12-31); where the road itself runs through water it keeps its stripes.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and
   its foot stands on the ground, at a `groundOffset` of 0: what stands in water or sand is cut there, none is sunk (K,
   2026-12-31). The temple is cut where its original meets the water.
@@ -1079,11 +1080,7 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
   Memnon, a felucca and a date palm in the water; Agadez's minaret, an oil drum that marks the way and Honda Italia's truck; a
   coconut palm. What stands in the water is cut where the water meets it, and none there is taller than the colossus.
 - **Its skies** are `enduro-racer-product-1-sky` to `-5-sky`, one a stage: the original's bands of open sky with the
-  scenery redrawn.
-- **Water is not painted** (K, 2026-12-31): in stages 3 and 5 the sky below its horizon is the water's color and shows where no
-  Strip has a color, so the water stays level while the road climbs a ramp. Its material stays. It is painted, in that one
-  color, only where it is seen before its own sky has replaced the last: stage 3's first 168 m and stage 5's first 542 m.
-  Where the road itself runs through water, it keeps the stripes, its near color and its second, a road wide.
+  scenery redrawn. Each replaces the last from its stage's start, over 84 m (K, 2026-12-31: one short change).
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 read in the picture's lowest 0.5 m where it spreads just above its foot (K, 2026-12-31): the GRAND LODGE sign, the
