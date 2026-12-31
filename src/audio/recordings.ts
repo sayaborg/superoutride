@@ -23,12 +23,26 @@ export const EFFECT_RECORDINGS = Object.freeze([
 ] as const);
 export type EffectRecording = (typeof EFFECT_RECORDINGS)[number];
 
+/** The effects that mark a run, its jingles: a course may give a recording of its own for each. */
+export const JINGLES = Object.freeze([
+  'countdown-lamp',
+  'countdown-go',
+  'checkpoint',
+  'lap',
+  'extend',
+  'final-lap',
+  'goal',
+  'game-over',
+] as const satisfies readonly EffectRecording[]);
+/** The recordings a course gives, by the effect each sounds in place of: names in the `jingles` group. */
+export type CourseJingles = Readonly<Partial<Record<EffectRecording, string>>>;
+
 /** One impact recording per contact counterpart. */
 export const IMPACT_RECORDINGS = Object.freeze(['vehicle', 'wall', 'object', 'movable'] as const);
 export type ImpactRecording = (typeof IMPACT_RECORDINGS)[number];
 
 /** The recording groups: each is an authored directory and the first segment of its recordings' IDs. */
-export const RECORDING_GROUPS = Object.freeze(['music', 'effects', 'impacts'] as const);
+export const RECORDING_GROUPS = Object.freeze(['music', 'effects', 'jingles', 'impacts'] as const);
 export type RecordingGroup = (typeof RECORDING_GROUPS)[number];
 
 export const recordingId = (group: RecordingGroup, name: string): string => `${group}/${name}`;

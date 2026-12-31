@@ -34,7 +34,7 @@ const ROOT_FILES: readonly string[] = [COURSE_TEXTS_PATH];
 const ROOT_DIRECTORIES: ReadonlySet<string> = new Set([
   // What an author writes: one kind of thing a directory.
   ...['audio', 'course-sounds', 'courses', 'driving', 'effects', 'explosions', 'front-end', 'hud-design-sources'],
-  ...['hud-picture-sources', 'images', 'impacts', 'materials', 'music', 'puffs', 'screen-picture-sources'],
+  ...['hud-picture-sources', 'images', 'impacts', 'jingles', 'materials', 'music', 'puffs', 'screen-picture-sources'],
   ...['screen-pictures', 'series', 'sky-sources', 'sprite-sources', 'sprites', 'surface-sounds', 'text-tiles'],
   ...['vehicles'],
   // What a command writes: the raised originals, and what is measured.

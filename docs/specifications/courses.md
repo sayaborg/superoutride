@@ -1170,16 +1170,18 @@ and nothing where the original has nothing to strike. What a tire treads is the 
 ## Course sounds
 
 K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course. Its sounds are a document under
-`content/course-sounds/` (`superoutride.course-sounds`, `{format, version, courses, race}`), outside the
+`content/course-sounds/` (`superoutride.course-sounds`, `{format, version, courses, race, jingles}`), outside the
 course document, so that changing them changes no course identity, record or measured product. `courses` names the
 courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
 in the [course texts](#course-texts));
-`race` names its race tracks, delivered music tracks by ID, 1 to 16, unique, in order. A course is in at most one
+`race` names its race tracks, delivered music tracks by ID, 0 to 16, unique, in order. `jingles` names recordings
+of `content/jingles/` by the effect each sounds in place of (`countdown-lamp`, `countdown-go`, `checkpoint`, `extend`,
+`lap`, `final-lap`, `goal`, `game-over`), any of them or none. A course is in at most one
 document; a document may name a course not yet raised. The build admits them and the [course index](#course-index)
-carries each course's race tracks, none for a course no document names. A run requested from the selection screens
+carries each course's race tracks and jingles, none for a course no document names. A run requested from the selection screens
 plays its course's first race track ([run music](series-and-races.md#run-setup)): from GO, after the signal (K, 2026-11-11), looped, pausing while the run is not live,
-fading out at GOAL or GAME OVER. The jingles (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL,
-GAME OVER) are the game's effects until their fields are made ([NEXT](../NEXT.md#music-and-jingles-with-the-course)).
+fading out at GOAL or GAME OVER. A jingle its course does not name is the game's own effect. POLE POSITION II's four courses sound K's
+recording at GOAL (K, 2026-12-31), on into RESULT, and have no race track yet.
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
@@ -1203,8 +1205,8 @@ reports how many there are. Descriptions are kept unwrapped; no screen shows the
 The content build delivers one course index (`superoutride.course-index`) so menus can show courses
 without loading them. It lists every compiled course once, in the [course texts'](#course-texts) order, a product
 course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
-`{id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, map, figures}`: the course ID, its
-[course texts'](#course-texts) display name and description, its [course sounds'](#course-sounds) race track IDs, the compiled topology type
+`{id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, jingles, map, figures}`: the course ID, its
+[course texts'](#course-texts) display name and description, its [course sounds'](#course-sounds) race track IDs and jingles, the compiled topology type
 (`CIRCUIT` or `LINEAR`), the document's `rules.maxLaps` and the number of grid slots of its start gate
 that every run can use: the fewer of its grids' slots in use, 1 to 16 (`courseGridCapacity`), the compiled
 course's build identity, against which records are kept, its map and its figures. Every other value comes from

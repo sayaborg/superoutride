@@ -1,10 +1,11 @@
 {
   "format": "superoutride.course-sounds",
-  "version": 1,
+  "version": 2,
   "courses": [
     "enduro-racer"
   ],
   "race": [
     "enduro-racer-in-game"
-  ]
+  ],
+  "jingles": {}
 }

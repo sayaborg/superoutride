@@ -19,6 +19,8 @@ import { SHA256_TEXT } from '../core/content-digest.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { admitProduct } from './delivered-product.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
+import type { CourseJingles } from '../audio/recordings.js';
+import { readCourseJingles, type CourseSounds } from './course-sounds.js';
 import { courseTextString, type CourseText } from './course-texts.js';
 
 /** What a menu shows of a delivered course before loading it. */
@@ -35,6 +37,8 @@ export interface CourseIndexEntry {
   readonly buildSha256: string;
   /** The music tracks its course sounds give its races, in order; none when no document names it. */
   readonly raceTracks: readonly string[];
+  /** The recordings its course sounds give for a run's jingles; none where the game's own effects sound. */
+  readonly jingles: CourseJingles;
   /** Its map, as the course's compilation draws it, for the cards and the PRE-RACE card before it loads. */
   readonly map: CourseMap;
   /** What its road measures along the map's route, for the cards. */
@@ -42,7 +46,7 @@ export interface CourseIndexEntry {
 }
 export type CourseIndex = readonly CourseIndexEntry[];
 
-export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 11 } as const);
+export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 12 } as const);
 /** The course index's manifest ID. */
 export const COURSE_INDEX_ID = 'courses';
 const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
@@ -292,13 +296,13 @@ function readRoad(value: unknown, at: string): CourseFigures['road'] {
 
 /**
  * The delivered index of the compiled courses, in the order given (the course texts': K, 2026-11-11), each with its
- * course text, race tracks, map and figures. It is made only where the game's own admission reads it: a course whose
+ * course text, race tracks, jingles, map and figures. It is made only where the game's own admission reads it: a course whose
  * values the index has no room for is refused here, at its place in the index.
  */
 export function compileCourseIndex(
   courses: readonly CompiledCourse[],
   texts: ReadonlyMap<string, CourseText>,
-  raceTracks: ReadonlyMap<string, readonly string[]>,
+  sounds: ReadonlyMap<string, Pick<CourseSounds, 'race' | 'jingles'>>,
 ) {
   const document = {
     ...COURSE_INDEX_FORMAT,
@@ -310,7 +314,8 @@ export function compileCourseIndex(
       maxLaps: course.rules.maxLaps,
       gridSlots: courseGridCapacity(course.gates),
       buildSha256: course.identity.buildSha256,
-      raceTracks: raceTracks.get(course.id)!,
+      raceTracks: sounds.get(course.id)!.race,
+      jingles: sounds.get(course.id)!.jingles,
       map: courseMapDocument(createCourseMap(course)),
       figures: courseFiguresDocument(createCourseFigures(course)),
     })),
@@ -342,6 +347,7 @@ function readCourseIndex(
         'gridSlots',
         'buildSha256',
         'raceTracks',
+        'jingles',
         'map',
         'figures',
       ]);
@@ -374,9 +380,22 @@ function readCourseIndex(
       const raceTracks = Object.freeze(
         readArray(entry.raceTracks, `${at}/raceTracks`, (track, t) => readString(track, t)),
       );
+      const jingles = readCourseJingles(entry.jingles, `${at}/jingles`, readString);
       const map = readCourseMap(entry.map, `${at}/map`);
       const figures = readCourseFigures(entry.figures, `${at}/figures`);
-      return Object.freeze({ id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, map, figures });
+      return Object.freeze({
+        id,
+        name,
+        description,
+        type,
+        maxLaps,
+        gridSlots,
+        buildSha256,
+        raceTracks,
+        jingles,
+        map,
+        figures,
+      });
     });
     requireAdmission(
       courses.length === delivered.size,

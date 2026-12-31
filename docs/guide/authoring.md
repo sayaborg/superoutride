@@ -51,7 +51,7 @@ A course made by hand, as TSUKUBA is. An original's course is never written by h
    `content/sprite-sources/` ([Sprite operations](../specifications/image-assets.md#sprite-operations)). A name ending `-mirrored` is the
    reflection made with the image it reflects, never a source's.
 3. **Its name and description**, its entry in the [course texts](../specifications/courses.md#course-texts).
-4. **Its music**, if it has its own, a [course-sound document](../specifications/courses.md#course-sounds).
+4. **Its music and jingles**, if it has its own, a [course-sound document](../specifications/courses.md#course-sounds).
 5. **A class that runs it** in `courses` ([A series](#a-series)). FREE PLAY drives any course.
 
 **Measured:** its racing lines, and its reference times where a class with a clock runs it. A later change measures them
