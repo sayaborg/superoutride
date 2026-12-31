@@ -1049,9 +1049,10 @@ and nothing where the original has nothing to strike: its people, bushes, banner
 
 `super-hang-on-africa-product`, `-asia-product`, `-america-product` and `-europe-product` keep their originals' roads and
 gates. Their pictures are its product pictures, `product-shangon-<picture>`, each redrawn from its original and brought to
-its size, a source pixel a texel, in RGB555 (K, 2026-12-30). The signs, the gates and the telephone box have their drawings'
-colors; every other thing's, as the skies' scenery, go half the way to its original's, PARIS's skies three quarters.
-People keep the proportions they are drawn in.
+its size, a source pixel a texel, in RGB555 (K, 2026-12-30), in its drawing's colors; the skies' scenery goes half the way to
+its original's, PARIS's three quarters. They are the second drawings (K, 2026-12-31): what a sign says and what a thing is
+shaped like are the real thing's, and every foot stands on one level line. The GOAL's crowds, the photographers who lie and
+the cup are the first drawings until their second are made, their colors half the way to their originals'.
 
 - **A row is a repeat**: rows of one picture and one step, side by side, are one repeat, and a gap of one in a row is
   filled where nothing else stands. Every other thing stands where the original has it.
