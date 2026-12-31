@@ -1005,10 +1005,18 @@ lanes; its objects stand in the original's rows, brought into line. Its bearing 
 by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
 bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
-are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
-day's colors under that time's one light, taken from what the originals' colors do from day to it (one light for the
-trees, one for the rest, and by night a lamp's for the signs their original lights); a house's windows and a tent's door
-and bulbs shine by night. GITANES,
+are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`. Its day's colors are drawn
+75 % of the way to its original's (K, 2026-12-31): in OKLab, their mean and spread brought to those of the original's
+day, by the pixels each color covers; BP's sign and those of other sponsors keep their drawn day, for BP's original is
+blue on white and the others have none. Its other times are what its original's own colors do from day to them, by the
+ROM's palette of each time: its light, fitted to them, and what the nearest of them do beyond it. A house's windows and
+a tent's door and bulbs shine by night as drawn. The flags, the crowd, the man with the flag, the street lamps and the
+signs that blink by night are as drawn.
+
+Its times of day change as its original's do (K, 2026-12-31): the ROM mixes the road, the ground, the sky and every
+object by one share between two times' palettes (M 0x472E), so a thing in a Section that changes names the two and takes
+its colors where it stands, with the ground beneath it. The flags stand near such a Section's ends, where the
+share is under 0.06 or over 0.98, and keep one. GITANES,
 KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
 2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
 and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them).
@@ -1075,8 +1083,9 @@ What the original draws of parts, or as one, the product places as things:
   `113`, `113` and `113-truck`: the second stands 3 m behind the first and as much farther out as keeps the original's
   line of the two seen from 80 m (K, 2026-12-30).
 
-Its skies are `wec-le-mans-24-le-mans-product-sky-<time>`, one a time of day, K's redrawings of the original's clouds by day
-and at the overcast time (K, 2026-12-30), in RGB555 with a hard edge:
+Its skies are two, K's redrawings of the original's clouds by day and of its bank of cloud (K, 2026-12-30), in RGB555
+with a hard edge: `wec-le-mans-24-le-mans-product-sky`, its own colors the day's and its palettes the other times', and
+`wec-le-mans-24-le-mans-product-sky-overcast`, by day and overcast:
 
 - By evening, night and dawn the day's clouds take that time's five shades, by the order of their lightness, in the
   shares the original has them but for the lightest, a grain or two a cloud, which is left out. The open sky is the
@@ -1085,7 +1094,10 @@ and at the overcast time (K, 2026-12-30), in RGB555 with a hard edge:
   layer](../originals/wec-le-mans-24/road-data.md#its-sky), its columns 1,838 to 3,438, a strip along the lap, laid as
   one turn at scale 0.94. It is a picture of a turn, so the town is not where the original passes it. By night the
   town's windows and the lights at the trees' feet are lit. A window is one pixel, one apart, as the drawing sets them out.
-- The times between day and dawn are one drawing in other colors: the same tiles show them all, front and back.
+- As in the ROM (M 0x4484), the day's clouds pale over a flat sky as the overcast time comes on, the bank of cloud takes
+  their place at its start, and it stays grey, the woods and the ground alone turning to day, until the day's clouds come
+  back at the next. The original changes the two at once; here each change takes 84 m (`swap`; K, 2026-12-31), as the
+  other product courses' do.
 
 No picture has a shadow drawn at its foot (K, 2026-12-30), for the game casts one; the signals' lamps are dark, for the
 game lights its own. What a vehicle strikes is an object's legs as drawn, by the rule of
