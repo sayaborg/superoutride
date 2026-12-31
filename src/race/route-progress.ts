@@ -84,6 +84,10 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
       const seesOff = line?.finish && line.landmark.seesOff;
       return seesOff ? { ahead: line.s - lines.nearest(current.s, state.s), middle: line.middle, seesOff } : null;
     },
+    /** Whether it has finished where a crowd runs in round the player. */
+    get crowded() {
+      return finish?.landmark.crowded ?? false;
+    },
     /** The competitor is at `current` by no motion of its own: no line crossed. */
     resync: (current: RoadPosition) => void reach(current),
   });

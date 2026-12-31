@@ -547,7 +547,8 @@ their last utilization. After GOAL the player's input no longer reaches its vehi
 ([Driver roles](driving-and-contact.md#driver-roles)) drives it on the racing line, its way starting where
 the vehicle is at the end of the step the run ended in, unless it was driving already, and plans a stop at its
 station then plus that vehicle's runout distance (`speedCap² / (2*a)`), within any Route terminal; at a finish that
-sees the player off (`seesOff`) it drives on as a finished rival does. After GAME OVER the player's throttle is released: its steering and brake still
+sees the player off (`seesOff`) it drives on as a finished rival does. At a finish with a `crowd`, which runs in round the player once it stands,
+everyone behind the player stops 30 m short of the player's stop, out of the camera's sight. After GAME OVER the player's throttle is released: its steering and brake still
 apply and the vehicle coasts.
 
 The race and clock publish facts only, never display text or display durations. The race exposes one run status (WAITING

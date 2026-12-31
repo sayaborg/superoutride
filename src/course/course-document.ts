@@ -246,6 +246,24 @@ export interface SeesOffDocument {
   readonly over: number;
 }
 
+/**
+ * The crowd that runs in round the player once it stands past a finish: groups of one picture, which runs left, showing
+ * its `images` in turn in `palette`, each for `seconds`. Every group sets off as the player comes to a stand and runs
+ * straight across the road for `run` seconds.
+ */
+export interface CrowdDocument extends SpriteCycleDocument {
+  readonly palette: string;
+  readonly run: number;
+  readonly groups: readonly CrowdGroupDocument[];
+}
+
+/** A crowd's group: `ahead` metres on from the player along the road, it runs from `from` metres beside it to `to`, right positive. */
+export interface CrowdGroupDocument {
+  readonly ahead: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 export interface CourseLandmarkDocument {
   readonly kind: 'checkpoint' | 'finish';
   readonly id: string;
@@ -255,6 +273,8 @@ export interface CourseLandmarkDocument {
    * (K, 2026-12-31). Absent: the camera follows the player to its stop.
    */
   readonly seesOff?: SeesOffDocument;
+  /** A finish's alone, never with `seesOff`: the player stops past it and a crowd runs in round it (K, 2026-12-31). */
+  readonly crowd?: CrowdDocument;
 }
 
 export interface CourseGridSlotDocument {
@@ -809,6 +829,29 @@ function seesOff(value: unknown, path: string): SeesOffDocument {
   });
 }
 
+function crowd(value: unknown, path: string): CrowdDocument {
+  const { palette, run, groups, ...cycle } = readRecord(value, path, ['images', 'seconds', 'palette', 'run', 'groups']);
+  const beside = { min: -COURSE_DOCUMENT_LIMITS.lateralMeters, max: COURSE_DOCUMENT_LIMITS.lateralMeters };
+  return Object.freeze({
+    ...spriteCycle(cycle, path),
+    palette: readString(palette, `${path}/palette`, ID),
+    run: readNumber(run, `${path}/run`, { min: 0, exclusiveMin: true }),
+    groups: readArray(
+      groups,
+      `${path}/groups`,
+      (item, at) => {
+        const g = readRecord(item, at, ['ahead', 'from', 'to']);
+        return Object.freeze({
+          ahead: readNumber(g.ahead, `${at}/ahead`, beside),
+          from: readNumber(g.from, `${at}/from`, beside),
+          to: readNumber(g.to, `${at}/to`, beside),
+        });
+      },
+      { min: 1, max: COURSE_DOCUMENT_LIMITS.crowdGroups },
+    ),
+  });
+}
+
 function gate(value: unknown, path: string): CourseGateDocument {
   const kind = value && typeof value === 'object' ? (value as Record<string, unknown>).kind : undefined;
   if (kind === 'start') {
@@ -830,13 +873,16 @@ function gate(value: unknown, path: string): CourseGateDocument {
     });
   }
   if (kind === 'checkpoint' || kind === 'finish') {
-    const seen = kind === 'finish' && 'seesOff' in (value as object);
-    const v = readRecord(value, path, ['kind', 'id', 'at', ...(seen ? ['seesOff'] : [])]);
+    // A finish has one ending: the player seen off, or a crowd round it, or neither.
+    const ending =
+      kind === 'finish' ? (['seesOff', 'crowd'] as const).find((key) => key in (value as object)) : undefined;
+    const v = readRecord(value, path, ['kind', 'id', 'at', ...(ending ? [ending] : [])]);
     return Object.freeze({
       kind,
       id: readString(v.id, `${path}/id`, ID),
       at: position(v.at, `${path}/at`),
-      ...(seen && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
+      ...(ending === 'seesOff' && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
+      ...(ending === 'crowd' && { crowd: crowd(v.crowd, `${path}/crowd`) }),
     });
   }
   if (kind === 'joining') {
@@ -923,8 +969,15 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
       for (const turned of cycle?.images ?? []) names.add(turned);
     });
     for (const stretch of section.weather) for (const image of stretch.images) names.add(image);
+    for (const image of finishCrowd(section)?.images ?? []) names.add(image);
   }
   return [...names];
+}
+
+/** The crowd at the finish in `section`; null where it has none. */
+export function finishCrowd(section: SectionDocument): CrowdDocument | null {
+  for (const gate of section.gates) if (gate.kind === 'finish') return gate.crowd ?? null;
+  return null;
 }
 
 function visitElements<T>(elements: readonly RepeatElement<T>[], leaf: (element: T) => void): void {
