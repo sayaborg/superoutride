@@ -18,7 +18,7 @@ attract demo and the takeover) from where the player is.
 A lane line (`laneLine`) begins in a lane, an index of the Section's lanes left to right (medians not counted). Across a
 seam a lane continues as the lanes do: the Link's named lane as the next Section's centre lane, and the lanes beside it
 in order. A lane is there for a vehicle where it is no narrower than that (one of zero width for none), and ends for it
-where it narrows below that, or at a seam it does not continue across. There the line moves onto the nearest of the
+where it narrows below that, where it is closed ([Barricades](courses.md#barricades)), or at a seam it does not continue across. There the line moves onto the nearest of the
 lanes that run on there for the vehicle: at a narrowing those of its road, and only where its road has none those beyond
 a median. A lane of zero width there is none, so it changes nothing. The line arrives where the lane ends, by a cosine
 blend of the two lanes' centres over the length one at the driver's speed cap moves so far in (`laneMoveLength`): at
@@ -26,7 +26,8 @@ least 30 m and 1.5 s, and as long as keeps its lateral acceleration within the d
 utilization. No driver decides a merge: the way along the line does the rest, going behind whoever has the place first.
 Traffic of `path: lane` drives along a lane line; a rival does on a road coming in, until that lane is a lane of the
 road drivers drive, and before the parting it leaves at, toward the lane where the road not taken begins, held to the
-parting (its end beyond is not the line's concern).
+parting (its end beyond is not the line's concern, nor is a lane closed to it). Traffic appears, and a vehicle
+recovers, in open lanes alone.
 
 The recovery lane (`recoveryL`) keeps its own rule
 ([Recovery](#recovery)). Reference runs drive along the racing line (the reference line).

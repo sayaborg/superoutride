@@ -587,8 +587,8 @@ on a narrow road the outer one) as traffic keeps its lane, its lane held to the 
 is not its concern). At the parting, still on the side taken of the road's middle, it leaves the run there; otherwise
 it leaves its physics and goes on along the road not taken's middle, halfway between its outermost edges, its lateral off the
 middle at the parting closing evenly to none at that road's end, at the speed it had there, heading along its way
-(`placeVehicle`: placed on the plan and profile, no tire, contact, recovery or powertrain law), out of contact and of
-every driver's sight, and leaves when that road ends (where its first edge ends) or when it is out of view,
+(`placeVehicle`: placed on the plan and profile, no tire, recovery or powertrain law), out of every driver's sight and
+of contact but with the objects it knocks down (K, 2026-12-31), and leaves when that road ends (where its first edge ends) or when it is out of view,
 whichever is first. Whether it leaves is decided in the step the parting lies between where it or the player was and is,
 the event and the leaving together, however late it appeared or little of the way to that lane it had gone. Its edges are the Boundaries the parting names (`roadNotTaken`, [Section
 gates](courses.md#section-gates-and-run-settings)). Reaching a fork is an
@@ -624,7 +624,7 @@ At every step a rival stands in one of these ways; what follows and what is abov
 | Coming (CHASE)     | Placed along the road                             | Driving, in the step it draws level with the player                                                                 |
 | Driving, a vehicle | Its own mechanics and driver                      | A point, outside the live window; the road not taken or gone, at its fork; gone, out of view after its last stage   |
 | Driving, a point   | Placed on its line; no contact, no driver's sight | A vehicle, at the live window's end with room for it; gone, once finished; the road not taken or gone, as a vehicle |
-| Road not taken     | Placed on that road; the same                     | Gone, at that road's end or out of view                                                                             |
+| Road not taken     | Placed on that road; knocks objects down alone    | Gone, at that road's end or out of view                                                                             |
 | Gone               | None                                              | Nothing: it is final                                                                                                |
 
 A rival drives its vehicle only inside the live window ([Traffic](driving-and-contact.md#traffic); K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it

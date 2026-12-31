@@ -3,6 +3,7 @@ import { compileCourseGround } from '../course-ground.js';
 import { compileCourseTreads } from '../course-treads.js';
 import { createStripBudget } from '../strip-budget.js';
 import { compileCourseStrips } from './course-strip-ground.js';
+import { compileCourseClosures, type SectionClosures } from './course-closures.js';
 import { compileCourseLanes, validateCourseLanes } from './course-lanes.js';
 import { compileCourseParting } from './course-parting.js';
 import { courseLane, type CourseLines } from '../course-lanes.js';
@@ -118,6 +119,7 @@ async function compileStage<T, U>(
 
 async function compileSection(
   section: SectionDocument,
+  closures: SectionClosures | undefined,
   assets: ReadonlyMap<string, CompiledCourseImageSource>,
   resources: ReturnType<typeof createCourseSpriteResources>,
   materials: SurfaceMaterialCatalog,
@@ -127,7 +129,7 @@ async function compileSection(
   const { segments, length, joints } = compileCourseGeometry(section, path);
   const resolve = (position: Parameters<typeof resolveCoursePosition>[0], at: string) =>
     resolveCoursePosition(position, joints, at);
-  const lanes = compileCourseLanes(section, resolve, length, `${path}/lanes`);
+  const lanes = compileCourseLanes(section, resolve, length, `${path}/lanes`, closures?.closed);
   const boundaries = compileCourseBoundaries(section.boundaries, lanes, resolve, `${path}/boundaries`);
   const lines: CourseLines = Object.freeze({
     boundaries: readonlyMap(boundaries.map((boundary) => [boundary.id, boundary])),
@@ -148,8 +150,16 @@ async function compileSection(
   const edges = materialOuterEdges(material, `${path}/strips`);
   const barriers = compileCourseBarriers(edges);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
-  // The Section's sprites expanded once: the placements, which its objects, treads and appearance share.
-  const placements = compileCourseSpritePlacements(section, length, lines, assets, resources, resolve, path);
+  // The Section's sprites and barricades expanded once: the placements, which its objects, treads and appearance share.
+  const placements = compileCourseSpritePlacements(
+    [...section.sprites, ...(closures?.barricades ?? [])],
+    length,
+    lines,
+    assets,
+    resources,
+    resolve,
+    path,
+  );
   const { objects, pictures } = compileCourseSpriteObjects(placements, physical.height);
   // The crossing cars in station order: what runs read of each, and its color.
   const crossings = section.crossings
@@ -213,8 +223,17 @@ export async function compileCourseDocument(
   try {
     const assets = new Map(images.map((image) => [image.id, image]));
     const resources = createCourseSpriteResources();
+    const closures = compileCourseClosures(document);
     const opened = await compileStage(document.sections, slices, async (section, index) => {
-      const open = await compileSection(section, assets, resources, materials, `/sections/${index}`, slices);
+      const open = await compileSection(
+        section,
+        closures.get(index),
+        assets,
+        resources,
+        materials,
+        `/sections/${index}`,
+        slices,
+      );
       work.compiled?.((index + 1) / document.sections.length);
       return open;
     });

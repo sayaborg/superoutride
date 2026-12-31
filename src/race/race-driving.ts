@@ -211,13 +211,14 @@ export function createRaceDriving(options: {
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
   // What touches in the step: the contact forces, from the state at its start, which hold through it.
-  const meet = () => {
+  // Those going on along a road not taken meet only the objects beside it.
+  const meet = (offRoad: readonly PresentVehicle[]) => {
     contactFaces.beginStep();
     bodyContacts(road.vehicles);
     barrierContacts(road.vehicles, (body) => {
       if (!pushedIds.includes(body.id)) pushedIds.push(body.id);
     });
-    roadsideObjects.contacts(road.vehicles);
+    roadsideObjects.contacts([...road.vehicles, ...offRoad]);
     crossingCars.contacts(road.vehicles);
     for (const body of road.vehicles)
       if (contactStarts.has(body.id))
@@ -262,7 +263,7 @@ export function createRaceDriving(options: {
       // What a vehicle standing near sets off goes by itself, before GO too; nothing touches until GO, from when they meet
       // as they stand.
       roadsideObjects.setOff(road.vehicles);
-      if (status !== 'READY') meet();
+      if (status !== 'READY') meet(rivals.flatMap(({ standing: at }) => (at.kind === 'onWay' ? [at.body] : [])));
       // The vehicles their drivers drive this step.
       const points: PresentCompetitor[] = [];
       const driven: PresentVehicle[] = own || status === 'READY' ? [] : [player.body];

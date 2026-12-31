@@ -165,8 +165,8 @@ export function createTrafficField(options: {
     const candidate = weightedCandidate(traffic.candidates, trafficDraw(seed, 'vehicle', position, group.totalWeight));
     const model = modelOf(candidate.vehicle);
     const width = model.compiledVehicle.footprint;
-    const road = laneField.roadLanes(s, width);
-    // Traffic appears only on roads of two or more lanes there for it.
+    const road = laneField.roadLanes(s, width).filter((lane) => laneField.isOpen(s, lane));
+    // Traffic appears only on roads of two or more lanes there for it and open.
     if (road.length < 2) return;
     const { driver } = candidate;
     const lane = laneLineOf(laneField, driver, road[trafficDraw(seed, 'lane', position, road.length)]!, s);

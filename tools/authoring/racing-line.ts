@@ -1,7 +1,7 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledLink, CompiledSection } from '../../src/course/compiler/course-graph.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import { courseRoadsAt, type CompiledLane } from '../../src/course/course-lanes.js';
+import { courseRoadsAt, openEdges, type CompiledLane } from '../../src/course/course-lanes.js';
 import { racingLineStations, type RacingLineLaterals } from '../../src/content/racing-line.js';
 import { linkFrame } from '../../src/course/course-route.js';
 import { clamp, wrapAngle } from '../../src/core/math.js';
@@ -472,7 +472,7 @@ function lineGaps(line: Line, i: number, bodies: readonly Body[], procedure: Rac
 const lineLane = ({ section, link }: Line): CompiledLane => link?.from.lane ?? section.lanes.center;
 
 /**
- * The road `line` drives at station `s`: the road of its lane (`lineLane`), or the road nearest that lane's centre where
+ * The open lanes of the road `line` drives at station `s`: the road of its lane (`lineLane`), or the road nearest that lane's centre where
  * the lane has no width.
  */
 function roadAt(line: Line, s: number): [number, number] {
@@ -488,7 +488,8 @@ function roadAt(line: Line, s: number): [number, number] {
         best && Math.abs(middle(best) - centre) <= Math.abs(middle(candidate) - centre) ? best : candidate,
       undefined,
     );
-  return [road?.left ?? centre, road?.right ?? centre];
+  const { left, right } = road ? openEdges(road, s) : { left: centre, right: centre };
+  return [left, right];
 }
 
 /**

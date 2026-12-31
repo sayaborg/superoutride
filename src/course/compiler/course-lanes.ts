@@ -53,13 +53,15 @@ const line = (id: string, stations: readonly number[], values: readonly number[]
 /**
  * Lay a Section's lanes and medians out from its centre lane, whose centre lies `centerLateral` right of the
  * centreline: each lane's edges and centre, and each median's width, as lines with a vertex wherever a width or that
- * lateral changes slope. The centre lane must be wider than zero along the whole Section.
+ * lateral changes slope. The centre lane must be wider than zero along the whole Section. `closed` gives the station each
+ * closed lane is closed from, by its ID.
  */
 export function compileCourseLanes(
   section: SectionDocument,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   length: number,
   path: string,
+  closed: ReadonlyMap<string, number> = new Map(),
 ): CompiledLanes {
   const elements = section.lanes.map((element, i) => ({
     element,
@@ -123,6 +125,7 @@ export function compileCourseLanes(
       ),
       right: line(`${element.id} right`, stations, rights[i]!),
       width,
+      ...(closed.has(element.id) && { closed: closed.get(element.id)! }),
     });
     return Object.freeze({ kind: 'lane' as const, lane });
   });

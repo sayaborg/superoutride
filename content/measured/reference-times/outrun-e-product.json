@@ -1,20 +1,20 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "dae15a45e36907ac9a66e7baec296dd6e113b98a3ce28980db1b7d0f35421876",
+  "courseBuildSha256": "9d9a74f884c6a4a3f8410cdf594b5098b170c2b680c9ce3e1227d6b2b4bd7605",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "37dcf6fab0d99a148d8556652f5d2de29fe018b7a286e97c0045e570e0f954b1",
+  "racingLinesSha256": "76f40159bd7493a3c8c2207f2d881b8f4d6be0a0dd4d819ab6525659b15028af",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
-      "initialSeconds": 98.30594988352078,
+      "initialSeconds": 98.38917279735612,
       "after": [
-        ["DEVIL'S CANYON-CP", [92.65232378681281]],
-        ["CLOUDY MOUNTAIN-CP", [109.6304572522327]],
-        ["SEASIDE TOWN-CP", [88.40336385272104]],
-        ["LAKESIDE-CP", [67.81066069528953]]
+        ["DEVIL'S CANYON-CP", [92.86053403219513]],
+        ["CLOUDY MOUNTAIN-CP", [111.73210796636545]],
+        ["SEASIDE TOWN-CP", [88.56774189951057]],
+        ["LAKESIDE-CP", [67.78695972646574]]
       ]
     }
   ]

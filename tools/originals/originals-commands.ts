@@ -9,7 +9,7 @@ import { namingSources } from './shared/conversion-errors.js';
 import { conversionName, ORIGINALS, type RegisteredOriginal } from './originals-register.js';
 import { command, readSource, zipOptions, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
 import {
-  authoredMaterials,
+  authoredContent,
   concludeOriginals,
   originalsContent,
   outputsDiagnostics,
@@ -45,10 +45,10 @@ async function compared(
   { conversion, source }: RegisteredOriginal,
   options: RoadDataOptions,
   store: OriginalsContent['store'],
-  materials: Awaited<ReturnType<typeof authoredMaterials>>,
+  authored: Awaited<ReturnType<typeof authoredContent>>,
 ) {
   const { zips, set } = await readSource(source, options);
-  const { outputs, courses, report } = await raise(conversion, set, materials);
+  const { outputs, courses, report } = await raise(conversion, set, authored);
   const settled = await settleOutputs(outputs, store);
   /** Its result's line: its report and what differs, for a check a failure naming each file. */
   const line = (check: boolean) => {
@@ -76,8 +76,8 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
           zipOptions(source),
           async function* (options) {
             using content = await originalsContent(name, true);
-            const materials = await authoredMaterials(content.store);
-            yield (await compared(original, options, content.store, materials)).line(true);
+            const authored = await authoredContent(content.store);
+            yield (await compared(original, options, content.store, authored)).line(true);
           },
           [source],
         ),
@@ -89,7 +89,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
     // conversion that fails is reported and the rest still run; the raise is then judged once (`concludeOriginals`).
     const check = options.has('--check');
     using content = await originalsContent('originals', check);
-    const materials = await authoredMaterials(content.store);
+    const authored = await authoredContent(content.store);
     const failed: string[] = [],
       writers = new Map<string, string[]>(),
       writes = new Map<string, Uint8Array>(),
@@ -99,7 +99,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
     for (const original of ORIGINALS) {
       const name = conversionName(original);
       try {
-        const { outputs, courses, settled, line } = await compared(original, new Map(), content.store, materials);
+        const { outputs, courses, settled, line } = await compared(original, new Map(), content.store, authored);
         for (const place of outputs.paths) writers.set(place, [...(writers.get(place) ?? []), name]);
         // K's table judges pictures some original draws: an image written or a piece a joined one draws.
         for (const piece of [...outputs.paths.flatMap((place) => IMAGE.exec(place)?.[1] ?? []), ...outputs.pieces])

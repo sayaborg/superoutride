@@ -1,7 +1,14 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { routePosition, sectionPosition, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
-import { courseRoadOf, roomy, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
+import {
+  courseRoadOf,
+  laneClosed,
+  openEdges,
+  roomy,
+  type CompiledLane,
+  type CourseRoad,
+} from '../course/course-lanes.js';
 import type { CourseRoute } from '../course/course-route.js';
 import type { RacingLines } from '../content/racing-line.js';
 
@@ -165,19 +172,24 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   /*
    * Where lane `lane` of `occurrence` leaves a vehicle `vehicle` wide no room after native station `from`, and the lane
    * that has room there and beyond nearest it, of its road's or, where its road has none, of any. Null where it keeps
-   * its room, or none has any.
+   * its room, or none has any. A closed lane leaves none from where it is closed, but to one `leaving` by it.
    */
-  const narrows = (occurrence: RouteOccurrence, lane: number, from: number, vehicle: number) => {
+  const narrows = (occurrence: RouteOccurrence, lane: number, from: number, vehicle: number, leaving: boolean) => {
     const { section } = occurrence,
       lanes = lanesOf(section),
-      { width, center } = lanes[lane]!,
+      { center } = lanes[lane]!,
       to = section.coordinates.domain.end;
-    if (!roomy(courseBoundaryAt(width, from), vehicle)) return null;
-    const at = narrowing(width, from, to, vehicle);
+    const has = (lane: CompiledLane, at: number) =>
+      (leaving || at < laneClosed(lane)) && roomy(courseBoundaryAt(lane.width, at), vehicle);
+    const ends = (lane: CompiledLane, from: number) => {
+      const at = narrowing(lane.width, from, to, vehicle),
+        closed = laneClosed(lane);
+      return leaving || closed > (at ?? to) ? at : closed;
+    };
+    if (!has(lanes[lane]!, from)) return null;
+    const at = ends(lanes[lane]!, from);
     if (at === null) return null;
-    const runOn = lanes.flatMap((other, i) =>
-      roomy(courseBoundaryAt(other.width, at), vehicle) && narrowing(other.width, at, to, vehicle) !== at ? [i] : [],
-    );
+    const runOn = lanes.flatMap((other, i) => (has(other, at) && ends(other, at) !== at ? [i] : []));
     const road = roadOf(section, lanes[lane]!, at)?.lanes ?? [];
     const beside = runOn.filter((i) => road.includes(lanes[i]!));
     if (runOn.length === 0) return null;
@@ -189,7 +201,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
    * on where it ends (where it leaves the vehicle no room, or a seam it does not continue across), over the length
    * `moveLength` gives the size of the move. A lane's end beyond route station `until` is not its concern (K,
    * 2026-12-02: a rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at):
-   * there it goes on in the lane nearest. It reads the Route on as that is laid, and keeps every stretch it has read, so
+   * there it goes on in the lane nearest, and no closed lane is closed to it. It reads the Route on as that is laid, and keeps every stretch it has read, so
    * going back along it reads the same; a station is read from the stretches about it alone.
    */
   const laneLine = (
@@ -231,7 +243,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     };
     const readNarrowing = (from: number) => {
       for (;;) {
-        const end = narrows(read, here(), from, vehicle);
+        const end = narrows(read, here(), from, vehicle, until < Infinity);
         if (!end || routePosition(read, end.at, 0).s > until) return;
         endAt(end.at, end.lane);
         from = end.at;
@@ -300,10 +312,11 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     const section = occurrence.section;
     return { occurrence, at, road: roadOf(section, section.lanes.center, at)! };
   };
-  // The edges of the road drivers drive at route station `s` (route laterals).
+  // The edges of the road drivers drive, its open lanes, at route station `s` (route laterals).
   const roadEdges = latest((s: number): { readonly left: number; readonly right: number } => {
-    const { occurrence, road } = roadAt(s);
-    return Object.freeze({ left: road.left - occurrence.lateralOrigin, right: road.right - occurrence.lateralOrigin });
+    const { occurrence, at, road } = roadAt(s);
+    const { left, right } = openEdges(road, at);
+    return Object.freeze({ left: left - occurrence.lateralOrigin, right: right - occurrence.lateralOrigin });
   });
   let notRunningOn = 0;
   const laneField = Object.freeze({
@@ -318,7 +331,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         ? courseBoundaryAt(center, at) - occurrence.lateralOrigin
         : null;
     },
-    /** The edges of the road drivers drive at route station `s` (route laterals). */
+    /** The edges of the road drivers drive, its open lanes, at route station `s` (route laterals). */
     roadEdges,
     /**
      * The ground a driver's way may take at route station `s` to clear a fixed object (route laterals): between the
@@ -336,8 +349,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       return { left: left - occurrence.lateralOrigin, right: right - occurrence.lateralOrigin };
     },
     /**
-     * The lanes of the road drivers drive at route station `s` there for a vehicle `vehicle` wide (`roomy`), as lane
-     * indices.
+     * The lanes of the road drivers drive at route station `s` there for a vehicle `vehicle` wide (`roomy`), closed ones
+     * too, as lane indices.
      */
     roadLanes(s: number, vehicle: number): number[] {
       const { occurrence, at, road } = roadAt(s);
@@ -346,15 +359,20 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         .filter((lane) => roomy(courseBoundaryAt(lane.width, at), vehicle))
         .map((lane) => lanes.indexOf(lane));
     },
+    /** Whether lane `lane` is open to one driving on at route station `s`. */
+    isOpen(s: number, lane: number) {
+      const { occurrence, at } = place(s);
+      return at < laneClosed(lanesOf(occurrence.section)[lane]!);
+    },
     /**
      * The recovery lane at route station `s` of a vehicle `vehicle` wide at route lateral `l`, every vehicle's alike:
-     * the lane nearest `l` of those there for its vehicle that run on across the next seam (K, 2026-11-17); a lane
+     * the open lane nearest `l` of those there for its vehicle that run on across the next seam (K, 2026-11-17); a lane
      * index. At the Route's end every lane there is a candidate; where none runs on, which should not happen, the
      * nearest of them all, counted in `recoveriesNotRunningOn`.
      */
     recoveryLane(s: number, l: number, vehicle: number) {
       const { occurrence, at } = place(s);
-      const candidates = there(occurrence, at, vehicle);
+      const candidates = there(occurrence, at, vehicle).filter((lane) => laneField.isOpen(s, lane));
       const next = route.numbered(occurrence.ordinal + 1);
       const runOn = next ? candidates.filter((lane) => across(next, lane, true) !== null) : candidates;
       if (runOn.length === 0) notRunningOn++;

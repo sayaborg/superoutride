@@ -494,7 +494,7 @@ Where roads part, a Section begins: its `parting` is null, or `{side, roadNotTak
 own road takes, and the IDs of two or more of its Boundaries, each running from its start, that edge the road not
 taken (K, 2026-12-22). One naming a Boundary the Section lacks, one twice or one that begins
 later is refused at that name. A Boundary's own name says nothing to the race, and a Section in which that road's
-picture goes on is only drawn. Only a linear course's roads part, and not at its first Section, which no road leads to (`invalid_topology`): a rival
+picture goes on is only drawn. The road not taken is closed by [barricades](#barricades). Only a linear course's roads part, and not at its first Section, which no road leads to (`invalid_topology`): a rival
 with stages reaches each fork by its station, which on a circuit names a place and no lap. A run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
 following the Sections in order; the road's end stops it), and the HUD shows it ([Product](product.md#9-hud)); a
@@ -520,6 +520,25 @@ untimed course runs FREE PLAY's classes only. Compilation requires the start, gr
 above for every course; each grid holds at least the player. Compiled `rules` retain `maxLaps`;
 compiled `gates` provide the resolved grids (`grid`, and `bikeGrid` or null) and per-Section landmark intervals to race
 and tools.
+
+### Barricades
+
+Every road not taken is closed by barricades (K, 2026-12-31), SUPER OUTRIDE's own on every course: a course writes its
+[partings](#section-gates-and-run-settings) alone, and compilation closes the lanes and stands the barricades by one rule
+(`compileCourseClosures`, `BARRICADES`). A course whose roads part names their pictures with its other images:
+`fork-barrier` where its road goes right and its mirror `fork-barrier-mirrored` where it goes left, the arrow to the
+road taken; 2.4 m wide, movable, so that a hit sends it flying.
+
+- **The lanes that close** are those before the parting on the side not taken of its line, lateral 0 at its Section's
+  start: as many as there are 12 m before it. They close one by one from the outermost, one more every three rows, the
+  innermost two rows before the parting, and stay closed to the parting. The lanes on that side past it are
+  closed over its Section, where they end as the roads part.
+- **The rows** stand every 12 m: before the parting one barricade in the middle of each closed lane that is as wide as one;
+  at it and twice past it as many abreast as 3.5 m apart fit, evenly, across the road not taken clear of the open lanes.
+
+A closed lane is road as any other to a vehicle. Drivers keep to its closing ([Lanes and the racing
+line](driving-and-contact.md#lanes-and-the-racing-line)); a rival leaving by the road not taken does not, and bursts
+through.
 
 ### Null meanings
 

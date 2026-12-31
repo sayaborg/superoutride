@@ -28,9 +28,16 @@ import {
  * Each of the conversion's courses with a start gate by the rule, its gate laid again where its places are clear; and by
  * its id how far behind its origin each grid's first and last places stand then, metres, for the report.
  */
-export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMaterialCatalog) {
-  // Their pictures are the conversion's own: it reads nothing but its ROMs and the repository's fixed tables.
-  const imagesOf = courseImageReader(async (image) => outputs.bytes(`images/${image}.json`));
+export async function clearGrids(
+  outputs: OriginalOutputs,
+  { materials, image }: { materials: SurfaceMaterialCatalog; image: (name: string) => Promise<Uint8Array> },
+) {
+  // Their pictures are the conversion's own, but the authored ones a course not the original's places.
+  const own = new Set(outputs.paths);
+  const imagesOf = courseImageReader(async (name) => {
+    const place = `images/${name}.json`;
+    return own.has(place) ? outputs.bytes(place) : image(name);
+  });
   const stands: Record<string, Record<GridKind, number[]>> = {};
   for (const { name, document } of outputs.courses) {
     const sectionIndex = document.sections.findIndex((section) => section.gates.some(byRule));

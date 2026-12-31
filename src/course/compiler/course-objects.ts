@@ -50,7 +50,7 @@ export interface CourseSpritePlacement {
  * their identities and positions, that the object and appearance compilers read.
  */
 export function compileCourseSpritePlacements(
-  section: SectionDocument,
+  sprites: SectionDocument['sprites'],
   length: number,
   lines: CourseLines,
   assets: ReadonlyMap<string, CompiledCourseImageSource>,
@@ -60,7 +60,7 @@ export function compileCourseSpritePlacements(
 ): readonly CourseSpritePlacement[] {
   const placements: CourseSpritePlacement[] = [];
   expandCourseElements(
-    section.sprites,
+    sprites,
     `${path}/sprites`,
     expansionWork(COURSE_DOCUMENT_LIMITS.spritePlacements * (2 * COURSE_DOCUMENT_LIMITS.repeatDepth + 1)),
     (source, offset, at) => {

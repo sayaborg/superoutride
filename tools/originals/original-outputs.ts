@@ -32,11 +32,18 @@ export async function originalsContent(command: string, check: boolean, root?: U
   return check ? { ...openContentToRead(named, root), apply: null } : openContent(named, 'road data', root);
 }
 
-/** The authored surface materials of `store`, which the courses' grids are read on (`clearGrids`). */
-export async function authoredMaterials(store: ContentStore) {
+/**
+ * What the courses' grids are read on of the authored content of `store` (`clearGrids`): its surface materials, and
+ * its images by name, which a course not the original's may place beside its own.
+ */
+export async function authoredContent(store: ContentStore) {
   const path = 'materials/surface.json';
   const document: unknown = JSON.parse(new TextDecoder().decode(await store.read(path)));
-  return requireLoaded(compileSurfaceMaterials([await authoredDocumentSource('surface', `content/${path}`, document)]));
+  const surface = await authoredDocumentSource('surface', `content/${path}`, document);
+  return {
+    materials: requireLoaded(compileSurfaceMaterials([surface])),
+    image: (name: string) => store.read(`images/${name}.json`),
+  };
 }
 
 /**
@@ -49,12 +56,12 @@ export async function authoredMaterials(store: ContentStore) {
 export async function raise(
   conversion: Conversion,
   set: RomSet,
-  materials: Awaited<ReturnType<typeof authoredMaterials>>,
+  authored: Awaited<ReturnType<typeof authoredContent>>,
 ) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
   const bodies = bodiesOnImages(outputs);
-  const grids = await clearGrids(outputs, materials);
+  const grids = await clearGrids(outputs, authored);
   const courses = new Map(
     outputs.courses.map(({ name }) => {
       const place = `courses/${name}.course.json`;
