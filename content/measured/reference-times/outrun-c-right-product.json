@@ -1,0 +1,21 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "53a59dadfcac077506f6c4cb66afa14a14ce7f4e21333c07974c59f33c468d64",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "15b5e39384ed545c5e8b06260c50e4ddfc11c30d0e4efc5fa1f9c81374075fc4",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "TESTAROSSA",
+      "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
+      "initialSeconds": 98.07795629947246,
+      "after": [
+        ["DEVIL'S CANYON-CP", [95.4206423455074]],
+        ["CLOUDY MOUNTAIN-CP", [111.05571699772403]],
+        ["WHEAT FIELD-CP", [102.26152229857792]],
+        ["DESOLATION HILL-CP", [95.16971338199801]]
+      ]
+    }
+  ]
+}
