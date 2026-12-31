@@ -948,8 +948,8 @@ side; between them, and under a board, the way is open. A puddle and what flies 
 
 Their flag girl stands at the GOAL alone (`goal`), where the ROM puts her (K, 2026-12-30): its race sends her command
 once, on the last lap's last quarter, and she waves beside the gantry's left foot when the race ends. She is in no
-qualifying lap, no start and no lap before. She waves in 8 pictures (`cycle`), 1.44 s a turn; the ROM's 11 take 1.45 s.
-They share one palette, and her feet keep their place. Their finish alone sees the player off (`seesOff`; K,
+qualifying lap, no start and no lap before. She waves in 12 pictures (`cycle`), 2.16 s a turn; the ROM's 11 take 1.45 s.
+They share one set of 15 colors, and her feet keep their place. Their finish alone sees the player off (`seesOff`; K,
 2026-12-31: each work has an ending of its own), as the original's camera stops short of the gantry and the car goes on.
 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:

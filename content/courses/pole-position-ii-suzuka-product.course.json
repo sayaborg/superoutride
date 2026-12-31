@@ -514,7 +514,10 @@
           "at": { "joint": "s0", "offset": 0.824118 },
           "lateral": -5.93012,
           "groundOffset": 0,
-          "body": [{ "across": -0.1231, "width": 0.575, "movable": null }],
+          "body": [
+            { "across": -0.5125, "width": 0.225, "movable": null },
+            { "across": 0.5, "width": 0.25, "movable": null }
+          ],
           "cycle": {
             "seconds": 0.18,
             "images": [
@@ -524,7 +527,11 @@
               "product-polepos2-180e-05",
               "product-polepos2-180e-06",
               "product-polepos2-180e-07",
-              "product-polepos2-180e-08"
+              "product-polepos2-180e-08",
+              "product-polepos2-180e-09",
+              "product-polepos2-180e-10",
+              "product-polepos2-180e-11",
+              "product-polepos2-180e-12"
             ]
           },
           "goal": true
