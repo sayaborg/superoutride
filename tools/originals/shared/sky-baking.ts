@@ -1,12 +1,10 @@
 /**
  * An original's background laid into one sky ([Original road data](../../../docs/originals/README.md#sky-baking)): each
  * band a whole number of its pictures a turn, scaled alike across and down, laid in the original's order over the sky's
- * ramp, and drawn as a tile picture.
+ * ramp, its back plane, the bands the plane before it.
  */
-import { rgb555ToRgba } from '../../../src/image/rgb555.js';
-import { TILE_PICTURE_TILE_SIZE, type TilePictureDocument } from '../../../src/image/tile-picture.js';
-import { SKY_TILE_ROWS } from '../../../src/course/compiler/course-appearance.js';
-import { drawScreenPicture } from '../../graphics/screen-pictures.js';
+import { SKY_HEIGHT, type SkyPictureDocument } from '../../../src/image/sky-picture.js';
+import { drawSkyPicture } from '../../graphics/sky-planes.js';
 import { chosenGrid } from './pixel-grid.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { skyBelow, skyGrounds, type SkyGround, type SkyGroundCourse } from './sky-ground.js';
@@ -14,9 +12,8 @@ import { skyBelow, skyGrounds, type SkyGround, type SkyGroundCourse } from './sk
 /** A layer's pixel that shows nothing. */
 export const TRANSPARENT = -1;
 
-/** The published sky: 188 × 80 tiles, its horizon between rows 319 and 320. */
+/** The published sky: 94 × 40 tiles, its horizon between rows 319 and 320. */
 export const SKY_WIDTH = 1504;
-const SKY_HEIGHT = SKY_TILE_ROWS * TILE_PICTURE_TILE_SIZE;
 export const SKY_HORIZON = 320;
 /** The sky's period at this game's focal length, degrees: a turn of its width, 1504 pixels at 240 a radian (359.04°). */
 const SKY_PERIOD = ((SKY_WIDTH / CAMERA_DEFINITION.focalLength) * 180) / Math.PI;
@@ -130,6 +127,13 @@ function skyRows(down: number, width: number, row: (r: number) => ArrayLike<numb
   return rows;
 }
 
+/** The color a line uses most; of colors used alike, the first along it. */
+function mostUsed(line: Int32Array): number {
+  const uses = new Map<number, number>();
+  for (const color of line) uses.set(color, (uses.get(color) ?? 0) + 1);
+  return [...uses].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
+
 /** A sky row a band does not show: beyond every band's rows. */
 const NO_ROW = 2 ** 30;
 
@@ -170,10 +174,11 @@ function bandBases(layers: readonly SkyLayer[]) {
  * scale (`bandScale`) times its pixels' `aspect`, from the horizon or from the edge of the band it touches as placed
  * (`bandBases`), its `middle` over the facing band's; the ramp's rows at `aspect` alone,
  * `below` every row below the horizon, or where it is null its far view going on below the horizon, each row no band
- * covers its column's row above it; the ramp, then each band over it in its order; drawn as a tile picture as the skies
- * command draws one.
+ * covers its column's row above it; the ramp, then each band over it in its order; drawn in two planes
+ * (`drawSkyPicture`), each line's back color the ramp's where it shows, else the line's most used. Returns the sky and
+ * how many of its pixels its palettes changed.
  */
-function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | null): TilePictureDocument {
+function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | null) {
   const { layers, ramp } = bands;
   const wrap = (x: number) => ((x % SKY_WIDTH) + SKY_WIDTH) % SKY_WIDTH;
   const facing = layers[bands.facing];
@@ -227,7 +232,8 @@ function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | 
   const laid = laidBands.sort((a, b) => a.band - b.band);
   const rampColor = (r: number) => (r < 0 ? ramp.rows[Math.min(ramp.rows.length - 1, -r - 1)]! : (below ?? 0));
   const rampRows = skyRows(aspect, 1, (r) => [rampColor(r)]);
-  const colors = new Int32Array(SKY_WIDTH * SKY_HEIGHT);
+  const colors = new Int32Array(SKY_WIDTH * SKY_HEIGHT),
+    back = new Uint16Array(SKY_HEIGHT);
   for (let y = 0; y < SKY_HEIGHT; y++) {
     const sky = rampColor(rampRows[y]!);
     for (let x = 0; x < SKY_WIDTH; x++) {
@@ -240,14 +246,10 @@ function bakeSky(name: string, bands: SkyBands, aspect: number, below: number | 
       }
       colors[y * SKY_WIDTH + x] = color === TRANSPARENT ? colors[(y - 1) * SKY_WIDTH + x]! : color;
     }
+    const line = colors.subarray(y * SKY_WIDTH, (y + 1) * SKY_WIDTH);
+    back[y] = line.includes(sky) ? sky : mostUsed(line);
   }
-  const pixels = new Uint32Array(SKY_WIDTH * SKY_HEIGHT);
-  for (let k = 0; k < pixels.length; k++) pixels[k] = rgb555ToRgba(colors[k]!);
-  return drawScreenPicture(
-    name,
-    { width: SKY_WIDTH, height: SKY_HEIGHT, pixels },
-    { columns: SKY_WIDTH / TILE_PICTURE_TILE_SIZE, rows: SKY_TILE_ROWS, fit: 'fill' },
-  );
+  return drawSkyPicture(name, colors, SKY_WIDTH, back);
 }
 
 /**
@@ -265,6 +267,7 @@ export class SkyBandsReport {
 
   readonly #widths = new Set<number>();
   readonly #stacked = new Map<string, number>();
+  readonly #recolored: { readonly sky: string; readonly pixels: number }[] = [];
   readonly #laid = new Map<string, { readonly bands: SkyBands; readonly aspect: number }>();
   #below: { sidesDiffer: SkyGround[]; noGround: number; reshown: number } | null = null;
 
@@ -293,7 +296,8 @@ export class SkyBandsReport {
           this.#stacked.set(key, (this.#stacked.get(key) ?? 0) + 1);
         }
       const sky = bakeSky(name, bands, aspect, this.farView ? null : skyBelow(ground, bands.ramp.rows[0]!));
-      outputs.file(`images/${name}.json`, JSON.stringify(sky));
+      if (sky.changed) this.#recolored.push({ sky: name, pixels: sky.changed });
+      outputs.file(`images/${name}.json`, JSON.stringify(sky.document satisfies SkyPictureDocument));
     }
     this.#below = this.farView ? null : below;
   }
@@ -315,6 +319,11 @@ export class SkyBandsReport {
    */
   get stacked() {
     return [...this.#stacked].map(([pair, skies]) => ({ pair, skies }));
+  }
+
+  /** The skies whose colors one sky's palettes do not all hold, each with how many of its pixels took a near one. */
+  get recolored(): readonly { readonly sky: string; readonly pixels: number }[] {
+    return this.#recolored;
   }
 
   /** What `write` found of the colors below the skies' horizons; null before it. */

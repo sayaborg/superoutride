@@ -972,8 +972,7 @@ other, (9, 9, 9) and (4, 9, 9), on TEST (9, 9, 13) and (4, 9, 13); FUJI's road h
 (18, 13, 9), as near as (18, 13, 13) and brown as the original's is.
 
 Their skies are K's redrawings of the originals' whole turns (K, 2026-12-30), in the same eight levels, saved at the
-sky's own size in `content/sky-sources/`, so [the skies command](../guide/development.md#skies-command) shrinks
-nothing. The open sky is one color, a pixel is scenery or sky and never a mix, and below the horizon row is the course's
+sky's own size in `content/sky-sources/` ([the skies command](../guide/development.md#skies-command)). The open sky is one color, a pixel is scenery or sky and never a mix, and below the horizon row is the course's
 ground color: a course whose ground changes color has its sky's changed too.
 
 ### WEC LE MANS 24's product course

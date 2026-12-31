@@ -1737,8 +1737,10 @@ The sky is laid in four steps, by [chosen lines](#chosen-lines), no colors mixed
    from the horizon (`skyStacked`).
 3. **Bands.** The ramp, then each band over it in its order; a band's transparent pixels, and every row above a band
    its scale shrinks, show what lies under it.
-4. **Tiles.** The pixels are drawn as a tile picture as the skies command draws one (each 8 × 8 tile its 15 most
-   used RGB555 colors, every other pixel the nearest kept in linear light, no dithering).
+4. **Planes.** The pixels are drawn as a [sky picture](../specifications/image-assets.md#sky-pictures) as the skies
+   command draws one, each line's back color the ramp's where it shows, else the line's most used. Each conversion's
+   report lists the skies whose colors its 16 palettes do not all hold, with how many pixels took a near one
+   (`skyRecolored`).
 
 ### The color below a sky's horizon
 

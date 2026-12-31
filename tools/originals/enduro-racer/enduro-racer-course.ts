@@ -54,7 +54,7 @@ import { layCourse, pair, skyName } from './enduro-racer-layout.js';
 import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const ENDURO_RACER_CONVERSION_VERSION = 63;
+export const ENDURO_RACER_CONVERSION_VERSION = 64;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {
@@ -308,6 +308,7 @@ export const ENDURO_RACER_CONVERSION: Conversion = (set) => {
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,
       skyStacked: built.skyBands.stacked,
+      skyRecolored: built.skyBands.recolored,
       account: built.account,
     },
   };

@@ -6,11 +6,8 @@ import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexe
 const TILE_SHIFT = 3;
 export const TILE_PICTURE_TILE_SIZE = 1 << TILE_SHIFT;
 const TILE_MASK = TILE_PICTURE_TILE_SIZE - 1;
-/**
- * The widest and tallest maps: 4096 px across, so a full turn at the longest DEV focal length (400 px, 2513 px) fits,
- * and 640 px down, a sky's height.
- */
-export const TILE_PICTURE_LIMITS = Object.freeze({ columns: 512, rows: 80 });
+/** The widest and tallest maps: the 320 × 240 screen's. */
+export const TILE_PICTURE_LIMITS = Object.freeze({ columns: 40, rows: 30 });
 
 /**
  * The one tile picture format: 8×8 patterns of 4-bit indices, 16-entry RGB555 palettes, and a row-major map of
@@ -35,11 +32,9 @@ export interface TilePictureTarget {
   readonly height: number;
 }
 
-/**
- * Admit a saved tile picture and build its immutable raster reader, its patterns' texels taken from `area`, a course's or
- * its own.
- */
-export function compileTilePicture(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): TilePicture {
+/** Admit a saved tile picture and build its immutable raster reader. */
+export function compileTilePicture(value: unknown): TilePicture {
+  const area = new PictureArea(COURSE_PICTURE_AREA);
   const document = readDocument(
     value,
     ['format', 'version', 'name', 'columns', 'patterns', 'palettes', 'tiles'],
@@ -128,52 +123,6 @@ export class TilePicture {
     palettes.forEach((palette, id) => this.#palettes.set(palette, id << 4));
     this.#tiles = new Uint32Array(tiles.flat());
     Object.freeze(this);
-  }
-
-  /**
-   * Writes every destination pixel of one row of an opaque picture, repeating it horizontally: pixel `i` shows the
-   * picture's column `floor(imageX + i × step)`, each run of pixels showing one column filled at once. At step 1 interiors
-   * share their tile lookup.
-   */
-  paintRow(target: Uint16Array, destination: number, imageX: number, imageY: number, width: number, step = 1): void {
-    const tileRow = (imageY >>> TILE_SHIFT) * this.columns,
-      row = (imageY & TILE_MASK) << TILE_SHIFT;
-    if (step !== 1) {
-      // Pixels showing one column form a run, as `imageX + i × step` only grows: each run's end, first estimated, is
-      // settled by the same expression, and the run is one lookup and one fill.
-      for (let i = 0; i < width;) {
-        const column = Math.floor(imageX + i * step),
-          x = ((column % this.width) + this.width) % this.width;
-        let end = Math.max(i + 1, Math.min(width, Math.ceil((column + 1 - imageX) / step)));
-        while (end > i + 1 && Math.floor(imageX + (end - 1) * step) !== column) end--;
-        while (end < width && Math.floor(imageX + end * step) === column) end++;
-        const tile = (tileRow + (x >>> TILE_SHIFT)) * 2;
-        target.fill(
-          this.#palettes[
-            (this.#tiles[tile + 1]! << 4) + this.#patterns[this.#tiles[tile]!]!.indexAt(row + (x & TILE_MASK))
-          ]!,
-          destination + i,
-          destination + end,
-        );
-        i = end;
-      }
-      return;
-    }
-    const start = Math.floor(imageX);
-    let x = ((start % this.width) + this.width) % this.width,
-      written = 0;
-    while (written < width) {
-      const column = x & TILE_MASK,
-        count = Math.min(TILE_PICTURE_TILE_SIZE - column, width - written);
-      const tile = (tileRow + (x >>> TILE_SHIFT)) * 2,
-        pattern = this.#patterns[this.#tiles[tile]!]!,
-        palette = this.#tiles[tile + 1]! << 4;
-      for (let i = 0; i < count; i++)
-        target[destination + written + i] = this.#palettes[palette + pattern.indexAt(row + column + i)]!;
-      written += count;
-      x += count;
-      if (x === this.width) x = 0;
-    }
   }
 
   /**

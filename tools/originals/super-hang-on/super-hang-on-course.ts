@@ -57,7 +57,7 @@ import { fidelityReport, gradeReport, round1, OriginalOutputs, type Conversion }
 import { LANE_METRES, TRACK_LANES, VECTOR_UNIT } from '../shared/shared-constants.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const SUPER_HANG_ON_CONVERSION_VERSION = 58;
+export const SUPER_HANG_ON_CONVERSION_VERSION = 59;
 
 /** A course's id and the stem of its Sections' ids. */
 export const courseSlug = (name: string) => name.toLowerCase();
@@ -380,6 +380,7 @@ export const SUPER_HANG_ON_CONVERSION: Conversion = (set) => {
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,
       skyStacked: built.skyBands.stacked,
+      skyRecolored: built.skyBands.recolored,
       account: built.account,
     },
   };

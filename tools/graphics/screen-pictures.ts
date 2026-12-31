@@ -197,16 +197,9 @@ export function drawScreenPicture(
   return { format: TILE_PICTURE_FORMAT, version: 1, name, columns: recipe.columns, patterns, palettes, tiles };
 }
 
-/**
- * Draw every tile picture the recipes of a sources directory name, each from its source `<name>.png` beside them, each
- * admitted as a tile picture: the screen pictures from `screen-picture-sources/`, the drawn course skies from
- * `sky-sources/`.
- */
-export async function drawTilePictures(
-  store: ContentStore,
-  PNG: typeof PngDecoder,
-  directory: string = SCREEN_PICTURE_SOURCES_DIRECTORY,
-) {
+/** Draw every screen picture the recipes name, each from its source `<name>.png` beside them, admitted as a tile picture. */
+export async function drawScreenPictures(store: ContentStore, PNG: typeof PngDecoder) {
+  const directory = SCREEN_PICTURE_SOURCES_DIRECTORY;
   const file = `${directory}/recipes.json`;
   const json = JSON.parse(new TextDecoder().decode(await store.read(file))) as unknown;
   const recipes = requireLoaded(admit(`content/${file}`, () => readScreenPictureRecipes(json)));

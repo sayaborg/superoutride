@@ -7,7 +7,7 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { drawTilePictures } from '../graphics/screen-pictures.js';
+import { drawScreenPictures } from '../graphics/screen-pictures.js';
 
 /**
  * The screen pictures command: draw every screen picture from its source and recipe (`content/screen-picture-sources/`)
@@ -20,7 +20,7 @@ const USAGE = 'Usage: npm run screen-pictures';
 try {
   requireInput(process.argv.length === 2, '/arguments', USAGE);
   using content = await openContent('npm run screen-pictures', 'author');
-  const drawn = await drawTilePictures(content.store, PNG);
+  const drawn = await drawScreenPictures(content.store, PNG);
   const directory = new URL('../../dist/screen-pictures/', import.meta.url);
   await mkdir(directory, { recursive: true });
   const pictures: string[] = [],

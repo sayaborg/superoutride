@@ -104,7 +104,7 @@ Strips have no ground image inputs.
 
 ## Tile pictures
 
-One tile picture format serves the course sky, the series images and the title logo: 8×8 patterns of 4-bit
+One tile picture format serves the series images and the title logo: 8×8 patterns of 4-bit
 indices, 16-entry RGB555 palettes, and a row-major map of `columns` tiles a row in full rows, each tile binding a
 pattern and a palette. Its tiles and `columns` give its height:
 
@@ -117,15 +117,39 @@ pattern and a palette. Its tiles and `columns` give its height:
 ```
 
 Index 0 is transparent; a picture none of whose patterns holds index 0 is opaque and writes every pixel it covers.
-A map is 1–512 tiles wide and 1–80 tiles high. `compileTilePicture` admits this document and builds the immutable
+A map is 1–40 tiles wide and 1–30 tiles high, the 320 × 240 screen's. `compileTilePicture` admits this document and builds the immutable
 `TilePicture` reader; the reader's constructor keeps only its local invariant that every tile binds an existing pattern
 and palette. Each use of the format states its own size and opacity where it admits the picture.
 
+## Sky pictures
+
+A course sky is two planes (K, 2026-12-31), as a tile plane before a raster of line colors, that turn together: behind,
+one color a line, the open sky's gradation and the ground's color below the horizon; before it, the scenery in tiles:
+
+```text
+{
+  format: "superoutride.sky-picture", version, name, columns,
+  back: [[line, RGB555 color], ...],
+  patterns: [{indices}], palettes,
+  tiles: [[patternId,paletteId], ...]
+}
+```
+
+`back` names each line where the color changes, the first line 0. A sky is 640 lines, 40 rows of 16×16 tiles, and
+1–256 tiles wide. A pattern's 256 indices are 4 bits, index 0 showing the back plane, and a sky has at most 16 palettes
+of 16 RGB555 entries: no tile can show more than 15 colors beside its lines', nor a sky more palettes, whatever draws
+it. `compileSkyPicture` admits this document and builds the immutable `SkyPicture` reader, which writes a row's back
+color and then the tiles' opaque runs.
+
+A sky is drawn into this form from its pixels and its lines' back colors (`drawSkyPicture`), for a redrawn sky and an
+original's alike: a pixel of its line's back color is the back plane's. Where the tiles' colors do not all fit, the
+palettes are the sky's own colors chosen nearest what its tiles show, by the squared difference in OKLab, hue counted
+twice, summed over the pixels; each other pixel takes the nearest color of its tile's palette. No color is mixed or
+made, and nothing is dithered.
+
 ## Infinite tiled background
 
-A course sky is a tile picture 80 tiles (640 pixels) high and opaque, of any width up to 512 tiles (4096 pixels); the
-course compiler checks both where the course admits its sky, at the environment's `background/image`. The map is a
-single infinite plane with no LOD.
+A sky picture is a single infinite map with no LOD.
 The source horizon row and Section-frame yaw origin are authored; yaw and pitch scroll the map, and camera
 translation has no effect. Vertically the mapping is linear: the screen horizon row
 ([projection](architecture.md#height-and-projection)) meets the image's horizon row, each screen row shows one
@@ -135,7 +159,7 @@ that row by `cos(phi)`. Horizontally a direction of yaw `psi` lies at image x `f
 `psiCam` it shows at `cx + f*(psi - psiCam)`, `f` pixels per radian; the pseudo projection meets this only at the
 centre column, taking distant road and sprites down a straight road of heading `psi` toward
 `cx + f*sin(psi - psiCam)`. The map repeats at its own width: a full turn spans `2*pi*f` pixels, so a map that wide
-closes on itself exactly and a narrower or wider one shifts by the difference each turn. The provisional skies are 188
+closes on itself exactly and a narrower or wider one shifts by the difference each turn. The provisional skies are 94
 tiles (1504 pixels), 359 degrees at the product's 240 px. Frame changes transform yaw origin with camera yaw.
 
 ## Drawn pictures
@@ -396,8 +420,8 @@ image as an 8-bit RGBA PNG with the pinned pngjs. K's redrawing work outside the
 
 ## Course image sources
 
-Each image a course names is its saved bytes: valid UTF-8 JSON for the sprite or tile picture format. Admission
-decodes it once into an immutable reader, a `SpriteAsset` or a tile picture (`compileCourseImageSource`), with what it
+Each image a course names is its saved bytes: valid UTF-8 JSON for the sprite or sky picture format. Admission
+decodes it once into an immutable reader, a `SpriteAsset` or a sky picture (`compileCourseImageSource`), with what it
 takes of a course's limits; Section membership resolves to those, and rendering borrows them without decoding. The
 courses of one compile share their images: each is read, admitted and written for delivery once, whichever of them name
 it (`courseImageReader`), and each course is held to its limits by the images it names (`compileCourseImageSources`). Delivery checks the bytes against the manifest digest before they reach admission.
