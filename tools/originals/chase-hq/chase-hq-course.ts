@@ -30,9 +30,10 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
+import { CEILING_METRES, CEILING_SCALE } from '../taito/cloud-ceiling.js';
 import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqMouthFaces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
-import { FOCAL_ROWS, chaseHqHeights, heightMetres, STEP_METRES } from './chase-hq-heights.js';
+import { FOCAL_ROWS, chaseHqHeights, STEP_METRES } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -76,7 +77,7 @@ import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
-export const CHASE_HQ_CONVERSION_VERSION = 37;
+export const CHASE_HQ_CONVERSION_VERSION = 38;
 
 /** A stage's far sky set where the original picks one at random: 0 in stages 1, 3 and 5, 2 in 2 and 4 (K, 2026-11-08). */
 const STAGE_SETS = Object.freeze([0, 2, 0, 2, 0]);
@@ -180,7 +181,7 @@ export function chaseHqCourses(set: RomSet) {
   const boards = chaseHqBoards(main, sprites, kindsOf(), pixel);
   const bands = [
     ...chaseHqBands(main, sprites, kindsOf('gate'), pixel),
-    ...chaseHqBands(main, sprites, kindsOf('bank'), pixel, true),
+    ...chaseHqBands(main, sprites, kindsOf('bank'), pixel * CEILING_SCALE, true),
   ];
   const faces = chaseHqMouthFaces(main, sprites, kindsOf('mouth'), pixel);
   // Its tunnels' inside: its far mouths' palette line's one color.
@@ -200,8 +201,7 @@ export function chaseHqCourses(set: RomSet) {
   const spritesOf = (thing: ChaseHqPlacement, lateral: number) => {
     if (thing.across === 'gate' || thing.across === 'bank') {
       const band = bandOf.get(thing.kind)!;
-      // A bank floats at its height above the road, its picture's clear rows above that.
-      const height = (thing.height ?? 0) * heightMetres(scale);
+      const height = thing.across === 'bank' ? CEILING_METRES : 0;
       return [
         { image: band.name, palette: band.palette, lateral: 0, groundOffset: height + band.groundOffset, body: null },
       ];

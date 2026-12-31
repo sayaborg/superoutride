@@ -731,10 +731,7 @@ Left by the stages that raised them, beside what follows:
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture ([its
-  page](vehicles/RX_7_TURBO_II_1987.md)). Not drawn as the original draws them: its cloud banks' rows and size by their
-  distance (each is a band across the road of one height and one size; the original lays it on the screen by its own
-  curve, behind the ground), which needs a picture laid on the screen by its distance to a station ([Its cloud
-  banks](originals/top-speed/road-data.md#its-things)); the things of the branch not taken beyond the 30.7 m its road
+  page](vehicles/RX_7_TURBO_II_1987.md)). Not drawn as the original draws them: the things of the branch not taken beyond the 30.7 m its road
   not taken is drawn over, which the original shows until its slide ends ([Beside a road not
   taken](originals/top-speed/road-data.md#its-things)); and the fifth stage's gate's and the GOAL gate's right posts'
   hits, whose boxes lie wholly beyond their pictures, which needs a body outside its picture ([Its
@@ -771,11 +768,7 @@ Left by the stages that raised them, beside what follows:
   once, on stage 4, where it stopped. The player's driver keeps about 125 to 140 km/h where the car keeps about 200
   (stage 1); on the courses before Stage RS it finished 86 to 160 s behind, and three runs held behind traffic had not
   finished by 700 s. The cars recover 0 to 2 times a run. Not made: the original's clock and time extensions, turbo, the
-  beacon and siren, and stopping the car by ramming. Not drawn as the original draws them: event 2's banks of cloud
-  (kind 0x681), bands across the road at their records' own distances ([its
-  objects](originals/chase-hq/road-data.md#chase-hqs-objects)); drawing them as the original does, as though 0x400 +
-  0.75 d² / 65,536 positions away at a distance d, needs a rule by which a board is drawn at a depth other than its
-  station's. Estimates, not confirmed: its tunnels dark over their records, which a run of both programs through a
+  beacon and siren, and stopping the car by ramming. Estimates, not confirmed: its tunnels dark over their records, which a run of both programs through a
   tunnel would confirm, and its lines' colors in banks 3 and 7 set by no program after the palette's start, which a run
   of the main program through a stage would confirm ([its
   chapter](originals/chase-hq/road-data.md#chase-hqs-conversion)). K adjusts its scale (its picture's lane nearest its

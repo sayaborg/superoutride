@@ -2,9 +2,9 @@
   "format": "superoutride.sprite-recipe",
   "version": 8,
   "crop": { "x": 0, "y": 0, "width": 345, "height": 162 },
-  "widthMeters": 8.625,
+  "widthMeters": 25.875,
   "anchor": { "x": 172 },
   "mask": [],
   "palettes": null,
-  "extend": { "left": 345, "right": 345 }
+  "extend": { "left": 1035, "right": 1035 }
 }

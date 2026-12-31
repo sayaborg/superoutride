@@ -63,7 +63,6 @@ export interface ChaseHqPlacement {
   readonly lateral: number;
   readonly hit: ChaseHqHit | null;
   readonly across?: 'gate' | 'mouth' | 'bank';
-  readonly height?: number;
   /** Placed by its record's road's table (M 0x9170), not by its record's event (M 0x92AA). */
   readonly table?: true;
 }
@@ -106,8 +105,8 @@ function tables(main: Uint8Array) {
   const [displacement] = instruction(main, 0x9296, [0x4dfa, null], "the events' handlers (lea)");
   const events = 0x9298 + signedWord(displacement);
   const handler = (event: number) => long([word(main, events + 4 * event), word(main, events + 4 * event + 2)]);
-  // The bank of cloud: its height and kind, its lateral, flags and places, its table's things after it (M 0x92D0).
-  const [bankHeight, bankKind, bankLateral, bankFlags, bankPlaces] = instruction(
+  // The bank of cloud: its kind, its lateral, flags and places, its table's things after it (M 0x92D0).
+  const [, bankKind, bankLateral, bankFlags, bankPlaces] = instruction(
     main,
     handler(BANK),
     [0x243c, null, null, 0x3c3c, null, 0x4840, 0x103c, null, 0x4840, 0x363c, null, 0x6100, null, 0x426d, 0x82d6],
@@ -162,7 +161,7 @@ function tables(main: Uint8Array) {
     lanes: { first, step },
     hits,
     knocked: { from: knockedFrom, to: knockedTo },
-    bank: { kind: bankKind, height: bankHeight, lateral: bankLateral, flags: bankFlags, places: bankPlaces },
+    bank: { kind: bankKind, lateral: bankLateral, flags: bankFlags, places: bankPlaces },
     sign: { kinds: signKinds, first: signFirst, places: signPlaces, flags: signFlags, narrowest },
     mouth: { kinds: [mouthFirst, mouthSecond], flags: mouthFlags, places: mouthPlaces },
     walls: {
@@ -195,7 +194,7 @@ function tables(main: Uint8Array) {
  * gate's (4) instead of them (their handlers leave M 0x7D2A set): the sign over the road (6), centred on the outer
  * lanes, its kind wider by one for each lane beyond three; a tunnel's mouth, centred alike, or its walls, each 0x600
  * beyond an outer lane's centre; a gate's two middles at P, the second 0xE80 positions ahead, each with its six posts
- * one position before it, each its flags; and the bank of cloud (2, kind 0x681) at P at its height, before its table's
+ * one position before it, each its flags; and the bank of cloud (2, kind 0x681) at P, before its table's
  * things, at its record's own place, where its composer draws it as though it stood 0x400 + 0.75 d² / 65,536 positions
  * away at a distance d (M 0x44FC2 to 0x44FD2).
  */
@@ -259,7 +258,6 @@ export function chaseHqPlacements(main: Uint8Array) {
         ...spawned(t.bank.kind, t.bank.places, t.bank.lateral, t.bank.flags).map((m) => ({
           ...m,
           across: 'bank' as const,
-          height: t.bank.height,
         })),
       );
     if (record.event === SIGN) {

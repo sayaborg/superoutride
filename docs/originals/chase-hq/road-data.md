@@ -248,14 +248,10 @@ Each course's things stand where its main program places them (`chase-hq-objects
   stage 3, 3,513 to 4,300 m in stage 4, and 3,538 to 4,324 m and from 9,459 m on in stage 5. Each bank is laid as a band
   across the road ([Strips](../README.md#strips); K, 2026-11-10) at its record's start, at P, with no body: its
   picture once and its outermost sprite's columns beyond each edge, one image continuing both ways by them, keeping
-  its ragged edges (`chasehq-681`), floating 10.27 m up, its height and its picture's 5 clear rows; 28 to 55 a course, 175 in all. A
-  board is drawn at its station's own distance, not at a, a replacement that cannot be avoided: far banks lie low over
-  the horizon and small where the original's cover the upper screen. By the original's own projection a bank's bottom at
-  its own distance lies 6, 9, 17, 32 and 57 rows above the farthest row at 0xC000, 0x8000, 0x4000, 0x2000 and 0x1000
-  positions, where the composer draws it 42, 52, 89 and 135 rows above it and then past the screen's top; near the car
-  both pass overhead. The original's banks keep the screen's middle however the road turns and take no hill, where the
-  bands follow the road; the 32 rows it lifts them whatever their distance are not laid, and a band is as tall as its
-  distance draws it, not twice. A course stands 2,826 to 3,114 things of 50 to 84 kinds; those placed
+  its ragged edges (`chasehq-681`), at a [ceiling](../README.md#a-ceiling-of-cloud)'s height and size, not the table's;
+  28 to 55 a course, 175 in all. A board is drawn at its station's own distance, not at a, a replacement that cannot be
+  avoided: the original's banks keep the screen's middle however the road turns and take no hill, where the bands follow
+  the road. A course stands 2,826 to 3,114 things of 50 to 84 kinds; those placed
   before the road laid on back or past its end are left out.
 - **When they come out.** The main program puts out a record's things six records ahead of the camera: at a stage's
   start the camera's record's and the five after it at once (M 0x8FD6 to 0x902E), then a record's as the camera enters
