@@ -468,8 +468,8 @@
           "lateral": 0,
           "groundOffset": 0,
           "body": [
-            { "across": -7.7125, "width": 1.075, "movable": null },
-            { "across": 7.7125, "width": 1.075, "movable": null }
+            { "across": -7.7375, "width": 1.025, "movable": null },
+            { "across": 7.7375, "width": 1.025, "movable": null }
           ]
         },
         {
@@ -489,8 +489,8 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -501,8 +501,8 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -516,22 +516,15 @@
           "tread": { "material": "WATER" }
         },
         {
-          "kind": "repeat",
-          "every": 1001.244444,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-polepos2-34-p024",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 87 },
-              "lateral": -11.344578,
-              "groundOffset": 0,
-              "body": [
-                { "across": -2.125, "width": 0.65, "movable": null },
-                { "across": 2, "width": 0.65, "movable": null }
-              ]
-            }
+          "kind": "sprite",
+          "image": "product-polepos2-34-p024",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 87 },
+          "lateral": -11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -542,8 +535,8 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -554,8 +547,8 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -566,8 +559,8 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -578,10 +571,10 @@
           "lateral": -12.375904,
           "groundOffset": 0,
           "body": [
-            { "across": -3.175, "width": 0.7, "movable": null },
-            { "across": -1.1375, "width": 0.675, "movable": null },
-            { "across": 0.925, "width": 0.7, "movable": null },
-            { "across": 3, "width": 0.7, "movable": null }
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
           ]
         },
         {
@@ -592,8 +585,8 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -604,10 +597,10 @@
           "lateral": -12.375904,
           "groundOffset": 0,
           "body": [
-            { "across": -3.175, "width": 0.7, "movable": null },
-            { "across": -1.1375, "width": 0.675, "movable": null },
-            { "across": 0.925, "width": 0.7, "movable": null },
-            { "across": 3, "width": 0.7, "movable": null }
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
           ]
         },
         {
@@ -618,8 +611,20 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-pentax",
+          "palette": "original",
+          "at": { "joint": "s36", "offset": 172.709205905 },
+          "lateral": -11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -630,8 +635,8 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         }
       ],
@@ -862,8 +867,8 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -874,8 +879,8 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -889,107 +894,79 @@
           "tread": { "material": "WATER" }
         },
         {
-          "kind": "repeat",
-          "every": 1001.244444,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-polepos2-34-p025",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 36.155556 },
-              "lateral": -11.344578,
-              "groundOffset": 0,
-              "body": [
-                { "across": -2.125, "width": 0.65, "movable": null },
-                { "across": 2, "width": 0.65, "movable": null }
-              ]
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 1501.866667,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-polepos2-78-p035",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 161.311111 },
-              "lateral": 11.344578,
-              "groundOffset": 0,
-              "body": [
-                { "across": -1.975, "width": 0.65, "movable": null },
-                { "across": 2.125, "width": 0.65, "movable": null }
-              ]
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 1001.244444,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-polepos2-4c-p032",
-              "palette": "original",
-              "at": { "joint": "c1", "offset": -101.068571095 },
-              "lateral": -12.375904,
-              "groundOffset": 0,
-              "body": [
-                { "across": -3.175, "width": 0.7, "movable": null },
-                { "across": -1.1375, "width": 0.675, "movable": null },
-                { "across": 0.925, "width": 0.7, "movable": null },
-                { "across": 3, "width": 0.7, "movable": null }
-              ]
-            }
+          "kind": "sprite",
+          "image": "product-polepos2-john-player-special",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 36.155556 },
+          "lateral": -11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-polepos2-3a-p026",
+          "image": "product-polepos2-78-p035",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 161.311111 },
+          "lateral": 11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-goodyear",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -101.068571095 },
+          "lateral": -12.375904,
+          "groundOffset": 0,
+          "body": [
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-elf",
           "palette": "original",
           "at": { "joint": "c3", "offset": 0.620317238 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 1001.244444,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-polepos2-4c-p033",
-              "palette": "original",
-              "at": { "joint": "c10", "offset": -15.024126762 },
-              "lateral": -12.375904,
-              "groundOffset": 0,
-              "body": [
-                { "across": -3.175, "width": 0.7, "movable": null },
-                { "across": -1.1375, "width": 0.675, "movable": null },
-                { "across": 0.925, "width": 0.7, "movable": null },
-                { "across": 3, "width": 0.7, "movable": null }
-              ]
-            }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-polepos2-3a-p027",
+          "image": "product-polepos2-michelin",
+          "palette": "original",
+          "at": { "joint": "c10", "offset": -15.024126762 },
+          "lateral": -12.375904,
+          "groundOffset": 0,
+          "body": [
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-oronamin-c",
           "palette": "original",
           "at": { "joint": "s18", "offset": 16.264761571 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
@@ -1000,44 +977,96 @@
           "lateral": -11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -2.125, "width": 0.65, "movable": null },
-            { "across": 2, "width": 0.65, "movable": null }
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-polepos2-40-p028",
+          "image": "product-polepos2-cibie",
           "palette": "original",
           "at": { "joint": "c24", "offset": -3.290794095 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-polepos2-40-p029",
+          "image": "product-polepos2-34-p025",
+          "palette": "original",
+          "at": { "joint": "c29", "offset": 4.531428571 },
+          "lateral": -11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.1, "width": 0.7, "movable": null },
+            { "across": 2.05, "width": 0.7, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-rothmans",
           "palette": "original",
           "at": { "joint": "s36", "offset": 47.553651238 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-polepos2-78-p034",
+          "image": "product-polepos2-4c-p032",
+          "palette": "original",
+          "at": { "joint": "s36", "offset": 172.709206238 },
+          "lateral": -12.375904,
+          "groundOffset": 0,
+          "body": [
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-gitanes",
           "palette": "original",
           "at": { "joint": "end", "offset": -288.466666333 },
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [
-            { "across": -1.975, "width": 0.65, "movable": null },
-            { "across": 2.125, "width": 0.65, "movable": null }
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-4c-p033",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -163.311111333 },
+          "lateral": -12.375904,
+          "groundOffset": 0,
+          "body": [
+            { "across": -3.125, "width": 0.7, "movable": null },
+            { "across": -1.05, "width": 0.7, "movable": null },
+            { "across": 1, "width": 0.7, "movable": null },
+            { "across": 3.0625, "width": 0.725, "movable": null }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-polepos2-advan",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -38.155555333 },
+          "lateral": 11.344578,
+          "groundOffset": 0,
+          "body": [
+            { "across": -2.025, "width": 0.7, "movable": null },
+            { "across": 2.1, "width": 0.7, "movable": null }
           ]
         }
       ],
