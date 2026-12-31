@@ -79,7 +79,8 @@ export async function drive(runClass, vehicleId, seconds) {
     race.advance(null);
     const { player, rivals, traffic: cars, crossings, knocked } = race.observe();
     const others = [...rivals, ...cars];
-    const camera = updateCamera(rig, scene.world, player, CAMERA_DEFINITION, DEFAULT_CAMERAS[entry.listing.form]);
+    const yawSource = DEFAULT_CAMERAS[entry.listing.form];
+    const camera = updateCamera(rig, scene.world, player, CAMERA_DEFINITION, yawSource, race.finishAhead);
     puffs.advance([player, ...others], camera, scene);
     traffic ||= cars.length > 0;
 

@@ -1,5 +1,6 @@
 import type { CompiledCourse } from './compiler/compiled-course.js';
 import type { CompiledCourseLandmark } from './compiler/course-rules.js';
+import { courseRoadOf } from './course-lanes.js';
 import { layCourseLap, type RoadPosition } from './course-route.js';
 
 export interface RouteCrossSection {
@@ -12,6 +13,8 @@ export interface RouteRaceLine extends RouteCrossSection {
   readonly landmark: CompiledCourseLandmark;
   readonly kind: 'checkpoint' | 'finish';
   readonly lap: number;
+  /** The middle of the road the route runs there. */
+  readonly middle: number;
   readonly finish: boolean;
 }
 
@@ -43,9 +46,11 @@ export function createRouteCrossSections(course: CompiledCourse, lapCount: numbe
       const seam = landmark.at.s === section.coordinates.domain.end && lap.has(index + 1);
       const owner = seam ? index + 1 : index,
         native = seam ? 0 : landmark.at.s;
-      lap.sections[owner % lap.sections.length]!.coordinates.domain.lateralAt(native, bounds);
+      const { coordinates, lanes } = lap.sections[owner % lap.sections.length]!;
+      coordinates.domain.lateralAt(native, bounds);
+      const road = courseRoadOf(lanes, lanes.center, native)!;
       const kind: RouteRaceLine['kind'] = landmark === finish ? 'finish' : 'checkpoint';
-      return { landmark, kind, owner, native, ...bounds };
+      return { landmark, kind, owner, native, middle: (road.left + road.right) / 2, ...bounds };
     });
   });
   const lapOf = (i: number) => Math.floor(i / lapLines.length);
@@ -56,12 +61,13 @@ export function createRouteCrossSections(course: CompiledCourse, lapCount: numbe
   };
   const line = (i: number): RouteRaceLine | null => {
     if (i >= count) return null;
-    const { landmark, kind, owner, left, right } = lapLines[i % lapLines.length]!;
+    const { landmark, kind, owner, middle, left, right } = lapLines[i % lapLines.length]!;
     const lateralOrigin = lap.lateralOriginOf(lapOf(i) * lap.sections.length + owner);
     return Object.freeze({
       s: stationOf(i),
       left: left - lateralOrigin,
       right: right - lateralOrigin,
+      middle: middle - lateralOrigin,
       landmark,
       kind,
       lap: lapOf(i) + 1,

@@ -120,6 +120,10 @@ export function createCourseRace(options: {
     get lap() {
       return Math.min(plan.laps, player.progress.acceptedFinishCount + 1);
     },
+    /** The finish as seen from the player; null while another race line comes before it. */
+    get finishAhead() {
+      return player.tally.observer.finishFrom(player.actor.vehicle.course);
+    },
     /**
      * The player's rank among the competitors present in the run or finished (`rankRaceProgress`) and their count: the one
      * standing every display reads.

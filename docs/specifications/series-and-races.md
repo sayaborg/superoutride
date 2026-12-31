@@ -532,8 +532,8 @@ still leaves outside the live window. The player's rank is
 therefore fixed at the ending: competitors unfinished at that moment rank behind a finished player. Rivals keep
 their last utilization. After GOAL the player's input no longer reaches its vehicle: its vehicle's standard driver
 ([Driver roles](driving-and-contact.md#driver-roles)) drives it on the racing line, its way starting where
-the vehicle is at the end of the step the run ended in, unless it was driving already, and plans a stop at its
-station then plus that vehicle's runout distance (`speedCap² / (2*a)`), within any Route terminal. After GAME OVER the player's throttle is released: its steering and brake still
+the vehicle is at the end of the step the run ended in, unless it was driving already, as a finished rival drives on
+(K, 2026-12-31). After GAME OVER the player's throttle is released: its steering and brake still
 apply and the vehicle coasts.
 
 The race and clock publish facts only, never display text or display durations. The race exposes one run status (WAITING
