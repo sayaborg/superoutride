@@ -119,9 +119,15 @@ K's decisions (2026-12-11 to 2026-12-16):
    and a holding one keeping its time; all five times show.
 7. Its grade, rising lap by lap, is a separate matter (K, 2026-12-16).
 
-Its cars and its series are made once K's car model exists, not in this stage.
+Its series runs its product course with a stand-in for each part, the MP4/4 the player's (K, 2026-12-31; [its
+series](specifications/series-and-races.md#series-documents)). To come:
 
-- Its series image is K's picture (`arcade-tribute-wec-le-mans-24`); its card on SELECT SERIES, after OUTRUN's, waits for K's title music.
+- its Group C cars, once K's car model exists: the player's, its rivals' and its traffic's, each named in the series'
+  document;
+- its title and race music, once K has chosen from the original's;
+- the product course's grid in K's pattern (2026-12-31): a pair on either side and one in the middle by turns, the player
+  third.
+
 - WE-7: its chapter, research note and measured products; this section removed (by K's word).
 
 For K to look at in DEV:
@@ -413,8 +419,7 @@ numbers, its traffic's density and its classes' titles are for now. Left for K:
 POLE POSITION II's product is made (K, 2026-12-30): its four [product
 courses](specifications/courses.md#pole-position-iis-product-courses), with their product pictures and skies, are what
 every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
-course](specifications/courses.md#wec-le-mans-24s-product-course) is in DEV with its product pictures and
-skies. ENDURO RACER's is made (K, 2026-12-30): its [product
+course](specifications/courses.md#wec-le-mans-24s-product-course) is what its series runs. ENDURO RACER's is made (K, 2026-12-30): its [product
 course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
 runs. TOP SPEED's are made (K, 2026-12-31): its four [product

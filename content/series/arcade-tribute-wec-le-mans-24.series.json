@@ -1,0 +1,155 @@
+{
+  "format": "superoutride.series",
+  "version": 33,
+  "id": "arcade-tribute-wec-le-mans-24",
+  "title": "ARCADE TRIBUTE - WEC LE MANS 24",
+  "description": "KONAMI, 1986. The 24 hours of Le Mans in a Group C car: three laps from day through night to dawn and day again, against the clock. Its big cabinet spun round with the car.",
+  "image": "arcade-tribute-wec-le-mans-24",
+  "music": {
+    "title": null
+  },
+  "dev": false,
+  "racingLines": "own",
+  "classes": [
+    {
+      "id": "wec-le-mans-24",
+      "title": "WEC LE MANS 24",
+      "courses": [
+        {
+          "course": "wec-le-mans-24-le-mans-product"
+        }
+      ],
+      "laps": 1,
+      "vehicles": [
+        "MCLAREN_MP4_4"
+      ],
+      "entries": [
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race",
+          "start": {
+            "from": "grid",
+            "slot": 0
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-2",
+          "start": {
+            "from": "grid",
+            "slot": 1
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "MCLAREN_MP4_4",
+          "color": "race",
+          "start": {
+            "from": "grid",
+            "slot": 2
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-3",
+          "start": {
+            "from": "grid",
+            "slot": 3
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-4",
+          "start": {
+            "from": "grid",
+            "slot": 4
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race",
+          "start": {
+            "from": "grid",
+            "slot": 5
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-2",
+          "start": {
+            "from": "grid",
+            "slot": 6
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-3",
+          "start": {
+            "from": "grid",
+            "slot": 7
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-4",
+          "start": {
+            "from": "grid",
+            "slot": 8
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race",
+          "start": {
+            "from": "grid",
+            "slot": 9
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-2",
+          "start": {
+            "from": "grid",
+            "slot": 10
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "FERRARI_640",
+          "color": "race-3",
+          "start": {
+            "from": "grid",
+            "slot": 11
+          },
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "traffic": [
+        {
+          "density": 5.5,
+          "path": "line",
+          "vehicles": [
+            {
+              "vehicle": "LOTUS_79_SPECIAL",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 270
+        }
+      ],
+      "timeMargin": 1.35,
+      "fixedColors": true
+    }
+  ]
+}

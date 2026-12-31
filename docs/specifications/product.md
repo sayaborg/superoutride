@@ -163,8 +163,8 @@ are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05; WEC LE MANS 24 since K, 2026-12-11). WEC LE MANS
 24's one course, LE MANS, is its original's
-race laid end to end ([a road laid out](../originals/README.md#a-road-laid-out); K, 2026-12-16), its cars and its series
-made once K's car model exists ([NEXT](../NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
+race laid end to end ([a road laid out](../originals/README.md#a-road-laid-out); K, 2026-12-16), its series made with
+other cars until K's car model exists (K, 2026-12-31; [its series](series-and-races.md#series-documents)). A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 ([NEXT](../NEXT.md#originals-with-a-sprite-road-surface)).
 
