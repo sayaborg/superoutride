@@ -7,9 +7,8 @@ import { centreLaneFrom, laneWidthAt } from '../taito/centre-lane.js';
 import { sectionEnvironments, type CourseSkies } from '../taito/section-environments.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { withLanePoints } from '../shared/lane-mask.js';
-import { straightThrough } from '../shared/piecewise-linear.js';
 import type { RoadSpan, SectionParts } from '../shared/road-layout.js';
-import { lateralLine, micrometre, simplified, spriteElement, widthLine } from '../shared/section-writing.js';
+import { lateralLine, micrometre, spriteElement, widthLine } from '../shared/section-writing.js';
 import { STEP_METRES } from './top-speed-heights.js';
 import { partColors, type TopSpeedLooks } from './top-speed-looks.js';
 import type { TopSpeedPlaced } from './top-speed-placed.js';
@@ -28,22 +27,20 @@ function stepsOver(back: number, from: number, to: number) {
 }
 
 /**
- * Where each road merging comes in: on its lane one out from P's nearest, from where that lane opens about its picture's
- * start; its parting where its fork's road leaving begins, if it has one.
+ * Where each road merging comes in: on its lane one out from P's nearest, from where that lane opens as the roads meet;
+ * its parting where its fork's road leaving begins, if it has one.
  */
 function joiningsOf({ run, back, lanes }: TopSpeedRoad) {
   return run.merging.map((m, j) => {
     const lane = m.beside === 'right' ? 'e' : 'b';
-    const picture = back + m.to * RECORD_METRES - m.steps * m.step;
+    const meet = back + m.to * RECORD_METRES;
     const knots = lanes[LANES.indexOf(lane)]!.pieces.flatMap((p) => p.knots);
-    const opens = knots
-      .filter(([, w], i) => w === 0 && (knots[i + 1]?.[1] ?? 0) > 0)
-      .map(([at]) => at)
-      .sort((x, y) => Math.abs(x - picture) - Math.abs(y - picture))[0];
-    if (opens === undefined || Math.abs(opens - picture) > 1.5 * RECORD_METRES)
-      throw contractUnmet(`${run.name}'s lane ${lane} does not open where its road ${j} merges`);
+    const opens = knots.find(
+      ([at, w], i) => w === 0 && (knots[i + 1]?.[1] ?? 0) > 0 && Math.abs(at - meet) < STEP_METRES * 3,
+    );
+    if (!opens) throw contractUnmet(`${run.name}'s lane ${lane} does not open where its road ${j} merges`);
     return {
-      s: opens,
+      s: opens[0],
       lane,
       parting: m.fork === null ? null : back + run.leaving[m.fork]!.from * RECORD_METRES,
       courses: m.courses,
@@ -59,15 +56,15 @@ export function topSpeedSections(
   looks: TopSpeedLooks,
   skies: CourseSkies,
 ) {
-  const { run, back, length, cuts, shift, withBends } = road;
+  const { run, back, length, cuts } = road;
   const { edge, innerOut } = reads.across;
   const joinings = joiningsOf(road);
   const centreFrom = (from: number) => centreLaneFrom(run.name, road.lanes, ['d', 'c'], cuts, length, from);
 
   return (span: RoadSpan, positionAt: (s: number) => CoursePosition, spans: readonly RoadSpan[]): SectionParts => {
     const steps = stepsOver(back, span.from, span.to);
-    // Its lanes, at the heights' steps, where its cross-section's shift bends and at the lanes' points.
-    const stations = withLanePoints(withBends(steps), road.lanes);
+    // Its lanes, at the heights' steps and at the lanes' points.
+    const stations = withLanePoints(steps, road.lanes);
     const widthOf = (k: number, s: number) => laneWidthAt(road.lanes[k]!, s, s === span.to);
     const lanes = LANES.flatMap((id, k): Extract<LaneDocument, { kind: 'lane' }>[] => {
       const widths = stations.map((s): [number, number] => [s, micrometre(widthOf(k, s))]);
@@ -78,34 +75,15 @@ export function topSpeedSections(
     const { lane: centerLane, side } = centreFrom(span.from);
     const centre = stations.map((s): [number, number] => [
       s,
-      micrometre((side * widthOf(LANES.indexOf(centerLane), s)) / 2 + shift(s)),
+      micrometre((side * widthOf(LANES.indexOf(centerLane), s)) / 2),
     ]);
-    // Where its road's cross-section lies across (`shift`): its P, a Boundary where it moves; its limits moved with it.
-    const bends = withBends([span.from, span.to]);
-    const moves = bends.some((s) => Math.abs(shift(s)) > 1e-9);
-    const roadP = moves
-      ? [
-          {
-            id: 'road-p',
-            knots: simplified(bends.map((s): [number, number] => [s, micrometre(shift(s))])).map(([s, lateral]) => ({
-              at: positionAt(s),
-              lateral,
-            })),
-          },
-        ]
-      : [];
     const limits = spanLimits(road.along, span.from, span.to, road.ground);
-    const shifted = (line: readonly (readonly [number, number])[]) => {
-      const at = straightThrough(line);
-      return withBends(line.map(([s]) => s)).map((s) => [s, at.at(s) + shift(s)] as const);
-    };
     const { strips, besides } = topSpeedStrips(
       reads,
       road,
       looks,
       { span, positionAt, present },
       steps,
-      (x) => (moves ? { boundary: 'road-p', offset: micrometre(x) } : micrometre(x)),
       placed.own.flats,
       placed.beside.flats,
     );
@@ -118,8 +96,8 @@ export function topSpeedSections(
       Math.max(...stations.map((s) => side.reduce((sum, k) => sum + widthOf(k, s), 0)));
     const [l, r] = [-reachOf([0, 1, 2]), reachOf([3, 4, 5])];
     const outerBand = (from: number, to: number) => ({
-      left: from + shift(span.from),
-      right: to + shift(span.from),
+      left: from,
+      right: to,
       colors: partColors(reads, 'outer')(looks.colorsAt(span.from)),
       material: ROAD,
     });
@@ -134,10 +112,10 @@ export function topSpeedSections(
         .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
         .flatMap((t) =>
           t.sprites.map((sprite) =>
-            spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral + shift(t.s) + sprite.lateral }),
+            spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral + sprite.lateral }),
           ),
         ),
-      boundaries: [...besides.flatMap((n) => n.boundaries), ...roadP],
+      boundaries: besides.flatMap((n) => n.boundaries),
       // Its parting: its Section begins where the road leaving does, its own taking the other side; none where no one
       // drives the other, the HUD then the original's (K, 2026-12-20).
       parting: parts
@@ -166,7 +144,7 @@ export function topSpeedSections(
           right: laneSide(last, 'right', edge),
         },
       ],
-      limits: moves ? { ...limits, left: shifted(limits.left), right: shifted(limits.right) } : limits,
+      limits,
       environments: sectionEnvironments(skies, span, positionAt),
     };
   };

@@ -27,7 +27,7 @@ import type { RoadLeaving, RoadMerging, TopSpeedRun } from './top-speed-run.js';
 const GO_POSITIONS = 0x260;
 const GO_LANE = 'd';
 
-/** A road beside the course's own, from its picture's start over its slide, `steps` of `step` metres. */
+/** A road beside the course's own, from its picture's start over its `steps` of `step` metres. */
 export interface RoadBeside {
   readonly n: RoadLeaving | RoadMerging;
   readonly from: number;
@@ -51,42 +51,6 @@ function startGrids(s: number, limits: LimitStretch): StartGrids {
     lanes: [LANES[LANES.indexOf(GO_LANE) - 1]!, GO_LANE],
     meet: -LANE_METRES / 2,
     laneWidth: LANE_METRES,
-  };
-}
-
-/**
- * How far right of its line the course's whole cross-section lies: its forks whose roads merge again, and those merges,
- * are Ys (K, 2026-12-21): of the lateral `c` at which the original draws a road beside from the course's road, the
- * course's own road lies -c/2 from its line and the road beside +c/2, one function with the sign the side's, so that the
- * two mirror each other about the line; held from its fork's slide to its merge's, or from its start where it has no
- * fork. Where a road leaves and none merges, its own goes straight on, as the original's.
- */
-function crossSectionShift({ leaving, merging }: TopSpeedRun, back: number) {
-  const ys = merging.map((n) => ({
-    n,
-    from: n.fork === null ? -Infinity : back + leaving[n.fork]!.from * RECORD_METRES,
-    to: back + n.to * RECORD_METRES,
-    length: n.steps * n.step,
-  }));
-  const shift = (s: number) =>
-    ys.reduce((sum, { n, from, to, length }) => {
-      const d = Math.min(length, Math.max(0, s - from), Math.max(0, to - s));
-      return sum - besideOffset(n, length - d) / 2;
-    }, 0);
-  const bends = ys
-    .flatMap(({ n, from, to }) =>
-      Array.from({ length: n.steps + 1 }, (_, k) => [from + k * n.step, to - k * n.step]).flat(),
-    )
-    .filter(Number.isFinite);
-  return {
-    shift,
-    /** Stations `stations` with where the shift bends between them. */
-    withBends: (stations: readonly number[]) =>
-      [...new Set([...stations, ...bends.filter((s) => s > stations[0]! + 1e-6 && s < stations.at(-1)! - 1e-6)])].sort(
-        (x, y) => x - y,
-      ),
-    /** The farthest it lies from its line. */
-    reach: Math.max(0, ...bends.map((s) => Math.abs(shift(s)))),
   };
 }
 
@@ -123,7 +87,7 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     maskLanes(sub),
     0,
     records[0]!.record.mask,
-    maskChanges(main, records, run.mirrored, run.copied).map((c) => ({ ...c, at: onStep(c.at) })),
+    maskChanges(main, run, records).map((c) => ({ ...c, at: onStep(c.at) })),
     cuts,
     run.mirrored.map((m) => ({ from: atRecord(m.from), to: atRecord(m.to), until: atRecord(m.until) })),
     run.copied.map((c) => ({ from: atRecord(c.from), to: atRecord(c.to), source: atRecord(c.source) })),
@@ -133,7 +97,6 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     inForce.map((i) => records[i]!.record.scene),
   );
   const groundSide = (side: 'left' | 'right') => ground[side].map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const);
-  const { shift, withBends, reach } = crossSectionShift(run, back);
   const recordOf = (s: number) =>
     Math.min(records.length - 1, Math.max(0, Math.floor((s - back) / RECORD_METRES + 1e-9)));
   const grades = records.map((r) => r.record.grade);
@@ -168,9 +131,7 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     /** Its limits' stretches at the course's stations, the first from its start. */
     along: stretches.map((x, i) => ({ ...x, from: i === 0 ? 0 : x.from + back, to: x.to + back })),
     besides,
-    shift,
-    withBends,
-    reach: Math.max(...stretches.map((s) => Math.max(Math.abs(s.left), Math.abs(s.right)))) + reach,
+    reach: Math.max(...stretches.map((s) => Math.max(Math.abs(s.left), Math.abs(s.right)))),
     /** The station of a thing `ahead` positions into record `record`. */
     stationOf: ({ record, ahead }: { readonly record: number; readonly ahead: number }) =>
       back + record * RECORD_METRES + ahead * POSITION_METRES,
