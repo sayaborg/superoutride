@@ -7,5 +7,7 @@
   "race": [
     "enduro-racer-in-game"
   ],
-  "jingles": {}
+  "jingles": {
+    "goal": "enduro-racer-goal"
+  }
 }
