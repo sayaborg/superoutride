@@ -901,8 +901,9 @@ change of the original reaches it only when K takes it. Nothing derives it. POLE
 [below](#wec-le-mans-24s-product-course)), ENDURO RACER's (K, 2026-12-30; [below](#enduro-racers-product-course)),
 SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), TOP SPEED's four (K, 2026-12-31;
 [below](#top-speeds-product-courses)), CONTINENTAL CIRCUS's eight (K, 2026-12-31;
-[below](#continental-circuss-product-courses)) and FINAL LAP 2's four (K, 2026-12-31;
-[below](#final-lap-2s-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#continental-circuss-product-courses)), FINAL LAP 2's four (K, 2026-12-31;
+[below](#final-lap-2s-product-courses)) and OUTRUN's six (K, 2026-12-31;
+[below](#outruns-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1137,6 +1138,29 @@ one source, its words reflected with it as the original's are (K, 2026-12-31). T
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike.
+
+### OUTRUN's product courses
+
+`outrun-a-product`, `-b-product`, `-c-left-product`, `-c-right-product`, `-d-product` and `-e-product` keep their originals'
+roads, forks, gates, skies and every thing's place. Their pictures are its product pictures, `product-outrun-<what it shows>`,
+each redrawn from its originals and brought to their size, a source pixel a texel, in RGB555 (K, 2026-12-31). A color of its
+own is a picture of its own (`boat-house`, `boat-house-pink`).
+
+- **A thing the original joins from parts is its parts**: the START gate is `gate-post-left`, `gate-post-right` and
+  `banner-start`; the castle's arch, of twenty widths, is `castle-arch` and its mirror, laid as far over each other as the width
+  asks; the row of ancient people is two pictures.
+- **What the original mirrors is mirrored, its letters too** (K, 2026-12-31): the crowd's stand reads OUTRUN backward on one
+  side. The arrow signs' SLOW DOWN, which the original writes the right way round on both, is a picture a side.
+- **What continues sideways joins itself**, as [TOP SPEED's](#top-speeds-product-courses) does; the sand and the water have
+  their end by the road, and then one period of their `extend`.
+- **A row is a repeat**, as TOP SPEED's.
+- **A Section's road is the ground, then each road, then the lines**, each its colors in one Strip and its stripes a repeat. Where
+  two roads lie over each other the original's lines are cut into the pieces that show; a piece that is two lines touching is the
+  two lines. It paints what the original paints at every place.
+- **The flag waver** is the original's until his pictures are drawn.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike. What a tire treads is the original's.
 
 ## Course sounds
 

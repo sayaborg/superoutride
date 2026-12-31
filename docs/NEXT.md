@@ -421,7 +421,9 @@ runs. TOP SPEED's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs; to come are its
 skies, drawn again, the rejoined courses, and GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
-its three gate banners and of its Agip stairs, and its flag woman's. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are started (K, 2026-12-31): its six [product
+courses](specifications/courses.md#outruns-product-courses) are in DEV; to come are K's look at them, its flag waver's
+pictures, its skies and its series' move to them. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
