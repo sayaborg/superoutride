@@ -13389,7 +13389,7 @@
           "name": "WASHINGTON D.C",
           "background": { "image": "toutrun-washington-d-c-sky", "horizonY": 320, "yawOrigin": 75.598598 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],
@@ -27585,7 +27585,7 @@
           "name": "PITTSBURGH",
           "background": { "image": "toutrun-pittsburgh-sky", "horizonY": 320, "yawOrigin": 75.605642 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [
@@ -46364,7 +46364,7 @@
           "name": "INDIANAPOLIS",
           "background": { "image": "toutrun-indianapolis-sky", "horizonY": 320, "yawOrigin": 340.886645 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],

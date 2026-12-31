@@ -13672,7 +13672,7 @@
           "name": "NEW ORLEANS",
           "background": { "image": "toutrun-new-orleans-sky", "horizonY": 320, "yawOrigin": 213.111781 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],
@@ -24657,7 +24657,7 @@
           "name": "SAN ANTONIO",
           "background": { "image": "toutrun-san-antonio-sky", "horizonY": 320, "yawOrigin": 75.597103 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],
@@ -44579,7 +44579,7 @@
           "name": "DALLAS",
           "background": { "image": "toutrun-dallas-sky", "horizonY": 320, "yawOrigin": 75.598598 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],

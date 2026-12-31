@@ -903,6 +903,10 @@ SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), 
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
+A product course's changes of sky are all short (K, 2026-12-31), each over 84 m from its knot, or to the next change where
+that is nearer. TOP SPEED's keep their original's, 0 to 65 m, since its tunnels change at once and its others lie as near as
+12 m; so do WEC LE MANS 24's, which are its times of day passing.
+
 ### POLE POSITION II's product courses
 
 `pole-position-ii-fuji-product`, `-test-product`, `-suzuka-product` and `-seaside-product` keep their originals' closed

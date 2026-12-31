@@ -8899,7 +8899,7 @@
           "name": "DENVER",
           "background": { "image": "toutrun-denver-sky", "horizonY": 320, "yawOrigin": 76.545046 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],
@@ -23083,7 +23083,7 @@
           "name": "GRAND CANYON",
           "background": { "image": "toutrun-grand-canyon-sky", "horizonY": 320, "yawOrigin": 76.545046 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [
@@ -39067,7 +39067,7 @@
           "name": "LOS ANGELES",
           "background": { "image": "toutrun-los-angeles-sky", "horizonY": 320, "yawOrigin": 242.870375 },
           "window": null,
-          "transition": 288
+          "transition": 84
         }
       ],
       "weather": [],
