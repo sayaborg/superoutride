@@ -1329,11 +1329,12 @@ side; a road's material lies within it, and a road beyond it (OUTRUN's road not 
 format ends the ground where the plan stops being one-to-one
 ([Architecture](../specifications/architecture.md#plan-authority)).
 
-The materials are two sets that share none (K, 2026-12-16 and 2026-12-29): a road's, `ASPHALT` and `PACKED_DIRT` (a dirt
-road, packed and levelled for driving), out to its edge bands' outer edges; and the ground's beyond them, `CONCRETE` (paved
-ground, a town's or a circuit's), `GRASS`, `DIRT` (loose rough earth off the road), `SAND`, `WATER` and `SNOW`.
-Wetness is no material but a state of a stretch of the course. The ROMs hold no material, so every original takes its
-materials by the two rules below, its road `ASPHALT` or, where its chapter names a dirt road, `PACKED_DIRT`.
+The materials are two sets that share none (K, 2026-12-16 and 2026-12-29): a road's, `ASPHALT`, `PACKED_DIRT` (a dirt
+road, packed and levelled for driving) and `PACKED_SAND` (firm, driven sand), out to its edge bands' outer edges; and
+the ground's beyond them, `CONCRETE` (paved ground, a town's or a circuit's), `GRASS`, `DIRT` (loose rough earth off the
+road), `SAND`, `WATER` and `SNOW`. Wetness is no material but a state of a stretch of the course. The ROMs hold no
+material, so every original takes its materials by the two rules below, its road `ASPHALT` or, where its chapter names a
+dirt road or a sand one, `PACKED_DIRT` or `PACKED_SAND`.
 
 The ground's material is its color's in the ROM by one rule for every original (`groundMaterial`, its bounds named
 `GROUND_RULE`): the color (RGB555) as hue in degrees, saturation and value, a ground striped in two its channels' mean,

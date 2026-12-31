@@ -26,6 +26,18 @@
         "susceptibility": 0.12
       }
     },
+    "PACKED_SAND": {
+      "rolling": {
+        "low": 0.65,
+        "high": 0.7,
+        "textureLengthMeters": 0.45,
+        "textureDepth": 0.5
+      },
+      "friction": {
+        "roughness": 0.65,
+        "susceptibility": 0.07
+      }
+    },
     "CONCRETE": {
       "rolling": {
         "low": 0.9,

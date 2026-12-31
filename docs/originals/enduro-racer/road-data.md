@@ -65,9 +65,7 @@ unchecked.
   arcs; only the headings are used.
 - **Road colors.** Stage s's road takes palette 0x38–0x3F, the 8 [palette words](../README.md#palette-words)
   at 0xD948 + 16s (stage 5's at 0xD948 + 0x60, the program moving its copy on 0x20 bytes in stage 5 at 0xD8B8):
-  surface, edge's narrow bands and edge's middle band, each band A then B. The original draws its edge bands, but
-  they are barely seen and the course does not draw them (K, 2026-12-12): of the road's words it places the
-  surface's. The ground is background colors
+  surface, edge's narrow bands and edge's middle band, each band A then B. The ground is background colors
   0x7D0–0x7D7, the 8 words at 0xD918 + 8s: 0x7D3 left of the road's fold and 0x7D1 right of it, 0x7D2 and 0x7D0 on the
   row where the stripes change. Only stage 5's sides differ.
 - **Stripes.** The road's bands A and B change every 2 positions; the border's shape on the road's rows is the sub
@@ -225,8 +223,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   pixels, `ZOOM_UNIT`; as the research notes read the sub CPU), so an edge's units are 128 times its pixels' slope
   against the line, fitted over every line showing all four edges (K, 2026-10-31: 120 lines, 8 to 11 and 13 to 128; 1 to
   7 and 12 lack one, the others draw no road): the surface's half 191.99 units (a lane, 4.5 m, so a unit is 0.0234390
-  m), the edge bands to 236.92 units (5.553 m). The edge bands' inner edges are found only on the way to their outer
-  edge: the course, drawing no edge band (K, 2026-12-12), keeps the surface's edge and the outer edge.
+  m), the edge bands to 236.92 units (5.553 m), their narrow, middle and narrow bands 22 %, 56 % and 22 % of them.
 - **Plan.** The course's heading table is the stages' road paths' headings in running order, stage s's position p at
   2048s + p, then the road past the goal (below), every path ending and beginning at (0, 4096), straight ahead. It
   becomes P by the [plan from a heading table](../README.md#plan-from-a-heading-table), its lanes a lane
@@ -242,26 +239,24 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   the original puts there (10342), on which that stands: to 10343, past the finish (10254).
 - **Lanes.** a and b, 4.5 m each, either side of P; the centre lane a, its centre half a lane left of P
   (`centerLateral` −2.25).
-- **Strips.** Each stage's colors from its head, position 2048 × (n − 1) (K, 2026-12-11), at once; stage 3's sky
-  comes in at 4068 (below), over stage 2's colors to 4096: its ground everywhere (stage 5's sea left of P and its
-  white sand right) with its change bands (below), and its surface to the edge bands' outer edges, in band B and band
-  A by turns every 2 positions. The original draws its edge bands' narrow and middle bands over the surface, but they
-  are barely seen and the course does not draw them (K, 2026-12-12). Band B lies over positions
-  [0, 2) + 4k and band A over [2, 4) + 4k, the borders at even positions. This was confirmed on the original: in a
-  research harness the bike stood still while the road
-  position (0x126188 and 0x126184) was stepped from 0 to 3.9375 by 1/16, the road layer's nearest row showing band B at
-  0–1.875 and band A at 1.9375–3.875, the nearest border coming down to that row as the position neared 2 and reaching
-  it at 1.875 (the nearest row lies about 0.1 position ahead of the road position, within the pattern's steps of 1/16).
-  A running frame cannot tell, for the shared RAM's position is read at another time than the road is drawn. The tool
-  reads it from the sub CPU's code (`readStripeBands`), which agrees: it starts its stripe words as 0x00FF0000
-  (`move.l` at S 0x47E), swaps them while the position's 24.8 long has bit 0x200 set (`andi.w #$200` and `swap d6` at
-  S 0xC36 to 0xC46), a band 0x200 / 256 = 2 positions, and toggles them at each of its pattern's borders to the
-  road's nearest line, an odd number at each of its 32 steps (27, or 25), which so shows the high word, band B, while
-  that bit is 0. The borders stand at the stations of even positions: the
-  bands are a stripe's halves, its period 4 positions from the entry, written as every original's
-  (`section-writing`, [Original road data](../README.md)). Over the fords
-  (5236–5286, 5456–5526 and 5596–5656) the surface, to the edge bands' outer edges, takes the ground's color left of
-  P, but where a ramp stands (Ramps, below).
+- **Strips.** Each stage's colors from its head, position 2048 × (n − 1) (K, 2026-12-11), at once; stage 3's sky comes
+  in at 4068 (below), over stage 2's colors to 4096: its ground everywhere (stage 5's sea left of P and its white sand
+  right) with its change bands (below), its surface to the edge bands' outer edges, and its edge bands' narrow and
+  middle bands over it as the original draws them (K, 2026-12-31), each in band B and band A by turns every 2
+  positions: band B over positions [0, 2) + 4k and band A over [2, 4) + 4k, the borders at even positions. This was
+  confirmed on the original: in a research harness the bike stood still while the road position (0x126188 and
+  0x126184) was stepped from 0 to 3.9375 by 1/16, the road layer's nearest row showing band B at 0–1.875 and band A at
+  1.9375–3.875, the nearest border coming down to that row as the position neared 2 and reaching it at 1.875 (the
+  nearest row lies about 0.1 position ahead of the road position, within the pattern's steps of 1/16). A running frame
+  cannot tell, for the shared RAM's position is read at another time than the road is drawn. The tool reads it from
+  the sub CPU's code (`readStripeBands`), which agrees: it starts its stripe words as 0x00FF0000 (`move.l` at S
+  0x47E), swaps them while the position's 24.8 long has bit 0x200 set (`andi.w #$200` and `swap d6` at S 0xC36 to
+  0xC46), a band 0x200 / 256 = 2 positions, and toggles them at each of its pattern's borders to the road's nearest
+  line, an odd number at each of its 32 steps (27, or 25), which so shows the high word, band B, while that bit is 0.
+  The borders stand at the stations of even positions: the bands are a stripe's halves, its period 4 positions from
+  the entry, written as every original's (`section-writing`, [Original road data](../README.md)). Over the fords
+  (5236–5286, 5456–5526 and 5596–5656) the surface and edge bands take the ground's color left of P, but where a ramp
+  stands (Ramps, below).
 - **The ground's change bands.** The sub CPU's row loop (S 0xBA6 to 0xC28), from the horizon toward the bike, takes one
   bit a row from its pattern's step (a0 = 0xD4E + (the position's long & 0x1F0), four longs, high bit first); on a set
   bit it swaps the stripe words and takes the row's ground word from $48(A5), else from $46(A5), both set by
@@ -272,12 +267,13 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   0.0741 m; the pattern's 32 steps fill a band, `readStripeBands`), just before each border of the bands, the ground's
   color after it (K, 2026-12-05): the original's line is a row thick at every distance, this course's a band that
   thins away with distance until it is not seen.
-- **Materials.** The surface and edge bands are `PACKED_DIRT` on every stage, for the original's road is a
-  packed dirt track (K, 2026-11-01, 2026-12-16); over the fords `WATER` but where a ramp stands (Ramps, below). The
+- **Materials.** The surface and edge bands are `PACKED_DIRT`, for the original's road is a packed dirt track (K,
+  2026-11-01, 2026-12-16), and on stage 5, along its white beach, `PACKED_SAND` (K, 2026-12-31); over the fords `WATER` but where a ramp stands (Ramps, below). The
   ground reaches the bike's [lateral limit](../README.md#the-ground-beside-the-road), 512 units from P (0x65FE), its
   material read from its color in the ROM, left and right of P, by the shared rule ([The ground beside the road](../README.md#the-ground-beside-the-road)),
-  stage 5's white side `SAND` by K's table. So stage 1 is `GRASS`, stage 3 (its water) and left of
-  P on stage 5 and the goal (the sea) `WATER`, stages 2 and 4 and right of P on stage 5 (its white sand) `SAND`; the
+  stage 2's `DIRT` and stage 5's white side `SAND` by K's table. So stage 1 is `GRASS`, stage 2 (its waste of rock
+  towers) `DIRT`, stage 3 (its water) and left of P on stage 5 and the goal (the sea) `WATER`, stage 4 and right of P on
+  stage 5 (its white sand) `SAND`; the
   water's material lies only within the course limit.
 - **Sections.** One a stage, `stage-1` to `stage-5`, from the stage's position 0 (the first from the course's start),
   and `goal` from 10240, each cut again where its road comes near itself ([the Sections'
@@ -447,13 +443,12 @@ row a table over the five stages:
   117–127) draws nothing in the race: `empty`.
 - **Skies** (M 0xD878) and **back layers' offsets** (M 0xD05E): a stage's ramp, colors and top, and its offset, placed
   in its sky.
-- **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface's (words 0
-  and 1) and the ground's 0x7D0 to 0x7D3 (words 0 to 3) are placed in the strips. The road's edge bands' narrow and
-  middle bands' (words 2–5) are read but not placed, the course drawing no edge band (K, 2026-12-12): `unread`. The
-  road's words 6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7
-  (0x7D4–0x7D7), the next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The
-  ground's 0x7D0 and 0x7D2 (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands'
-  (The ground's change bands, above).
+- **Road colors** (M 0xD8B2) and **ground colors** (M 0xD8A4): each stage's 8 words. The road's surface, narrow and
+  middle bands' (words 0–5) and the ground's 0x7D0 to 0x7D3 (words 0 to 3) are placed in the strips. The road's words
+  6 and 7, its pen 3's beyond the edge bands, where the ground shows, and the ground's words 4–7 (0x7D4–0x7D7), the
+  next stage's own words (a stage's 8 bytes on), which no ground row shows, are `empty`. The ground's 0x7D0 and 0x7D2
+  (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands' (The ground's change bands,
+  above).
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
 - **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions, each step's borders read for the band the
   nearest line shows.
@@ -467,12 +462,12 @@ ENDURO RACER's own constants and fixed rules, which its ROMs do not hold, are th
 [Rules](../README.md#rules-of-the-originals)); the constants the originals share are [Original road
 data](../README.md#shared-constants)'s.
 
-| Constant                         | Value                      | Why                                                                                                                                                                                                                       |
-| -------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ROAD_MATERIAL`, `FORD_MATERIAL` | `PACKED_DIRT`, `WATER`     | the road's on every stage, for the original's road is packed dirt, and over the fords (K, 2026-11-01); the ground's is read from its color by a [shared rule](../README.md#the-ground-beside-the-road) (`groundMaterial`) |
-| `CHECK_TYPE`, `GOAL_TYPE`        | 0x48, 0x50                 | the CHECK banner's and GOAL board's scenery types                                                                                                                                                                         |
-| `LAYER_MIDDLE`                   | 1893.5                     | the hardware's display offset, which no program holds: the road vanishing at the back layer's 1281.5, a value the repository holds from its first ENDURO RACER commit (638afcc8, 2026-10-28), who read it not recorded    |
-| `JUMP`                           | a 9 m face, level to 1/3   | K's ramp (2026-10-27)                                                                                                                                                                                                     |
-| `RAMP_BANDS`, `rampLight`        | 9; a quarter to white      | K's ramp's bands and light band (2026-10-27)                                                                                                                                                                              |
-| `ZOOM_UNIT`                      | (zoom − 2) / 128 pixels    | the sprite hardware's scale, which no program holds; at the program's cap 0x7F a pixel spans 128/125 units                                                                                                                |
-| `COURSE_NAME`, `stageName`       | ENDURO RACER; STAGE 1 to 5 | K's: the main program's text names ENDURO alone, and STAGE apart from its numbers                                                                                                                                         |
+| Constant                        | Value                                           | Why                                                                                                                                                                                                                                           |
+| ------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roadMaterial`, `FORD_MATERIAL` | `PACKED_DIRT`, stage 5's `PACKED_SAND`; `WATER` | the road's, for the original's road is packed dirt (K, 2026-11-01), stage 5's a beach (K, 2026-12-31), and over the fords; the ground's is read from its color by a [shared rule](../README.md#the-ground-beside-the-road) (`groundMaterial`) |
+| `CHECK_TYPE`, `GOAL_TYPE`       | 0x48, 0x50                                      | the CHECK banner's and GOAL board's scenery types                                                                                                                                                                                             |
+| `LAYER_MIDDLE`                  | 1893.5                                          | the hardware's display offset, which no program holds: the road vanishing at the back layer's 1281.5, a value the repository holds from its first ENDURO RACER commit (638afcc8, 2026-10-28), who read it not recorded                        |
+| `JUMP`                          | a 9 m face, level to 1/3                        | K's ramp (2026-10-27)                                                                                                                                                                                                                         |
+| `RAMP_BANDS`, `rampLight`       | 9; a quarter to white                           | K's ramp's bands and light band (2026-10-27)                                                                                                                                                                                                  |
+| `ZOOM_UNIT`                     | (zoom − 2) / 128 pixels                         | the sprite hardware's scale, which no program holds; at the program's cap 0x7F a pixel spans 128/125 units                                                                                                                                    |
+| `COURSE_NAME`, `stageName`      | ENDURO RACER; STAGE 1 to 5                      | K's: the main program's text names ENDURO alone, and STAGE apart from its numbers                                                                                                                                                             |

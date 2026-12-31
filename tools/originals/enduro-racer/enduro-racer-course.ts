@@ -54,7 +54,7 @@ import { layCourse, pair, skyName } from './enduro-racer-layout.js';
 import { enduroRacerAccount } from './enduro-racer-account.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const ENDURO_RACER_CONVERSION_VERSION = 62;
+export const ENDURO_RACER_CONVERSION_VERSION = 63;
 
 /** The course's document and report, from the ROM set. */
 export function enduroRacerCourse(set: RomSet) {
@@ -109,7 +109,7 @@ export function enduroRacerCourse(set: RomSet) {
     const road = readRoadColors(programs, s),
       ground = readGroundColors(main, s);
     return {
-      road: { surface: pair(road, 0) },
+      road: { surface: pair(road, 0), narrow: pair(road, 2), middle: pair(road, 4) },
       ground: {
         left: ground.rgb555[3]!,
         right: ground.rgb555[1]!,

@@ -9,8 +9,8 @@ import { stretchColor, type ColorStretch } from './color-stretches.js';
 import { WRITTEN_SLACK } from './shared-constants.js';
 import { micrometre, sectionStations, stripElement, stripeParts } from './section-writing.js';
 
-/** A material across: a road's (`ASPHALT`, `PACKED_DIRT`) or the ground's (`GroundMaterial`). */
-export type Material = 'ASPHALT' | 'PACKED_DIRT' | GroundMaterial;
+/** A material across: a road's (`ASPHALT`, `PACKED_DIRT`, `PACKED_SAND`) or the ground's (`GroundMaterial`). */
+export type Material = 'ASPHALT' | 'PACKED_DIRT' | 'PACKED_SAND' | GroundMaterial;
 
 /**
  * A band of the road across: metres right of P, its colors (RGB555) along an interval, one a part of it in turn, and

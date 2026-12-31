@@ -27,6 +27,9 @@
       "EUROPE section 7": [{ "material": "CONCRETE", "reason": "Grey-blue pavement, not water (K, 2026-12-16)" }]
     },
     "enduro-racer": {
+      "STAGE 2": [
+        { "material": "DIRT", "reason": "A waste of rock towers, its color the dirt road's, not sand (K, 2026-12-31)" }
+      ],
       "STAGE 5": [{ "material": "SAND", "side": "right", "reason": "White sand, not snow (K, 2026-12-16)" }]
     },
     "continental-circus": {
