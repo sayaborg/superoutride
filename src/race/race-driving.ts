@@ -1,4 +1,5 @@
 import { SIM_DT } from './fixed-step.js';
+import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { placeVehicle, updateVehicle } from '../vehicle/physics/vehicle-physics.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
@@ -11,7 +12,14 @@ import type { createCourseLaneField } from './course-lane-field.js';
 import { createCrossingCars } from './crossing-cars.js';
 import { createLaneDriving } from './lane-driving.js';
 import { createRoadsideObjects } from './object-contacts.js';
-import { drivingDomainBefore, PLANNED_DRIVER, plannedSpeed, type DrivingDomain } from './planned-driver.js';
+import { createHandbrakeTurn } from './handbrake-turn.js';
+import {
+  drivingDomainBefore,
+  PLANNED_DRIVER,
+  plannedSpeed,
+  stoppingDistance,
+  type DrivingDomain,
+} from './planned-driver.js';
 import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
 import { isPresent, liveWindow, type Competitor, type PresentCompetitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
@@ -22,8 +30,11 @@ import { countSafetyNet, placeSafetyNet } from './safety-net.js';
 import { createVehicleDriving, drivenLateral } from './vehicle-driving.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 
-/** How far behind the player's stop everyone behind it stops where a crowd runs in round it, metres: out of the camera's sight. */
-const CROWD_CLEAR = 30;
+/**
+ * How far behind the player's stop everyone behind it stops where a crowd runs in round it or it turns by its handbrake,
+ * metres: out of the camera's sight.
+ */
+const STOP_CLEAR = 30;
 
 /**
  * What moves the vehicles: the contacts between them, course limits, standing objects and crossing cars, their drivers'
@@ -179,7 +190,7 @@ export function createRaceDriving(options: {
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };
   // The player's run driver: it drives the player's vehicle, on the racing line from where the player is then, while the
   // composition asks (an advance without input) and after GOAL, when the player's input no longer reaches the
-  // vehicle. It then plans a stop its runout distance past where the run ended, within any Route terminal, or drives on
+  // vehicle. It then plans a stop as soon as its braking from its speed allows, past where the run ended, within any Route terminal, or drives on
   // where the finish sees it off.
   const runDriver = setup.driverOf(playerEntry.vehicle);
   const stopDomain = { start: 0, end: 0, terminal: null as number | null };
@@ -192,15 +203,28 @@ export function createRaceDriving(options: {
   // The Route, and up to the stop once the player has finished, unless its finish sees it off.
   const playerDomain = ({ body: { vehicle }, tally }: PresentCompetitor, over: boolean): DrivingDomain => {
     if (!over || tally.observer.finishFrom(vehicle.course)) return runtime.route;
-    stopS ??= vehicle.course.s + runDriver.speedCap ** 2 / (2 * runDriver.braking);
+    stopS ??= vehicle.course.s + stoppingDistance(runDriver, Math.hypot(vehicle.velocityX, vehicle.velocityZ));
     return drivingDomainBefore(runtime.route, stopS, stopDomain);
   };
-  // Everyone else's: the Route, but behind a player a crowd runs in round, up to `CROWD_CLEAR` short of the player's stop.
-  const crowdDomain = { start: 0, end: 0, terminal: null as number | null };
-  const fieldDomain = ({ vehicle }: PresentVehicle, player: PresentCompetitor): DrivingDomain =>
-    stopS !== null && player.tally.observer.crowded && vehicle.course.s < player.body.vehicle.course.s
-      ? drivingDomainBefore(runtime.route, stopS - CROWD_CLEAR, crowdDomain)
+  // Everyone else's: the Route, but behind a player that stops to be seen, up to `STOP_CLEAR` short of its stop.
+  const clearDomain = { start: 0, end: 0, terminal: null as number | null };
+  const fieldDomain = ({ vehicle }: PresentVehicle, player: PresentCompetitor): DrivingDomain => {
+    const finish = player.tally.observer.finishedAt?.landmark;
+    return stopS !== null && (finish?.crowded || finish?.handbrake) && vehicle.course.s < player.body.vehicle.course.s
+      ? drivingDomainBefore(runtime.route, stopS - STOP_CLEAR, clearDomain)
       : runtime.route;
+  };
+  // The player's turn by its handbrake, where its finish asks one.
+  const handbrakeTurn = createHandbrakeTurn();
+  const roadSample = createPlanCoordinateSample();
+  const turnRound = ({ body: { vehicle, step }, tally }: PresentCompetitor) => {
+    const finish = tally.observer.finishedAt;
+    if (!finish?.landmark.handbrake) return;
+    const { velocityX, velocityZ, yaw, course } = vehicle;
+    const { heading } = runtime.readers.coordinates.toWorld(course.s, 0, roadSample);
+    handbrakeTurn.step(Math.hypot(velocityX, velocityZ), yaw - heading, course.l - finish.middle);
+    step.input = handbrakeTurn.input ?? step.input;
+  };
   // Holds the road loaded about the competitors in the run, and about the finish that sees the player off, where the
   // camera stands.
   const holdRoad = (present: readonly PresentCompetitor[]) => {
@@ -234,6 +258,10 @@ export function createRaceDriving(options: {
     stepObservation,
     /** The movable objects knocked so far, flying or landed, in the order they were knocked. */
     knocked: roadsideObjects.knocked,
+    /** Whether the player turns by its handbrake, or stands so turned. */
+    get turning() {
+      return handbrakeTurn.input !== null;
+    },
     crossings: crossingCars.observe,
     /** The last step's contacts of the player's vehicle. */
     get playerContacts() {
@@ -288,6 +316,7 @@ export function createRaceDriving(options: {
           body,
           body === player.body ? playerDomain(player, over) : fieldDomain(body, player),
         );
+      turnRound(player);
       // After GAME OVER the player's throttle is released; its steering and brake still apply.
       const given = (input: DrivingInput) => (status === 'GAME_OVER' ? { ...input, throttle: false } : input);
       if (status === 'READY') hold(player.body, own ?? revving);

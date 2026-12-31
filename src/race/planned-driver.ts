@@ -224,6 +224,12 @@ export function drivingDomainBefore(
   return out;
 }
 
+/** How far on from where it drives at `speed` the terminal lies that has `driver` brake from now on (`freePass`). */
+export function stoppingDistance({ braking }: PlannedDriver, speed: number): number {
+  const { responseSeconds, terminalClearance } = PLANNED_DRIVER;
+  return speed ** 2 / (2 * braking) + speed * responseSeconds + terminalClearance;
+}
+
 const CELLS = Math.ceil(PLANNED_DRIVER.lookahead / PLANNED_DRIVER.spacing) + 2;
 
 /** Where what is kept of the route's cell `index` lies, among that of the `CELLS` cells a driver reads. */

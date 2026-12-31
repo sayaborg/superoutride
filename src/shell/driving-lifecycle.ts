@@ -18,8 +18,8 @@ export interface DrivingLifecycleOptions {
   readonly observation: () => VehicleMotionRead;
   /** The finish that sees the player off, as seen from it; null while another race line comes before it, or it does not. */
   readonly finishAhead: () => FinishAhead | null;
-  /** What the camera yaw follows: the player's setting for the vehicle's form. */
-  readonly yawSource: CameraYawSource;
+  /** What the camera yaw follows: the player's setting for the vehicle's form, or the road as it turns by its handbrake. */
+  readonly yawSource: () => CameraYawSource | 'ROAD';
 }
 
 /**
@@ -33,7 +33,7 @@ export function createDrivingLifecycle(cameraRig: CameraRig, options: DrivingLif
       options.world(),
       options.observation(),
       options.cameraDefinition(),
-      options.yawSource,
+      options.yawSource(),
       options.finishAhead(),
     );
   let camera = follow();

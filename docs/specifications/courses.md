@@ -455,22 +455,25 @@ Section `gates` is an array with these records. Every `at` uses the enclosing Se
 those IDs are unique across the whole course, including across the two kinds. They are stable keys
 for author-confirmed time limits. Array order supplies checkpoint order within each Section.
 
-| Kind         | Fields after `kind`                       | Placement                                                                                                         |
-| ------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `start`      | `grid`, `bikeGrid`                        | Exactly one, in the first Section or a circuit's last                                                             |
-| `checkpoint` | `id`, `at`                                | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
-| `finish`     | `id`, `at`, optional `seesOff` or `crowd` | One, in the last Section; on a circuit, at its end                                                                |
-| `joining`    | `at`, `lane`, `parting`, `courses`        | Increasing Section positions from zero through its end                                                            |
+| Kind         | Fields after `kind`                                    | Placement                                                                                                         |
+| ------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `start`      | `grid`, `bikeGrid`                                     | Exactly one, in the first Section or a circuit's last                                                             |
+| `checkpoint` | `id`, `at`                                             | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
+| `finish`     | `id`, `at`, optional `seesOff`, `crowd` or `handbrake` | One, in the last Section; on a circuit, at its end                                                                |
+| `joining`    | `at`, `lane`, `parting`, `courses`                     | Increasing Section positions from zero through its end                                                            |
 
 A finish's `seesOff`, `{before, over}`, makes the run's ending there the camera standing `before` metres short of the
 line, having slowed over its last `over` metres of road, while the player drives on and away
 ([Architecture](architecture.md#camera-and-fixed-metric)); absent, the camera follows the player to its stop.
 
-A finish's `crowd`, `{images, seconds, palette, run, groups}`, never with `seesOff`, runs in round the player once it
+A finish's `crowd`, `{images, seconds, palette, run, groups}`, runs in round the player once it
 stands past the line ([Series and races](series-and-races.md)). It is people drawn as one, running left: `images` shown in
 turn in `palette`, each for `seconds`. Each of `groups`, `{ahead, from, to}`, runs straight across the road, `ahead` metres on
 from the player, from `from` metres beside it to `to` (right positive) in `run` seconds, and runs on the spot there. One
 running right is drawn mirrored, and the groups are spread over the pictures' turn, so that no two step alike.
+
+A finish's `handbrake`, `true` alone, has the player end its stop past the line in a turn by the handbrake
+([Driving and contact](driving-and-contact.md)). A finish has one of the three endings at most.
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it is
 not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from `grid`. Which
@@ -1238,6 +1241,10 @@ every thing's place. The rejoined courses have none. Their pictures are its prod
   side. Where the ground is of one material on both sides, one Strip says it from side to side. It paints what the original paints
   at every place.
 - **A widening lane and a leaving road's edge** keep only the places where their lines turn, within 1 mm.
+- **Its finish has the player stop by the handbrake** (`handbrake`; K, 2026-12-31), as the original's car turns round and
+  stands past its gate ([Past its goal](../originals/top-speed/road-data.md#top-speeds-courses)). The original spins it 135° to the
+  right on the spot, 33 m past the line; here it brakes and slides as any vehicle does. Its driver, who stands up and waves, is left
+  out. The road goes on 700 m past the line, where the original's has 98.3 m, for the fastest car's stop and the view beyond.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike.

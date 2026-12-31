@@ -401,7 +401,7 @@ function hudRun(page: RunPage, { course, entries }: RunSetup) {
   };
 }
 
-/** Seconds from GOAL, or from its crowd's gathering, or GAME OVER to RESULT, counted in fixed steps while the loop, the field and sound continue. */
+/** Seconds from GOAL, or from the player's stop or its crowd's gathering where its ending waits for them, or GAME OVER to RESULT, counted in fixed steps while the loop, the field and sound continue. */
 const RESULT_DELAY_SECONDS = 3;
 
 /** One race on one Route. Its camera follows even while the director uses a different view. */
@@ -427,7 +427,7 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 
     cameraDefinition: page.cameraDefinition,
     observation: () => race.observe().player,
     finishAhead: () => race.finishAhead,
-    yawSource: settings.cameras[form],
+    yawSource: () => (race.turning ? 'ROAD' : settings.cameras[form]),
   });
   const puffs = createPuffs(page.puffs, page.vehicles, page.puffRecords);
   const weather = createWeather();
@@ -469,14 +469,14 @@ function createDrive(page: RunPage, setup: RunSetup, looksBack: boolean, lead = 
     animate(camera: CameraState | null) {
       puffs.advance(vehicles(), camera ?? lifecycle.camera, scene);
       weather.advance();
-      crowd?.advance(race.crowdComes);
+      crowd?.advance(race.outcome.status === 'GOAL' && !race.stopping);
       scene.advance();
     },
-    // Count from the ending step itself (zero), or once the crowd has gathered where one comes.
+    // Count from the ending step itself (zero), or once the player stands, or the crowd has gathered, where its ending waits.
     finishIfDue(state: Pick<RunScreenState, 'finish'>) {
       const { status } = race.outcome;
       if (status !== 'GOAL' && status !== 'GAME_OVER') return;
-      if (status === 'GOAL' && crowd && !crowd.gathered) return;
+      if (status === 'GOAL' && (race.stopping || (crowd && !crowd.gathered))) return;
       if (afterEndingSteps >= RESULT_DELAY_SECONDS * STEPS_PER_SECOND) state.finish();
       else afterEndingSteps++;
     },
