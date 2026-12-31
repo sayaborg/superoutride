@@ -960,11 +960,28 @@ by one number: of its arcs, each as long as it was, the right ones turn 4.35 % m
 bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
 are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`: its other times are its
-day's colors under the light that turns its original's day into that time's, and what its original lights by night (a
-house's windows, a tent's door and bulbs, a sign) is lit in its original's color where the drawing has it. GITANES,
+day's colors under that time's one light, taken from what the originals' colors do from day to it (one light for the
+trees, one for the rest, and by night a lamp's for the signs their original lights); a house's windows and a tent's door
+and bulbs shine by night. GITANES,
 KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
 2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
-and its rim. The trees have their original's greens.
+and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them).
+
+What a sign says and what a thing is shaped like are the real thing's of 1986 before the original's (K, 2026-12-30), and
+every foot stands on one level line. Nine rows of repeated signs are another sponsor's of 1986, on every lap alike (K,
+2026-12-31), each as large as fits where the old sign stood and its middle where that one's was:
+
+| Row, from the lap's start | The original's | The product's |
+| ------------------------- | -------------- | ------------- |
+| 6,400 m                   | LUCAS, small   | `liqui-moly`  |
+| 7,723 m                   | CIBIÉ          | `kouros`      |
+| 7,905 m                   | BP             | `castrol`     |
+| 8,099 m                   | LUCAS          | `silk-cut`    |
+| 8,208 m                   | CIBIÉ          | `danone`      |
+| 8,439 m                   | FERODO         | `goodyear`    |
+| 9,058 m                   | FERODO         | `dunlop`      |
+| 9,300 m                   | TOTAL          | `primagaz`    |
+| 9,592 m                   | FORD           | `rothmans`    |
 
 Its document is as small as what it draws allows (K, 2026-12-30):
 
@@ -976,7 +993,7 @@ Its document is as small as what it draws allows (K, 2026-12-30):
 
 What the original draws of parts, or as one, the product places as things:
 
-- LUCAS's long board is one picture, not two halves (`0a0`); its second board (`019`) is it at half its size.
+- LUCAS's long board is one picture, not two halves (`0a0`).
 - A flag and its pole are one picture, standing on its foot, the reflected ones too; the French and Italian flags are two
   pictures (`17b`, `17b-italy`).
 - The two houses of picture `0c5` are two pictures, `0c5-front` and `0c5-back`, and so are the tents and the truck of
