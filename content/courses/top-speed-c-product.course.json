@@ -44588,7 +44588,7 @@
     },
     {
       "id": "top-speed-c-79",
-      "plan": [{ "kind": "straight", "id": "s0", "length": 196.566452 }],
+      "plan": [{ "kind": "straight", "id": "s0", "length": 798.551199 }],
       "profile": [
         {
           "at": { "joint": "s0", "offset": 0 },
@@ -44676,7 +44676,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 16,
+          "count": 65,
           "elements": [
             {
               "kind": "strip",
@@ -44701,7 +44701,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 16,
+          "count": 65,
           "elements": [
             {
               "kind": "strip",
@@ -44735,7 +44735,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 16,
+          "count": 65,
           "elements": [
             {
               "kind": "strip",
@@ -44751,7 +44751,7 @@
         {
           "kind": "repeat",
           "every": 6.142701,
-          "count": 32,
+          "count": 130,
           "elements": [
             {
               "kind": "strip",
@@ -44806,7 +44806,7 @@
           "kind": "sprite",
           "image": "product-topspeed-040",
           "palette": "original",
-          "at": { "joint": "end", "offset": -85.997823 },
+          "at": { "joint": "s0", "offset": 110.568629 },
           "lateral": -5.4,
           "groundOffset": 0
         }
@@ -44826,7 +44826,8 @@
         {
           "kind": "finish",
           "id": "top-speed-c-GOAL",
-          "at": { "joint": "s0", "offset": 98.283226 }
+          "at": { "joint": "s0", "offset": 98.283226 },
+          "handbrake": true
         }
       ],
       "parting": null,

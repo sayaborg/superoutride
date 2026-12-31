@@ -132,7 +132,7 @@ export function resetCameraRig(rig: CameraRig): void {
 }
 
 /**
- * One fixed step of the camera (SIM_DT) behind the player, its yaw following `yawSource`. A reset or new rig starts at
+ * One fixed step of the camera (SIM_DT) behind the player, its yaw following `yawSource`, `ROAD` the road's own heading. A reset or new rig starts at
  * the base point's height; afterwards that height reaches the camera through the sprung mount. At `finish`, as seen
  * from the player, the camera slows to its stand (`finishLag`), going over to the road's own middle, height and
  * heading as its share of the player's motion falls.
@@ -142,7 +142,7 @@ export function updateCamera(
   { coordinates, height }: CameraWorld,
   vehicle: VehicleMotionRead,
   definition: CameraDefinition,
-  yawSource: CameraYawSource,
+  yawSource: CameraYawSource | 'ROAD',
   finish: FinishAhead | null = null,
 ): CameraState {
   let workspace = planWorkspaces.get(rig);
@@ -158,7 +158,8 @@ export function updateCamera(
 
   // The camera yaw is its source's yaw limited to the definition's angle about the road heading at the car; beyond it
   // the camera stays at the limit and the vehicle is shown turned.
-  const sourceYaw = yawSource === 'MOVING' ? travelYaw(vehicle) : vehicle.yaw;
+  const sourceYaw =
+    yawSource === 'ROAD' ? planAtCar.heading : yawSource === 'MOVING' ? travelYaw(vehicle) : vehicle.yaw;
   const sourcePlanYawDelta = wrapAngle(sourceYaw - planAtCar.heading);
   const heldAtLimit = Math.abs(sourcePlanYawDelta) <= definition.yawLimit ? 0 : sourcePlanYawDelta > 0 ? 1 : -1;
   const turn = heldAtLimit ? heldAtLimit * definition.yawLimit : sourcePlanYawDelta;

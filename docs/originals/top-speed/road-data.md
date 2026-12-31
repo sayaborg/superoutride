@@ -90,8 +90,11 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   a thing from it, 0x8000 positions (S 0x165D2, `thingSight`), four records, 98.3 m, in its last Section: the goal's
   line stays where the run ends, and the road past it is shown in the colors, sky and stripes in force at the goal,
   the camera's record staying the run's last. Their things are put out by the stage after the fifth and its section 0
-  (S 0x67EE to 0x67F8, `stagePast`): the GOAL gate alone. Whether the original moves its camera past the goal after
-  the run's end is not confirmed.
+  (S 0x67EE to 0x67F8, `stagePast`): the GOAL gate alone. After the
+  run's end the original drives on to 33 m past the goal, 0.8 s, slowing from 200 to 108 km/h and steering to the road's middle,
+  and stands there: the car turns 135° to the right on the spot in 0.5 s, in smoke, the camera looking along the road.
+  Its driver stands up 1.2 s later and waves for 8 s, its headlights open, and the camera goes on
+  without it (seen in MAME).
 - **Its heights.** Laid as its sub program adds them ([Its heights](#its-heights)). Where a course crosses itself
   (`crossings`: its line's steps 200 m or more apart that meet), its passages move with the vertical curves (K,
   2026-12-03). Up to their goals the courses cross themselves 23 to 60 times, the road laid on back once more each and

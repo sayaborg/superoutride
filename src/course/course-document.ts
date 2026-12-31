@@ -6,12 +6,14 @@ import { CourseInputError, courseFailure, courseSuccess, type CourseResult } fro
 import {
   AdmissionError,
   readArray,
+  readBoolean,
   readDocument,
   readEnum,
   readIdentified,
   readNumber,
   readRecord,
   readString,
+  requireAdmission,
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
@@ -299,6 +301,11 @@ export interface CourseLandmarkDocument {
   readonly seesOff?: SeesOffDocument;
   /** A finish's alone, never with `seesOff`: the player stops past it and a crowd runs in round it (K, 2026-12-31). */
   readonly crowd?: CrowdDocument;
+  /**
+   * A finish's alone, never with another ending: the player stops past it by its handbrake, turned round (K,
+   * 2026-12-31).
+   */
+  readonly handbrake?: true;
 }
 
 export interface CourseGridSlotDocument {
@@ -866,6 +873,12 @@ function sectionExit(value: unknown, path: string): SectionExitDocument {
   return Object.freeze({ lane: readString(v.lane, `${path}/lane`, ID) });
 }
 
+/** A mark that a value has: present, it is `true`. */
+function readTrue(value: unknown, path: string): true {
+  requireAdmission(readBoolean(value, path), 'invalid_value', path, 'Expected true, or nothing');
+  return true;
+}
+
 function seesOff(value: unknown, path: string): SeesOffDocument {
   const v = readRecord(value, path, ['before', 'over']);
   return Object.freeze({
@@ -918,9 +931,11 @@ function gate(value: unknown, path: string): CourseGateDocument {
     });
   }
   if (kind === 'checkpoint' || kind === 'finish') {
-    // A finish has one ending: the player seen off, or a crowd round it, or neither.
+    // A finish has one ending: the player seen off, a crowd round it, a turn by its handbrake, or none of them.
     const ending =
-      kind === 'finish' ? (['seesOff', 'crowd'] as const).find((key) => key in (value as object)) : undefined;
+      kind === 'finish'
+        ? (['seesOff', 'crowd', 'handbrake'] as const).find((key) => key in (value as object))
+        : undefined;
     const v = readRecord(value, path, ['kind', 'id', 'at', ...(ending ? [ending] : [])]);
     return Object.freeze({
       kind,
@@ -928,6 +943,7 @@ function gate(value: unknown, path: string): CourseGateDocument {
       at: position(v.at, `${path}/at`),
       ...(ending === 'seesOff' && { seesOff: seesOff(v.seesOff, `${path}/seesOff`) }),
       ...(ending === 'crowd' && { crowd: crowd(v.crowd, `${path}/crowd`) }),
+      ...(ending === 'handbrake' && { handbrake: readTrue(v.handbrake, `${path}/handbrake`) }),
     });
   }
   if (kind === 'joining') {

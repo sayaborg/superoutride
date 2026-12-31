@@ -174,6 +174,12 @@ continues; a finished CIRCUIT rival drives on until it leaves the live window, a
 with it. The player's takeover after GOAL is the same driver with a stop
 station as its terminal, or none at a finish that sees the player off.
 
+At a finish with a `handbrake` ([Courses](courses.md)) the end of that stop is a turn (`createHandbrakeTurn`; K,
+2026-12-31): once slower than 12 m/s, the driver pulls the handbrake and steers fully to the side with more road, and once
+the vehicle faces back along the road it brakes every wheel, steering straight. The vehicle's own mechanics do the rest: every
+vehicle, whichever wheels its engine drives and on two or four, comes to rest 100 to 180° round, most near 130°, at most
+14 m on and 5.6 m aside of where the driver pulled it. Much faster, a vehicle slides off its road.
+
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
 itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and its
 way, how it drives with the others ([The way](#the-way), `WAY`), the same for every driver. The way gives the driver an

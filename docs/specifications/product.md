@@ -352,7 +352,9 @@ When the player finishes, the driver takes over the player's vehicle and brakes 
 rest of the field keeps driving; RESULT follows after 3 seconds. Each work has an ending of its own (K, 2026-12-31): at
 POLE POSITION II's and ENDURO RACER's the camera stands still short of the line and the player's vehicle drives on and
 away through the gate, at the former by the flag girl waving. At WEC LE MANS 24's a crowd runs in
-round the player where it stops, and RESULT follows 3 seconds after it has gathered. A rival that finishes first drives on out of view and is
+round the player where it stops, and RESULT follows 3 seconds after it has gathered. At TOP SPEED's the driver pulls the
+handbrake at the end of its stop, and the vehicle turns round and slides to rest facing back, the camera looking along the
+road; RESULT follows 3 seconds after it stands. A rival that finishes first drives on out of view and is
 then gone, its place kept. The player's rank is fixed at the finish: competitors unfinished at that moment rank behind.
 After GAME OVER the player's throttle is released and the vehicle coasts, still answering the player's steering and
 brake; RESULT follows after the same delay.
@@ -361,7 +363,7 @@ brake; RESULT follows after the same delay.
 
 The product has one camera, shared by cars and motorcycles: the pseudo projection behind the player at constant
 depth. Its pitch is the body's pitch, whatever the body's yaw, so vehicle images need no pitch variants. Its yaw
-follows what the player chooses in SETTINGS for each form, CAR CAMERA and BIKE CAMERA: FACING, the way the body points
+follows, but at TOP SPEED's ending (§7), what the player chooses in SETTINGS for each form, CAR CAMERA and BIKE CAMERA: FACING, the way the body points
 (a car's default), or MOVING, the way the vehicle travels (a bike's default). Within 45° of the road direction the
 camera takes that yaw at once; beyond it the camera stays at the limit and the vehicle is shown turned. It stands 6 m behind the player's base point and 2 m above it with a level body, and holds
 that point on one screen row whatever the pitch: only the base point's height is sprung, so on a steady grade the

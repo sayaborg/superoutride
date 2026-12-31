@@ -29,6 +29,8 @@ export interface CompiledCourseLandmark {
   readonly seesOff?: SeesOffDocument;
   /** Whether a crowd runs in round the player past it (`CourseLandmarkDocument`). */
   readonly crowded?: true;
+  /** Whether the player stops past it by its handbrake (`CourseLandmarkDocument`). */
+  readonly handbrake?: true;
 }
 
 /** Canonical references and ordinary geometry; no live race, driver or vehicle catalog dependency. */
@@ -92,6 +94,7 @@ export function compileCourseGates(
       at: position,
       ...(g.seesOff && { seesOff: g.seesOff }),
       ...(g.crowd && { crowded: true as const }),
+      ...(g.handbrake && { handbrake: g.handbrake }),
     });
   };
   const landmarks = authored.flatMap(({ gate, section, path }) =>

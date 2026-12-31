@@ -488,6 +488,9 @@ the road loaded about the finish too while the player drives on. The race publis
 finish as seen from the player (`finishAhead`), null while another race line comes before it
 and at every other finish, where the camera follows the player.
 
+At a finish with a `handbrake` ([Driving](driving-and-contact.md)) the camera's yaw is the road's heading at the player from
+where the driver pulls it (`ROAD`), so the vehicle turns before a still view.
+
 ### A camera looking back
 
 A camera standing on the route by itself ([route camera](../../src/view/route-camera.ts)) may look back along it (K,
