@@ -25,7 +25,7 @@ import { FOCAL_ROWS, STEP_METRES } from './top-speed-heights.js';
 import { topSpeedLooks, type TopSpeedLooks } from './top-speed-looks.js';
 import { topSpeedPictures } from './top-speed-pictures.js';
 import { placeTopSpeedThings, type FlatRun, type TopSpeedPlaced } from './top-speed-placed.js';
-import { RECORD_METRES } from './top-speed-plan.js';
+import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import { readTopSpeed } from './top-speed-reads.js';
 import { rejoinedRuns, rejoinedStages, TOP_SPEED_REJOINED_ROUTES } from './top-speed-rejoined.js';
 import { layTopSpeedRoad, type TopSpeedRoad } from './top-speed-road-laid.js';
@@ -36,13 +36,14 @@ import {
   STAGE_RECORDS,
   STAGES,
   TOP_SPEED_ROUTES,
+  type TopSpeedRecord,
   type TopSpeedRoute,
 } from './top-speed-road.js';
 import { readRun } from './top-speed-run.js';
 import { topSpeedSections } from './top-speed-sections.js';
 import { topSpeedSpawning, type SpawnedThing } from './top-speed-spawned.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 50;
+export const TOP_SPEED_CONVERSION_VERSION = 51;
 
 /** Its heights' factor: its lens ratio (K, 2026-12-06). */
 const HEIGHT_FACTOR = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
@@ -61,7 +62,7 @@ function layCourse(reads: ReturnType<typeof readTopSpeed>, { road, placed, looks
   const mouthOf = ({ s, face, lateral }: TopSpeedLooks['tunnels'][number]['entry']) => ({
     s,
     image: face.name,
-    lateral: lateral + road.shift(s),
+    lateral,
   });
   const skies = {
     path: new CoursePath(pieces),
@@ -230,8 +231,9 @@ export function topSpeedCourses(set: RomSet) {
   const stages = readStages(sub);
   const read = (over: typeof stages) => (route: TopSpeedRoute) =>
     readRun(main, over, route, reads.fork, reads.pixelMetres);
+  const pathOf = (records: readonly TopSpeedRecord[]) => new CoursePath(coursePieces(main, records));
   const originals = TOP_SPEED_ROUTES.map(read(stages));
-  const runs = [...originals, ...rejoinedRuns(TOP_SPEED_REJOINED_ROUTES.map(read(rejoinedStages(stages))))];
+  const runs = [...originals, ...rejoinedRuns(TOP_SPEED_REJOINED_ROUTES.map(read(rejoinedStages(stages))), pathOf)];
   const { past, spawn } = topSpeedSpawning(reads);
   const spawned = runs.map(spawn);
   const pictures = topSpeedPictures(reads, spawned, outputs);

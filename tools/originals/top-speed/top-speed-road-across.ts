@@ -8,15 +8,17 @@ import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
 import { groundMaterial } from '../shared/ground-material.js';
-import type { MaskChange, MaskLanes, MirroredStretch, CopiedStretch } from '../shared/lane-mask.js';
+import type { MaskChange, MaskLanes } from '../shared/lane-mask.js';
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
 import type { Material } from '../shared/road-surface.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
 import { colorSets } from './top-speed-backgrounds.js';
+import { STEP_METRES } from './top-speed-heights.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import { POSITION_METRES, SECTIONS, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
+import type { TopSpeedRun } from './top-speed-run.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);
@@ -91,22 +93,23 @@ export function maskLanes(sub: Uint8Array): MaskLanes {
 
 /**
  * The changes to the mask along a course's records `records` from its start: each record whose mask differs from the
- * one before, from its start, each side's edge taking its section's change a lane; but within `mirrored`'s second
- * halves and `copied`, in records, whose edges are others'.
+ * one before, from its start, each side's edge taking its section's change a lane, or a heights' step where a road that
+ * cars drive leaves, whose lanes those are from there on; but within the run's mirrored second halves and copied
+ * stretches, whose edges are others'.
  */
 export function maskChanges(
   main: Uint8Array,
+  { leaving, mirrored, copied }: Pick<TopSpeedRun, 'leaving' | 'mirrored' | 'copied'>,
   records: readonly CourseRecord[],
-  mirrored: readonly MirroredStretch[],
-  copied: readonly CopiedStretch[],
 ) {
   const lane = laneChange(main);
+  const splits = (i: number) => leaving.some((n) => n.driven && n.from === i);
   const anothers = (i: number) =>
     mirrored.some((m) => i > (m.from + m.to) / 2 && i < m.until) || copied.some((c) => i >= c.from && i < c.to);
   return records.flatMap(({ record, section }, i): MaskChange[] =>
     i === 0 || record.mask === records[i - 1]!.record.mask || anothers(i)
       ? []
-      : [{ mask: record.mask, at: i * RECORD_METRES, length: lane(section) }],
+      : [{ mask: record.mask, at: i * RECORD_METRES, length: splits(i) ? STEP_METRES : lane(section) }],
   );
 }
 

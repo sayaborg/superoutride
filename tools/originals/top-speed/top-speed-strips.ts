@@ -195,7 +195,6 @@ function waterStrips(
  */
 function besideStrips(
   reads: TopSpeedReads,
-  { shift }: TopSpeedRoad,
   parted: PartStrips,
   within: StripSpan,
   { n, from, to }: RoadBeside,
@@ -217,7 +216,7 @@ function besideStrips(
   const boundary = (id: string, out: number) => ({
     id,
     knots: simplified(
-      stations.map((s): [number, number] => [s, micrometre(besideOffset(n, s - from) + shift(s) + sign * out)]),
+      stations.map((s): [number, number] => [s, micrometre(besideOffset(n, s - from) + sign * out)]),
     ).map(([s, lateral]) => ({ at: within.positionAt(s), lateral })),
   });
   // A lateral `x` metres out from its P, or from its outer side.
@@ -242,7 +241,7 @@ function besideStrips(
 }
 
 /**
- * All the strips of the Section `within`, written at `steps`, its road's P by `fromRoadP`, with its water `own` and its
+ * All the strips of the Section `within`, written at `steps`, with its water `own` and its
  * roads leaving's `beside`; and the roads beside its own that lie in it.
  */
 export function topSpeedStrips(
@@ -251,7 +250,6 @@ export function topSpeedStrips(
   looks: TopSpeedLooks,
   within: StripSpan,
   steps: readonly number[],
-  fromRoadP: (x: number) => Lateral,
   own: readonly FlatRun[],
   beside: readonly (readonly FlatRun[])[],
 ) {
@@ -259,12 +257,12 @@ export function topSpeedStrips(
   const leaving = road.run.leaving.length;
   const besides = road.besides.flatMap((r, j) => {
     const id = j < leaving ? `leaving-${j}` : `joining-${j - leaving}`;
-    return besideStrips(reads, road, parted, within, r, id, beside[j] ?? []) ?? [];
+    return besideStrips(reads, parted, within, r, id, beside[j] ?? []) ?? [];
   });
   return {
     strips: [
       ...roadBands(reads, parted, within.present),
-      ...waterStrips(reads, within, own, fromRoadP),
+      ...waterStrips(reads, within, own, micrometre),
       ...laneLines(reads, road, parted, within, steps),
       ...forkStrips(reads, road, parted, within),
       ...besides.flatMap((r) => r.strips),

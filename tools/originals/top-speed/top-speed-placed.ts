@@ -59,8 +59,9 @@ const hitAcross = (hit: TopSpeedHit, lateral: number, metres: number) =>
 /**
  * The course's own things: each at its station, its water and patches' runs joined where the next record's goes on
  * alike. On a road beside its own that cars drive (K, 2026-12-21) no thing of its own stands, as no car is set down on a
- * thing (`placeTaken`): one whose feet lie across one of them as it is drawn, from its P outward over its lanes and its
- * edge, is left out (`off`).
+ * thing (`placeTaken`): one whose feet lie across a road leaving as it is drawn, from its P outward over its lanes and
+ * its edge, is left out (`off`), as is every one whose middle lies on the side a road merges from, along that road and a
+ * record before it, so that the road is seen coming in.
  */
 function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSpeedRoad, things: SpawnedRun['own']) {
   const { metresAcross, rightOfP, across } = reads;
@@ -106,8 +107,10 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
   ].sort((a, b) => a.s - b.s);
   const onDriven = (t: (typeof standing)[number]) =>
     besides.some(({ n, from, to }) => {
-      if (!(n.driven && t.s > from && t.s < to)) return false;
+      if (!n.driven) return false;
       const sign = n.beside === 'right' ? 1 : -1;
+      if ('courses' in n) return t.s > from - RECORD_METRES && t.s < to && sign * t.lateral > 0;
+      if (!(t.s > from && t.s < to)) return false;
       const inner = sign * besideOffset(n, t.s - from);
       return t.feet.some(([a, b]) => {
         const [x, y] = sign > 0 ? [a, b] : [-b, -a];
