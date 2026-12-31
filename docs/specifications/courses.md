@@ -151,7 +151,7 @@ its height with it, is `image`'s. A movable object standing or flying whole goes
 breaks as `image`. A tread's is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
 without surrounding whitespace, declared by that image, or through a change of sky a pair `{from, to}` of them: the colors
-of `from` mixed toward `to`'s in linear light by the share of the change where it stands, as the ground beneath it, and
+of `from` mixed toward `to`'s, code by code, by the share of the change where it stands, as the ground beneath it, and
 `to`'s outside a change ([Image assets](image-assets.md#background-transitions)). What moves and a tread have one palette
 (`invalid_placement`). To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
@@ -295,7 +295,7 @@ Section `strips` is an ordered array of these constructs. Each record includes `
 
 A Strip's color is an RGB555 integer from 0 through 32767, `"transparent"` to erase earlier color, or null to leave
 color unchanged. Zero is opaque black. A road Strip's color may also be a pair `{from, to}` of RGB555 integers, its
-colors through a change of sky: at each station it is `from` mixed toward `to` in linear light by the share of the
+colors through a change of sky: at each station it is `from` mixed toward `to`, code by code, by the share of the
 change there ([Image assets](image-assets.md#background-transitions)), rounded to RGB555, and `to` outside a change. A
 pair is the old and the new colors of the change in force where it lies, so a Strip with one lies within one environment
 interval, from its knot to the next (`invalid_strip` otherwise). A road Strip's color may also be its colors by
@@ -1005,18 +1005,17 @@ lanes; its objects stand in the original's rows, brought into line. Its bearing 
 by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
 bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
-are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`. Its day's colors are drawn
-75 % of the way to its original's (K, 2026-12-31): in OKLab, their mean and spread brought to those of the original's
-day, by the pixels each color covers; BP's sign and those of other sponsors keep their drawn day, for BP's original is
-blue on white and the others have none. Its other times are what its original's own colors do from day to them, by the
-ROM's palette of each time: its light, fitted to them, and what the nearest of them do beyond it. A house's windows and
-a tent's door and bulbs shine by night as drawn. The flags, the crowd, the man with the flag, the street lamps and the
-signs that blink by night are as drawn.
+are the times of day the course shows it at, `day`, `evening`, `night`, `dawn` and `overcast`. One rule colors
+every picture (K, 2026-12-31 and 2027-01-01). By day each color goes 75 % of the way, in OKLab, to the part of its
+original's day that has its hue; a hue its original lacks stays as drawn, and so does a picture with no original. By every
+other time its colors are its day's under one smooth light, a linear map of the RGB code values fitted to what the
+original's own colors do from day to that time by the ROM's palettes; a picture with no original takes the light of the
+board it stands for, or the mean light of all. What is drawn lit by night, a house's windows and a tent's bulbs and
+door, is that color in the night's palette and needs nothing more.
 
 Its times of day change as its original's do (K, 2026-12-31): the ROM mixes the road, the ground, the sky and every
 object by one share between two times' palettes (M 0x472E), so a thing in a Section that changes names the two and takes
-its colors where it stands, with the ground beneath it. The flags stand near such a Section's ends, where the
-share is under 0.06 or over 0.98, and keep one. GITANES,
+its colors where it stands, with the ground beneath it. GITANES,
 KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
 2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
 and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them).
