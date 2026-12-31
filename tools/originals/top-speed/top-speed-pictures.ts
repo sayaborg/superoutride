@@ -4,6 +4,7 @@
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import type { OriginalOutputs } from '../shared/conversion.js';
+import { deckRow } from '../shared/band-boards.js';
 import {
   mouthFaceName,
   topSpeedBands,
@@ -90,7 +91,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   };
   const byIndex = <T extends { readonly index: number }>(pictures: T[]) => new Map(pictures.map((p) => [p.index, p]));
 
-  // The standing things': a board, a band across the road of its pieces across the view, or both.
+  // The standing things': a board, or an overpass's deck, a band across the road.
   const shownOf = (pick: (types: readonly number[]) => boolean) =>
     [...new Set(all.filter((t) => t.kind === 'standing').map((t) => t.shown))].filter((i) =>
       pick(art.thing(i).pieces.map((p) => p.type)),
@@ -110,6 +111,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
         art,
         shownOf((types) => types.includes(SCREEN_WIDE)),
         standingPixel,
+        deckRow,
       ),
     ),
   );
@@ -122,7 +124,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
         art,
         [...new Set(own.filter((t) => t.kind === 'bank').map((t) => t.shown))],
         standingPixel * CEILING_SCALE,
-        (p) => p.type === FIXED_WIDTH,
+        (pieces) => pieces.filter((p) => p.type === FIXED_WIDTH),
         true,
       ),
     ),

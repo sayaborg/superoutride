@@ -1649,6 +1649,20 @@ does; a board keeps one height and one size. So both courses hold every bank's b
 H.Q. puts its banks out, and draw it at three times a standing thing's pixel (`CEILING_SCALE`), so that each bank meets
 the next behind it.
 
+### Overpasses
+
+An overpass is three upright boards across the road at one height: its near deck's lit face, and behind it one dark face
+twice, midway to its far deck and at it, which seen from below join into its underside (K, 2026-12-31).
+
+- **A deck** is the pieces on its first piece's row (`deckRow`), the one height the near deck and the far one share: the
+  near one's lit face, the far one's dark one. The original's other rows are left out: the dark strip hanging about 2 m
+  below the near face, which stands for the underside the original does not draw, and the lit row above TOP SPEED's far
+  one.
+- **Its underside** is the far deck placed again midway between the two. The original places two decks alone.
+- Each is a band across the road ([Strips](#strips)), and its road is dark from its near deck to its far one.
+
+TOP SPEED's and CHASE H.Q.'s overpasses are of this rule.
+
 ### Lying boards
 
 What lies on the ground is a board at the original's anchor (the middle of its picture, H/2 − 0.5, for OUTRUN's and

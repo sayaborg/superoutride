@@ -122,6 +122,18 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
       lateral: rightOfP(t.lateral),
       sprites: pictures.bankSprites(t),
     }));
+  // Its overpasses, each from its near deck to its far one, their tunnel lines beginning and ending the dark road; and
+  // their undersides, each its far deck again midway between the two.
+  const decks = things.filter((t) => t.kind === 'standing');
+  const overpasses = decks.flatMap((near) => {
+    const far = near.line === 1 && decks.find((t) => t.line === 2 && t.record === near.record);
+    return far ? [{ from: stationOf(near), to: stationOf(far), far }] : [];
+  });
+  const undersides = overpasses.map(({ from, to, far }) => ({
+    s: (from + to) / 2,
+    lateral: rightOfP(far.lateral),
+    sprites: pictures.sprites(far, null),
+  }));
   const patches = things
     .filter((t) => t.kind === 'water' || t.kind === 'patch')
     .map((t) => ({
@@ -149,16 +161,11 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
     mouths,
     /** Its gates, each its two posts' hits one body. */
     gates: posts.size,
-    /** The stations of its overpasses' decks' tunnel lines, in order. */
-    lines: things
-      .filter((t) => t.kind === 'standing')
-      .filter((t) => t.line && rightOfP(t.lateral) === 0)
-      .map((t) => ({ s: stationOf(t), line: t.line }))
-      .sort((a, b) => a.s - b.s),
+    overpasses,
     standing,
     off,
     banks,
-    placed: [...standing.filter((t) => !off.includes(t)), ...patches, ...banks],
+    placed: [...standing.filter((t) => !off.includes(t)), ...undersides, ...patches, ...banks],
     outcomes,
   };
 }

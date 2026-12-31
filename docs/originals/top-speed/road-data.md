@@ -402,7 +402,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   - an overpass by its event 4: its near face at the record's middle and its far face 0xE80 positions (11.1 m) beyond,
     each a deck at P, the codes 0x58 and 0x98 and twice the stage, and six posts a position nearer from 0x800 every
     0x3000 laterals (S 0x6AE4 to 0x6B6A), the two nearest P met each from its side and the others by none (the table at
-    S 0x6B6C). A deck is its pieces across the view, a band floating at their height; its piece's second copy (its byte
+    S 0x6B6C). The two are an overpass ([Overpasses](../README.md#overpasses)), a deck its pieces across the view, a band floating at their height; its piece's second copy (its byte
     6 bit 6) its byte 0xB's palette, its bottom half its height less a pixel lower (S 0x1696A to 0x1699C), the deck's
     darker face. Under it the road is dark, from the near deck, whose head's tunnel line (byte 6 bits 1 and 0, S
     0x1689E) begins the road's dark lines (M 0x3A0C), to the far deck, whose line ends them; the sky stays (an estimate,
@@ -420,8 +420,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   ([Strips](../README.md#strips)); its pieces across the view (type 5, at screen columns 0, 112 and 240: a
   tunnel's ceiling above its right mouth, which is its mouth's face's) are a band across the road at its lateral,
   floating at their height, continuing outward each way by its last column: every piece at its outermost screen column,
-  so every row it draws continues, and a deck such as TOP SPEED A's overpass (`098` and `100`) is one flat face from
-  edge to edge as the original draws it (`topSpeedBands`, `topspeed-<index>-across`). A descriptor with no
+  so every row it draws continues, and an overpass's deck is one flat face from edge to edge (`topSpeedBands`, `topspeed-<index>-across`). A descriptor with no
   piece places no picture: a gate's right half, which holds its right post's hit alone ([Its hit](#its-things)). The
   GOAL gate stands where the original stands it (K, 2026-11-10): 0x1000 positions (12.3 m) past the goal, on the
   first record [past it](#top-speeds-courses), its point 5.40 m left of P, its picture reaching from 7.51 m left of P
