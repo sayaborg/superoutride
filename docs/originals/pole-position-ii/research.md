@@ -33,7 +33,7 @@ specification: the tables, formats, conversion rules and decisions are that docu
   again with 1 added, so x stays within ±32,767, its word's ends; no instruction holds it. Besides them only the grid
   (S 0x0650 and S 0x06B6) and S 0x05A8 and S 0x0744, which set it to 0xFE00, write it, none holding it.
 - F 0x22E4 to 0x231C slow the car off the road: while $81BC is not 0 they do nothing; where |x| is above 0x4C00
-  (5.26 m) the high byte of 0x2000 − |x|, sign-extended (0x2306), goes to $81BC (−45 to −96), a slowing as a crash's
+  (6.12 m) the high byte of 0x2000 − |x|, sign-extended (0x2306), goes to $81BC (−45 to −96), a slowing as a crash's
   0xFEA2 is, and where $8104 is 0 its negation shifted right by 3 (5 to 12) to $80FE: from about where the outer wheels
   leave the shoulder.
 - The Goal setting's laps less 3 go to $8146 (the Z80 at 0x0A9C reads the settings, bit-reversed); the Speed setting

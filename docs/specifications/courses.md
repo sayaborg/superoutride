@@ -915,8 +915,8 @@ places are read, and its racing lines are measured as any course's. The original
 ### POLE POSITION II's product courses
 
 `pole-position-ii-fuji-product`, `-test-product`, `-suzuka-product` and `-seaside-product` keep their originals' closed
-laps, roads, grids, start gates, puddles and arches. Their boards follow the ROM's own regularity, evenly (K,
-2026-12-29):
+laps, roads but for their lanes' width, grids, start gates, puddles and arches. Their boards follow the ROM's own
+regularity, evenly (K, 2026-12-29):
 
 - **Advertisements** stand evenly round the lap, across the line too, left and right by turns, at the ROM's density, 24
   boards in its lap of 3,003.7 m, one each 125.2 m: 36 on FUJI (118.2 m apart), 24 on TEST (125.2 m), 48 on SUZUKA
@@ -962,6 +962,10 @@ first vehicle is 210 m short of it, about as far as a picture is drawn, so that 
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.
+
+Their two lanes are 7.2 m each and fill the track, from kerb to kerb (K, 2026-12-31): what drivers drive is what lies
+inside the kerbs, 14.4 m, where the originals' lanes end at the edge lines. Outside it are the kerbs, a pattern on
+asphalt, then the ground, grass and TEST's earth.
 
 Their Strips' colors are RGB333 (K, 2026-12-30): each channel one of eight levels, a level `v` the RGB555 value
 `(v << 2) | (v >> 1)`. A color is the original's nearest, with two exceptions.
