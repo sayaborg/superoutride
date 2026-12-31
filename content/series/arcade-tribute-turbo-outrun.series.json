@@ -16,7 +16,7 @@
       "title": "TURBO OUTRUN",
       "courses": [
         {
-          "course": "turbo-outrun-section-1",
+          "course": "turbo-outrun-section-1-product",
           "traffic": [
             {
               "density": 11.4,
@@ -71,7 +71,7 @@
           ]
         },
         {
-          "course": "turbo-outrun-section-2",
+          "course": "turbo-outrun-section-2-product",
           "traffic": [
             {
               "density": 9.6,
@@ -126,7 +126,7 @@
           ]
         },
         {
-          "course": "turbo-outrun-section-3",
+          "course": "turbo-outrun-section-3-product",
           "traffic": [
             {
               "density": 10.9,
@@ -181,7 +181,7 @@
           ]
         },
         {
-          "course": "turbo-outrun-section-4",
+          "course": "turbo-outrun-section-4-product",
           "traffic": [
             {
               "density": 9,

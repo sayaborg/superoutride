@@ -1,0 +1,20 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "bafb91e2f98175e29b3187adefcf9598d9112c6fbe8dc0ae0cf90ae8660cda98",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "3a20ae4c64f07d7db9a93f8e4452d0c45c253d3fe7c7bb792374e4e35a16cae3",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "FERRARI_F40_1988",
+      "vehicleSha256": "f98fdaf0f7b8ed97ead85beae8332b9955d25d03ea5b02001b54fa43beb8757c",
+      "initialSeconds": 72.24801351117489,
+      "after": [
+        ["oklahoma-city-CP", [55.62769711555961]],
+        ["denver-CP", [63.72900552600103]],
+        ["grand-canyon-CP", [49.601241943665286]]
+      ]
+    }
+  ]
+}

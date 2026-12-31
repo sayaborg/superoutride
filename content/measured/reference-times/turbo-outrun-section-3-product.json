@@ -1,0 +1,20 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "9281c3b4a807a102d8438c8e9cf32bdef791d250fd4c33599d530d2afd94a4c0",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "4bcc8c802a055977827e79e16c1bc5519de380d9a3a455b736ef308371aa4962",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "FERRARI_F40_1988",
+      "vehicleSha256": "f98fdaf0f7b8ed97ead85beae8332b9955d25d03ea5b02001b54fa43beb8757c",
+      "initialSeconds": 65.72256685230755,
+      "after": [
+        ["miami-CP", [51.35495499116978]],
+        ["new-orleans-CP", [57.030497597186795]],
+        ["san-antonio-CP", [56.09881773598849]]
+      ]
+    }
+  ]
+}
