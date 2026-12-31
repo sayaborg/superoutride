@@ -1194,11 +1194,15 @@ GOAL.
 
 ### TOP SPEED's product courses
 
-`top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates, skies and
+`top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates and
 every thing's place. The rejoined courses have none. Their pictures are its product pictures,
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 
+- **The skies are drawn again** (K, 2026-12-31), at the originals' own size, one picture a turn as theirs:
+  `top-speed-product-sky-<front>-<clouds>`, its town, mountains, rocks or mesas on the front plane, its clouds on the back
+  one. The original's nine pairs of front and clouds are nine pictures; the hours are their palettes, `set-<c>` the
+  original's color set, and each stands where its original's does.
 - **What continues sideways joins itself**: the clouds, the tunnels' walls and mouths, the decks, the crossings and the
   water are drawn longer than what repeats of them and closed on one period, which is the source's `extend`.
 - **An overpass's deck** is one height, as its original's ([Overpasses](../originals/README.md#overpasses)): the near one the
