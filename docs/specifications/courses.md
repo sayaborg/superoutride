@@ -906,8 +906,9 @@ change of the original reaches it only when K takes it. Nothing derives it. POLE
 SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), TOP SPEED's four (K, 2026-12-31;
 [below](#top-speeds-product-courses)), CONTINENTAL CIRCUS's eight (K, 2026-12-31;
 [below](#continental-circuss-product-courses)), FINAL LAP 2's four (K, 2026-12-31;
-[below](#final-lap-2s-product-courses)) and OUTRUN's six (K, 2026-12-31;
-[below](#outruns-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#final-lap-2s-product-courses)), OUTRUN's six (K, 2026-12-31;
+[below](#outruns-product-courses)) and TURBO OUTRUN's four (K, 2026-12-31;
+[below](#turbo-outruns-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1170,6 +1171,29 @@ own is a picture of its own (`boat-house`, `boat-house-pink`).
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike. What a tire treads is the original's.
+
+### TURBO OUTRUN's product courses
+
+`turbo-outrun-section-1-product` to `-4-product` keep their originals' roads, gates, skies, weather and every thing's place.
+Their pictures are its product pictures, `product-toutrun-<picture>`, each redrawn from its original and brought to its size, a
+source pixel a texel, in RGB555 (K, 2026-12-31). Signs, buildings, wrecks and people have their drawings' colors; plants and
+rocks go half the way to their originals'.
+
+- **A look is one picture**: where the original's palettes make night, autumn or snow, or another sign of the same texels, each
+  is a picture of its own. What the original draws turned is the picture mirrored, its letters too (K, 2026-12-31).
+- **What the original draws as one and is several stands as several**: a girder and its board, a rock arch's two halves (their
+  flush ends always meet in the middle, where some of the original's round ones do), and two wrecks side by side.
+- **A whole car is one of the game's own**, at its own size: parked beyond the finish it is seen from dead astern, on
+  CHICAGO's overpass from the side. The police car's lamps are its own, and the rival's car is closed.
+- **The boards that flash** (`2640e`, `264a4`, `264d6`) are the original's until their redrawn pictures come.
+- **What continues sideways joins itself**: the clouds, the flowers, the bank, the sea and the sand are closed on one period,
+  which is the source's `extend`.
+- **A row is a repeat**, and nothing is moved into one: every thing stands where the original has it, within 0.02 m. The road's
+  Strips are its ground, its carriageways and its lines, their stripes repeats, and show the original's colors and materials
+  everywhere.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses), a
+car's or a wreck's all its width, and nothing where the original has nothing to strike. What can be thrown is one body.
 
 ## Course sounds
 
