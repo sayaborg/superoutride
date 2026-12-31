@@ -913,6 +913,9 @@ A product course's changes of sky are all short (K, 2026-12-31), each over 84 m 
 that is nearer. TOP SPEED's keep their original's, 0 to 65 m, since its tunnels change at once and its others lie as near as
 12 m; so do WEC LE MANS 24's, which are its times of day passing.
 
+Every product course's objects stand as its ROM's do, beautifully, each for a reason (K, 2026-12-31): the land's own, a bend
+told ahead, or the rhythm of what passes. What the ROM's row already does well stays as it is.
+
 ### POLE POSITION II's product courses
 
 `pole-position-ii-fuji-product`, `-test-product`, `-suzuka-product` and `-seaside-product` keep their originals' closed
@@ -923,10 +926,13 @@ ROM's own regularity, evenly (K, 2026-12-29):
   boards in its lap of 3,003.7 m, one each 125.2 m: 36 on FUJI (118.2 m apart), 24 on TEST (125.2 m), 48 on SUZUKA
   (126.4 m) and 28 on SEASIDE (124.0 m), each count the nearest even one that shows no side the same advertisement twice
   running. Each side shows its own advertisements in its kinds' order, as in the ROM: four on the left, six on the right.
-  Where the row begins is the place that keeps it clear of the road's other passages and farthest from the
-  arrows, the gantry and the arch.
+  Where the row begins, and on which side, is the place that keeps every board outside the limits of the road's other
+  passages and off the way to an arrow, far from the arrows, the gantry and the arch, and stands the most boards on the
+  outside of a bend's beginning, square ahead of who comes to it: four of FUJI's five bends and all of TEST's, as the ROM
+  has all of TEST's.
 - **Every second board of an advertisement** round the lap, from the start line on, is another sponsor of the races of 1982
-  in its place (K, 2026-12-31), on the same frame: PENTAX for S.E.V. MARCHAL, John Player Special for Marlboro, GOODYEAR for
+  in its place (K, 2026-12-31), and so is the last of an odd number that would else meet its like across the line, two
+  boards of its side on; on the same frame: PENTAX for S.E.V. MARCHAL, John Player Special for Marlboro, GOODYEAR for
   Canon, MICHELIN for namco, elf for Agip, オロナミンC for PEPSI, CIBIÉ for CHAMPION, ROTHMANS for MARTINI, GITANES for
   But Clyde! and ADVAN for HRC.
 - **Arrows** stand on the road's left, two of the curve table's intervals before each bend whose sharpest value is at

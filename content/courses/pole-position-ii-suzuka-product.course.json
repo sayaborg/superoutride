@@ -564,7 +564,7 @@
               "kind": "sprite",
               "image": "product-polepos2-34-p024",
               "palette": "original",
-              "at": { "joint": "s0", "offset": 53 },
+              "at": { "joint": "s0", "offset": 57 },
               "lateral": -11.344578,
               "groundOffset": 0
             }
@@ -579,7 +579,7 @@
               "kind": "sprite",
               "image": "product-polepos2-3a-p026",
               "palette": "original",
-              "at": { "joint": "c1", "offset": -172.263444 },
+              "at": { "joint": "c1", "offset": -168.263444 },
               "lateral": 11.344578,
               "groundOffset": 0
             }
@@ -594,7 +594,7 @@
               "kind": "sprite",
               "image": "product-polepos2-3a-p027",
               "palette": "original",
-              "at": { "joint": "c5", "offset": 13.468814 },
+              "at": { "joint": "c6", "offset": -16.025322 },
               "lateral": 11.344578,
               "groundOffset": 0
             }
@@ -609,7 +609,7 @@
               "kind": "sprite",
               "image": "product-polepos2-4c-p032",
               "palette": "original",
-              "at": { "joint": "c11", "offset": -10.894534 },
+              "at": { "joint": "c11", "offset": -6.894534 },
               "lateral": -12.375904,
               "groundOffset": 0
             }
@@ -624,7 +624,7 @@
               "kind": "sprite",
               "image": "product-polepos2-40-p028",
               "palette": "original",
-              "at": { "joint": "s18", "offset": -1.763744 },
+              "at": { "joint": "s18", "offset": 2.236256 },
               "lateral": 11.344578,
               "groundOffset": 0
             }
@@ -639,7 +639,7 @@
               "kind": "sprite",
               "image": "product-polepos2-4c-p033",
               "palette": "original",
-              "at": { "joint": "c23", "offset": 5.47197 },
+              "at": { "joint": "c23", "offset": 9.47197 },
               "lateral": -12.375904,
               "groundOffset": 0
             }
@@ -654,7 +654,7 @@
               "kind": "sprite",
               "image": "product-polepos2-40-p029",
               "palette": "original",
-              "at": { "joint": "c28", "offset": 12.49655 },
+              "at": { "joint": "c29", "offset": -9.063896 },
               "lateral": 11.344578,
               "groundOffset": 0
             }
@@ -669,7 +669,7 @@
               "kind": "sprite",
               "image": "product-polepos2-pentax",
               "palette": "original",
-              "at": { "joint": "c33", "offset": 11.054583 },
+              "at": { "joint": "c34", "offset": -10.505863 },
               "lateral": -11.344578,
               "groundOffset": 0
             }
@@ -684,7 +684,7 @@
               "kind": "sprite",
               "image": "product-polepos2-78-p034",
               "palette": "original",
-              "at": { "joint": "c39", "offset": -11.541706 },
+              "at": { "joint": "c39", "offset": -7.541706 },
               "lateral": 11.344578,
               "groundOffset": 0
             }
@@ -699,7 +699,7 @@
               "kind": "sprite",
               "image": "product-polepos2-34-p025",
               "palette": "original",
-              "at": { "joint": "c44", "offset": -7.496536 },
+              "at": { "joint": "c44", "offset": -3.496536 },
               "lateral": -11.344578,
               "groundOffset": 0
             }
@@ -709,7 +709,7 @@
           "kind": "sprite",
           "image": "product-polepos2-78-p035",
           "palette": "original",
-          "at": { "joint": "c48", "offset": 4.133106 },
+          "at": { "joint": "c48", "offset": 8.133106 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -722,7 +722,7 @@
               "kind": "sprite",
               "image": "product-polepos2-goodyear",
               "palette": "original",
-              "at": { "joint": "c53", "offset": -11.963139 },
+              "at": { "joint": "c53", "offset": -7.963139 },
               "lateral": -12.375904,
               "groundOffset": 0
             }
@@ -732,7 +732,7 @@
           "kind": "sprite",
           "image": "product-polepos2-elf",
           "palette": "original",
-          "at": { "joint": "c56", "offset": 5.523861 },
+          "at": { "joint": "c56", "offset": 9.523861 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -745,7 +745,7 @@
               "kind": "sprite",
               "image": "product-polepos2-michelin",
               "palette": "original",
-              "at": { "joint": "s59", "offset": 23.010862 },
+              "at": { "joint": "s59", "offset": 27.010862 },
               "lateral": -12.375904,
               "groundOffset": 0
             }
@@ -755,7 +755,7 @@
           "kind": "sprite",
           "image": "product-polepos2-oronamin-c",
           "palette": "original",
-          "at": { "joint": "c60", "offset": -142.091579 },
+          "at": { "joint": "c60", "offset": -138.091579 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -763,7 +763,7 @@
           "kind": "sprite",
           "image": "product-polepos2-cibie",
           "palette": "original",
-          "at": { "joint": "c65", "offset": -5.88028 },
+          "at": { "joint": "c65", "offset": -1.88028 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -771,7 +771,7 @@
           "kind": "sprite",
           "image": "product-polepos2-john-player-special",
           "palette": "original",
-          "at": { "joint": "c70", "offset": 3.970755 },
+          "at": { "joint": "c70", "offset": 7.970755 },
           "lateral": -11.344578,
           "groundOffset": 0
         },
@@ -779,7 +779,7 @@
           "kind": "sprite",
           "image": "product-polepos2-rothmans",
           "palette": "original",
-          "at": { "joint": "c72", "offset": -81.561679 },
+          "at": { "joint": "c72", "offset": -77.561679 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -787,7 +787,7 @@
           "kind": "sprite",
           "image": "product-polepos2-gitanes",
           "palette": "original",
-          "at": { "joint": "c79", "offset": 8.139738 },
+          "at": { "joint": "c80", "offset": -4.623499 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -795,7 +795,7 @@
           "kind": "sprite",
           "image": "product-polepos2-advan",
           "palette": "original",
-          "at": { "joint": "c89", "offset": 2.745093 },
+          "at": { "joint": "c89", "offset": 6.745093 },
           "lateral": 11.344578,
           "groundOffset": 0
         }
@@ -930,7 +930,7 @@
           "kind": "sprite",
           "image": "product-polepos2-john-player-special",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 84.590066 },
+          "at": { "joint": "s0", "offset": 88.590066 },
           "lateral": -11.344578,
           "groundOffset": 0
         },
@@ -938,7 +938,7 @@
           "kind": "sprite",
           "image": "product-polepos2-78-p035",
           "palette": "original",
-          "at": { "joint": "end", "offset": -49.667715 },
+          "at": { "joint": "end", "offset": -45.667715 },
           "lateral": 11.344578,
           "groundOffset": 0
         }
@@ -1123,7 +1123,7 @@
           "kind": "sprite",
           "image": "product-polepos2-4c-p032",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 76.69255 },
+          "at": { "joint": "s0", "offset": 80.69255 },
           "lateral": -12.375904,
           "groundOffset": 0
         },
@@ -1131,7 +1131,7 @@
           "kind": "sprite",
           "image": "product-polepos2-elf",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -189.874904 },
+          "at": { "joint": "c1", "offset": -185.874904 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -1139,7 +1139,7 @@
           "kind": "sprite",
           "image": "product-polepos2-4c-p033",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -63.51464 },
+          "at": { "joint": "c1", "offset": -59.51464 },
           "lateral": -12.375904,
           "groundOffset": 0
         },
@@ -1147,7 +1147,7 @@
           "kind": "sprite",
           "image": "product-polepos2-oronamin-c",
           "palette": "original",
-          "at": { "joint": "c3", "offset": 2.087568 },
+          "at": { "joint": "c3", "offset": 6.087568 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -1155,7 +1155,7 @@
           "kind": "sprite",
           "image": "product-polepos2-pentax",
           "palette": "original",
-          "at": { "joint": "s6", "offset": 37.310747 },
+          "at": { "joint": "s6", "offset": 41.310747 },
           "lateral": -11.344578,
           "groundOffset": 0
         },
@@ -1163,7 +1163,7 @@
           "kind": "sprite",
           "image": "product-polepos2-cibie",
           "palette": "original",
-          "at": { "joint": "c7", "offset": -141.364117 },
+          "at": { "joint": "c7", "offset": -137.364117 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -1171,7 +1171,7 @@
           "kind": "sprite",
           "image": "product-polepos2-34-p025",
           "palette": "original",
-          "at": { "joint": "c7", "offset": -15.003852 },
+          "at": { "joint": "c7", "offset": -11.003852 },
           "lateral": -11.344578,
           "groundOffset": 0
         },
@@ -1179,7 +1179,7 @@
           "kind": "sprite",
           "image": "product-polepos2-rothmans",
           "palette": "original",
-          "at": { "joint": "c11", "offset": -14.225638 },
+          "at": { "joint": "c11", "offset": -10.225638 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -1187,7 +1187,7 @@
           "kind": "sprite",
           "image": "product-polepos2-goodyear",
           "palette": "original",
-          "at": { "joint": "c16", "offset": 1.61863 },
+          "at": { "joint": "c16", "offset": 5.61863 },
           "lateral": -12.375904,
           "groundOffset": 0
         },
@@ -1195,7 +1195,7 @@
           "kind": "sprite",
           "image": "product-polepos2-gitanes",
           "palette": "original",
-          "at": { "joint": "c21", "offset": -30.850871 },
+          "at": { "joint": "c21", "offset": -26.850871 },
           "lateral": 11.344578,
           "groundOffset": 0
         },
@@ -1203,7 +1203,7 @@
           "kind": "sprite",
           "image": "product-polepos2-michelin",
           "palette": "original",
-          "at": { "joint": "s23", "offset": 46.416067 },
+          "at": { "joint": "s23", "offset": 50.416067 },
           "lateral": -12.375904,
           "groundOffset": 0
         },
@@ -1211,7 +1211,7 @@
           "kind": "sprite",
           "image": "product-polepos2-advan",
           "palette": "original",
-          "at": { "joint": "end", "offset": -73.360264 },
+          "at": { "joint": "end", "offset": -69.360264 },
           "lateral": 11.344578,
           "groundOffset": 0
         }
