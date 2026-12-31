@@ -220,28 +220,3 @@ export function pixelLaterals(sub: Uint8Array, curve: number): number {
     if (sub[rows + 4 * r] === FULL) return 0x10000 / word(sub, rows + 4 * r + 2);
   throw romDiffers(`TOP SPEED's size curve ${curve} draws no sprite at its full size`);
 }
-
-/**
- * How far over the road a thing counted from the screen's top (its head's byte 6 bit 5: a cloud bank) holds its bottom
- * where its size curve `curve` first draws it at its full size, in the standing things' pixels at their full size: its
- * bottom's word there is 0x18 less its row's height (S 0x16698, 0x1670A); a thing of curve `standing` there, whose
- * bottom is the road's line at that distance, has 0x85 − n + 1 + d + d / 2, d its row's height × n / 128 and n the
- * road's lines, 0x58 (S 0x166DE to 0x166FE, M 0x2D02); the rows between them are its height over the road, each
- * 128 / (the standing row's zoom + 1) of those pixels.
- */
-export function topHeldHeight(main: Uint8Array, sub: Uint8Array, curve: number, standing: number): number {
-  const [rows, ground] = [curveRows(sub, curve), curveRows(sub, standing)];
-  instruction(sub, 0x16694, [0x1036, 0x4001], "a row's height (move.b $1)");
-  instruction(sub, 0x16698, [0x082b, 0x0005, 0x0006, 0x6702, 0x4440], 'counted from the top (btst #5, neg.w)');
-  const [top] = instruction(sub, 0x1670a, [0x343c, null, 0xd440], "the top's word (move.w, add.w)");
-  const [base] = instruction(sub, 0x166de, [0x343c, null, 0x362d, 0x9074], "a standing thing's word (move.w)");
-  instruction(sub, 0x166f2, [0xc1c3, 0xee80, 0x2600, 0xe280, 0xd083, 0x5240], 'its drop (muls, asr #7, half more, 1)');
-  const [lines] = instruction(main, 0x2d02, [0x33fc, null, 0x0040, 0x1074], "the road's lines (move.w)");
-  let row = 0;
-  while (row < CURVE_ROWS && sub[rows + 4 * row] !== FULL) row++;
-  if (row === CURVE_ROWS) throw romDiffers(`TOP SPEED's size curve ${curve} draws no sprite at its full size`);
-  const drop = (lines * sub[ground + 4 * row + 1]!) >> 7;
-  const road = base - lines + 1 + drop + (drop >> 1);
-  const held = top - sub[rows + 4 * row + 1]!;
-  return ((road - held) * (FULL + 1)) / (sub[ground + 4 * row]! + 1);
-}

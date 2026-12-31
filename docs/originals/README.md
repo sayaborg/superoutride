@@ -1639,6 +1639,16 @@ with no far mouth after it stops the conversion (`contractUnmet`).
 - **Its account.** A tunnel is placed where its two knots are; the inside's color is a row of its own, its words placed
   where a course has a tunnel ([The read account](#the-read-account)).
 
+### A ceiling of cloud
+
+CHASE H.Q. and TOP SPEED cover the sky over a stretch of road with banks of cloud, one behind the other, each a band
+across the road put out well over the horizon and gone past the screen's top: a ceiling that streams overhead, the hills
+showing under it (`taito/cloud-ceiling`). Their composers size and place a bank by its own curve, whatever the road
+does; a board keeps one height and one size. So both courses hold every bank's bottom 35 m over the road
+(`CEILING_METRES`; K, 2026-12-31), which at this game's far depth, 200 m, is 42 rows over the horizon, where CHASE
+H.Q. puts its banks out, and draw it at three times a standing thing's pixel (`CEILING_SCALE`), so that each bank meets
+the next behind it.
+
 ### Lying boards
 
 What lies on the ground is a board at the original's anchor (the middle of its picture, H/2 − 0.5, for OUTRUN's and

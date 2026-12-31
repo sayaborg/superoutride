@@ -59,7 +59,7 @@ function rules(sub: Uint8Array) {
 }
 
 /** A height unit, metres, and a step's length. */
-export const heightMetres = (scale: ChaseHqScale) => HEIGHT_LATERALS * scale.lateral;
+const heightMetres = (scale: ChaseHqScale) => HEIGHT_LATERALS * scale.lateral;
 export const STEP_METRES = STEP_POSITIONS * POSITION_METRES;
 
 /** Its eye's focal length, rows of its 240: half its height, as its rows' depths hold (the research note). */

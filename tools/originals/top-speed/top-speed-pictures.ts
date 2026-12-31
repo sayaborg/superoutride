@@ -14,10 +14,11 @@ import {
   type MouthPair,
 } from './top-speed-boards.js';
 import type { TopSpeedHit } from './top-speed-objects.js';
+import { CEILING_METRES, CEILING_SCALE } from '../taito/cloud-ceiling.js';
 import { STANDING_CURVE, type TopSpeedReads } from './top-speed-reads.js';
 import type { BankThing, FlatThing, PostThing, SpawnedRun, StandingThing } from './top-speed-spawned.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
-import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE, topHeldHeight } from './top-speed-things.js';
+import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE } from './top-speed-things.js';
 
 /**
  * A thing's body ([Chosen lines](../../../docs/originals/README.md#chosen-lines)), metres right of its lateral `at`:
@@ -76,7 +77,7 @@ export function mouthsOf({ sub }: TopSpeedReads, things: SpawnedRun['own']) {
 
 /** The pictures of everything `runs` put out, written to `outputs`: a thing's sprites, by its kind. */
 export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun[], outputs: OriginalOutputs) {
-  const { main, sub, art, metresAcross, rightOfP, standingPixel, flatPixel } = reads;
+  const { art, metresAcross, rightOfP, standingPixel, flatPixel } = reads;
   const own = runs.flatMap((r) => r.own);
   const all = [...own, ...runs.flatMap((r) => r.beside.flat())];
   if (runs.flatMap((r) => r.beside.flat()).filter((t) => t.kind === 'mouth').length)
@@ -114,19 +115,16 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   );
 
   // The cloud banks': each descriptor's four pieces of a fixed width a band across the road, its picture's ragged edges
-  // kept, held over the road where the original holds its bottom as it first draws it at its full size.
+  // kept, at a ceiling's height and size.
   const bankBands = byIndex(
     write(
       topSpeedBands(
         art,
         [...new Set(own.filter((t) => t.kind === 'bank').map((t) => t.shown))],
-        standingPixel,
+        standingPixel * CEILING_SCALE,
         (p) => p.type === FIXED_WIDTH,
         true,
-      ).map((b) => ({
-        ...b,
-        held: topHeldHeight(main, sub, art.thing(b.index).curve, STANDING_CURVE) * standingPixel,
-      })),
+      ),
     ),
   );
 
@@ -180,8 +178,8 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
       })),
     /** A cloud bank's band across the road, with no body. */
     bankSprites: (t: BankThing): readonly ThingSprite[] => {
-      const { name, palette, held, groundOffset } = bankBands.get(t.shown)!;
-      return [{ image: name, palette, lateral: 0, groundOffset: held + groundOffset, body: null }];
+      const { name, palette, groundOffset } = bankBands.get(t.shown)!;
+      return [{ image: name, palette, lateral: 0, groundOffset: CEILING_METRES + groundOffset, body: null }];
     },
     /**
      * A standing thing's sprites: its picture, its hit and `posts` its body, none where null (the car never reaches

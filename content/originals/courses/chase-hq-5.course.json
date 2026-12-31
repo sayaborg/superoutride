@@ -33679,7 +33679,7 @@
               "palette": "p175",
               "at": { "joint": "c12", "offset": -24.569663999999875 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -33694,7 +33694,7 @@
               "palette": "p175",
               "at": { "joint": "c14", "offset": 0 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -33709,7 +33709,7 @@
               "palette": "p175",
               "at": { "joint": "c18", "offset": 0 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -33724,7 +33724,7 @@
               "palette": "p175",
               "at": { "joint": "s23", "offset": 0 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -59908,7 +59908,7 @@
               "palette": "p175",
               "at": { "joint": "c26", "offset": -24.569665 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -59923,7 +59923,7 @@
               "palette": "p175",
               "at": { "joint": "c28", "offset": 24.569664 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -59938,7 +59938,7 @@
               "palette": "p175",
               "at": { "joint": "c32", "offset": -24.569664 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },
@@ -59953,7 +59953,7 @@
               "palette": "p175",
               "at": { "joint": "c36", "offset": -24.569664 },
               "lateral": 0,
-              "groundOffset": 10.090232
+              "groundOffset": 35.480899
             }
           ]
         },

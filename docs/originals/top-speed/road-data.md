@@ -435,19 +435,11 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   course: 80, 126, 86 and 58 banks on A to D. A bank is tied to the road and is no part of the sky: four
   pieces of a fixed width side by side, 512 pixels across the screen about the road's place at its distance (S 0x166BA
   to 0x166CA, 0x16A30), from 0x8000 positions (98.3 m) ahead. A course lays each as a band across the road at its
-  station, at P, with no body ([Strips](../README.md#strips)): its picture its four pieces at the thing's
-  full size, a pixel a pixel as the standing things' are, 16.9 m by 4.2 m, and beyond each edge its outer piece, its
+  station, at P, with no body ([Strips](../README.md#strips)): its picture its four pieces, and beyond each edge its outer piece, its
   ragged edges' clear texels kept (`topSpeedBands`, `topspeed-<index>-across`), in the descriptor of the camera's
-  color set as it is put out. It is held 7.38 m over the road (`topHeldHeight`), where the original holds its bottom
-  as its size curve (S 0x1AC4A) first draws it at its full size, 0xD40 positions (10.2 m) ahead: its head's byte 6
-  bit 5 counts its rows from the screen's top, its bottom's word 0x18 − h, h its curve's height there, 62 (S 0x16698,
-  0x1670A); a standing thing's there, on the road's line at that distance, is 0x85 − n + 1 + d + d / 2, d its curve's
-  height there × n / 128 and n the road's lines, 0x58 (S 0x166DE to 0x166FE, M 0x2D02); the 112 rows between them are
-  each 128 / 64 of a standing thing's pixel at its zoom there, 224 pixels of 32.9 mm. Two replacements cannot be
-  avoided. The original's bank changes its rows and its size with its distance by its own curve, where a board keeps
-  one height and one size: read through the eye's 266 pixels, its bottom lies 8.1 m over the eye at 98.3 m and 2.4 m
-  at 6.1 m, and it is 1.1 m high at 98.3 m and 6.2 m at 24.6 m, so that the sky fills with cloud from just over the
-  horizon upward as each bank nears. And the original draws it behind the road's layers, over the sky alone (its
+  color set as it is put out, at a [ceiling](../README.md#a-ceiling-of-cloud)'s height and size. Two replacements cannot
+  be avoided. The original's bank changes its rows and its size with its distance by its own curve, where a board keeps
+  one height and one size. And the original draws it behind the road's layers, over the sky alone (its
   pieces' byte 7 bit 7, as MAME's description reads it; not confirmed), and under every other thing, where a board is
   drawn at its depth.
 
