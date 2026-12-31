@@ -110,7 +110,7 @@ function readRun(station: StationRead, line: PixelLaterals, origin: number, x: n
 /**
  * The one ground read: every pixel takes the color of the Strip containing its point, the resolved Strips at its station
  * read at its lateral, and nothing is averaged. Within a change of sky, of share `shareAt(s)` at the row's route
- * station, a ground with color pairs mixes its old colors' point and its new colors' in linear light by that share. A
+ * station, a ground with color pairs mixes its old colors' point and its new colors' by that share. A
  * Section with far colors draws its ground beneath first, the band its row's depth has reached, then its other Strips over
  * it. A station on a seam belongs to the occurrence after it.
  */

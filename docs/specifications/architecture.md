@@ -613,9 +613,9 @@ A Section with far colors is two layers: its ground beneath (`CompiledSection.ap
 distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
 (metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, and the
 ground shows where the Strips over it are transparent. Within a change of sky a layer whose colors change reads its old
-colors' point and its new colors' and mixes them by the share at the row's station: each RGB555 channel decoded through
-the common linear-sRGB channel table, mixed in linear light and rounded to RGB555 once; the two points share their
-transparency, and where rounding of their edges parts them the opaque one's color is drawn. Transparent pixels leave the
+colors' point and its new colors' and mixes them by the share at the row's station, each RGB555 channel in a straight
+line between its two codes, rounded once ([Image assets](image-assets.md#background-transitions)); the two points share
+their transparency, and where rounding of their edges parts them the opaque one's color is drawn. Transparent pixels leave the
 existing image unchanged. No pixel loops over authored Strips.
 
 ## Sprites and Painter
