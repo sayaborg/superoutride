@@ -26,16 +26,16 @@ the ground throws has none and takes the ground's ([Color](#color)).
 Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
 one surface record and no other material has one: null for hard ground, which nothing of flies, or, for soft ground, the
 `kind` it throws, `joulesPerPuff`, the lost work per puff, and `kilogramsPerPuff`, the mass per puff of its layer a tire
-pushes aside where it lies as a tread ([Treads](courses.md#treads)). Hard today: `ASPHALT` and `CONCRETE`; soft: `GRASS`,
-`DIRT`, `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side
-throws where the ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff.
-`events` says what each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a
-side or an event names has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white
-([Color](#color)). Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and
-what a contact carries stay finite, and the pictures of the kinds the document throws hold at most `PUFF_TEXELS` (2^22)
-texels together, and so one kind's alone, counted before any is baked; DEV admits every change through the same reader.
-An unknown kind or material is an `unresolved_reference`. The build delivers the document as authored, and the game
-loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
+pushes aside where it lies as a tread ([Treads](courses.md#treads)). Hard today: `ASPHALT` and `CONCRETE`; soft:
+`GRASS`, `DIRT`, `PACKED_DIRT`, `PACKED_SAND`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says
+what each touching side throws where the ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each
+with its work per puff. `events` says what each event throws: the `exhaust`'s flame. A kind a surface names has no color
+of its own; a kind a side or an event names has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color
+goes toward white ([Color](#color)). Every number lies within its range of the one table `PUFF_RANGES`, inside which a
+puff's flight and what a contact carries stay finite, and the pictures of the kinds the document throws hold at most
+`PUFF_TEXELS` (2^22) texels together, and so one kind's alone, counted before any is baked; DEV admits every change
+through the same reader. An unknown kind or material is an `unresolved_reference`. The build delivers the document as
+authored, and the game loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
 
 ## Throwing
 

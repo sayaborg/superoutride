@@ -328,6 +328,7 @@ changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptib
 | ----------- | ----------- | ------------ | -------------- | ------------- | ------------------ | ----------------------- |
 | ASPHALT     | 0.9         | 0.18         | 0.3 m          | 0.12          | 0.5                | 1                       |
 | PACKED_DIRT | 1           | 0.55         | 0.8 m          | 0.8           | 0.75               | 0.12                    |
+| PACKED_SAND | 0.65        | 0.7          | 0.45 m         | 0.5           | 0.65               | 0.07                    |
 | CONCRETE    | 0.9         | 0.25         | 0.3 m          | 0.12          | 0.5                | 1                       |
 | GRASS       | 0.85        | 0.12         | 1.4 m          | 0.45          | 0.375              | 0.04                    |
 | DIRT        | 1           | 0.55         | 0.8 m          | 0.8           | 0.75               | 0.12                    |
@@ -336,10 +337,10 @@ changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptib
 | SNOW        | 0.9         | 0.09         | 0.3 m          | 0.12          | 0.5                | 0.25                    |
 | OIL         | 0.9         | 0.18         | 0.3 m          | 0.12          | 0.5                | 0.35                    |
 
-PACKED_DIRT's and DIRT's surface sounds both start from the loose dirt's earlier record (K, 2026-12-16), and CONCRETE's
-from ASPHALT's, its high band 2.8 dB up (0.18 × 1.38): tires on longitudinally tined concrete measure 103.3 dBA against
-dense-graded asphalt's 100.5 (FHWA, _Pavement Effects Implementation Study_, Table 1). All are
-starting points for K to set by ear with DEV's SURFACES panel.
+PACKED_DIRT's and DIRT's surface sounds both start from the loose dirt's earlier record (K, 2026-12-16), PACKED_SAND's
+lies half way between PACKED_DIRT's and SAND's, and CONCRETE's from ASPHALT's, its high band 2.8 dB up (0.18 × 1.38):
+tires on longitudinally tined concrete measure 103.3 dBA against dense-graded asphalt's 100.5 (FHWA, _Pavement Effects
+Implementation Study_, Table 1). All are starting points for K to set by ear with DEV's SURFACES panel.
 
 WATER's surface sound is ASPHALT's under a layer of standing water: a water film adds spray and drainage noise above
 about 1 kHz, by several decibels on wet surfaces (Sandberg and Ejsmont, _Tyre/Road Noise Reference Book_, 2002), and a
@@ -389,13 +390,14 @@ Per surface material and touching side, the lost work per puff:
 | ----------- | ------ | --------------- |
 | ASPHALT     | hard   |                 |
 | CONCRETE    | hard   |                 |
-| PACKED_DIRT | dust   | 500             |
-| GRASS       | dust   | 800             |
-| DIRT        | dust   | 1000            |
-| SAND        | dust   | 1300            |
-| WATER       | spray  | 700             |
-| SNOW        | dust   | 300             |
-| OIL         | spray  | 700             |
+| PACKED_DIRT | dust   | 1300            |
+| PACKED_SAND | dust   | 1700            |
+| GRASS       | dust   | 1900            |
+| DIRT        | dust   | 2300            |
+| SAND        | dust   | 3200            |
+| WATER       | spray  | 1700            |
+| SNOW        | dust   | 700             |
+| OIL         | spray  | 1700            |
 | tire (hard) | smoke  | 10000           |
 | body (hard) | spark  | 2000            |
 
@@ -403,8 +405,8 @@ With the game-wide tire (G = 2.5, C = 40, a peak slip of 0.1875) and TESTAROSSA'
 peak lies at a lateral slip speed of about 5.6 m/s at 30 m/s; a drift at a slip speed of 10 m/s gives a sliding power of
 about 105 kW, about 10 smoke puffs a second, and a light slide at 7 m/s about 3 a second, as before only the rear threw.
 Soft ground throws while the tire only rolls: each material's work per puff is about its rolling resistance times that
-load over 1.3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 770 J a metre), so a rear tire rolling at
-30 m/s throws about 20 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
+load over 3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 770 J a metre), so a rear tire rolling at
+30 m/s throws about 10 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
 (a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark.
 
 Per surface material, the mass per puff of the layer a tire pushes aside on a tread ([Treads](courses.md#treads)),
@@ -416,6 +418,7 @@ rolling throws (about 10 a tire), as a tread should (K, 2026-12-18: more than th
 | Ground      | `kilogramsPerPuff` |
 | ----------- | ------------------ |
 | PACKED_DIRT | 4                  |
+| PACKED_SAND | 4                  |
 | GRASS       | 4                  |
 | DIRT        | 4                  |
 | SAND        | 8                  |
@@ -488,6 +491,7 @@ law's friction) and rolling resistance coefficient.
 | ----------- | ----------- | ------------------ |
 | ASPHALT     | 1           | 0.014              |
 | PACKED_DIRT | 0.52        | 0.045              |
+| PACKED_SAND | 0.48        | 0.06               |
 | CONCRETE    | 1           | 0.014              |
 | GRASS       | 0.43        | 0.065              |
 | DIRT        | 0.42        | 0.08               |
@@ -499,11 +503,16 @@ law's friction) and rolling resistance coefficient.
 Materials a tire pushes aside where they lie as a tread also have a layer, its depth and density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
-loose dirt's earlier values, unchanged. CONCRETE is the paved ground beyond a
-road (K, 2026-12-29; [The ground beside the road](../originals/README.md#the-ground-beside-the-road)): ASPHALT's values,
-since dry concrete and asphalt share one row for adhesion (peak 0.8–0.9) and one for rolling resistance (0.013) (Wong,
-_Theory of Ground Vehicles_, chapter 1), a starting point for K to change. DIRT is loose rough earth off the road (slippier, more resistant and dustier than a dirt road): a
-provisional value, K to decide, between PACKED_DIRT's and SAND's (grip 0.52 and 0.33, resistance 0.045 and 0.11).
+loose dirt's earlier values, unchanged. PACKED_SAND is firm, driven sand (K, 2026-12-31), ENDURO RACER's beach road: its
+resistance is the middle of a car tire's 0.04–0.08 on solid sand ([Engineering
+ToolBox](https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html)), a quarter of the way from
+PACKED_DIRT's to SAND's, and its grip is taken as far along between theirs, a starting point for K to change. CONCRETE
+is the paved ground beyond a road (K, 2026-12-29; [The ground beside the
+road](../originals/README.md#the-ground-beside-the-road)): ASPHALT's values, since dry concrete and asphalt share one
+row for adhesion (peak 0.8–0.9) and one for rolling resistance (0.013) (Wong, _Theory of Ground Vehicles_, chapter 1), a
+starting point for K to change. DIRT is loose rough earth off the road (slippier, more resistant and dustier than a dirt
+road): a provisional value, K to decide, between PACKED_DIRT's and SAND's (grip 0.52 and 0.33, resistance 0.045 and
+0.11).
 
 WATER is shallow standing water (ENDURO RACER's fords and its sea's edge) over an unknown bed; no deep water exists,
 and only course limits stop a vehicle. Its grip factor 0.6 lies between wet asphalt's low end (0.5) and a wet earth road (0.55)

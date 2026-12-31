@@ -1053,6 +1053,10 @@ crew on their stand have no body.
   15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
   and one out of line is brought into it. What the original scatters stands where the original has it.
 - **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them.
+- **Its road's edge bands are its original's** (K, 2026-12-31), the ROM's colors, widths and pattern, as a kerb: 1.05 m
+  outside each lane, a middle band between two narrow ones. What is driven is what lies inside them, the two lanes, 9 m.
+- **The course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes** (K, 2026-12-31), 11.7 m from the road's middle;
+  its original's stand at 12 m, the bike's own limit.
 - **The ground is striped as the road is** (K, 2026-12-30): where the original draws a hairline at each edge of the road's
   stripes, the ground takes its two colors by turns, a stripe of the road each. On water the second is near the first.
 - **A thing stands alone** (K, 2026-12-30): the ground, water and shadow its original paints at its foot are left out, and

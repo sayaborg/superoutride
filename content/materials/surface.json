@@ -4,6 +4,7 @@
   "materials": [
     { "id": "ASPHALT", "gripFactor": 1, "rollingResistance": 0.014 },
     { "id": "PACKED_DIRT", "gripFactor": 0.52, "rollingResistance": 0.045 },
+    { "id": "PACKED_SAND", "gripFactor": 0.48, "rollingResistance": 0.06 },
     { "id": "CONCRETE", "gripFactor": 1, "rollingResistance": 0.014 },
     { "id": "GRASS", "gripFactor": 0.43, "rollingResistance": 0.065 },
     { "id": "DIRT", "gripFactor": 0.42, "rollingResistance": 0.08, "tread": { "depth": 0.01, "density": 1500 } },

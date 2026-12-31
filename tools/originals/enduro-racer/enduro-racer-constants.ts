@@ -7,10 +7,11 @@ import { halveRgb555 } from '../../../src/image/rgb555.js';
 import type { Mound } from '../shared/jump-mound.js';
 
 /**
- * The road's material, its surface and edge bands on every stage: `PACKED_DIRT`, for the original's road is a dirt
- * road (K, 2026-11-01, 2026-12-16); `WATER` over the fords.
+ * The road's material, its surface and edge bands, at stage `stage` (0 from): `PACKED_DIRT`, for the original's road is a
+ * dirt road (K, 2026-11-01, 2026-12-16), and stage 5's, along its white beach, `PACKED_SAND` (K, 2026-12-31); `WATER`
+ * over the fords.
  */
-export const ROAD_MATERIAL = 'PACKED_DIRT';
+export const roadMaterial = (stage: number) => (stage === 4 ? 'PACKED_SAND' : 'PACKED_DIRT');
 export const FORD_MATERIAL = 'WATER';
 /**
  * The stages' names, K's: the main program writes the stages' numbers apart from its STAGE heading. The course's name is
