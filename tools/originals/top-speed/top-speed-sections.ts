@@ -87,10 +87,8 @@ export function topSpeedSections(
       placed.own.flats,
       placed.beside.flats,
     );
-    // The road leaving that parts from its own at its start, where cars drive both.
-    const parts = besides.find(
-      ({ n }) => 'from' in n && n.driven && Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6,
-    );
+    // The road leaving that parts from its own at its start.
+    const parts = besides.find(({ n }) => 'from' in n && Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6);
     // Its lanes' farthest reach either side of P over it, where the ground beyond its edges begins.
     const reachOf = (side: readonly number[]) =>
       Math.max(...stations.map((s) => side.reduce((sum, k) => sum + widthOf(k, s), 0)));
@@ -116,8 +114,7 @@ export function topSpeedSections(
           ),
         ),
       boundaries: besides.flatMap((n) => n.boundaries),
-      // Its parting: its Section begins where the road leaving does, its own taking the other side; none where no one
-      // drives the other, the HUD then the original's (K, 2026-12-20).
+      // Its parting: its Section begins where the road leaving does, its own taking the other side.
       parting: parts
         ? { side: parts.n.beside === 'right' ? 'left' : 'right', roadNotTaken: parts.boundaries.map(({ id }) => id) }
         : null,
