@@ -341,23 +341,25 @@ export function createRoadsideObjects(options: {
     knocked: observations as readonly KnockedObjectObservation[],
     /** Whether the object at `index` of an occurrence still stands (fixed objects always do). */
     standing,
+    /** Every object any vehicle has come near enough to, from the state at the step's start, starts by itself. */
+    setOff(bodies: readonly ContactBody[]) {
+      const starts = startReach();
+      if (starts < 0) return;
+      for (const body of bodies) {
+        faces.writeVehicle(vehicle, body);
+        const to = Math.max(vehicle.previousS, vehicle.s);
+        visitStanding(Math.min(vehicle.previousS, vehicle.s), to + starts, (occurrence, index, s, l) => {
+          const near = occurrence.section.objects[index]!.movable?.near;
+          if (near && s - to <= near.meters) start(occurrence, index, s, l, near);
+        });
+      }
+    },
     /**
      * The standing objects' contacts for one step, from the state at its start, added to each body's contact force:
-     * every object any vehicle came near enough to starts, then every vehicle meets every object still standing, then
-     * each movable one pushed is knocked by the sum of its pushes.
+     * every vehicle meets every object still standing, then each movable one pushed is knocked by the sum of its pushes.
      */
     contacts(bodies: readonly ContactBody[]) {
-      const reach = objectReach(),
-        starts = startReach();
-      if (starts >= 0)
-        for (const body of bodies) {
-          faces.writeVehicle(vehicle, body);
-          const to = Math.max(vehicle.previousS, vehicle.s);
-          visitStanding(Math.min(vehicle.previousS, vehicle.s), to + starts, (occurrence, index, s, l) => {
-            const near = occurrence.section.objects[index]!.movable?.near;
-            if (near && s - to <= near.meters) start(occurrence, index, s, l, near);
-          });
-        }
+      const reach = objectReach();
       // The movable objects pushed, by key: each stands until every vehicle has met it.
       const hits = new Map<string, Hit>();
       for (const body of bodies) {

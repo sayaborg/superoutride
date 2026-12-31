@@ -953,6 +953,12 @@ qualifying lap, no start and no lap before. She waves in 12 pictures (`cycle`), 
 They share one set of 15 colors, and her feet keep their place. Their finish alone sees the player off (`seesOff`; K,
 2026-12-31: each work has an ending of its own), as the original's camera stops short of the gantry and the car goes on.
 
+Their airship and plane fly (K, 2026-12-31), as a point a vehicle coming near sets off ([Points](puffs.md#points)): from
+right to left at 39.55 m/s, the ROM's 2 pixels a frame at the craft's scale, from 100 m right of the road's middle, out
+of sight from the grid's first four rows. The ROM flies its craft once, in the 3.0 s before the gantry and the field
+appear; here it sets off as READY begins and its banner is over the road at GO. On every later lap it sets off when the
+first vehicle is 210 m short of it, about as far as a picture is drawn, so that nobody sees it wait.
+
 Their documents hold a row as a `repeat` an advertisement, and their road as few Strips as draw the original's colors:
 wide bands painted over each other, neighbouring stripes of one color as one, each cut between Sections moved along its
 straight to a whole interval of the stripes, so that every Section's stripes begin alike.
