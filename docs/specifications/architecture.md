@@ -542,7 +542,7 @@ selected at the point the camera follows, the player's base point (`camera.follo
 still frame's too), so a course writes a background change where the drawn world changes it, and
 a camera of another distance changes no course; distant sprites and ground rows do not change that selection.
 A change of background runs over its environment's `transition` by the road position alone, the frame's lines
-changing from one map to the other ([Image assets](image-assets.md#background-transitions)). A background of one
+changing from one picture to another and a picture's colors mixed between two of its palettes ([Image assets](image-assets.md#background-transitions)). A background of one
 color fills every line it is drawn on.
 
 An environment's window ([Tunnels](courses.md#tunnels)) changes this for a forward camera that sees it:

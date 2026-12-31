@@ -292,7 +292,7 @@ one flat board that does not bend:
   `imageHorizonY − f · tan e`, edge rows repeating, at the camera definition's focal length `f`. The sky is the game's
   at the point of interest, as the game's is the one at the point its camera follows (`createRoadSky`): ψ continued
   from the road's heading there within half a turn, each map at its own yaw origin, and within a change the frame's
-  lines, as 240, by the game's ranks and share ([Image assets](../specifications/image-assets.md#background-transitions)).
+  lines, as 240, by the game's ranks and share, each map in its colors there ([Image assets](../specifications/image-assets.md#background-transitions)).
 
 **Light** is the viewer's own, read by every drawing it lights. Shading (off at first) lights the ground (in colors or
 materials, beyond the limits too): its color times `a +
@@ -527,7 +527,8 @@ The skies command draws every course sky that has sources, `content/sky-sources/
 as a [sky picture](../specifications/image-assets.md#sky-pictures), and writes it as the course image
 `content/images/<name>.json`, printing one JSON result (or the diagnostics, exiting 1), with how many of each sky's
 pixels its palettes changed. A source is one plane at its own size, 640 lines high, the front's transparent where the
-back shows:
+back shows. A sky's other `palettes` are sources too, `<name>.<palette>-back.png` and `<name>.<palette>-front.png`, the
+same picture in other colors, one entry of a tile in each:
 
 ```sh
 npm run skies

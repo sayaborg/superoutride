@@ -22,6 +22,8 @@ export interface CourseSpriteResource<Image extends CourseSpriteImage = CourseSp
 export type CourseBackground =
   | {
       readonly asset: DecodedImage<SkyPicture>;
+      /** The picture's palette it shows; null for the picture's own colors. */
+      readonly palette: string | null;
       readonly horizonY: number;
       readonly yawOriginRadians: number;
     }
@@ -63,9 +65,13 @@ export interface CourseAppearance {
     } | null;
     /** Metres from the knot over which its background replaces the one before it; 0 at once. */
     readonly transition: number;
+    /** Metres from the knot over which its picture replaces the one before it: `transition`, or less. */
+    readonly swap: number;
   }[];
   readonly sprites: readonly {
     readonly instance: CourseSpriteResource;
+    /** Within a change of sky, the palette its pictures' change begins in, mixed toward `instance`'s; null for one palette. */
+    readonly paletteFrom: string | null;
     /** The pictures it shows in turn, `instance` first, again and again, each for `seconds`; null on most. */
     readonly cycle: { readonly seconds: number; readonly pictures: readonly CourseSpriteResource[] } | null;
     readonly at: CompiledCoursePosition;

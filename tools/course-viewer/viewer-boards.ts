@@ -1,4 +1,5 @@
 import {
+  createMixedPalette,
   createSpritePalette,
   spriteFolds,
   SPRITE_SOURCE_TEXELS_PER_METER,
@@ -228,16 +229,18 @@ export function buildBoards(
   };
   const paletteRows: number[] = [];
   const paletteIndex = new Map<CourseImage, Map<string, number>>();
-  /** A picture's palette row in a named palette. */
-  const paletteOf = (image: CourseImage, name: string) => {
+  /** A picture's palette row in a named palette, or mixed toward it from palette `from` by the share `p`. */
+  const paletteOf = (image: CourseImage, name: string, from: string | null, p: number) => {
+    const mixed = from !== null && p < 1,
+      key = mixed ? `${from}>${name} ${p}` : name;
     let byName = paletteIndex.get(image);
     if (!byName) paletteIndex.set(image, (byName = new Map()));
-    let row = byName.get(name);
+    let row = byName.get(key);
     if (row === undefined) {
       row = paletteRows.length / 64;
-      for (const color of createSpritePalette(image, name).levels[0]!.paletteRgb555)
-        paletteRows.push(...rgb555Bytes(color));
-      byName.set(name, row);
+      const drawn = mixed ? createMixedPalette(image, from, name, p) : createSpritePalette(image, name);
+      for (const color of drawn.levels[0]!.paletteRgb555) paletteRows.push(...rgb555Bytes(color));
+      byName.set(key, row);
     }
     return row;
   };
@@ -291,7 +294,12 @@ export function buildBoards(
       const world = transformPlanarPoint(placed.worldFromSection, native);
       const base = [world.x - layout.origin.x, native.y + placed.occurrence.heightOrigin, world.z - layout.origin.z];
       const table = placeFrame(frame, image.extend);
-      const palette = paletteOf(image, sprite.instance.palette);
+      const palette = paletteOf(
+        image,
+        sprite.instance.palette,
+        sprite.paletteFrom,
+        layout.sky.shareAt(placed.occurrence.start + s),
+      );
       const fold = frame.anchorY + 0.5;
       const tint = [...BOARD_FORMS[form].color, 255];
       const planes = boardPlanes(placed, s);
@@ -404,7 +412,7 @@ export function buildBoards(
         index,
         leaf,
         image,
-        palette: sprite.instance.palette,
+        palette: `${sprite.paletteFrom ? `${sprite.paletteFrom} > ` : ''}${sprite.instance.palette}`,
         s,
         l,
         groundOffset: sprite.groundOffset,

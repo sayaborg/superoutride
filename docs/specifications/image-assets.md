@@ -130,7 +130,8 @@ gradation, the ground's color below the horizon and whatever clouds are drawn wi
 {
   format: "superoutride.sky-picture", version, name,
   back: {columns, patterns: [{indices}], palettes, tiles: [[patternId,paletteId], ...]},
-  front: {columns, patterns, palettes, tiles}
+  front: {columns, patterns, palettes, tiles},
+  palettes?: {<name>: {back: palettes, front: palettes}}
 }
 ```
 
@@ -138,12 +139,13 @@ A plane is 640 lines, 40 rows of 16×16 tiles, and 1–256 tiles wide. A pattern
 most 16 palettes of 16 RGB555 entries. Index 0 of the front shows the back; of the back it is a color as any other. So
 a tile of the back shows at most 16 colors and one of the front 15, whatever draws them. The front's width is the
 sky's, and the back's goes into it a whole number of times (`invalid_value` at `/back/columns`): a gradation alone is one
-tile wide. `compileSkyPicture` admits this document and builds the immutable `SkyPicture` reader, which writes a row
+tile wide. The optional `palettes` are the picture's other colors by name, a time of day's: each plane's palettes again,
+as many and in their order, its patterns and tiles staying. `compileSkyPicture` admits this document and builds the immutable `SkyPicture` reader, which writes a row
 of the back and then the front's opaque runs.
 
 `drawSkyPicture` draws a redrawn sky and an original's alike from their planes' pixels. Where a plane's colors do not all
 fit, its palettes are its own colors chosen nearest what its tiles show, by the squared difference in OKLab, hue counted
-twice, summed over the pixels; each other pixel takes the nearest color of its tile's palette. No color is mixed or
+twice, summed over the pixels, and over a sky's other palettes, whose colors a pixel takes together; each other pixel takes the nearest color of its tile's palette. No color is mixed or
 made, and nothing is dithered.
 
 ## Infinite tiled background
@@ -191,15 +193,23 @@ Within a change, round(240p) of the frame's 240 lines show the new map and the r
 the order of their numbers' 8 bits reversed, those below 240 kept (a group of eight in the order 0, 4, 2, 6, 1, 5, 3,
 7), so every share is spread evenly over the frame: 1/8, 1/4, 1/2, 3/4 and 7/8 give evenly spaced stripes, and the
 shares between fill the widest gaps first. Each line shows its map by that map's own scroll, yaw and horizon, so each
-sky moves as the camera turns, about its own yaw origin. Both maps keep their own palettes: no palette is rewritten
-and no color mixed, as a late-1980s hardware's tile plane could.
+sky moves as the camera turns, about its own yaw origin.
 
-The road's and the ground's colors change over the same interval: a Strip's color pair
+A change between two palettes of one picture ([Sky pictures](#sky-pictures)) thins no line: the one map stays, and each
+entry of its palettes is the old palette's mixed toward the new one's in linear light by p, as WEC LE MANS 24's board
+mixes its times of day (K, 2026-12-31). Where the picture changes too, an environment's `swap` (metres, less than
+`transition`) is how long the lines take, and the colors take all of `transition`: either picture shows its own two
+palettes of those names mixed by p, or the one it has where it lacks the other.
+
+The road's, the ground's and a placement's colors change over the same interval: a Strip's color pair
 ([Strips](courses.md#strips)) mixes its old color and its new in linear light by the share at each road
 row's own station, so a color is fixed to its place on the road and moves with it. A layer of ground with
 a pair that changes keeps a second, its pairs at their old colors, and a row within a change mixes the two before it rounds a pixel.
 
-A knot whose map is the same picture as the one in force changes nothing. The
+A placement's pair of palettes ([Sprites](courses.md#sprites-and-environment)) mixes entry by entry likewise, by the
+share where it stands, so a thing's colors are its place's and stay as the camera passes.
+
+A knot whose map is the same picture in the same palette as the one in force changes nothing. The
 [course scene](../../src/view/course-scene.ts) draws the sky from the readers' `skyAt` at the point the camera follows.
 
 ## Text tiles

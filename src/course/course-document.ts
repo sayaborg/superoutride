@@ -116,11 +116,28 @@ export interface StripDepthColors {
   readonly near: StripColor;
   readonly far: readonly { readonly beyond: number; readonly color: StripColor }[];
 }
+/**
+ * A placement's palette through a change of sky: `from` where the change begins, mixed toward `to` by the change's
+ * share where it stands, as the ground beneath it (`StripColorPair`).
+ */
+export interface SpritePalettePair {
+  readonly from: string;
+  readonly to: string;
+}
 export type StripElementDocument = RepeatElement<StripDocument>;
 
-/** A background: a sky picture, or one color over the whole frame, above the horizon and below it. */
+/**
+ * A background: a sky picture in its colors, or in those of its palettes `palette` names, or one color over the whole
+ * frame, above the horizon and below it.
+ */
 export type BackgroundDocument =
-  { readonly image: string; readonly horizonY: number; readonly yawOrigin: number } | { readonly color: number };
+  | {
+      readonly image: string;
+      readonly palette?: string;
+      readonly horizonY: number;
+      readonly yawOrigin: number;
+    }
+  | { readonly color: number };
 /**
  * An environment's window ([Tunnels](../../docs/specifications/courses.md#tunnels)): a picture standing
  * across the road at its knot, its colored texels the opening through which the environment and all beyond it are seen.
@@ -138,6 +155,11 @@ export interface EnvironmentDocument {
   readonly window: WindowDocument | null;
   /** Metres from the knot over which its background replaces the one before it; 0 at once, as a window's must be. */
   readonly transition: number;
+  /**
+   * Optional: metres from the knot, short of `transition`, over which its picture replaces the one before it, while the
+   * colors change over `transition`; absent, over `transition`.
+   */
+  readonly swap?: number;
 }
 /** What falls in a weather stretch ([Weather](../../docs/specifications/courses.md#weather)). */
 export const WEATHER_FALLING = Object.freeze(['rain', 'snow', 'sand'] as const);
@@ -160,7 +182,7 @@ export interface WeatherDocument {
 export interface SpriteDocument {
   readonly kind: 'sprite';
   readonly image: string;
-  readonly palette: string;
+  readonly palette: string | SpritePalettePair;
   readonly at: CoursePosition;
   readonly lateral: Lateral;
   readonly groundOffset: number;
@@ -569,20 +591,24 @@ function stripLeaf(value: unknown, path: string): Exclude<StripElementDocument, 
   throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Unknown Strip authoring construct');
 }
 
+/** The optional fields, of `keys`, that `value` has. */
+const named = (value: unknown, keys: readonly string[]) =>
+  keys.filter((key) => value !== null && typeof value === 'object' && key in value);
 function background(value: unknown, path: string): BackgroundDocument {
   if (value !== null && typeof value === 'object' && Object.hasOwn(value, 'color')) {
     const b = readRecord(value, path, ['color']);
     return Object.freeze({ color: readRgb555(b.color, `${path}/color`) });
   }
-  const b = readRecord(value, path, ['image', 'horizonY', 'yawOrigin']);
+  const b = readRecord(value, path, ['image', ...named(value, ['palette']), 'horizonY', 'yawOrigin']);
   return Object.freeze({
     image: readString(b.image, `${path}/image`, ID),
+    ...(b.palette !== undefined && { palette: readString(b.palette, `${path}/palette`, ID) }),
     horizonY: readNumber(b.horizonY, `${path}/horizonY`, { min: 0, max: Number.MAX_SAFE_INTEGER }),
     yawOrigin: readNumber(b.yawOrigin, `${path}/yawOrigin`, { min: -360, max: 360 }),
   });
 }
 function environment(value: unknown, path: string): EnvironmentDocument {
-  const e = readRecord(value, path, ['at', 'name', 'background', 'window', 'transition']);
+  const e = readRecord(value, path, ['at', 'name', 'background', 'window', 'transition', ...named(value, ['swap'])]);
   const w = e.window === null ? null : readRecord(e.window, `${path}/window`, ['image', 'lateral', 'groundOffset']);
   const transition = readNumber(e.transition, `${path}/transition`, { min: 0, max: Number.MAX_SAFE_INTEGER });
   if (w && transition !== 0)
@@ -606,6 +632,9 @@ function environment(value: unknown, path: string): EnvironmentDocument {
         }),
       }),
     transition,
+    ...(e.swap !== undefined && {
+      swap: readNumber(e.swap, `${path}/swap`, { min: 0, max: transition, exclusiveMax: true }),
+    }),
   });
 }
 function weather(value: unknown, path: string): WeatherDocument {
@@ -630,15 +659,13 @@ function sprite(value: unknown, path: string): SpriteDocument {
     'at',
     'lateral',
     'groundOffset',
-    ...['passable', 'near', 'tread', 'goal', 'cycle'].filter(
-      (key) => value !== null && typeof value === 'object' && key in value,
-    ),
+    ...named(value, ['passable', 'near', 'tread', 'goal', 'cycle']),
   ]);
   if (s.kind !== 'sprite') throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Expected sprite');
   return Object.freeze({
     kind: 'sprite',
     image: readString(s.image, `${path}/image`, ID),
-    palette: readString(s.palette, `${path}/palette`, ID),
+    palette: spritePalette(s.palette, `${path}/palette`),
     at: position(s.at, `${path}/at`),
     lateral: lateral(s.lateral, `${path}/lateral`),
     groundOffset: readNumber(s.groundOffset, `${path}/groundOffset`, {
@@ -650,6 +677,14 @@ function sprite(value: unknown, path: string): SpriteDocument {
     ...(s.tread !== undefined && { tread: spriteTread(s.tread, `${path}/tread`) }),
     ...(s.goal !== undefined && { goal: spriteGoal(s.goal, `${path}/goal`) }),
     ...(s.cycle !== undefined && { cycle: spriteCycle(s.cycle, `${path}/cycle`) }),
+  });
+}
+function spritePalette(value: unknown, path: string): string | SpritePalettePair {
+  if (value === null || typeof value !== 'object') return readString(value, path, ID);
+  const pair = readRecord(value, path, ['from', 'to']);
+  return Object.freeze({
+    from: readString(pair.from, `${path}/from`, ID),
+    to: readString(pair.to, `${path}/to`, ID),
   });
 }
 function spriteCycle(value: unknown, path: string): SpriteCycleDocument {

@@ -10,6 +10,7 @@ import {
 } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 import { castBoardShadow } from './board-shadow.js';
+import { mixRgb555 } from './image-filter.js';
 import { COURSE_PICTURE_AREA, PictureArea } from './picture-area.js';
 import {
   LYING_REACH_METERS,
@@ -371,6 +372,18 @@ export function readSpritePalettes(document: Record<string, unknown>) {
 /** A course image in a named color: its full size drawn in that palette. */
 export function createSpritePalette(asset: CourseImage, name: string): CourseImage {
   return createSpriteColors(asset, asset.palettes[name]!.colors);
+}
+
+/**
+ * A course image as it stands within a change of sky: its palette `from` mixed toward its palette `to` in linear light
+ * by the change's share `p`.
+ */
+export function createMixedPalette(asset: CourseImage, from: string, to: string, p: number): CourseImage {
+  const old = asset.palettes[from]!.colors;
+  return createSpriteColors(
+    asset,
+    asset.palettes[to]!.colors.map((color, slot) => mixRgb555(old[slot]!, color, p)),
+  );
 }
 
 /** A course image in the colors `colors`, slot by slot: its full size drawn in them. */

@@ -1,6 +1,6 @@
 import type { ProfileReader } from '../course/geometry/profile.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import { createSpritePalette, type SpriteAsset } from '../image/sprite.js';
+import { createMixedPalette, createSpritePalette, type SpriteAsset } from '../image/sprite.js';
 import type { CourseAppearance, CourseSpriteResource } from '../course/course-appearance.js';
 import { compileCourseSprite } from './course-sprite.js';
 
@@ -16,10 +16,20 @@ export function createCourseRenderResources() {
     }
     return asset;
   }
+  /**
+   * A placement's pictures, mixed where it stands within a change of sky from its palette `from` by the change's share `p`
+   * there.
+   */
+  const picturesAt = (from: string | null, p: number) =>
+    from === null || p === 1
+      ? instanceImage
+      : ({ asset, palette }: CourseSpriteResource) => createMixedPalette(asset.image, from, palette, p);
+  /** A Section's readers, `shareAt` the share of the change of sky at its station `s`. */
   const createSectionReaders = (
     p: CourseAppearance,
     geometry: { readonly coordinates: PlanCoordinateReader },
     height: ProfileReader,
+    shareAt: (s: number) => number,
   ) => {
     if (!p || !Array.isArray(p.environments) || !Array.isArray(p.sprites) || !geometry?.coordinates || !height)
       throw new TypeError('Section rendering requires compiled content, plan and height readers');
@@ -41,15 +51,16 @@ export function createCourseRenderResources() {
         ),
       ),
       sprites: Object.freeze(
-        p.sprites.map((placement) =>
-          Object.freeze({
+        p.sprites.map((placement) => {
+          const picture = picturesAt(placement.paletteFrom, shareAt(placement.at.s));
+          return Object.freeze({
             l: placement.l,
             goal: placement.goal,
             cycle:
               placement.cycle &&
               Object.freeze({
                 seconds: placement.cycle.seconds,
-                pictures: Object.freeze(placement.cycle.pictures.map(instanceImage)),
+                pictures: Object.freeze(placement.cycle.pictures.map(picture)),
               }),
             pieces:
               placement.pieces &&
@@ -63,11 +74,11 @@ export function createCourseRenderResources() {
                 s: placement.at.s,
                 l: placement.l,
                 groundOffset: placement.groundOffset,
-                asset: instanceImage(placement.instance),
+                asset: picture(placement.instance),
               }),
             ),
-          }),
-        ),
+          });
+        }),
       ),
     });
   };

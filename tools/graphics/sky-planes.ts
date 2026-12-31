@@ -28,7 +28,10 @@ function seen(color: number): readonly [number, number, number] {
   ];
 }
 
-/** One tile's colors, by their numbers among the sky's, and the pixels of each. */
+/**
+ * One tile's colors, by their numbers among the sky's, and the pixels of each. A color of a sky with other palettes is
+ * one in each: its own, then each other's.
+ */
 interface TileColors {
   readonly colors: readonly number[];
   readonly pixels: readonly number[];
@@ -163,6 +166,11 @@ export interface PlanePixels {
   readonly width: number;
   readonly pixels: ArrayLike<number>;
 }
+/** A sky's two planes' pixels, the front's `CLEAR` where the back shows. */
+export interface SkyPixels {
+  readonly back: PlanePixels;
+  readonly front: PlanePixels;
+}
 
 /** A front plane's pixel that shows the back. */
 export const CLEAR = -1;
@@ -170,31 +178,52 @@ export const CLEAR = -1;
 /**
  * Draw one plane: at most 16 palettes of its own colors (`choosePalettes`), 16 a palette, or 15 after slot 0 where some
  * pixel is `CLEAR` or `clear` says one may be; each pixel its color or the nearest its tile's palette holds. No color is
- * mixed or made; identical patterns are saved once. `changed` counts the pixels whose color changed.
+ * mixed or made; identical patterns are saved once. `others` are the same plane's pixels in the sky's other palettes,
+ * clear where it is: a pixel is one color in all of them at once, so they share its tiles, and `palettes` are each
+ * other's. `changed` counts the pixels whose color changed.
  */
-function drawPlane({ width, pixels }: PlanePixels, clear: boolean): { plane: SkyPlaneDocument; changed: number } {
+function drawPlane(
+  { width, pixels }: PlanePixels,
+  others: readonly PlanePixels[],
+  clear: boolean,
+): { plane: SkyPlaneDocument; palettes: SkyPlaneDocument['palettes'][]; changed: number } {
+  const looks = [pixels, ...others.map((other) => other.pixels)];
+  if (others.some((other) => other.width !== width || other.pixels.length !== pixels.length))
+    throw new RangeError("A sky's palettes color one picture: its planes are one size in all");
   const columns = width / SKY_TILE_SIZE;
   if (!Number.isInteger(columns) || pixels.length !== width * SKY_HEIGHT)
     throw new RangeError(`A sky's plane is whole tiles wide and ${SKY_HEIGHT} lines high`);
   if (!clear && Array.prototype.includes.call(pixels, CLEAR)) throw new RangeError("A sky's back plane is opaque");
   const slot0 = clear ? 1 : 0;
+  // Each pixel's color, its number among the plane's in their order, or `CLEAR`.
+  const keys = Array.from({ length: pixels.length }, (_, i) => looks.map((look) => look[i]!).join());
+  const colors = [...new Set(keys)]
+    .map((key) => key.split(',').map(Number))
+    .filter((inks) => {
+      if (inks.some((c) => c === CLEAR) && inks.some((c) => c !== CLEAR))
+        throw new RangeError("A sky's front plane is clear at the same pixels in all its palettes");
+      return inks[0] !== CLEAR;
+    })
+    .sort((a, b) => a.reduce((order, c, k) => order || c - b[k]!, 0));
+  const number = new Map(colors.map((inks, i) => [inks.join(), i]));
+  const numbers = keys.map((key) => number.get(key) ?? CLEAR);
   const texels = Array.from({ length: pixels.length / SKY_TILE_SIZE ** 2 }, (_, t) => {
     const top = Math.floor(t / columns) * SKY_TILE_SIZE,
       left = (t % columns) * SKY_TILE_SIZE;
     return Array.from(
       { length: SKY_TILE_SIZE ** 2 },
-      (_, i) => pixels[(top + Math.floor(i / SKY_TILE_SIZE)) * width + left + (i % SKY_TILE_SIZE)]!,
+      (_, i) => numbers[(top + Math.floor(i / SKY_TILE_SIZE)) * width + left + (i % SKY_TILE_SIZE)]!,
     );
   });
-  const colors = [...new Set(texels.flat())].filter((c) => c >= 0).sort((a, b) => a - b);
-  const number = new Map(colors.map((color, i) => [color, i]));
-  const places = colors.map(seen);
+  const places = colors.map((inks) => inks.map(seen));
   const far = places.map((a) =>
-    Float64Array.from(places, (b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2),
+    Float64Array.from(places, (b) =>
+      a.reduce((sum, [l, m, n], k) => sum + (l - b[k]![0]) ** 2 + (m - b[k]![1]) ** 2 + (n - b[k]![2]) ** 2, 0),
+    ),
   );
   const tiles = texels.map((tile): TileColors => {
     const uses = new Map<number, number>();
-    for (const color of tile) if (color >= 0) uses.set(number.get(color)!, (uses.get(number.get(color)!) ?? 0) + 1);
+    for (const color of tile) if (color >= 0) uses.set(color, (uses.get(color) ?? 0) + 1);
     return { colors: [...uses.keys()], pixels: [...uses.values()] };
   });
   const palettes = choosePalettes(
@@ -224,7 +253,7 @@ function drawPlane({ width, pixels }: PlanePixels, clear: boolean): { plane: Sky
     tiles[t]!.colors.forEach((c, i) => {
       if (palettes[best]![slots.get(c)!] !== c) changed += tiles[t]!.pixels[i]!;
     });
-    const indices = tile.map((color) => (color < 0 ? 0 : slot0 + slots.get(number.get(color)!)!));
+    const indices = tile.map((color) => (color < 0 ? 0 : slot0 + slots.get(color)!));
     const key = indices.join();
     if (!patterns.has(key)) {
       patterns.set(key, saved.length);
@@ -232,28 +261,55 @@ function drawPlane({ width, pixels }: PlanePixels, clear: boolean): { plane: Sky
     }
     return [patterns.get(key)!, best];
   });
+  /** The palettes as look `k` colors them. */
+  const palettesOf = (k: number) =>
+    (palettes.length ? palettes : [[]]).map((palette) => {
+      const entries = Array<number>(ENTRIES).fill(0);
+      palette.forEach((color, i) => (entries[slot0 + i] = colors[color]![k]!));
+      return entries;
+    });
   const plane: SkyPlaneDocument = {
     columns,
     patterns: saved,
-    palettes: (palettes.length ? palettes : [[]]).map((palette) => {
-      const entries = Array<number>(ENTRIES).fill(0);
-      palette.forEach((k, i) => (entries[slot0 + i] = colors[k]!));
-      return entries;
-    }),
+    palettes: palettesOf(0),
     tiles: bound,
   };
-  return { plane, changed };
+  return { plane, palettes: others.map((_, k) => palettesOf(k + 1)), changed };
 }
 
-/** Draw sky `name` from its two planes' pixels (`drawPlane`), the front's `CLEAR` where the back shows. */
+/** Draw sky `name` from its two planes' pixels (`drawPlane`), and from theirs in each of its other `palettes`. */
 export function drawSkyPicture(
   name: string,
-  { back, front }: { readonly back: PlanePixels; readonly front: PlanePixels },
+  { back, front }: SkyPixels,
+  palettes: ReadonlyMap<string, SkyPixels> = new Map(),
 ): { readonly document: SkyPictureDocument; readonly changed: number } {
-  const behind = drawPlane(back, false),
-    before = drawPlane(front, true);
+  const others = [...palettes.values()];
+  const behind = drawPlane(
+      back,
+      others.map((other) => other.back),
+      false,
+    ),
+    before = drawPlane(
+      front,
+      others.map((other) => other.front),
+      true,
+    );
   return {
-    document: { format: SKY_PICTURE_FORMAT, version: 2, name, back: behind.plane, front: before.plane },
+    document: {
+      format: SKY_PICTURE_FORMAT,
+      version: 2,
+      name,
+      back: behind.plane,
+      front: before.plane,
+      ...(palettes.size && {
+        palettes: Object.fromEntries(
+          [...palettes.keys()].map((palette, k) => [
+            palette,
+            { back: behind.palettes[k]!, front: before.palettes[k]! },
+          ]),
+        ),
+      }),
+    },
     changed: behind.changed + before.changed,
   };
 }

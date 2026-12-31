@@ -1,10 +1,12 @@
 import { horizonY, type PseudoCamera } from './projection.js';
-import type { SkyPicture } from '../image/sky-picture.js';
+import type { SkyColors, SkyPicture } from '../image/sky-picture.js';
 import type { SoftwareSurface } from './software-surface.js';
 import { pixelCentre } from './display-scale.js';
 
 export interface TileBackground {
   readonly image: SkyPicture;
+  /** The colors it is drawn in: one of the picture's, or two mixed. */
+  readonly colors: SkyColors;
   readonly imageHorizonY: number;
   readonly yawOriginRadians: number;
 }
@@ -12,9 +14,11 @@ export interface TileBackground {
 /** A background a frame shows: a sky picture, or one color over the whole frame. */
 export type SkyBackground = TileBackground | { readonly color: number };
 
-/** Whether two backgrounds show the same: one picture (whatever its yaw origin), or one color. */
+/** Whether two backgrounds show the same: one picture in one palette (whatever its yaw origin), or one color. */
 export function sameBackground(a: SkyBackground, b: SkyBackground): boolean {
-  return 'color' in a ? 'color' in b && a.color === b.color : 'image' in b && a.image === b.image;
+  return 'color' in a
+    ? 'color' in b && a.color === b.color
+    : 'image' in b && a.image === b.image && a.colors === b.colors;
 }
 
 /**
@@ -76,5 +80,6 @@ export function paintBackgroundSpan(
     imageY,
     right - left,
     1 / k,
+    background.colors,
   );
 }

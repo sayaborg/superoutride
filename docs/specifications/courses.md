@@ -150,7 +150,10 @@ moves is drawn picture by picture, a lit sign's looks too, and nothing moves by 
 its height with it, is `image`'s. A movable object standing or flying whole goes on through its images; one that breaks
 breaks as `image`. A tread's is `invalid_placement`.
 `image` names a sprite image; `palette` is a required nonempty name
-without surrounding whitespace, declared by that image. To use its default color, write the image's
+without surrounding whitespace, declared by that image, or through a change of sky a pair `{from, to}` of them: the colors
+of `from` mixed toward `to`'s in linear light by the share of the change where it stands, as the ground beneath it, and
+`to`'s outside a change ([Image assets](image-assets.md#background-transitions)). What moves and a tread have one palette
+(`invalid_placement`). To use its default color, write the image's
 `defaultPalette` name explicitly; arrays, null and omission are invalid. Compilation rejects unknown
 names with `unresolved_reference` at the sprite's `/palette` JSON Pointer.
 `groundOffset` is height above the authoritative road height, in metres, negative for a board reaching below the
@@ -158,7 +161,7 @@ ground. An image not anchored at its bottom edge (its `anchorY` given) folds at 
 ground alone: a `groundOffset` other than 0 is `invalid_placement` at `/groundOffset`.
 Each expanded placement resolves `lateral` at its own s, so repetitions follow referenced Boundaries.
 Compilation shares one immutable resource for each image/palette-name pair across Sections; the
-renderer borrows the compiled decoded image and materializes one palette variant per resource. Sprites have no authored identity: compilation expands a Section's sprites once, in document order and within
+renderer borrows the compiled decoded image and materializes one palette variant per resource, and one for each placement within a change. Sprites have no authored identity: compilation expands a Section's sprites once, in document order and within
 `spritePlacements`, into its placements, each with its resolved position, lateral and sprite image, and a placement's
 index is its identity; the solid objects and the appearance are both compiled from that one list.
 
@@ -202,12 +205,14 @@ bottom edge and casts its shadow as a board does; none turns in the screen. The 
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every
 Section has a compiled appearance. The environment list must begin at s=0.
-An environment element is `{at,name,background,window,transition}` or a `repeat`. Its background is
-`{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, or `{color}`, one RGB555 color
+An environment element is `{at,name,background,window,transition}`, with an optional `swap`, or a `repeat`. Its
+background is `{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, with an optional
+`palette`, one of the picture's other palettes (absent: its own colors; an unknown one is `unresolved_reference`), or `{color}`, one RGB555 color
 over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, naming a
 face, an image standing across the road at its knot, whose opening it is ([Tunnels](#tunnels)); a face that lies on
 the ground, or whose opening at its base point is not closed left, right and above, is `invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
-one in force, 0 at once ([Image assets](image-assets.md#background-transitions)); an environment with a window
+one in force, 0 at once, and `swap` (0 or more, less than `transition`; absent: `transition`) how far its picture takes where that
+changes sooner than the colors ([Image assets](image-assets.md#background-transitions)); an environment with a window
 changes at once (`invalid_appearance`). Sprite, background, window and weather references are a Section's only
 relation to images: an
 image without a delivered file is `asset_missing`, and a Section's images are exactly those its sprites,
