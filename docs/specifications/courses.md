@@ -909,8 +909,9 @@ SUPER HANG-ON's four (K, 2026-12-30; [below](#super-hang-ons-product-courses)), 
 [below](#top-speeds-product-courses)), CONTINENTAL CIRCUS's eight (K, 2026-12-31;
 [below](#continental-circuss-product-courses)), FINAL LAP 2's four (K, 2026-12-31;
 [below](#final-lap-2s-product-courses)), OUTRUN's six (K, 2026-12-31;
-[below](#outruns-product-courses)) and TURBO OUTRUN's four (K, 2026-12-31;
-[below](#turbo-outruns-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
+[below](#outruns-product-courses)), TURBO OUTRUN's four (K, 2026-12-31;
+[below](#turbo-outruns-product-courses)) and CHASE H.Q.'s five (K, 2026-12-31;
+[below](#chase-hqs-product-courses)) are made; no other is until K starts it. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged. A product course shows its original's skies until it has its own, `<course id>-sky`.
 
@@ -1209,6 +1210,24 @@ every thing's place. The rejoined courses have none. Their pictures are its prod
   side. Where the ground is of one material on both sides, one Strip says it from side to side. It paints what the original paints
   at every place.
 - **A widening lane and a leaving road's edge** keep only the places where their lines turn, within 1 mm.
+
+What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
+and nothing where the original has nothing to strike.
+
+### CHASE H.Q.'s product courses
+
+`chase-hq-1-product` to `-5-product` keep their originals' roads, forks, gates, skies and every thing's place, and add no
+thing. Their pictures are its product pictures, `product-chasehq-<picture>`, each redrawn from its original and brought to
+its size, a source pixel a texel, in RGB555 (K, 2026-12-31). Signs and what blocks a road have their drawings' colors; every
+other thing's go half the way to its original's.
+
+- **A look is one picture**: a building in other colors is a picture of its own. What the original draws turned is the
+  picture mirrored, its letters too (K, 2026-12-31), and two alike are one picture.
+- **What stands stands on the ground**: the warning signs, which the original lifts 1.03 m, and everything lifted or
+  sunk by less.
+- **What continues sideways joins itself**, as [TOP SPEED's](#top-speeds-product-courses) does: the clouds, the tunnels'
+  walls and mouths, the deck, the dunes, the plants and the water. A tunnel's mouth is a smooth arch of cut stones.
+- **A row is a repeat, and a Section's road wide bands painted over each other**, as TOP SPEED's.
 
 What a vehicle strikes is an object's legs as drawn, by the rule of [POLE POSITION II's](#pole-position-iis-product-courses),
 and nothing where the original has nothing to strike.
