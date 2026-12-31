@@ -1,4 +1,5 @@
 import { clamp, wrapAngle } from '../core/math.js';
+import { lightRgb555, WHITE_RGB555 } from '../image/image-filter.js';
 import type { SpriteAsset, SpriteFrame } from '../image/sprite.js';
 
 /**
@@ -55,12 +56,12 @@ export type VehicleSpriteSetOf = (id: string) => VehicleSpriteSet;
 export const spriteSetFacts = (id: string, set: VehicleSpriteSet): VehicleSpriteSetFacts =>
   Object.freeze({ id, colors: set.colors, bankVariants: set.bankVariants });
 
-/** A set's pictures in one color and lamp state, ready to draw. */
+/** A set's pictures in one color, lamp state and light, ready to draw. */
 export interface VehicleSpriteImages {
   readonly yawVariants: number;
   readonly bankVariants: number;
   readonly bankDegrees: number | null;
-  readonly assets: readonly (readonly SpriteAsset[])[];
+  readonly picture: (yawIndex: number, bankIndex: number) => SpriteAsset;
 }
 
 /** rho counts native units covered by a destination pixel. */
@@ -95,29 +96,33 @@ export function spriteSetColors(set: Pick<VehicleSpriteSetFacts, 'colors'>): rea
   return set.colors;
 }
 
-/** A set's pictures in a color and lamp state: the set's one palette, made once, for every picture and size. */
+/**
+ * A set's pictures in a color and lamp state, seen in `light`: the set's one palette, made once, for every picture and
+ * size, each picture made when first drawn. A lit brake lamp shines of itself.
+ */
 export function createVehiclePaletteVariant(
   set: VehicleSpriteSet,
   color: string,
   brakeLampOn = false,
+  light = WHITE_RGB555,
 ): VehicleSpriteImages {
-  const paletteRgb555 = Object.freeze([0, ...set.palettes[color]!, brakeLampOn ? set.brakeLamp.on : set.brakeLamp.off]);
+  const { yawVariants, bankVariants, bankDegrees, brakeLamp } = set;
+  const paletteRgb555 = Object.freeze([
+    0,
+    ...set.palettes[color]!.map((c) => lightRgb555(c, light)),
+    brakeLampOn ? brakeLamp.on : lightRgb555(brakeLamp.off, light),
+  ]);
   const images = new Map<VehiclePicture, SpriteAsset>();
-  const assets = set.pictures.map((row) =>
-    Object.freeze(
-      row.map((picture) => {
-        let asset = images.get(picture);
-        if (!asset) {
-          const levels = picture.sizes.map((size) => Object.freeze({ ...size, paletteRgb555 }));
-          asset = Object.freeze({ name: picture.name, levels: Object.freeze(levels) });
-          images.set(picture, asset);
-        }
-        return asset;
-      }),
-    ),
-  );
-  const { yawVariants, bankVariants, bankDegrees } = set;
-  return Object.freeze({ yawVariants, bankVariants, bankDegrees, assets: Object.freeze(assets) });
+  const picture = (yawIndex: number, bankIndex: number) => {
+    const drawn = set.pictures[yawIndex]![bankIndex]!;
+    let asset = images.get(drawn);
+    if (!asset) {
+      const levels = Object.freeze(drawn.sizes.map((size) => Object.freeze({ ...size, paletteRgb555 })));
+      images.set(drawn, (asset = Object.freeze({ name: drawn.name, levels })));
+    }
+    return asset;
+  };
+  return Object.freeze({ yawVariants, bankVariants, bankDegrees, picture });
 }
 
 /**
@@ -170,7 +175,7 @@ export function selectVehicleSprite(
   const bank = set.bankDegrees === null ? 0 : leanRadians / ((set.bankDegrees * Math.PI) / 180);
   const bankIndex = selectBankVariant(bank, set.bankVariants);
   return {
-    asset: set.assets[yawIndex]![bankIndex]!,
+    asset: set.picture(yawIndex, bankIndex),
     yawIndex,
     bankIndex,
   };

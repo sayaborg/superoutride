@@ -54,7 +54,7 @@ for (const stem of content.files.course.keys())
     });
     const rig = createCameraRig(),
       target = createLogicalFrame();
-    const player = { vehicle, set: sprites.off };
+    const player = { vehicle, set: sprites(false, scene.lightAt(start.s)) };
     for (let frame = 0; frame < 3; frame++) {
       updateVehicle(scene.world, vehicle, model, { steering: 0, throttle: true, brake: false }, steering);
       const camera = updateCamera(rig, scene.world, vehicle, CAMERA_DEFINITION, 'FACING');

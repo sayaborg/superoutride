@@ -4,15 +4,16 @@ import {
   type VehicleSpriteSet,
 } from '../vehicle/vehicle-sprite-set.js';
 
-export interface VehicleSpriteStates {
-  readonly off: VehicleSpriteImages;
-  readonly on: VehicleSpriteImages;
-}
+/** A vehicle's pictures with its brake lamp on or off, seen in a light: the color white has in it (RGB555). */
+export type VehicleSprites = (brakeLampOn: boolean, light: number) => VehicleSpriteImages;
 
-/** A vehicle's sprite set bound in one of its colors, brake lamp off and on; each image supplies its own palette. */
-export function createVehicleSprites(set: VehicleSpriteSet, color: string): VehicleSpriteStates {
-  return Object.freeze({
-    off: createVehiclePaletteVariant(set, color),
-    on: createVehiclePaletteVariant(set, color, true),
-  });
+/** A vehicle's sprite set bound in one of its colors; each lamp state and light is made once, when first seen. */
+export function createVehicleSprites(set: VehicleSpriteSet, color: string): VehicleSprites {
+  const made = new Map<number, VehicleSpriteImages>();
+  return (brakeLampOn, light) => {
+    const key = brakeLampOn ? ~light : light;
+    let images = made.get(key);
+    if (!images) made.set(key, (images = createVehiclePaletteVariant(set, color, brakeLampOn, light)));
+    return images;
+  };
 }

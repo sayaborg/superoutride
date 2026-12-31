@@ -67,6 +67,8 @@ export interface CourseAppearance {
     readonly transition: number;
     /** Metres from the knot over which its picture replaces the one before it: `transition`, or less. */
     readonly swap: number;
+    /** The light the vehicles are seen in: the RGB555 color white has in it. */
+    readonly light: number;
   }[];
   readonly sprites: readonly {
     readonly instance: CourseSpriteResource;

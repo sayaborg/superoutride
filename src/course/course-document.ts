@@ -160,6 +160,8 @@ export interface EnvironmentDocument {
    * colors change over `transition`; absent, over `transition`.
    */
   readonly swap?: number;
+  /** Optional: the light the vehicles are seen in, the RGB555 color white has in it; absent, white. */
+  readonly light?: number;
 }
 /** What falls in a weather stretch ([Weather](../../docs/specifications/courses.md#weather)). */
 export const WEATHER_FALLING = Object.freeze(['rain', 'snow', 'sand'] as const);
@@ -608,7 +610,14 @@ function background(value: unknown, path: string): BackgroundDocument {
   });
 }
 function environment(value: unknown, path: string): EnvironmentDocument {
-  const e = readRecord(value, path, ['at', 'name', 'background', 'window', 'transition', ...named(value, ['swap'])]);
+  const e = readRecord(value, path, [
+    'at',
+    'name',
+    'background',
+    'window',
+    'transition',
+    ...named(value, ['swap', 'light']),
+  ]);
   const w = e.window === null ? null : readRecord(e.window, `${path}/window`, ['image', 'lateral', 'groundOffset']);
   const transition = readNumber(e.transition, `${path}/transition`, { min: 0, max: Number.MAX_SAFE_INTEGER });
   if (w && transition !== 0)
@@ -635,6 +644,7 @@ function environment(value: unknown, path: string): EnvironmentDocument {
     ...(e.swap !== undefined && {
       swap: readNumber(e.swap, `${path}/swap`, { min: 0, max: transition, exclusiveMax: true }),
     }),
+    ...(e.light !== undefined && { light: readRgb555(e.light, `${path}/light`) }),
   });
 }
 function weather(value: unknown, path: string): WeatherDocument {

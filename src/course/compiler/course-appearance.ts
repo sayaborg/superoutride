@@ -10,6 +10,7 @@ import { placedBody, type CourseSpritePlacement } from './course-objects.js';
 import { namedSprite, type CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
+import { WHITE_RGB555 } from '../../image/image-filter.js';
 import { brokenPieces } from '../../image/broken-pieces.js';
 import { piecePlates } from '../../image/piece-plates.js';
 import type { CourseWeather } from '../course-weather.js';
@@ -142,6 +143,7 @@ export function compileCourseEnvironments(
           window,
           transition: environment.transition,
           swap: environment.swap ?? environment.transition,
+          light: environment.light ?? WHITE_RGB555,
         }),
       );
     },

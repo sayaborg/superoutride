@@ -143,9 +143,10 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
         const { pieces, cycle, sprite } = sectionReaders(section).sprites[index]!;
         return { pieces: pieces!, whole: { seconds: cycle?.seconds ?? 1, turn: cycle?.pictures ?? [sprite.asset] } };
       },
-      /** The sky along the road ([`createRoadSky`](./route-sky.ts)): its yaw and the sky at a station. */
+      /** The sky along the road ([`createRoadSky`](./route-sky.ts)): its yaw, the sky and the light at a station. */
       skyYawAt: sky.skyYawAt,
       skyAt: sky.skyAt,
+      lightAt: sky.lightAt,
     });
   }
   return Object.freeze({

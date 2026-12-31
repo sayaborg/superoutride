@@ -205,7 +205,7 @@ bottom edge and casts its shadow as a board does; none turns in the screen. The 
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every
 Section has a compiled appearance. The environment list must begin at s=0.
-An environment element is `{at,name,background,window,transition}`, with an optional `swap`, or a `repeat`. Its
+An environment element is `{at,name,background,window,transition}`, with an optional `swap` and an optional `light`, or a `repeat`. Its
 background is `{image,horizonY,yawOrigin}`, naming an image that uses the tiled background format, with an optional
 `palette`, one of the picture's other palettes (absent: its own colors; an unknown one is `unresolved_reference`), or `{color}`, one RGB555 color
 over the whole frame, above the horizon and below it. Its window is null or `{image,lateral,groundOffset}`, naming a
@@ -213,7 +213,10 @@ face, an image standing across the road at its knot, whose opening it is ([Tunne
 the ground, or whose opening at its base point is not closed left, right and above, is `invalid_appearance`. `transition` (metres, 0 or more) is how far from its knot its background takes to replace the
 one in force, 0 at once, and `swap` (0 or more, less than `transition`; absent: `transition`) how far its picture takes where that
 changes sooner than the colors ([Image assets](image-assets.md#background-transitions)); an environment with a window
-changes at once (`invalid_appearance`). Sprite, background, window and weather references are a Section's only
+changes at once (`invalid_appearance`). `light` (absent: white) is the light the vehicles are seen in, the RGB555 color
+white has in it: a course's own pictures name their palettes of the time, and a vehicle, which belongs to no course, is
+seen in the course's light where it stands ([Vehicle color](architecture.md#vehicle-color-and-brake-lamps); K, 2027-01-01). It
+changes with the sky, by the same share. Sprite, background, window and weather references are a Section's only
 relation to images: an
 image without a delivered file is `asset_missing`, and a Section's images are exactly those its sprites,
 backgrounds, windows and weather reference. After expansion, environment knots must begin at s=0 and strictly increase
@@ -1032,6 +1035,9 @@ other time its colors are its day's under one smooth light, a linear map of the 
 original's own colors do from day to that time by the ROM's palettes; a picture with no original takes the light of the
 board it stands for, or the mean light of all. What is drawn lit by night, a house's windows and a tent's bulbs and
 door, is that color in the night's palette and needs nothing more.
+
+Its vehicles are seen in its light (`light`): what the original's own car does from day to each time, one share a
+channel fitted to its color codes 0xC0, 0xC1 and 0xD4. By day it is white.
 
 Its times of day change as its original's do (K, 2026-12-31): the ROM mixes the road, the ground, the sky and every
 object by one share between two times' palettes (M 0x472E), so a thing in a Section that changes names the two and takes

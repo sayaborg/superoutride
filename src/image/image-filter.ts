@@ -42,6 +42,19 @@ export function mixRgb555(from: number, to: number, p: number): number {
   return channel(10) | channel(5) | channel(0);
 }
 
+/** The light that shows every color as it is. */
+export const WHITE_RGB555 = 0x7fff;
+
+/**
+ * RGB555 color `color` seen in light `light`, the color white has in it: each code times the light's share of 31, as a
+ * white balance is set. In a light of 15 a channel it is a shadow's half (`halveRgb555`).
+ */
+export function lightRgb555(color: number, light: number): number {
+  if (light === WHITE_RGB555) return color;
+  const channel = (shift: number) => Math.round((((color >>> shift) & 31) * ((light >>> shift) & 31)) / 31) << shift;
+  return channel(10) | channel(5) | channel(0);
+}
+
 /** The linear-light mean of RGB555 colors. */
 export function meanColor(colors: readonly number[]): number {
   const sum = [0, 0, 0];

@@ -46,11 +46,12 @@ export function createRoadSky(lap: CourseLap) {
   const lapKnots = lap.sections.flatMap((section, ordinal) => {
     // Each yaw origin in the Route's continued frame on the entry's own lap: the same every lap.
     const turn = lap.occurrence(ordinal).lapHeading - section.segments[0]!.start.heading;
-    return section.appearance.environments.map(({ at, background: b, transition, swap }) => ({
+    return section.appearance.environments.map(({ at, background: b, transition, swap, light }) => ({
       ordinal,
       at: at.s,
       transition,
       swap,
+      light,
       palette: 'color' in b ? null : b.palette,
       background: Object.freeze(
         'color' in b
@@ -70,11 +71,13 @@ export function createRoadSky(lap: CourseLap) {
   const has = (n: number) => lap.circuit || (n >= 0 && n < count);
   const sectionOf = (n: number) => lapOf(n) * lap.sections.length + knot(n).ordinal;
   const startOf = (n: number) => lap.startOf(sectionOf(n)) + knot(n).at;
-  const before = (n: number) => knot(has(n - 1) ? n - 1 : n).background;
-  // How many knots back from each the last change began: a knot whose picture is the one in force changes nothing, so a
+  const last = (n: number) => knot(has(n - 1) ? n - 1 : n);
+  const before = (n: number) => last(n).background;
+  const same = (n: number) => sameBackground(before(n), knot(n).background) && last(n).light === knot(n).light;
+  // How many knots back from each the last change began: a knot whose picture and light are the ones in force changes nothing, so a
   // change runs on across a Section border into a Section that begins with its picture. Infinite where none did.
   const back = lapKnots.map((_, n) => {
-    for (let k = 0; k < count && has(n - k); k++) if (!sameBackground(before(n - k), knot(n - k).background)) return k;
+    for (let k = 0; k < count && has(n - k); k++) if (!same(n - k)) return k;
     return Infinity;
   });
   const changeOf = (n: number) => n - back[n - lapOf(n) * count]!;
@@ -138,6 +141,11 @@ export function createRoadSky(lap: CourseLap) {
     },
     /** The share of the change at route station `s` already made, 1 outside a change: the road's colors' too. */
     shareAt,
+    /** The light the vehicles are seen in at route station `s`, changing with the sky by the same share. */
+    lightAt(s: number): number {
+      const [n, p] = [knotAt(s), shareAt(s)];
+      return p === 1 ? knot(n).light : mixRgb555(last(changeOf(n)).light, knot(n).light, p);
+    },
     /**
      * The sky's yaw for a camera at yaw `yaw` following route station `s`: the road's heading there continued along
      * the Route (across ±180°, Sections and laps) and the camera's turn from the road, so a sky moves only as the

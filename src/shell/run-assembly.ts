@@ -509,7 +509,7 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
     const left = onlooker !== null || camera.follows !== player.course.s;
     if (left) drawn.push(player);
     drawn.push(...others, ...crossings);
-    const vehicles = page.raceSprites(drawn, camera, scene.world);
+    const vehicles = page.raceSprites(drawn, camera, scene);
     pictures.length = 0;
     pictures.push(...puffs.sprites(scene.world.coordinates));
     pictures.push(...weather.sprites(camera, scene));
@@ -521,7 +521,7 @@ function createRunPictures(page: RunPage, setup: RunSetup) {
       frame,
       left || !explosionShowsVehicle(page.explosion.script, player.contactResponse)
         ? null
-        : { vehicle: player, set: player.brakeLampOn ? sprites.on : sprites.off },
+        : { vehicle: player, set: sprites(player.brakeLampOn, scene.lightAt(player.course.s)) },
       camera,
       vehicles,
       pictures,

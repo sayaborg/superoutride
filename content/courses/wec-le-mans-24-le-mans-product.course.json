@@ -3002,7 +3002,8 @@
             "yawOrigin": 9.18983
           },
           "window": null,
-          "transition": 3496.77037
+          "transition": 3496.77037,
+          "light": 31340
         }
       ],
       "weather": [],
@@ -3887,7 +3888,8 @@
             "yawOrigin": 129.192289
           },
           "window": null,
-          "transition": 0
+          "transition": 0,
+          "light": 31340
         }
       ],
       "weather": [],
@@ -4890,7 +4892,8 @@
             "yawOrigin": -48.204038
           },
           "window": null,
-          "transition": 3394.37037
+          "transition": 3394.37037,
+          "light": 21108
         }
       ],
       "weather": [],
@@ -5543,7 +5546,8 @@
             "yawOrigin": 9.18983
           },
           "window": null,
-          "transition": 0
+          "transition": 0,
+          "light": 21108
         }
       ],
       "weather": [],
@@ -6596,7 +6600,8 @@
             "yawOrigin": 9.18983
           },
           "window": null,
-          "transition": 0
+          "transition": 0,
+          "light": 21108
         }
       ],
       "weather": [],
@@ -7461,7 +7466,8 @@
             "yawOrigin": 129.192289
           },
           "window": null,
-          "transition": 2787.274074
+          "transition": 2787.274074,
+          "light": 27449
         }
       ],
       "weather": [],
@@ -8452,7 +8458,8 @@
             "yawOrigin": -48.204038
           },
           "window": null,
-          "transition": 3394.37037
+          "transition": 3394.37037,
+          "light": 27449
         }
       ],
       "weather": [],
@@ -9105,7 +9112,8 @@
             "yawOrigin": 9.18983
           },
           "window": null,
-          "transition": 0
+          "transition": 0,
+          "light": 27449
         }
       ],
       "weather": [],

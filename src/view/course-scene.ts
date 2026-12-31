@@ -123,6 +123,10 @@ export function createCourseScene(
     get world() {
       return runtime.readers;
     },
+    /** The light the vehicles are seen in at route station `s`: the color white has in it (RGB555). */
+    lightAt(s: number): number {
+      return rendering.read().lightAt(s);
+    },
     /** One fixed step: what is shown in turn goes on. */
     advance() {
       steps++;
@@ -143,7 +147,7 @@ export function createCourseScene(
     render(
       target: Parameters<typeof renderDriving>[0],
       /**
-       * The player the viewer follows and its pictures in its color and lamp state; null draws the course without one.
+       * The player the viewer follows and its pictures in its color, lamp state and light; null draws the course without one.
        */
       player: {
         readonly vehicle: VehicleRenderRead & BaseBody;
