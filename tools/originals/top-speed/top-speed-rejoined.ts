@@ -90,7 +90,7 @@ function partingOffsets(own: CoursePath, other: CoursePath, step: number): numbe
 /**
  * `run` with each fork its road split in two at P, one map cars drive both roads of (K, 2026-12-31): from the fork on
  * each half is a road of its own by its own records' curves, so that the road leaving stands off the course's by their
- * two plans (`partingOffsets`), with none of the original's slide, and the course's road is its own half alone.
+ * two plans (`partingOffsets`), with none of the original's slide, and the course's road is its own half alone, its edge at P a road's edge.
  */
 function split(run: TopSpeedRun, pathOf: PathOf): TopSpeedRun {
   const leaving = run.leaving.map((n) => {
@@ -101,10 +101,7 @@ function split(run: TopSpeedRun, pathOf: PathOf): TopSpeedRun {
   return {
     ...run,
     leaving,
-    forks: run.forks.map((f) => {
-      const n = leaving.find((n) => n.from * RECORD_METRES === f.from);
-      return n ? { ...f, to: f.from + n.steps * n.step } : f;
-    }),
+    forks: run.forks.filter((f) => !leaving.some((n) => n.from * RECORD_METRES === f.from)),
   };
 }
 
@@ -221,20 +218,11 @@ function merged(run: TopSpeedRun, merging: readonly RoadMerging[]): TopSpeedRun 
       ...run.forks,
       ...merging.flatMap((m): ForkPicture[] => {
         const at = m.to * RECORD_METRES;
-        return [
-          {
-            from: at - m.steps * m.step,
-            to: at,
-            left: 0,
-            right: 0,
-            halves: { left: m.beside === 'right', right: m.beside === 'left' },
-          },
-          ...approach.map((f) => ({
-            ...f,
-            from: at + fork - f.to,
-            to: at + Math.min(fork - f.from, MERGE * RECORD_METRES),
-          })),
-        ];
+        return approach.map((f) => ({
+          ...f,
+          from: at + fork - f.to,
+          to: at + Math.min(fork - f.from, MERGE * RECORD_METRES),
+        }));
       }),
     ],
   };

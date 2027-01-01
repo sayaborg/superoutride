@@ -82,8 +82,8 @@ export function topSpeedSections(
       reads,
       road,
       looks,
-      { span, positionAt, present },
-      steps,
+      { span, positionAt, present, openAt: (lane, s) => widthOf(LANES.indexOf(lane), s) > 1e-6 },
+      stations,
       placed.own.flats,
       placed.beside.flats,
     );

@@ -226,6 +226,12 @@ section 12, which none of them holds.
   over 28.4 m, where the original's records place their things by the lanes they set at once. A roadside thing beside a
   lane yet to close stands further out by what its side has left to close, so that each keeps its distance from the
   road's edge and none stands in a lane. A to D's stand where the original puts them.
+- **Its line at P whole** (K, 2027-01-02): the original draws its road in two halves, and where three lanes lie right of
+  P the line at P is its right half alone, half as wide as the others. REJOINED's is as wide as the others everywhere, so
+  that each lane shows the same width of road, 3.45 m between its lines; and where its road or one beside it ends at P,
+  parted or not yet merged, its side there is an edge as its other side is, not the fork's picture's band alone.
+- **Its lines end with their lanes**: a line lies where the lanes on both its sides are open. A lane closed has the
+  road's edge in its place, as the original's mask has it, and no line over that edge.
 - **Its rows even and whole** (K, 2027-01-01): the original's patterns part a record into 1, 2, 3, 4 or 6 alike, written
   to a 32nd of it, so that its thirds and sixths are uneven. REJOINED takes each pattern's first offset and lays the
   others an equal part of the record on. Its two walls, the rocks (descriptor 38) and the tall trees (102), which the
