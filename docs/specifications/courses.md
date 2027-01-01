@@ -1302,6 +1302,10 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   - Sand, sand grains and grass lie on the ground under the scenes, on both sides where the original sets them on either, its gaps
     of up to three records filled.
   - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
+- **REJOINED arrives at a city** (K, 2027-01-02): its last 24 records (590 m) before the goal are Los Angeles at dusk, its windows lit, where
+  the original has trees, drums and poles. Eight buildings stand as STAGE 1's town does, a block each with a tree between, both sides, ever
+  higher: two theaters (10 m), two of tile (14 m), two offices (18 m) and two towers (20 m). They keep the colors they were drawn in. The
+  original's rows of boards stay, and a sign to the city stands only before it.
 - **REJOINED's LOS ANGELES signs count down** (K, 2027-01-02), where the original's say 72 MILES everywhere. The course is the way from
   San Francisco, whose bridge stands in STAGE 1, 382 miles: a sign says the share of it left from the middle of its place, the
   original's section, so a place's signs agree. They go 295, 235, 159, 114, 83, 68, 38 and 8, `<sign>-<miles>` each.
