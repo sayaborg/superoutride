@@ -375,7 +375,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
 
 - **Where it stands.** As the sub program spawns a record's things five records ahead of the camera (S 0x65BA), each
   at its pattern's offsets along the record, 0x100 positions each (the table at S 0x9CB4, a row of 8 a pattern, 0xFF
-  its end; `topSpeedPlacements`):
+  its end; `topSpeedPlacements`). Its table has 80 places (0x402C00 to 0x404000, 0x40 each), and what finds none is not set out
+  (S 0x68EE to 0x6924); on two runs in MAME, all left and all right, at most 43 were in use, and 83 of the screen's 238 sprites:
   - its roadside things by its bytes 5 and 4, right and left: a code 0x100 plus 0x200 the stage, 0x20 the section and
     the byte's low 5 bits, its pattern its top 3 (S 0x6812 to 0x6886); right at the mask's rightmost lane's centre
     0x940 out and left at its leftmost's, each pushed out by its descriptor's word at S 0xC132 (S 0x68A6 to 0x68CE).

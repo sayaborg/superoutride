@@ -1270,28 +1270,31 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   are the course's limits there, and is 10.575 m high; its shape is its lanes': round over five, square over four and
   three. `tunnel-<original's mouth>-<lanes>` is the mouth, in the original's colors, and `tunnel-inside-<lanes>` the
   inside's. The originals' openings are 1.2 m inside the lanes to 1.0 m outside them.
-- **REJOINED's roadside is scenes** (K, 2027-01-02), both sides one after another, where the original sets each side record by
-  record (24.57 m). A scene is 5 to 20 records of one family: one kind of tree, houses, buildings, rocks, cacti, lamps, drums,
-  boards. Both sides have the same, face to face, or one side alone beside a cliff, the water or a road leaving or joining. Which
-  scenes there are, and where, is the choice of least cost: the nearest to what the original sets there, with a cost for each
-  change of scene.
-  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture.
-  - A family of several kinds goes by blocks, as the original's rows at the end of STAGE 1 do: two records of one kind, a record
-    empty, then the next kind.
-  - Lamps and poles may stand on the two sides by turns, alone or with trees, or boards, as the original's do.
-  - Seventeen things the original has none of stand among them (K, 2027-01-02): two hotels, two shops and two offices between the
-    town's buildings, two houses between the houses, two bushes between the dead trees. In the middle of a scene of eight records or
-    more stands one landmark, facing, by its stage: a barn in STAGE 2's green; a windpump in the dry land of STAGE 2, 4 and 5; a
-    motel, a gas station or a windpump in STAGE 3; three records of oil pumps among STAGE 5's lamps. Their inner sides are as far
-    from the road as a building's, and their colors move as their family's redrawn pictures do on the average.
-  - Two scenes part at a record of the original's nearest board, facing, or at an empty one.
+- **REJOINED's roadside is the original's rows, whole** (K, 2027-01-02). A record of the original's (24.57 m) has one kind of thing a
+  side, set by hand: its rows skip records, change sides and change kind at each, though its machine had room for them, with at most
+  43 of its 80 places for things and 83 of its 238 sprites in use on two runs, all left and all right, in MAME. Here each of its rows is
+  laid whole, and both sides are one place.
+  - Its section, 32 records (786 m), is the unit: a place, whose two commonest kinds are 86 % of what stands in it. A scene is 6 to 32
+    records of one family of that place's own: trees, houses, buildings, rocks, cacti, lamps, drums. None runs over a place's end. Which
+    there are is the choice of least cost: the nearest to what the original sets there, with a cost for each change.
+  - Both sides have the same, face to face. Beside the water stand palms, across from the cliff stand rocks, and across from the tall
+    trees over it firs, which is what the original mostly sets there.
+  - Boards stand where the original's rows of three or more do, on the sides where it has them: one kind, its commonest there, two a
+    record, as long as its row and four records at least. STAGE 1's goes the original's way on both sides: one every third record, one
+    a record, two, then four.
+  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture. A
+    family of several kinds goes by blocks, as its streets at the end of STAGE 1 do: two records of one kind, a record empty, then
+    the next. Lamps and poles may stand on the two sides by turns.
+  - Nothing stands alone as a mark. Of what the original has none of, hotels, shops and offices take turns with the town's buildings,
+    two houses with the houses, bushes stand between the dead trees, and a pump at every third record of a row of drums. Their inner
+    sides are as far from the road as a building's, and their colors move as their family's redrawn pictures do on the average.
   - Four arrows stand outside each curve of three records or more, from the record before it.
-  - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, a row of
+  - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, the row of
     boards, streets of four houses alike, and avenues between.
   - Sand, sand grains and grass lie on the ground under the scenes, on both sides where the original sets them on either, its gaps
     of up to three records filled.
   - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
-- **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork and after a merge is 0.195 m wide, P in
+- **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork is 0.195 m wide, P in
   its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
   P's middle.
 - **A row is a repeat**: an even row of one picture is one repeat, with the rows beside it of its step and number.
