@@ -14414,6 +14414,29 @@
         {
           "kind": "repeat",
           "every": 6.142701,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-129",
+              "palette": "original",
+              "at": { "joint": "s9", "offset": 48.21284 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-128",
+              "palette": "original",
+              "at": { "joint": "s9", "offset": 48.21284 },
+              "lateral": 12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6.142701,
           "count": 3,
           "elements": [
             {
@@ -19007,6 +19030,29 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8.190268,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-109",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 73.807393 },
+              "lateral": -16.103,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-108",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 73.807393 },
+              "lateral": 12.503,
+              "groundOffset": 0
+            }
+          ]
         }
       ],
       "crossings": [],
@@ -21981,7 +22027,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-022",
               "palette": "original",
               "at": { "joint": "c1", "offset": 26.713337 },
               "lateral": -12.503,
@@ -21989,7 +22035,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-022",
               "palette": "original",
               "at": { "joint": "c1", "offset": 26.713337 },
               "lateral": 12.503,
@@ -23398,7 +23444,7 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 6,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
@@ -24648,12 +24694,12 @@
       "sprites": [
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 6,
+          "every": 12.285403,
+          "count": 8,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-022",
+              "image": "product-topspeed-002",
               "palette": "original",
               "at": { "joint": "c0", "offset": 2.142522 },
               "lateral": 16.103,
@@ -24932,6 +24978,29 @@
       "sprites": [
         {
           "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 2.14252 },
+          "lateral": -5.574492,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-002",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 2.14252 },
+              "lateral": 16.103,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-129",
           "palette": "original",
           "at": { "joint": "c0", "offset": 5.21387 },
@@ -24963,6 +25032,14 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 14.427923 },
+          "lateral": -7.131248,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-129",
           "palette": "original",
           "at": { "joint": "c0", "offset": 17.499273 },
@@ -24978,6 +25055,14 @@
           "groundOffset": 0
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": -22.428287 },
+          "lateral": -8.688004,
+          "groundOffset": 0
+        },
+        {
           "kind": "repeat",
           "every": 6.142701,
           "count": 8,
@@ -24987,6 +25072,21 @@
               "image": "product-topspeed-129",
               "palette": "original",
               "at": { "joint": "s1", "offset": -19.356937 },
+              "lateral": -8.903,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-002",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -10.142884 },
               "lateral": -8.903,
               "groundOffset": 0
             }
@@ -25251,6 +25351,29 @@
       "sprites": [
         {
           "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 2.142519 },
+          "lateral": -9.174491,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-002",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 2.142519 },
+              "lateral": 16.103,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-129",
           "palette": "original",
           "at": { "joint": "s0", "offset": 5.213869 },
@@ -25260,7 +25383,7 @@
         {
           "kind": "repeat",
           "every": 6.142701,
-          "count": 3,
+          "count": 7,
           "elements": [
             {
               "kind": "sprite",
@@ -25282,6 +25405,14 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 14.427922 },
+          "lateral": -10.731248,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-129",
           "palette": "original",
           "at": { "joint": "s0", "offset": 17.499272 },
@@ -25289,27 +25420,66 @@
           "groundOffset": 0
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-129",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 23.641974 },
+          "lateral": -11.898815,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-002",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 26.713325 },
+          "lateral": -12.288004,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6.142701,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-129",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 29.784675 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 2,
+          "count": 3,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-002",
               "palette": "original",
-              "at": { "joint": "end", "offset": -22.428288 },
+              "at": { "joint": "end", "offset": -34.713691 },
               "lateral": -12.503,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-012-mirrored",
-              "palette": "original",
-              "at": { "joint": "end", "offset": -22.428288 },
-              "lateral": 16.103,
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-012-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -22.428288 },
+          "lateral": 16.103,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-012-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -10.142885 },
+          "lateral": 16.103,
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -25583,7 +25753,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 14,
+          "count": 16,
           "elements": [
             {
               "kind": "sprite",
@@ -25621,8 +25791,8 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 11,
+          "every": 12.285403,
+          "count": 13,
           "elements": [
             {
               "kind": "sprite",
@@ -25637,13 +25807,13 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 6,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "s3", "offset": -96.140712 },
+              "at": { "joint": "s3", "offset": -71.569906 },
               "lateral": -12.503,
               "groundOffset": 0
             },
@@ -25651,7 +25821,7 @@
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "s3", "offset": -96.140712 },
+              "at": { "joint": "s3", "offset": -71.569906 },
               "lateral": 12.503,
               "groundOffset": 0
             }
@@ -26508,8 +26678,16 @@
         {
           "kind": "repeat",
           "every": 6.142701,
-          "count": 24,
+          "count": 28,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-129",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": 23.641963 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            },
             {
               "kind": "sprite",
               "image": "product-topspeed-128",
@@ -26532,20 +26710,66 @@
               "at": { "joint": "c1", "offset": 26.713314 },
               "lateral": -12.503,
               "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-022",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": 26.713314 },
+              "lateral": 12.503,
+              "groundOffset": 0
             }
           ]
         },
         {
           "kind": "repeat",
-          "every": 6.142701,
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-169",
+              "palette": "original",
+              "at": { "joint": "s2", "offset": -71.569913 },
+              "lateral": -13.67,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-169",
+              "palette": "original",
+              "at": { "joint": "s2", "offset": -71.569913 },
+              "lateral": 13.67,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-002",
+              "palette": "original",
+              "at": { "joint": "s2", "offset": -46.999107 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
           "count": 16,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-129",
+              "image": "product-topspeed-002",
               "palette": "original",
-              "at": { "joint": "c1", "offset": 72.783575 },
-              "lateral": -12.503,
+              "at": { "joint": "s2", "offset": -46.999107 },
+              "lateral": 12.503,
               "groundOffset": 0
             }
           ]
@@ -26561,37 +26785,6 @@
               "palette": "original",
               "at": { "joint": "c3", "offset": -22.428302 },
               "lateral": -12.503,
-              "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-169",
-          "palette": "original",
-          "at": { "joint": "c3", "offset": -22.428302 },
-          "lateral": 13.67,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-169",
-          "palette": "original",
-          "at": { "joint": "c3", "offset": -10.142899 },
-          "lateral": 13.67,
-          "groundOffset": 0
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 8,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-002",
-              "palette": "original",
-              "at": { "joint": "c3", "offset": 2.142504 },
-              "lateral": 12.503,
               "groundOffset": 0
             }
           ]
@@ -27316,36 +27509,13 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-167",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 38.998706 },
-              "lateral": -13.67,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-167",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 38.998706 },
-              "lateral": 13.67,
-              "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 2,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-043",
               "palette": "original",
-              "at": { "joint": "end", "offset": -59.28452 },
+              "at": { "joint": "s0", "offset": 38.998706 },
               "lateral": -13.038,
               "groundOffset": 0
             },
@@ -27353,7 +27523,7 @@
               "kind": "sprite",
               "image": "product-topspeed-043",
               "palette": "original",
-              "at": { "joint": "end", "offset": -59.28452 },
+              "at": { "joint": "s0", "offset": 38.998706 },
               "lateral": 13.038,
               "groundOffset": 0
             }
@@ -29918,7 +30088,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 7,
+          "count": 5,
           "elements": [
             {
               "kind": "sprite",
@@ -29932,8 +30102,8 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 6,
+          "every": 12.285403,
+          "count": 4,
           "elements": [
             {
               "kind": "sprite",
@@ -30317,18 +30487,26 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-043",
+          "image": "product-topspeed-033-mirrored",
           "palette": "original",
-          "at": { "joint": "c0", "offset": 2.142488 },
-          "lateral": 16.638,
+          "at": { "joint": "c0", "offset": 8.285189 },
+          "lateral": 16.103,
           "groundOffset": 0
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-043",
+          "image": "product-topspeed-022",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -10.142915 },
-          "lateral": 16.638,
+          "at": { "joint": "c1", "offset": 2.142488 },
+          "lateral": 16.103,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-022",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 14.427891 },
+          "lateral": 16.103,
           "groundOffset": 0
         },
         {
@@ -34496,19 +34674,36 @@
       ],
       "sprites": [
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-033-mirrored",
-              "palette": "original",
-              "at": { "joint": "c0", "offset": 2.142464 },
-              "lateral": 16.103,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-033-mirrored",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 2.142464 },
+          "lateral": 16.103,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-033-mirrored",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 14.427867 },
+          "lateral": 16.103,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-166",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": -22.428343 },
+          "lateral": 19.411,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-166",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": -10.14294 },
+          "lateral": 19.411,
+          "groundOffset": 0
         },
         {
           "kind": "repeat",
@@ -34524,6 +34719,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-026",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285644 },
+          "lateral": -14.838,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-026",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285644 },
+          "lateral": 25.638,
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -35278,19 +35489,57 @@
           "passable": true
         },
         {
+          "kind": "repeat",
+          "every": 6.142701,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-129",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 48.212722 },
+              "lateral": -8.903,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-128",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 48.212722 },
+              "lateral": 16.103,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-021",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -46.999153 },
+              "lateral": -17.27,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-021",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -46.999153 },
+              "lateral": 24.47,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
           "kind": "sprite",
           "image": "product-topspeed-012",
           "palette": "original",
           "at": { "joint": "end", "offset": -22.428347 },
           "lateral": -8.903,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-026",
-          "palette": "original",
-          "at": { "joint": "end", "offset": -16.285646 },
-          "lateral": 25.638,
           "groundOffset": 0
         },
         {
@@ -35576,10 +35825,41 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-129",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 5.213809 },
+          "lateral": -9.563673,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6.142701,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-128",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 5.213809 },
+              "lateral": 16.103,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-026",
           "palette": "original",
           "at": { "joint": "c0", "offset": 8.28516 },
           "lateral": 25.638,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-129",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 11.356511 },
+          "lateral": -10.342051,
           "groundOffset": 0
         },
         {
@@ -35591,6 +35871,30 @@
           "groundOffset": 0
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-129",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -7.071594 },
+          "lateral": -11.12043,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-026",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 8.28516 },
+          "lateral": 25.638,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-026",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 8.28516 },
+          "lateral": -22.038,
+          "groundOffset": 0
+        },
+        {
           "kind": "repeat",
           "every": 12.285403,
           "count": 4,
@@ -35599,7 +35903,7 @@
               "kind": "sprite",
               "image": "product-topspeed-021",
               "palette": "original",
-              "at": { "joint": "c1", "offset": 26.713265 },
+              "at": { "joint": "c2", "offset": -46.999155 },
               "lateral": -20.87,
               "groundOffset": 0
             },
@@ -35607,7 +35911,7 @@
               "kind": "sprite",
               "image": "product-topspeed-021",
               "palette": "original",
-              "at": { "joint": "c1", "offset": 26.713265 },
+              "at": { "joint": "c2", "offset": -46.999155 },
               "lateral": 24.47,
               "groundOffset": 0
             }
@@ -35615,14 +35919,14 @@
         },
         {
           "kind": "repeat",
-          "every": 24.570805,
+          "every": 24.570806,
           "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-026",
               "palette": "original",
-              "at": { "joint": "c2", "offset": 8.285158 },
+              "at": { "joint": "c3", "offset": 8.285157 },
               "lateral": -22.038,
               "groundOffset": 0
             },
@@ -35630,7 +35934,7 @@
               "kind": "sprite",
               "image": "product-topspeed-026",
               "palette": "original",
-              "at": { "joint": "c2", "offset": 8.285158 },
+              "at": { "joint": "c3", "offset": 8.285157 },
               "lateral": 25.638,
               "groundOffset": 0
             }
@@ -35638,14 +35942,14 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 4,
+          "every": 12.285403,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-021",
               "palette": "original",
-              "at": { "joint": "c4", "offset": 26.713262 },
+              "at": { "joint": "s5", "offset": -22.428352 },
               "lateral": -20.87,
               "groundOffset": 0
             },
@@ -35653,7 +35957,7 @@
               "kind": "sprite",
               "image": "product-topspeed-021",
               "palette": "original",
-              "at": { "joint": "c4", "offset": 26.713262 },
+              "at": { "joint": "s5", "offset": -22.428352 },
               "lateral": 24.47,
               "groundOffset": 0
             }
@@ -36156,20 +36460,27 @@
           ]
         },
         {
-          "kind": "sprite",
-          "image": "product-topspeed-026",
-          "palette": "original",
-          "at": { "joint": "s4", "offset": 8.285151 },
-          "lateral": -25.638,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-026",
-          "palette": "original",
-          "at": { "joint": "s4", "offset": 8.285151 },
-          "lateral": 25.638,
-          "groundOffset": 0
+          "kind": "repeat",
+          "every": 24.570806,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-026",
+              "palette": "original",
+              "at": { "joint": "s4", "offset": 8.285151 },
+              "lateral": -25.638,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-026",
+              "palette": "original",
+              "at": { "joint": "s4", "offset": 8.285151 },
+              "lateral": 25.638,
+              "groundOffset": 0
+            }
+          ]
         }
       ],
       "crossings": [],
@@ -37306,15 +37617,15 @@
       "sprites": [
         {
           "kind": "repeat",
-          "every": 12.285403,
+          "every": 12.285402,
           "count": 4,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-005",
+              "image": "product-topspeed-021",
               "palette": "original",
-              "at": { "joint": "c0", "offset": 2.142449 },
-              "lateral": 16.103,
+              "at": { "joint": "c1", "offset": -22.428358 },
+              "lateral": 24.47,
               "groundOffset": 0
             }
           ]
@@ -37587,29 +37898,11 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-006",
-          "palette": "original",
-          "at": { "joint": "c0", "offset": 2.142447 },
-          "lateral": -5.303,
-          "groundOffset": 0,
-          "passable": true
-        },
-        {
-          "kind": "sprite",
           "image": "product-topspeed-012-mirrored",
           "palette": "original",
           "at": { "joint": "c0", "offset": 2.142447 },
           "lateral": 15.831518,
           "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-006",
-          "palette": "original",
-          "at": { "joint": "c0", "offset": 14.42785 },
-          "lateral": -5.303,
-          "groundOffset": 0,
-          "passable": true
         },
         {
           "kind": "sprite",
@@ -37621,24 +37914,61 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
+          "every": 12.285403,
           "count": 4,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-018",
               "palette": "original",
-              "at": { "joint": "s1", "offset": -22.42836 },
-              "lateral": -23.391,
-              "groundOffset": 0,
-              "passable": true
+              "at": { "joint": "c0", "offset": 26.713253 },
+              "lateral": -6.47,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-018",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 26.713253 },
+          "lateral": 13.885005,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-018",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -34.713763 },
+              "lateral": 13.67,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-019",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": 26.713252 },
+              "lateral": -6.47,
+              "groundOffset": 0
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-019",
               "palette": "original",
-              "at": { "joint": "s1", "offset": -22.42836 },
-              "lateral": 12.503,
+              "at": { "joint": "s1", "offset": 26.713252 },
+              "lateral": 13.67,
               "groundOffset": 0
             }
           ]
@@ -37955,18 +38285,48 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-048-mirrored",
+          "image": "product-topspeed-020",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 32.855951 },
-          "lateral": -8.903,
+          "at": { "joint": "s0", "offset": 26.71325 },
+          "lateral": -9.854995,
           "groundOffset": 0
         },
         {
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-020",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 26.71325 },
+              "lateral": 13.67,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8.190268,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048-mirrored",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 32.855951 },
+              "lateral": -8.903,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
           "kind": "sprite",
-          "image": "product-topspeed-048-mirrored",
+          "image": "product-topspeed-020",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -32.666199 },
-          "lateral": -8.903,
+          "at": { "joint": "c1", "offset": -34.713766 },
+          "lateral": -10.07,
           "groundOffset": 0
         },
         {
@@ -38323,8 +38683,8 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 4,
+          "every": 12.285403,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
@@ -38347,17 +38707,33 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 14,
+          "count": 16,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-096",
               "palette": "original",
-              "at": { "joint": "c2", "offset": -22.428369 },
+              "at": { "joint": "c2", "offset": -46.999175 },
               "lateral": -8.903,
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-096",
+          "palette": "original",
+          "at": { "joint": "c2", "offset": -46.999175 },
+          "lateral": 8.903,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-096",
+          "palette": "original",
+          "at": { "joint": "c2", "offset": -34.713772 },
+          "lateral": 8.903,
+          "groundOffset": 0
         },
         {
           "kind": "repeat",
@@ -38385,6 +38761,29 @@
               "palette": "original",
               "at": { "joint": "c2", "offset": 26.713243 },
               "lateral": 8.903,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8.190269,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048-mirrored",
+              "palette": "original",
+              "at": { "joint": "s3", "offset": -49.046745 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048",
+              "palette": "original",
+              "at": { "joint": "s3", "offset": -49.046745 },
+              "lateral": 12.503,
               "groundOffset": 0
             }
           ]
@@ -38871,34 +39270,11 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-022",
-              "palette": "original",
-              "at": { "joint": "c2", "offset": 2.14243 },
-              "lateral": -5.303,
-              "groundOffset": 0
-            }
-          ]
-        },
-        {
           "kind": "sprite",
-          "image": "product-topspeed-022",
+          "image": "product-topspeed-033",
           "palette": "original",
-          "at": { "joint": "c3", "offset": 2.14243 },
-          "lateral": 12.503,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-022",
-          "palette": "original",
-          "at": { "joint": "end", "offset": -10.142974 },
-          "lateral": 12.503,
+          "at": { "joint": "c2", "offset": -16.285675 },
+          "lateral": -5.303,
           "groundOffset": 0
         }
       ],
@@ -39246,8 +39622,8 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 11,
+          "every": 12.285403,
+          "count": 7,
           "elements": [
             {
               "kind": "sprite",
@@ -39276,29 +39652,14 @@
         },
         {
           "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-022",
-              "palette": "original",
-              "at": { "joint": "c4", "offset": -22.42838 },
-              "lateral": 12.503,
-              "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
           "every": 12.285402,
-          "count": 10,
+          "count": 14,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-033",
               "palette": "original",
-              "at": { "joint": "c5", "offset": -22.428381 },
+              "at": { "joint": "c4", "offset": 2.142426 },
               "lateral": -8.903,
               "groundOffset": 0
             },
@@ -39306,7 +39667,7 @@
               "kind": "sprite",
               "image": "product-topspeed-033-mirrored",
               "palette": "original",
-              "at": { "joint": "c5", "offset": -22.428381 },
+              "at": { "joint": "c4", "offset": 2.142426 },
               "lateral": 12.503,
               "groundOffset": 0
             }
@@ -39635,7 +39996,7 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 8,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
@@ -39665,7 +40026,7 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 4,
+          "count": 6,
           "elements": [
             {
               "kind": "sprite",
@@ -39680,13 +40041,13 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 4,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "s3", "offset": 26.713227 },
+              "at": { "joint": "c4", "offset": -22.428387 },
               "lateral": -12.503,
               "groundOffset": 0
             },
@@ -39694,7 +40055,7 @@
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "s3", "offset": 26.713227 },
+              "at": { "joint": "c4", "offset": -22.428387 },
               "lateral": 12.503,
               "groundOffset": 0
             }
@@ -44154,7 +44515,7 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-002",
+          "image": "product-topspeed-033",
           "palette": "original",
           "at": { "joint": "c0", "offset": 2.142407 },
           "lateral": -15.347654,
@@ -44183,7 +44544,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-033",
               "palette": "original",
               "at": { "joint": "c0", "offset": 14.42781 },
               "lateral": -16.103,
@@ -44198,7 +44559,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-033-mirrored",
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.4284 },
               "lateral": 16.103,
@@ -44642,7 +45003,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-033",
               "palette": "original",
               "at": { "joint": "c0", "offset": 26.713211 },
               "lateral": -12.503,
@@ -44652,7 +45013,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-002",
+          "image": "product-topspeed-033-mirrored",
           "palette": "original",
           "at": { "joint": "c0", "offset": 26.713211 },
           "lateral": 9.333019,
@@ -44665,7 +45026,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-002",
+              "image": "product-topspeed-033-mirrored",
               "palette": "original",
               "at": { "joint": "c0", "offset": 38.998614 },
               "lateral": 8.903,
@@ -45823,6 +46184,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-129",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -0.92896 },
+          "lateral": -16.103,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-128",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -0.92896 },
+          "lateral": 12.503,
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -46219,6 +46596,37 @@
           "groundOffset": 0
         },
         {
+          "kind": "repeat",
+          "every": 6.142701,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-129",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 5.213741 },
+              "lateral": -16.103,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-128",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 5.213741 },
+          "lateral": 13.163664,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-128",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 11.356443 },
+          "lateral": 13.942042,
+          "groundOffset": 0
+        },
+        {
           "kind": "sprite",
           "image": "product-topspeed-033-mirrored",
           "palette": "original",
@@ -46228,11 +46636,42 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-128",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 17.499144 },
+          "lateral": 14.720421,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-128",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 23.641846 },
+          "lateral": 15.498799,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-033-mirrored",
           "palette": "original",
           "at": { "joint": "c1", "offset": -22.428416 },
           "lateral": 15.887988,
           "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6.142701,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-128",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -19.357066 },
+              "lateral": 16.103,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "repeat",
@@ -48267,16 +48706,24 @@
               "at": { "joint": "c4", "offset": -22.428432 },
               "lateral": -8.903,
               "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-005",
-              "palette": "original",
-              "at": { "joint": "c4", "offset": -22.428432 },
-              "lateral": 12.503,
-              "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "c4", "offset": 2.142374 },
+          "lateral": 12.503,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -10.143029 },
+          "lateral": 12.503,
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -48614,19 +49061,36 @@
       ],
       "sprites": [
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "c1", "offset": -22.428433 },
-              "lateral": 12.503,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 2.142374 },
+          "lateral": -9.174473,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 2.142374 },
+          "lateral": 12.503,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 14.427777 },
+          "lateral": 12.503,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-005",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 14.427777 },
+          "lateral": -10.73123,
+          "groundOffset": 0
         },
         {
           "kind": "repeat",
@@ -48644,6 +49108,22 @@
           ]
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-006",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 2.142373 },
+          "lateral": 12.503,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-006",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 14.427776 },
+          "lateral": 12.503,
+          "groundOffset": 0
+        },
+        {
           "kind": "repeat",
           "every": 12.285403,
           "count": 4,
@@ -48657,24 +49137,6 @@
               "groundOffset": 0
             }
           ]
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-007",
-          "palette": "original",
-          "at": { "joint": "c2", "offset": 2.142372 },
-          "lateral": -30.591,
-          "groundOffset": 0,
-          "passable": true
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-007",
-          "palette": "original",
-          "at": { "joint": "end", "offset": -10.143031 },
-          "lateral": -30.591,
-          "groundOffset": 0,
-          "passable": true
         }
       ],
       "crossings": [],
@@ -49759,63 +50221,69 @@
       ],
       "sprites": [
         {
-          "kind": "sprite",
-          "image": "product-topspeed-007",
-          "palette": "original",
-          "at": { "joint": "c0", "offset": 2.142372 },
-          "lateral": 12.503,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-007",
-          "palette": "original",
-          "at": { "joint": "c0", "offset": 14.427775 },
-          "lateral": 12.503,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-005",
-          "palette": "original",
-          "at": { "joint": "c1", "offset": -22.428435 },
-          "lateral": 12.503,
-          "groundOffset": 0
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-007",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 2.142372 },
+              "lateral": 12.503,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "sprite",
           "image": "product-topspeed-005",
-          "palette": "original",
-          "at": { "joint": "c1", "offset": -10.143032 },
-          "lateral": 12.503,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-168",
           "palette": "original",
           "at": { "joint": "c1", "offset": 2.142371 },
-          "lateral": 13.67,
+          "lateral": 12.503,
           "groundOffset": 0
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-168",
+          "image": "product-topspeed-005",
           "palette": "original",
           "at": { "joint": "c1", "offset": 14.427774 },
-          "lateral": 13.67,
+          "lateral": 12.503,
           "groundOffset": 0
         },
         {
           "kind": "repeat",
+          "every": 12.285402,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-168",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": 26.713177 },
+              "lateral": -6.47,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-168",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": 26.713177 },
+              "lateral": 13.67,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
           "every": 12.285403,
-          "count": 12,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-096",
               "palette": "original",
-              "at": { "joint": "c1", "offset": 26.713177 },
+              "at": { "joint": "c1", "offset": 51.283983 },
               "lateral": -1.703,
               "groundOffset": 0
             },
@@ -49823,7 +50291,7 @@
               "kind": "sprite",
               "image": "product-topspeed-096",
               "palette": "original",
-              "at": { "joint": "c1", "offset": 26.713177 },
+              "at": { "joint": "c1", "offset": 51.283983 },
               "lateral": 8.903,
               "groundOffset": 0
             }
@@ -51213,6 +51681,29 @@
         },
         {
           "kind": "repeat",
+          "every": 8.190268,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048-mirrored",
+              "palette": "original",
+              "at": { "joint": "c7", "offset": 0.094785 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048",
+              "palette": "original",
+              "at": { "joint": "c7", "offset": 0.094785 },
+              "lateral": 12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
           "every": 12.285403,
           "count": 4,
           "elements": [
@@ -51259,6 +51750,29 @@
         },
         {
           "kind": "repeat",
+          "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-018",
+              "palette": "original",
+              "at": { "joint": "c9", "offset": 51.283962 },
+              "lateral": -13.67,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-018",
+              "palette": "original",
+              "at": { "joint": "c9", "offset": 51.283962 },
+              "lateral": 13.67,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
           "every": 8.190268,
           "count": 9,
           "elements": [
@@ -51268,6 +51782,37 @@
               "palette": "original",
               "at": { "joint": "c9", "offset": 73.8072 },
               "lateral": -12.503,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-048",
+              "palette": "original",
+              "at": { "joint": "c9", "offset": 73.8072 },
+              "lateral": 12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-019",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -59.284669 },
+              "lateral": -13.67,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-019",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -59.284669 },
+              "lateral": 13.67,
               "groundOffset": 0
             }
           ]
