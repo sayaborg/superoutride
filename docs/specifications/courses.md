@@ -1166,16 +1166,15 @@ signs, gates, people and vehicles keep their drawings', as does the oil drum. Th
 - **A row is a repeat** (K, 2026-12-30): what the original sets in a row, on one side or on both by turns, stands evenly, 10,
   15, 20, 30 or 40 of the original's positions apart (one is 32/27 m), at one distance from the road. A gap of one is filled,
   and one out of line is brought into it. What the original scatters stands where the original has it.
-- **Everything stands there for a reason** (K, 2026-12-31): the original's places are kept, and what stands in them is chosen.
-  Each stage has one picture that marks the way: the cypress, the acacia, the date palm in the water, the oil drum, the
-  coconut palm. It stands in the row outside a curve of 120 m or tighter, alone or by turns, and at a jump, in a pair but on stage 5, where the sea is on
-  one side. Stage 1's pair stands before the ramp, as its original's do; stage 3's
-  stands a place, 11.85 m, before the crest, and also marks the road where it runs through water; the others' at the
-  crest. Whatever is not a mark is the land's: signs stand in a village, no hut or house stands alone, the rock towers
-  end in the baobabs' grove, Agadez is one town the caravan nears, the truck stands by a wreck, and on the beach people
-  watch the jumps.
+- **What grows stands where the original has it** (K, 2027-01-02): this is open country, and no tree marks the way.
+  Stage 4 aside, a stretch of the original's trees is of one kind, and an added one takes a whole stretch, in its
+  places: the cypress, the acacia, the date palm in the water, the coconut palm, and for the last rock towers the
+  baobab. On stage 4 the oil drum does mark the way, in pairs at the jumps and by turns outside a curve of 120 m or
+  tighter. What people set there has company: no hut or house stands alone, Agadez is one town the caravan nears, the
+  truck stands by a wreck, and on the beach people watch the jumps.
 - **On water nothing stands where the road rises to a jump** (K, 2026-12-31): the water rises with it, 1.5 m over 4.5 m each
-  side of the crest, and a thing there would show it.
+  side of the crest, and a thing there would show it. What the original has there stands a place, 11.85 m, before, or
+  is left out where one already stands.
 - **A section's road is one strip and its stripes one repeat**; the ramps and the fords lie over them. Every Section
   begins and ends at a whole stripe pair, 4.740741 m, so none is cut short: its Sections' cuts lie up to 11 m from its original's (K,
   2026-12-31), and its road begins 4.519 m before its original's.
