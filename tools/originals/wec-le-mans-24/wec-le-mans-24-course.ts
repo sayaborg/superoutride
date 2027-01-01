@@ -30,7 +30,7 @@ import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
 import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 19;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 20;
 
 /** Its original's id, which its skies are named by. */
 const ORIGINAL = 'wec-le-mans-24';
@@ -42,8 +42,8 @@ const TICKS_A_SECOND = 30;
 
 /**
  * Its clock, each by the instruction that reads it: its lap (M 0x8722) and line (M 0x27AC) in road positions, the
- * player's place at GO (`goPlace`), its laps (M 0x27C6: the race ends at the line's fourth crossing, the first its
- * start's), and a road position's metres: the speed word over 2^7 is the positions a tick (M 0x89BA), its shown km/h
+ * player's place at GO (`goPlace`), its laps (M 0x27C6: the race ends at the line's fourth crossing, and its player
+ * starts past the line), and a road position's metres: the speed word over 2^7 is the positions a tick (M 0x89BA), its shown km/h
  * the word over 2^3 to its first three digits (M 0x209E).
  */
 function wecLeMans24Clock(main: Uint8Array) {
@@ -58,23 +58,33 @@ function wecLeMans24Clock(main: Uint8Array) {
   const kmhAWord = 1 / 2 ** shiftCount(shown, 0xe048, 'km/h shown') / 10;
   return {
     grid: goPlace(main),
-    laps: crossings - 1,
+    laps: crossings,
     metres: kmhAWord / 3.6 / TICKS_A_SECOND / positionsAWord,
   };
 }
 
 /**
- * The player's place at GO: the place its race's setting up puts it at (M 0x80E2), moved on as it puts out the objects
- * ahead (M 0x80EA: a count of ticks, each at a speed, M 0x80F0, its position moved on by that speed, M 0x8716), where
- * nothing puts it back.
+ * The player's place at GO, its lap's position 0: the place its race's setting up puts it at (M 0x80E2), moved on as it
+ * puts out the objects ahead (M 0x80EA, M 0x80F0), then again as the camera comes up behind the line-up before the
+ * signal (M 0x2336, M 0x2340): each a count of ticks at a speed, the position moved on by it (M 0x8716) and a whole lap
+ * taken off at its end (M 0x8722).
  */
 function goPlace(main: Uint8Array): number {
   const [high, low] = instruction(main, 0x80e2, [0x2d7c, null, null, 0x0046], 'the place set up (move.l #, $46)');
-  const [ticks] = instruction(main, 0x80ea, [0x3e3c, null, 0x3f07], "the setting up's ticks (move.w #, d7)");
-  const [speed] = instruction(main, 0x80f0, [0x3d7c, null, 0x0028], "the setting up's speed (move.w #, $28)");
   instruction(main, 0x8716, [0x342e, 0x0028, 0x202e, 0x0046, 0x2200, 0xd282], 'the position moved on by the speed');
-  instruction(main, 0x8106, [0x51cf], 'the ticks counted (dbra d7)');
-  return high * 0x10000 + low + (ticks + 1) * speed;
+  const moved = (count: number, speed: number, loop: number, what: string) => {
+    const [ticks] = instruction(main, count, [0x3e3c, null, 0x3f07], `${what}'s ticks (move.w #, d7)`);
+    const [positions] = instruction(main, speed, [0x3d7c, null, 0x0028], `${what}'s speed (move.w #, $28)`);
+    instruction(main, loop, [0x51cf], `${what}'s ticks counted (dbra d7)`);
+    return (ticks + 1) * positions;
+  };
+  const place =
+    high * 0x10000 +
+    low +
+    moved(0x80ea, 0x80f0, 0x8106, 'the setting up') +
+    moved(0x2336, 0x2340, 0x2382, "the line-up's approach");
+  if (place !== LAP) throw romDiffers("The player's place at GO is not its lap's start");
+  return 0;
 }
 
 /**
@@ -341,7 +351,7 @@ function wecLeMans24Course(set: RomSet) {
       },
       laps: clock.laps,
       positionMetres: Number(clock.metres.toPrecision(6)),
-      originalGrid: round1((LINE - clock.grid) * clock.metres),
+      pastLine: round1((clock.grid + LAP - LINE) * clock.metres),
       pictures: {
         images: boards.images.length,
         texels: boards.images.reduce((sum, i) => sum + i.texels, 0),

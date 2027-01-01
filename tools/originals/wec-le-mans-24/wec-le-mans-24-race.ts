@@ -104,11 +104,9 @@ function* raceRecords<T extends { readonly position: number }>(records: readonly
   }
 }
 
-/** Its gates' road positions in order: each crossing of its line and of each checkpoint, its finish's last. */
-export const raceCrossings = (checkpoints: readonly number[], laps: number) => [
-  ...Array.from({ length: laps }, (_, k) => [LINE + k * LAP, ...checkpoints.map((c) => c + (k + 1) * LAP)]).flat(),
-  LINE + laps * LAP,
-];
+/** Its gates' road positions in order: each crossing of each checkpoint and, at each lap's end, of its line, its finish's last. */
+export const raceCrossings = (checkpoints: readonly number[], laps: number) =>
+  Array.from({ length: laps }, (_, k) => [...checkpoints, LINE].map((p) => p + k * LAP)).flat();
 
 /**
  * Its end, a road position: the end of the straight its finish (`finish`) lies on, its records straight on from the
@@ -130,8 +128,8 @@ export function raceEnd(curve: readonly RoadRecord[], finish: number) {
  * records from 6 m behind its place at GO over its laps, each an arc or a straight by [Plan from a table's
  * arcs](../../../docs/originals/README.md#plan-from-a-tables-arcs) at its own metres a position, to the end of the
  * straight its finish lies on; behind them a straight in their heading, level, as far as its grids and the camera
- * reach. Its gates: each crossing of its line and of each checkpoint, the line's first, just after GO, among them (each
- * adds time, M 0x27A4), its finish the crossing that ends the race (M 0x27C6); its Sections begin at each. Its heights:
+ * reach. Its gates: each crossing of each checkpoint and of its line (each adds time, M 0x27A4), its finish the crossing
+ * that ends the race (M 0x27C6); its Sections begin at each. Its heights:
  * its height table's grades at factor 1, at each record's position and at `ARC_POINTS` along an arc, straight between
  * them, none taken off (K, 2026-12-13); level behind, its grade where its table starts a kink there.
  */
@@ -195,12 +193,13 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     right: micrometre(band.right),
   }));
   // Its laps' stations, from each one's position 0: the original's road position, which its stripes go by, begins again.
-  const laps = Array.from({ length: Math.floor(end / LAP) + 1 }, (_, k) => ({
-    from: station(k * LAP),
-    to: station((k + 1) * LAP),
+  // The road behind GO lies at the end of the lap before.
+  const laps = Array.from({ length: Math.floor(end / LAP) + 2 }, (_, k) => ({
+    from: station((k - 1) * LAP),
+    to: station(k * LAP),
   }));
-  // Its sky turns with its road from its line's heading, its original's 0.
-  const lineHeading = path.pose(station(LINE)).heading;
+  // Its sky turns with its road from its lap's start's heading, its original's 0.
+  const startHeading = path.pose(station(0)).heading;
   const laid = layRoad({
     id,
     name,
@@ -226,7 +225,7 @@ export function wecLeMans24Race(inputs: RaceInputs) {
           image: knot.image,
           horizonY: SKY_HORIZON,
           yawOrigin: micrometre(
-            sectionYawOrigin(knot.yawOrigin, ((path.pose(from).heading - lineHeading) * 180) / Math.PI),
+            sectionYawOrigin(knot.yawOrigin, ((path.pose(from).heading - startHeading) * 180) / Math.PI),
           ),
         },
         window: null,
