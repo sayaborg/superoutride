@@ -1641,7 +1641,7 @@
       "fixedColors": true,
       "courses": [
         {
-          "course": "top-speed-a-rejoined",
+          "course": "top-speed-a-rejoined-product",
           "entries": [
             {
               "vehicle": "RX_7_TURBO_II_1987",
@@ -1657,7 +1657,7 @@
               "color": "daytona-yellow",
               "start": {
                 "from": "course",
-                "course": "top-speed-b-rejoined"
+                "course": "top-speed-b-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1682,7 +1682,7 @@
               "color": "white",
               "start": {
                 "from": "course",
-                "course": "top-speed-c-rejoined"
+                "course": "top-speed-c-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1707,7 +1707,7 @@
               "color": "starlight-black",
               "start": {
                 "from": "course",
-                "course": "top-speed-d-rejoined"
+                "course": "top-speed-d-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1767,7 +1767,7 @@
           ]
         },
         {
-          "course": "top-speed-b-rejoined",
+          "course": "top-speed-b-rejoined-product",
           "entries": [
             {
               "vehicle": "RX_7_TURBO_II_1987",
@@ -1783,7 +1783,7 @@
               "color": "daytona-yellow",
               "start": {
                 "from": "course",
-                "course": "top-speed-a-rejoined"
+                "course": "top-speed-a-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1808,7 +1808,7 @@
               "color": "white",
               "start": {
                 "from": "course",
-                "course": "top-speed-c-rejoined"
+                "course": "top-speed-c-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1833,7 +1833,7 @@
               "color": "starlight-black",
               "start": {
                 "from": "course",
-                "course": "top-speed-d-rejoined"
+                "course": "top-speed-d-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1893,7 +1893,7 @@
           ]
         },
         {
-          "course": "top-speed-c-rejoined",
+          "course": "top-speed-c-rejoined-product",
           "entries": [
             {
               "vehicle": "RX_7_TURBO_II_1987",
@@ -1909,7 +1909,7 @@
               "color": "daytona-yellow",
               "start": {
                 "from": "course",
-                "course": "top-speed-a-rejoined"
+                "course": "top-speed-a-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1934,7 +1934,7 @@
               "color": "white",
               "start": {
                 "from": "course",
-                "course": "top-speed-b-rejoined"
+                "course": "top-speed-b-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -1959,7 +1959,7 @@
               "color": "starlight-black",
               "start": {
                 "from": "course",
-                "course": "top-speed-d-rejoined"
+                "course": "top-speed-d-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -2019,7 +2019,7 @@
           ]
         },
         {
-          "course": "top-speed-d-rejoined",
+          "course": "top-speed-d-rejoined-product",
           "entries": [
             {
               "vehicle": "RX_7_TURBO_II_1987",
@@ -2035,7 +2035,7 @@
               "color": "daytona-yellow",
               "start": {
                 "from": "course",
-                "course": "top-speed-a-rejoined"
+                "course": "top-speed-a-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -2060,7 +2060,7 @@
               "color": "white",
               "start": {
                 "from": "course",
-                "course": "top-speed-b-rejoined"
+                "course": "top-speed-b-rejoined-product"
               },
               "messages": {
                 "join": {
@@ -2085,7 +2085,7 @@
               "color": "starlight-black",
               "start": {
                 "from": "course",
-                "course": "top-speed-c-rejoined"
+                "course": "top-speed-c-rejoined-product"
               },
               "messages": {
                 "join": {
