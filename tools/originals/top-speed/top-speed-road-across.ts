@@ -94,7 +94,8 @@ export function maskLanes(sub: Uint8Array): MaskLanes {
 /**
  * The changes to the mask along a course's records `records` from its start: each record whose mask differs from the
  * one before, from its start, each side's edge taking its section's change a lane, or a heights' step where a road that
- * cars drive leaves or merges, whose lanes those are on its own side of there.
+ * cars drive leaves or merges, whose lanes those are on its own side of there: a road merging's open over the steps before
+ * the merge, beneath it, so that they stand open where it ends.
  */
 export function maskChanges(
   main: Uint8Array,
@@ -103,10 +104,11 @@ export function maskChanges(
 ) {
   const lane = laneChange(main);
   const atOnce = (i: number) => leaving.some((n) => n.driven && n.from === i) || merging.some((m) => m.to === i);
+  const opens = (i: number) => (merging.find((m) => m.to === i)?.lanes ?? 0) * STEP_METRES;
   return records.flatMap(({ record, section }, i): MaskChange[] =>
     i === 0 || record.mask === records[i - 1]!.record.mask
       ? []
-      : [{ mask: record.mask, at: i * RECORD_METRES, length: atOnce(i) ? STEP_METRES : lane(section) }],
+      : [{ mask: record.mask, at: i * RECORD_METRES - opens(i), length: atOnce(i) ? STEP_METRES : lane(section) }],
   );
 }
 

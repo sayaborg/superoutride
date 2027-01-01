@@ -15,7 +15,7 @@ import {
   type TopSpeedRoute,
   type TopSpeedStage,
 } from './top-speed-road.js';
-import type { ForkPicture, RoadMerging, TopSpeedRun } from './top-speed-run.js';
+import type { RoadMerging, TopSpeedRun } from './top-speed-run.js';
 
 /** Its four courses, of A to D's words, over the stages as `rejoinedStages` leaves them. */
 export const TOP_SPEED_REJOINED_ROUTES: readonly TopSpeedRoute[] = Object.freeze(
@@ -198,9 +198,10 @@ const HALVES = Object.freeze({ left: 0x70, right: 0x0e });
 const WHOLE = HALVES.left | HALVES.right;
 
 /**
- * `run` with the roads `merging` into it, each a fork read backwards, on one rule (K, 2027-01-01): over the `MERGE`
- * records before a merge the course's road is its own three lanes, over the `MERGE` after it both roads' six, with its
- * forks' picture seen in the mirror, and every other record's mask is its own.
+ * `run` with the roads `merging` into it, on one rule (K, 2027-01-01, 2027-01-02): over the `MERGE` records before a
+ * merge the course's road is its own three lanes, over the `MERGE` after it both roads' six, one road whose line at P is
+ * a line like its others, as the original draws its road wherever its mask alone changes, and every other record's mask
+ * is its own.
  */
 function merged(run: TopSpeedRun, merging: readonly RoadMerging[]): TopSpeedRun {
   const maskAt = (i: number) => {
@@ -208,23 +209,10 @@ function merged(run: TopSpeedRun, merging: readonly RoadMerging[]): TopSpeedRun 
     if (!m) return null;
     return i >= m.to ? WHOLE : HALVES[m.beside === 'right' ? 'left' : 'right'];
   };
-  const fork = run.leaving[0]!.from * RECORD_METRES;
-  const approach = run.forks.filter((f) => f.to <= fork + 1e-6 && f.to > fork - MERGE * RECORD_METRES + 1e-6);
   return {
     ...run,
     records: run.records.map((r, i) => ({ ...r, record: { ...r.record, mask: maskAt(i) ?? r.record.mask } })),
     merging,
-    forks: [
-      ...run.forks,
-      ...merging.flatMap((m): ForkPicture[] => {
-        const at = m.to * RECORD_METRES;
-        return approach.map((f) => ({
-          ...f,
-          from: at + fork - f.to,
-          to: at + Math.min(fork - f.from, MERGE * RECORD_METRES),
-        }));
-      }),
-    ],
   };
 }
 
