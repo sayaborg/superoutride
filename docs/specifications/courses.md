@@ -922,7 +922,17 @@ course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 `highway-17` (HIGHWAY 17) is California's State Route 17 over the Santa Cruz Mountains, from Lexington Reservoir south to
 Scotts Valley (K, 2027-01-02): the first real road, its two carriageways driven as one one-way road. It is one Section of
-14,607 m, and for now the road and its ground alone: no object stands beside it, and its sky is TOP SPEED's.
+14,607 m, driven over the mountain to the sea in one day (K, 2027-01-02). Up to the GOAL it is five equal STAGEs of
+2,861 m, a checkpoint between each two, in the real road's order but for the last, which borrows the seafront of Santa
+Cruz, where the road leads:
+
+| STAGE               | Hour           | Beside the road                                                                 |
+| ------------------- | -------------- | ------------------------------------------------------------------------------- |
+| LEXINGTON RESERVOIR | Morning mist   | The water on the left and oak hills on the right, then oaks                     |
+| REDWOOD GROVE       | Forenoon       | Firs, then tall trees close together between rock cuttings                      |
+| THE SUMMIT          | Noon           | The bridge and roadhouses at the top, then open grass above the sea             |
+| VINEYARD            | Late afternoon | Tight curves between trees and rock, then rows of vines                         |
+| SANTA CRUZ          | Sunset         | The town's palms and motels, then shops on the left, beach and sea on the right |
 
 - **The plan** is the fewest straights and arcs (43) that keep to the road: nowhere further from the middle of the paved
   bench than half its four lanes, 7.2 m (at most 6.1 m), the gentler of two as few. Radii are whole metres, 152 m the
@@ -932,6 +942,11 @@ Scotts Valley (K, 2027-01-02): the first real road, its two carriageways driven 
   limits ([Vertical curves](../originals/README.md#vertical-curves)): at most 17.4 %, crests of 979 m radius and dips of
   1,175 m at the least. It climbs 657 m to the summit and comes down 534 m.
 - **The lanes** are the real road's four of 3.6 m, its left edge line yellow. The ground beside them is two lanes wide.
+- **The objects** stand in scenes of 400 to 1,900 m, each one place: a low row along the land's edge, a row of trees or
+  houses behind it, a taller one behind that, each at one spacing and alike on both sides, unless the place's two sides
+  differ. Rock stands along the outside of curves tighter than 260 m. None is a marker for the driver (K, 2027-01-02).
+- **The pictures are stand-ins** until its own are drawn: the originals' product pictures and skies. The sun of the last
+  sky stands ahead at the GOAL.
 - **Its data** are in the public domain: the U.S. Geological Survey's 1 m elevation model (3DEP, Santa Clara and Santa Cruz
   Counties, 2020), whose paved bench gives the middle and the heights, found from the Census Bureau's TIGER/Line road in the
   Survey's National Transportation Dataset.
