@@ -21,7 +21,8 @@ const RACING_LINE_SPACING = 5;
 export function racingLineStations(section: CompiledSection): readonly number[] {
   const { start, end } = section.coordinates.domain;
   const stations: number[] = [];
-  for (let s = start; s < end; s += RACING_LINE_SPACING) stations.push(s);
+  // A Section of whole spacings but for the rounding of its summed lengths ends at the last: no two stations coincide.
+  for (let s = start; s < end - 1e-6; s += RACING_LINE_SPACING) stations.push(s);
   stations.push(end);
   return stations;
 }
