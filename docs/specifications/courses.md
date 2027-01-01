@@ -1279,33 +1279,29 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   side, set by hand: its rows skip records, change sides and change kind at each, though its machine had room for them, with at most
   43 of its 80 places for things and 83 of its 238 sprites in use on two runs, all left and all right, in MAME. Here each of its rows is
   laid whole, and both sides are one place.
-  - Its section, 32 records (786 m), is the unit: a place, whose two commonest kinds are 86 % of what stands in it. A scene is 6 to 32
-    records of one family of that place's own: trees, houses, buildings, rocks, cacti, lamps, drums. None runs over a place's end. Which
-    there are is the choice of least cost: the nearest to what the original sets there, with a cost for each change.
-  - Both sides have the same, face to face. Beside the water stand palms, across from the cliff stand rocks, and across from the tall
-    trees over it firs, which is what the original mostly sets there.
-  - Boards stand where the original's rows of three or more do, on the sides where it has them: one kind, its commonest there, two a
-    record, as long as its row and four records at least. STAGE 1's goes the original's way on both sides: one every third record, one
-    a record, two, then four.
-  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture. A
-    family of several kinds goes by blocks, as its streets at the end of STAGE 1 do: two records of one kind, a record empty, then
-    the next. Lamps and poles may stand on the two sides by turns.
-  - Nothing stands alone as a mark. Of what the original has none of, hotels, shops and offices take turns with the town's buildings,
-    two houses with the houses, bushes stand between the dead trees, and a pump at every third record of a row of drums. Their inner
-    sides are as far from the road as a building's, and their colors move as their family's redrawn pictures do on the average.
-  - Four arrows stand outside each curve of three records or more, from the record before it.
-  - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, the row of
-    boards, streets of four houses alike, and avenues between.
-  - Sand, sand grains and grass lie on the ground under the scenes, on both sides where the original sets them on either, its gaps
-    of up to three records filled.
+  - The unit is the bar, 4 records (98.3 m), 8 to the original's section, a place of 786 m. Each bar of each side holds one kind, and
+    every row is whole bars. What a row, gate or road leaves open for less than half a bar stays empty.
+  - A bar holds the original's board row there, else what faces the water or the cliff on the other side, else the place's scene: one
+    family, face to face on both sides, of those the original sets in that place. Which is the choice of least cost: the nearest to what
+    the original sets there, with a cost for each change. Two families, or lamps and poles alone, may take the two sides by turns.
+  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture.
+  - A family of several kinds goes to its next kind each bar. The record before any change is empty, but for a tree between the
+    town's buildings and a pump among the drums.
+  - A board row is an original's row of three boards or more, of its commonest kind, on the sides where it has it, on the nearest bars.
+    Beside the water stand palms, across from the cliff rocks, and across from the tall trees over it firs, as the original mostly has.
+  - Nothing stands alone as a mark. Of what the original has none of, hotels, shops and offices take turns with the town's buildings, two
+    houses with the houses, and bushes stand between the dead trees. Their inner sides are as far from the road as a building's, and
+    their colors move as their family's redrawn pictures do on the average.
+  - Four arrows stand outside each curve of three records or more, from the record before it, in the row's place.
+  - Sand, sand grains and grass lie under both sides of each bar where the original sets them in half of it or more.
   - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
-- **REJOINED arrives at a city** (K, 2027-01-02): its last 24 records (590 m) before the goal are Los Angeles at dusk, its windows lit, where
-  the original has trees, drums and poles. Eight buildings stand as STAGE 1's town does, a block each with a tree between, both sides, ever
-  higher: two theaters (10 m), two of tile (14 m), two offices (18 m) and two towers (20 m). They keep the colors they were drawn in. The
-  original's rows of boards stay, and a sign to the city stands only before it.
+- **REJOINED arrives at a city** (K, 2027-01-02): its last place before the goal is Los Angeles at dusk, its windows lit, where the
+  original has trees, drums and poles. Its eight bars are eight buildings, laid as the town's are and ever higher: two theaters (10 m),
+  two of tile (14 m), two offices (18 m) and two towers (20 m). They keep the colors they were drawn in. The original's rows of boards
+  stay, and no sign to the city stands in it.
 - **REJOINED's LOS ANGELES signs count down** (K, 2027-01-02), where the original's say 72 MILES everywhere. The course is the way from
   San Francisco, whose bridge stands in STAGE 1, 382 miles: a sign says the share of it left from the middle of its place, the
-  original's section, so a place's signs agree. They go 295, 235, 159, 114, 83, 68, 38 and 8, `<sign>-<miles>` each.
+  original's section, so a place's signs agree. They go 295, 235, 159, 114, 83, 68 and 38, `<sign>-<miles>` each.
 - **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork is 0.195 m wide, P in
   its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
   P's middle.
