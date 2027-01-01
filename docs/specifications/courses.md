@@ -1302,6 +1302,9 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   - Sand, sand grains and grass lie on the ground under the scenes, on both sides where the original sets them on either, its gaps
     of up to three records filled.
   - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
+- **REJOINED's LOS ANGELES signs count down** (K, 2027-01-02), where the original's say 72 MILES everywhere. The course is the way from
+  San Francisco, whose bridge stands in STAGE 1, 382 miles: a sign says the share of it left from the middle of its place, the
+  original's section, so a place's signs agree. They go 295, 235, 159, 114, 83, 68, 38 and 8, `<sign>-<miles>` each.
 - **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork is 0.195 m wide, P in
   its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
   P's middle.
