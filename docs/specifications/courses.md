@@ -927,8 +927,10 @@ Scotts Valley (K, 2027-01-02): the first real road, its two carriageways driven 
 - **The plan** is the fewest straights and arcs (43) that keep to the road: nowhere further from the middle of the paved
   bench than half its four lanes, 7.2 m (at most 6.1 m), the gentler of two as few. Radii are whole metres, 152 m the
   tightest.
-- **The profile** is the fewest grades (16) within 3 m of the surveyed heights, at most 8.7 %, each vertical curve
-  reaching halfway to the nearer next. It climbs 328 m to the summit and comes down 267 m.
+- **The profile** is the fewest grades (16) within 3 m of the surveyed heights, each vertical curve reaching halfway to
+  the nearer next, and then every height twice the real road's (K, 2027-01-02: 1.5 to 2 times), within a public road's
+  limits ([Vertical curves](../originals/README.md#vertical-curves)): at most 17.4 %, crests of 979 m radius and dips of
+  1,175 m at the least. It climbs 657 m to the summit and comes down 534 m.
 - **The lanes** are the real road's four of 3.6 m, its left edge line yellow. The ground beside them is two lanes wide.
 - **Its data** are in the public domain: the U.S. Geological Survey's 1 m elevation model (3DEP, Santa Clara and Santa Cruz
   Counties, 2020), whose paved bench gives the middle and the heights, found from the Census Bureau's TIGER/Line road in the
