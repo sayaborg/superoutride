@@ -1272,6 +1272,20 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   are the course's limits there, and is 10.575 m high; its shape is its lanes': round over five, square over four and
   three. `tunnel-<original's mouth>-<lanes>` is the mouth, in the original's colors, and `tunnel-inside-<lanes>` the
   inside's. The originals' openings are 1.2 m inside the lanes to 1.0 m outside them.
+- **REJOINED's roadside is scenes** (K, 2027-01-02), both sides one after another, where the original sets each side record by
+  record (24.57 m). A scene is 5 to 20 records of one family: one kind of tree, houses, buildings, rocks, cacti, lamps, drums,
+  boards. Both sides have the same, face to face, or one side alone beside a cliff, the water or a road leaving or joining. Which
+  scenes there are, and where, is the choice of least cost: the nearest to what the original sets there, with a cost for each
+  change of scene.
+  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture.
+  - A family of several kinds goes by blocks, as the original's rows at the end of STAGE 1 do: two records of one kind, a record
+    empty, then the next kind.
+  - Lamps and poles may stand on the two sides by turns, alone or with trees, or boards, as the original's do.
+  - Two scenes part at a record of the original's nearest board, facing, or at an empty one.
+  - Four arrows stand outside each curve of three records or more, from the record before it.
+  - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, a row of
+    boards, streets of four houses alike, and avenues between.
+  - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
 - **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork and after a merge is 0.195 m wide, P in
   its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
   P's middle.
