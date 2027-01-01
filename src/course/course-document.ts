@@ -326,7 +326,7 @@ export type CourseGateDocument =
     }
   /**
    * Where a road comes in (K, 2026-12-21): from `at`, its lane `lane` of the Section; the courses whose road it is,
-   * `courses`; and the Section `parting` beginning at the parting they left this course's road at, the one it mirrors, or
+   * `courses`; and the Section `parting` beginning at the parting they left this course's road at, or
    * null where they were never on it. Route information, neither shape nor picture.
    */
   | {

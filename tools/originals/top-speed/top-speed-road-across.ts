@@ -94,22 +94,19 @@ export function maskLanes(sub: Uint8Array): MaskLanes {
 /**
  * The changes to the mask along a course's records `records` from its start: each record whose mask differs from the
  * one before, from its start, each side's edge taking its section's change a lane, or a heights' step where a road that
- * cars drive leaves, whose lanes those are from there on; but within the run's mirrored second halves and copied
- * stretches, whose edges are others'.
+ * cars drive leaves or merges, whose lanes those are on its own side of there.
  */
 export function maskChanges(
   main: Uint8Array,
-  { leaving, mirrored, copied }: Pick<TopSpeedRun, 'leaving' | 'mirrored' | 'copied'>,
+  { leaving, merging }: Pick<TopSpeedRun, 'leaving' | 'merging'>,
   records: readonly CourseRecord[],
 ) {
   const lane = laneChange(main);
-  const splits = (i: number) => leaving.some((n) => n.driven && n.from === i);
-  const anothers = (i: number) =>
-    mirrored.some((m) => i > (m.from + m.to) / 2 && i < m.until) || copied.some((c) => i >= c.from && i < c.to);
+  const atOnce = (i: number) => leaving.some((n) => n.driven && n.from === i) || merging.some((m) => m.to === i);
   return records.flatMap(({ record, section }, i): MaskChange[] =>
-    i === 0 || record.mask === records[i - 1]!.record.mask || anothers(i)
+    i === 0 || record.mask === records[i - 1]!.record.mask
       ? []
-      : [{ mask: record.mask, at: i * RECORD_METRES, length: splits(i) ? STEP_METRES : lane(section) }],
+      : [{ mask: record.mask, at: i * RECORD_METRES, length: atOnce(i) ? STEP_METRES : lane(section) }],
   );
 }
 

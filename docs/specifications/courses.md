@@ -508,8 +508,8 @@ competitor may leave there by the road not taken ([Race time and events](series-
 
 A `joining` gate is route information (K, 2026-12-21): where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
 least, at most sixteen, by ID); and `parting`, the ID of the Section beginning at the parting where those courses left this
-course's road, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
-Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
+course's road, or null where they were never on it. Compiled `gates` keep each
+Section's joinings in order, two at one place where the courses of one road left by two partings, each with its lane, its parting's Section and its courses; a rival running its own course
 reads them ([Series documents](series-and-races.md#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
 REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)).
 

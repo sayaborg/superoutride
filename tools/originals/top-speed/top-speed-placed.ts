@@ -109,7 +109,7 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
     besides.some(({ n, from, to }) => {
       if (!n.driven) return false;
       const sign = n.beside === 'right' ? 1 : -1;
-      if ('courses' in n) return t.s > from - RECORD_METRES && t.s < to && sign * t.lateral > 0;
+      if ('to' in n) return t.s > from - RECORD_METRES && t.s < to && sign * t.lateral > 0;
       if (!(t.s > from && t.s < to)) return false;
       const inner = sign * besideOffset(n, t.s - from);
       return t.feet.some(([a, b]) => {

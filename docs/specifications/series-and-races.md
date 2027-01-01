@@ -100,9 +100,9 @@ reference times, and `fixedColors`, whether the player drives in its entry's col
   always says goodbye, at a merge always hello): on the course a run takes it comes in at each
   [`joining`](courses.md#section-gates-and-run-settings) naming that course, on the joining's lane from its `at`, 50 m ahead of
   the player as an appearing entry is, once the lane has room there; and it leaves at the parting the next such joining
-  mirrors, a fork between the two joinings, one with none there refused; after the last it drives to the end
+  names, a fork between the two joinings, one with none there refused; after the last it drives to the end
   (`ownRoadEntries`). Each such stretch is the field's entry of its stages and appearance, its `join` message as it
-  comes in and its `fork` message where it leaves; it has no `onward`. Its first joining mirrors no parting: it never
+  comes in and its `fork` message where it leaves; it has no `onward`. Its first joining names no parting: it never
   stands on the grid.
 - `{ "from": "chase" }`: a CHASE class's rival, its second entry of two, after the player's on the grid.
 
@@ -399,7 +399,7 @@ carries its JSON pointer, `source`): an entry expanded at several joinings, or a
 The plan's field is its offer's entries, a class of any course's cut to the slots its grid holds; an entry naming no
 vehicle is the player's. An entry running its own course's road (`course`) comes in at each joining of the course that
 names its course, `OWN_ROAD_OFFSET` (50 m) ahead of the player on the joining's lane, and leaves at the parting the
-next such joining mirrors: the fork its last stage reaches there; its
+next such joining names: the fork its last stage reaches there; its
 stages are the run's, as the race counts them (`stageAt`). The run is laid once, to its laps' finish, and places
 every stage, fork and appearance as the race places them. The grid is the course's bike grid when every competitor
 rides a bike, else its grid. The plan also lists every vehicle the run may drive (`vehicleIds`: the player's, the

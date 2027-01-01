@@ -450,9 +450,9 @@ export function referencePlan(
  * The field `entries` on `course` with each entry running its own course's road as the stretches it drives with the
  * player (K, 2026-12-21): it comes in at each joining that names its course, on that joining's lane from where it
  * lies, `OWN_ROAD_OFFSET` ahead of the player once the lane has room there; and it leaves at the parting the next such
- * joining mirrors, the fork its last stage reaches there after it came in, its message at it the entry's fork message;
+ * joining names, the fork its last stage reaches there after it came in, its message at it the entry's fork message;
  * after the last, it drives to the end. The parting lies between the two joinings, so there is never more than one of it;
- * a joining none lies before is refused. Its first joining mirrors none: no such rival stands on the grid, and a run on
+ * a joining none lies before is refused. Its first joining names none: no such rival stands on the grid, and a run on
  * which that joining comes round again is refused so. Stages are the run's (`stageAt`), as the race counts them.
  */
 function ownRoadEntries(

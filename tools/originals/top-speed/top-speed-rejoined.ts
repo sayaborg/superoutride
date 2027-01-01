@@ -6,7 +6,6 @@
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import type { CoursePath } from '../shared/course-path.js';
-import type { MirroredStretch } from '../shared/lane-mask.js';
 import { RECORD_METRES } from './top-speed-plan.js';
 import {
   STAGE_RECORDS,
@@ -16,7 +15,7 @@ import {
   type TopSpeedRoute,
   type TopSpeedStage,
 } from './top-speed-road.js';
-import type { ForkPicture, RoadLeaving, RoadMerging, TopSpeedRun } from './top-speed-run.js';
+import type { ForkPicture, RoadMerging, TopSpeedRun } from './top-speed-run.js';
 
 /** Its four courses, of A to D's words, over the stages as `rejoinedStages` leaves them. */
 export const TOP_SPEED_REJOINED_ROUTES: readonly TopSpeedRoute[] = Object.freeze(
@@ -55,24 +54,26 @@ export function rejoinedStages(stages: readonly TopSpeedStage[]): readonly TopSp
   }));
 }
 
-const HALF = STAGE_RECORDS / 2;
-/** The stage a road leaving parts in. */
-const stageOf = (n: RoadLeaving) => Math.floor((n.from - 1) / STAGE_RECORDS);
+/** The stage record `i` lies in. */
+const stageOf = (i: number) => Math.floor(i / STAGE_RECORDS);
 
 /** The path records lay. */
 type PathOf = (records: readonly TopSpeedRecord[]) => CoursePath;
 
 /** How far across from the course's road another is drawn, metres: past the side of all the view but its farthest rows. */
 const APART = 40;
+/** The records a merge takes either side of it, as many as a fork's picture opens over before its fork. */
+const MERGE = 4;
 
 /**
  * Road `other`'s P's lateral, metres right of road `own`'s, at each `step` metres along `own` from the point and heading
- * they part at, where `own`'s cross-section meets it: by their two plans alone, up to the first `APART` off.
+ * they part at, where `own`'s cross-section meets it: by their two plans alone, up to the first `APART` off or `MERGE`
+ * records on.
  */
 function partingOffsets(own: CoursePath, other: CoursePath, step: number): number[] {
   const offsets = [0];
   let t = 0;
-  while (Math.abs(offsets.at(-1)!) < APART) {
+  while (Math.abs(offsets.at(-1)!) < APART && offsets.length * step < MERGE * RECORD_METRES + 1e-6) {
     const p = own.pose(offsets.length * step);
     const [cos, sin] = [Math.cos(p.heading), Math.sin(p.heading)];
     // How far along `own`'s heading `other` lies at `t`, closed to none by the angle between them.
@@ -107,125 +108,143 @@ function split(run: TopSpeedRun, pathOf: PathOf): TopSpeedRun {
   };
 }
 
-/** `run`'s records with the mask of the record `from` names in place of a record's own; none keeps it. */
-const masked = (run: TopSpeedRun, from: (i: number) => number | null) =>
-  run.records.map((r, i) => {
-    const k = from(i);
-    return k === null ? r : { ...r, record: { ...r.record, mask: run.records[k]!.record.mask } };
-  });
+/** Records `records` as a car going back along them meets them. */
+const backward = (records: readonly TopSpeedRecord[]) => records.map((r) => ({ ...r, curve: -r.curve })).reverse();
 
-/** A fork's picture seen in a mirror about its stage's middle. */
-const seenInStage = (f: ForkPicture): ForkPicture => {
-  const start = Math.floor(f.from / RECORD_METRES / STAGE_RECORDS) * STAGE_RECORDS * RECORD_METRES;
-  const seen = (x: number) => 2 * start + STAGE_RECORDS * RECORD_METRES - x;
-  return { ...f, from: seen(f.to), to: seen(f.from) };
-};
+/** Two records the same in all they hold. */
+const same = (a: TopSpeedRecord, b: TopSpeedRecord) =>
+  (Object.keys(a) as (keyof TopSpeedRecord)[]).every((k) => a[k] === b[k]);
 
 /**
- * `run` with each merge its fork seen in a mirror (K, 2026-12-21): in each stage that forks, each record of its second
- * half takes the mask of the record as far from the stage's end as it lies from the stage's start, so that its lanes
- * close up as they opened: the roads that split last merge first, each merge's road the fork's six-lane road, each half
- * where the fork had it, narrowing back as the road before it widened. Each road leaving comes in again, seen in that
- * mirror, on the side the course did not take, meeting the course's as the other left it, with its fork's picture;
- * `courses` names whose it is, by the road leaving's index. Its curves, heights and things are its own; and its last
- * stage's last records, from its last change of mask on, keep theirs: its END as the original has it, leading on to the
- * road past its goal.
+ * Where run `own` and run `other`, apart before stage `stage`'s end, meet in it: the first record from which on both
+ * hold the same records to the stage's end, as the original's goal sections bring their roads together; null where
+ * they never part in it.
  */
-function merged(run: TopSpeedRun, courses: (fork: number) => readonly string[]): TopSpeedRun {
-  const { records, leaving, forks } = run;
-  const mask = (i: number) => records[i]!.record.mask;
-  const mirrored = [...new Set(leaving.map(stageOf))].map((stage): MirroredStretch => {
-    const from = stage * STAGE_RECORDS;
-    const to = from + STAGE_RECORDS;
-    if (leaving.some((n) => stageOf(n) === stage && n.from > from + HALF))
-      throw contractUnmet(`${run.name} forks in its stage ${stage + 1}'s second half, which mirrors its first`);
-    const end = records.map((_, i) => i > 0 && mask(i) !== mask(i - 1)).lastIndexOf(true);
-    return { from, to, until: stage === STAGES - 1 && end >= from + HALF ? end : to };
-  });
-  return {
-    ...run,
-    records: masked(run, (i) => {
-      const m = mirrored.find((m) => i >= m.from + HALF && i < m.until);
-      return m ? m.from + m.to - 1 - i : null;
-    }),
-    mirrored,
-    merging: leaving.map((n, fork): RoadMerging => {
-      const start = stageOf(n) * STAGE_RECORDS;
-      return {
-        beside: n.beside,
-        lanes: n.lanes,
-        steps: n.steps,
-        step: n.step,
-        offsets: [...n.offsets].reverse(),
-        driven: true,
-        to: 2 * start + STAGE_RECORDS - n.from,
-        fork,
-        courses: courses(fork),
-      };
-    }),
-    forks: [...forks, ...forks.map(seenInStage)],
-  };
+function meets(own: TopSpeedRun, other: TopSpeedRun, stage: number): number | null {
+  let i = (stage + 1) * STAGE_RECORDS;
+  while (i > stage * STAGE_RECORDS && same(own.records[i - 1]!.record, other.records[i - 1]!.record)) i--;
+  return i > stage * STAGE_RECORDS ? i : null;
 }
 
-/** The stage at whose end the roads merge as they do at the start, stage 4, counted from 0. */
-const GATHERED = 3;
+/** The index of the road leaving `own` in stage `stage` that `other` takes: the first fork the two take two sides at. */
+function partsAt(own: TopSpeedRun, other: TopSpeedRun, stage: number): number {
+  const fork = own.leaving.findIndex(
+    (n) => stageOf(n.from - 1) === stage && !other.leaving.some((m) => m.from === n.from && m.beside === n.beside),
+  );
+  if (fork < 0) throw contractUnmet(`${own.name} and ${other.name} meet in stage ${stage + 1} and part at no fork`);
+  return fork;
+}
 
 /**
- * `run`, its roads merging (`merged`), with its start as its stage 4's end (K, 2026-12-21): its roads meet just after GO
- * as they meet there, the same merges at the same lengths from one another. Stage 1's first half takes the masks of
- * stage 4's second, record by record, with the roads merging there and their pictures: GO lies on its own road alone,
- * and every course's roads meet at the same records before stage 1's road goes on as the original's, as stage 5's does
- * after stage 4's end.
+ * The roads merging into run `own` of `runs` (K, 2027-01-01), each where the original's records bring it in (`meets`),
+ * those of one place one road: seen over the `MERGE` records before it, or from `APART` off where nearer, where the two
+ * plans put it, laid back from the merge on one heading (`partingOffsets`).
  */
-function gathered(run: TopSpeedRun): TopSpeedRun {
-  const end = (GATHERED + 1) * STAGE_RECORDS;
-  const source = end - HALF;
-  const [first, last] = [source * RECORD_METRES - 1e-6, end * RECORD_METRES + 1e-6];
+function mergesOf(own: TopSpeedRun, runs: readonly TopSpeedRun[], pathOf: PathOf): RoadMerging[] {
+  const meetings = Array.from({ length: STAGES }, (_, stage) =>
+    runs.flatMap((other) => {
+      const to = other === own ? null : meets(own, other, stage);
+      return to === null ? [] : [{ to, other, fork: partsAt(own, other, stage) }];
+    }),
+  ).flat();
+  return [...Map.groupBy(meetings, (m) => m.to)]
+    .sort(([a], [b]) => a - b)
+    .map(([to, met]): RoadMerging => {
+      const back = (run: TopSpeedRun) => pathOf(backward(run.records.slice(to - MERGE, to).map((r) => r.record)));
+      const { step } = own.leaving[0]!;
+      const offsets = partingOffsets(back(own), back(met[0]!.other), step).map((x) => -x);
+      const beside = offsets.at(-1)! > 0 ? 'right' : 'left';
+      // The original marks a merge's last record by its side, 1 the left road's and 2 the right's, on all but one road.
+      const { join } = own.records[to - 1]!.record;
+      if (join !== 0 && join !== (beside === 'right' ? 1 : 2))
+        throw romDiffers(`${own.name}'s merge at record ${to} is not marked on its side`);
+      return {
+        beside,
+        lanes: 3,
+        steps: offsets.length - 1,
+        step,
+        offsets: offsets.reverse(),
+        driven: true,
+        to,
+        roads: [...Map.groupBy(met, (m) => m.fork)].map(([fork, by]) => ({
+          fork,
+          courses: by.map(({ other }) => other.id),
+        })),
+      };
+    });
+}
+
+/** The stage whose merges lie at the start too, stage 4, counted from 0, and where its goal section starts. */
+const GATHERED = 3;
+const GOAL_RECORDS = 32;
+
+/**
+ * `merging` with its start as its stage 4's goal section (K, 2026-12-21): the player starts alone and the roads meet
+ * just after GO as they meet there, as far from the section's start; they parted at no fork of the course.
+ */
+function gathered(merging: readonly RoadMerging[]): RoadMerging[] {
+  const source = (GATHERED + 1) * STAGE_RECORDS - GOAL_RECORDS;
+  return [
+    ...merging
+      .filter((m) => stageOf(m.to - 1) === GATHERED)
+      .map((m) => ({
+        ...m,
+        to: m.to - source,
+        roads: [{ fork: null, courses: m.roads.flatMap((r) => r.courses) }],
+      })),
+    ...merging,
+  ];
+}
+
+/** The masks of a road's three lanes left and right of P, and of both, its six. */
+const HALVES = Object.freeze({ left: 0x70, right: 0x0e });
+const WHOLE = HALVES.left | HALVES.right;
+
+/**
+ * `run` with the roads `merging` into it, each a fork read backwards, on one rule (K, 2027-01-01): over the `MERGE`
+ * records before a merge the course's road is its own three lanes, over the `MERGE` after it both roads' six, with its
+ * forks' picture seen in the mirror, and every other record's mask is its own.
+ */
+function merged(run: TopSpeedRun, merging: readonly RoadMerging[]): TopSpeedRun {
+  const maskAt = (i: number) => {
+    const m = merging.find((m) => i >= m.to - MERGE && i < m.to + MERGE);
+    if (!m) return null;
+    return i >= m.to ? WHOLE : HALVES[m.beside === 'right' ? 'left' : 'right'];
+  };
+  const fork = run.leaving[0]!.from * RECORD_METRES;
+  const approach = run.forks.filter((f) => f.to <= fork + 1e-6 && f.to > fork - MERGE * RECORD_METRES + 1e-6);
   return {
     ...run,
-    records: masked(run, (i) => (i < HALF ? source + i : null)),
-    copied: [{ from: 0, to: HALF, source }],
-    merging: [
-      ...run.merging,
-      ...run.merging
-        .filter((m) => m.to * RECORD_METRES - m.steps * m.step >= first && m.to <= end)
-        .map((m) => ({ ...m, to: m.to - source, fork: null })),
-    ],
+    records: run.records.map((r, i) => ({ ...r, record: { ...r.record, mask: maskAt(i) ?? r.record.mask } })),
+    merging,
     forks: [
       ...run.forks,
-      ...run.forks
-        .filter((f) => f.from >= first && f.to <= last)
-        .map((f) => ({ ...f, from: f.from - source * RECORD_METRES, to: f.to - source * RECORD_METRES })),
+      ...merging.flatMap((m): ForkPicture[] => {
+        const at = m.to * RECORD_METRES;
+        return [
+          {
+            from: at - m.steps * m.step,
+            to: at,
+            left: 0,
+            right: 0,
+            halves: { left: m.beside === 'right', right: m.beside === 'left' },
+          },
+          ...approach.map((f) => ({
+            ...f,
+            from: at + fork - f.to,
+            to: at + Math.min(fork - f.from, MERGE * RECORD_METRES),
+          })),
+        ];
+      }),
     ],
   };
 }
 
 /**
  * Its courses, composed of `read`, those of its words read over its stages: each run's roads split at its forks
- * (`split`), merging back (`merged`) and meeting at its start (`gathered`). Whose road comes in at a merge (K,
- * 2026-12-21): the other runs' that took the other side at the fork it mirrors, having taken this one's sides at its
- * stage's forks before it.
+ * (`split`), merge where the original's records bring them together (`mergesOf`) and meet at its start (`gathered`).
  */
 export function rejoinedRuns(read: readonly TopSpeedRun[], pathOf: PathOf): TopSpeedRun[] {
   const runs = read.map((run) => split(run, pathOf));
-  const inStage = (run: TopSpeedRun, stage: number) => run.leaving.filter((n) => stageOf(n) === stage);
-  return runs.map((run) =>
-    gathered(
-      merged(run, (fork) => {
-        const road = run.leaving[fork]!;
-        const own = inStage(run, stageOf(road));
-        const i = own.indexOf(road);
-        return runs
-          .filter((other) => {
-            const theirs = inStage(other, stageOf(road));
-            return (
-              own.slice(0, i).every((n, k) => theirs[k]?.beside === n.beside) &&
-              theirs[i] !== undefined &&
-              theirs[i].beside !== road.beside
-            );
-          })
-          .map((other) => other.id);
-      }),
-    ),
-  );
+  return runs.map((run) => merged(run, gathered(mergesOf(run, runs, pathOf))));
 }

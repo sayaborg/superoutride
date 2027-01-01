@@ -31,7 +31,7 @@ function stepsOver(back: number, from: number, to: number) {
  * its parting where its fork's road leaving begins, if it has one.
  */
 function joiningsOf({ run, back, lanes }: TopSpeedRoad) {
-  return run.merging.map((m, j) => {
+  return run.merging.flatMap((m, j) => {
     const lane = m.beside === 'right' ? 'e' : 'b';
     const meet = back + m.to * RECORD_METRES;
     const knots = lanes[LANES.indexOf(lane)]!.pieces.flatMap((p) => p.knots);
@@ -39,12 +39,12 @@ function joiningsOf({ run, back, lanes }: TopSpeedRoad) {
       ([at, w], i) => w === 0 && (knots[i + 1]?.[1] ?? 0) > 0 && Math.abs(at - meet) < STEP_METRES * 3,
     );
     if (!opens) throw contractUnmet(`${run.name}'s lane ${lane} does not open where its road ${j} merges`);
-    return {
+    return m.roads.map(({ fork, courses }) => ({
       s: opens[0],
       lane,
-      parting: m.fork === null ? null : back + run.leaving[m.fork]!.from * RECORD_METRES,
-      courses: m.courses,
-    };
+      parting: fork === null ? null : back + run.leaving[fork]!.from * RECORD_METRES,
+      courses,
+    }));
   });
 }
 
@@ -118,7 +118,7 @@ export function topSpeedSections(
       parting: parts
         ? { side: parts.n.beside === 'right' ? 'left' : 'right', roadNotTaken: parts.boundaries.map(({ id }) => id) }
         : null,
-      // Where they join, each road merging's on its lane, whose roads come in, and the parting it mirrors.
+      // Where they join, each road merging's on its lane, whose roads come in, and the parting they left by.
       joinings: joinings
         .filter((g) => g.s >= span.from - 1e-6 && g.s < span.to - 1e-6)
         .sort((a, b) => a.s - b.s)
