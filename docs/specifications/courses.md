@@ -919,21 +919,29 @@ from their frames (sources and recipes under `content/sprite-sources/`), the sky
 recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are rows of boards along the road: the
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
-`highway-17` (HIGHWAY 17) is California's State Route 17 over the Santa Cruz Mountains, from Lexington Reservoir south to
-Scotts Valley (K, 2027-01-02): the first real road, its two carriageways driven as one one-way road. It is one Section of
-14,607 m, and for now the road and its ground alone: no object stands beside it, and its sky is TOP SPEED's.
+**California from north to south** (K, 2027-01-02) is four real roads, each a course of its own and a STAGE of the series to
+come. Each is one Section driven one way, and for now the road and its ground alone: no object stands beside it, and its
+sky is TOP SPEED's.
 
-- **The plan** is the fewest straights and arcs (43) that keep to the road: nowhere further from the middle of the paved
-  bench than half its four lanes, 7.2 m (at most 6.1 m), the gentler of two as few. Radii are whole metres, 152 m the
-  tightest.
-- **The profile** is the fewest grades (16) within 3 m of the surveyed heights, each vertical curve reaching halfway to
-  the nearer next, and then every height twice the real road's (K, 2027-01-02: 1.5 to 2 times), within a public road's
-  limits ([Vertical curves](../originals/README.md#vertical-curves)): at most 17.4 %, crests of 979 m radius and dips of
-  1,175 m at the least. It climbs 657 m to the summit and comes down 534 m.
-- **The lanes** are the real road's four of 3.6 m, its left edge line yellow. The ground beside them is two lanes wide.
-- **Its data** are in the public domain: the U.S. Geological Survey's 1 m elevation model (3DEP, Santa Clara and Santa Cruz
-  Counties, 2020), whose paved bench gives the middle and the heights, found from the Census Bureau's TIGER/Line road in the
-  Survey's National Transportation Dataset.
+| STAGE | Course                                        | The real road                                                                      |   Length | Turn per km | Tightest | Grade at most |
+| ----- | --------------------------------------------- | ---------------------------------------------------------------------------------- | -------: | ----------: | -------: | ------------: |
+| 1     | `avenue-of-the-giants` (AVENUE OF THE GIANTS) | State Route 254 through the redwoods of Humboldt County                            | 13,748 m |        101° |     69 m |        15.2 % |
+| 2     | `highway-17` (HIGHWAY 17)                     | State Route 17 over the Santa Cruz Mountains, Lexington Reservoir to Scotts Valley | 14,607 m |        169° |    152 m |        17.4 % |
+| 3     | `big-sur` (BIG SUR)                           | State Route 1 from Carmel Highlands past Bixby Bridge                              | 13,849 m |        170° |     69 m |        15.1 % |
+| 4     | `sunset-boulevard` (SUNSET BOULEVARD)         | Sunset Boulevard, Los Angeles, from the Sunset Strip to the sea                    | 24,642 m |        176° |     62 m |        13.5 % |
+
+- **The plan** is the fewest straights and arcs that keep the line on the real pavement: nowhere further from its middle than
+  half its width, the gentler of two as few. Radii are whole metres.
+- **The profile** is the fewest grades within 3 m of the surveyed heights, each vertical curve reaching halfway to the nearer
+  next, and straight on over a bridge. Then every height is twice the real road's (K, 2027-01-02: 1.5 to 2 times), or the
+  most below it that keeps to a public road's limits ([Vertical curves](../originals/README.md#vertical-curves)): 1.5 times
+  for SUNSET BOULEVARD, whose tightest crest is then 511 m.
+- **The lanes** are four of 3.6 m, the left edge line yellow. HIGHWAY 17 and SUNSET BOULEVARD have four; the other two roads
+  have two, and are widened. The ground beside them is two lanes wide.
+- **Their data** are in the public domain: the U.S. Geological Survey's 1 m elevation models (3DEP), whose paved bench gives
+  the middle and the heights, found from the Census Bureau's TIGER/Line road in the Survey's National Transportation
+  Dataset. Where the redwoods' level floor hides the bench, AVENUE OF THE GIANTS follows the Census Bureau's line, some tens
+  of metres from the real road at the most.
 
 The other courses are the originals', written by the road data tool from their ROMs ([the
 originals](../originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,

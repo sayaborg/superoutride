@@ -283,9 +283,24 @@
       "description": "The hilly streets of the city by the bay! Steep climbs, sudden dives and ninety-degree corners all the way."
     },
     {
+      "id": "avenue-of-the-giants",
+      "name": "AVENUE OF THE GIANTS",
+      "description": "Northern California's old highway among the giant redwoods, widened to four lanes one way. The road alone, for now."
+    },
+    {
       "id": "highway-17",
       "name": "HIGHWAY 17",
       "description": "California's road over the Santa Cruz Mountains, all four lanes one way: up to the summit, then down toward the sea. The road alone, for now."
+    },
+    {
+      "id": "big-sur",
+      "name": "BIG SUR",
+      "description": "California's Highway 1 along the cliffs over the Pacific, past the great arch of Bixby Bridge. The road alone, for now."
+    },
+    {
+      "id": "sunset-boulevard",
+      "name": "SUNSET BOULEVARD",
+      "description": "Los Angeles from the Sunset Strip to the sea: twenty-five kilometres of curves through the hills. The road alone, for now."
     },
     {
       "id": "tsukuba",
