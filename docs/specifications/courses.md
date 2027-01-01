@@ -1264,6 +1264,8 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
 - **The water lies** (`154`, `158`, `160`; K, 2027-01-01), as the original's screen has it, below the horizon: one picture a
   record (`lies`), its shore nearest the road and its sea going on outward, in place of the two boards the original's
   course stands there.
+- **The sand, sand grains and grass lie** too (`048`, `108`, `109`, `128`, `129`; K, 2027-01-02): each is its drawing's texture, its
+  sides worn to grains as the original's are, one picture where the original stands one.
 - **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
   the outermost lane, and A to D keep it there.
 - **REJOINED's tunnels are boards of one opening** (K, 2027-01-01), as the overpass is: the mouth's face, and a record apart
@@ -1285,6 +1287,8 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   - Four arrows stand outside each curve of three records or more, from the record before it.
   - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, a row of
     boards, streets of four houses alike, and avenues between.
+  - Sand, sand grains and grass lie on the ground under the scenes, on both sides where the original sets them on either, its gaps
+    of up to three records filled.
   - Cliffs, water, tall trees over a cliff, clouds, overpasses, tunnels, gates and signs over the road keep their places.
 - **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork and after a merge is 0.195 m wide, P in
   its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
