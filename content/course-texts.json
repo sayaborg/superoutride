@@ -283,6 +283,11 @@
       "description": "The hilly streets of the city by the bay! Steep climbs, sudden dives and ninety-degree corners all the way."
     },
     {
+      "id": "highway-17",
+      "name": "HIGHWAY 17",
+      "description": "California's road over the Santa Cruz Mountains, all four lanes one way: up to the summit, then down toward the sea. The road alone, for now."
+    },
+    {
       "id": "japan",
       "name": "JAPAN",
       "description": "A year of Japan in one day! Cherries in the morning, the sea at noon, maples at dusk, snow by night, neon, then Fuji at sunrise."
