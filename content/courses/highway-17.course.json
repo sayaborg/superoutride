@@ -60,82 +60,82 @@
         },
         {
           "at": { "joint": "c2", "offset": -229.095 },
-          "y": 30.252,
+          "y": 60.504,
           "curveLength": 317.951
         },
         {
           "at": { "joint": "c2", "offset": 89.174 },
-          "y": 31.589,
+          "y": 63.177,
           "curveLength": 317.951
         },
         {
           "at": { "joint": "c7", "offset": 3.953 },
-          "y": 138.086,
+          "y": 276.172,
           "curveLength": 350.504
         },
         {
           "at": { "joint": "c8", "offset": -194.679 },
-          "y": 122.167,
+          "y": 244.334,
           "curveLength": 350.504
         },
         {
           "at": { "joint": "c16", "offset": -44.14 },
-          "y": 325.66,
+          "y": 651.319,
           "curveLength": 306.813
         },
         {
           "at": { "joint": "c17", "offset": -123.872 },
-          "y": 298.943,
+          "y": 597.885,
           "curveLength": 306.813
         },
         {
           "at": { "joint": "c18", "offset": 93.472 },
-          "y": 311.08,
+          "y": 622.161,
           "curveLength": 410.736
         },
         {
           "at": { "joint": "c19", "offset": 228.124 },
-          "y": 334.55,
+          "y": 669.099,
           "curveLength": 410.736
         },
         {
           "at": { "joint": "c24", "offset": -113.824 },
-          "y": 235.222,
+          "y": 470.443,
           "curveLength": 638.367
         },
         {
           "at": { "joint": "c26", "offset": -50.487 },
-          "y": 213.804,
+          "y": 427.608,
           "curveLength": 638.367
         },
         {
           "at": { "joint": "c32", "offset": -77.482 },
-          "y": 129.764,
+          "y": 259.528,
           "curveLength": 280.04
         },
         {
           "at": { "joint": "c32", "offset": 202.839 },
-          "y": 139.997,
+          "y": 279.994,
           "curveLength": 249.795
         },
         {
           "at": { "joint": "s33", "offset": 38.509 },
-          "y": 126.204,
+          "y": 252.409,
           "curveLength": 249.795
         },
         {
           "at": { "joint": "c36", "offset": -97.262 },
-          "y": 165.117,
+          "y": 330.235,
           "curveLength": 759.111
         },
         {
           "at": { "joint": "c43", "offset": 54.184 },
-          "y": 65.233,
+          "y": 130.465,
           "curveLength": 429.949
         },
         {
           "at": { "joint": "end", "offset": 0 },
-          "y": 61.463,
+          "y": 122.926,
           "curveLength": 0
         }
       ],

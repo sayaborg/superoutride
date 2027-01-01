@@ -619,8 +619,8 @@ not yet scheduled.
   barriers in place of the course limits at the verges; review of the scenery on real devices; signboard walls, which
   today are sprites standing in a row.
 
-- HIGHWAY 17's remaining work ([Product courses](specifications/courses.md#product-courses)): K's drive of the bare road,
-  then its STAGEs, scenery, sky and the series that runs it are to be decided.
+- HIGHWAY 17's remaining work ([Product courses](specifications/courses.md#product-courses)): its STAGEs, scenery, sky and
+  the series that runs it, to be decided with K, who has driven the bare road (2027-01-02: ok).
 - JAPAN's remaining work ([Product courses](specifications/courses.md#product-courses)): K's review of the road, then its
   own pictures, drawn by GPT from sketches STAGE by STAGE, and its five skies, in place of the stand-ins; the series that
   runs it, its vehicles and traffic, and its music are to be decided.
