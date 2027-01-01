@@ -222,6 +222,10 @@ section 12, which none of them holds.
   about 7 m apart. The side a road merges from is open, so that it is seen coming in: no thing of the course's own
   whose middle lies on that side stands along the road merging as it is drawn or over the record before it (the report's
   `merging`).
+- **Its things beside the road as drawn** (`outward`, K 2027-01-01): a merge's six lanes and a fork's three close a lane
+  over 28.4 m, where the original's records place their things by the lanes they set at once. A roadside thing beside a
+  lane yet to close stands further out by what its side has left to close, so that each keeps its distance from the
+  road's edge and none stands in a lane. A to D's stand where the original puts them.
 - **Its start, stage 4's goal section** (`gathered`, K 2026-12-21): the player starts alone and the four roads meet just
   after GO, not in the original. Stage 4's merges lie at stage 1's start too, as many records from it as they lie into
   stage 4's goal section, each road coming in as it does there: C with D at 8, A with B at 14, the two at 24.

@@ -22,8 +22,8 @@ import type { TopSpeedRun } from './top-speed-run.js';
 
 /** The lanes' slots, left to right, their bits in a record's mask, and the slot right of P. */
 export const LANES = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f']);
-const BITS = Object.freeze([6, 5, 4, 3, 2, 1]);
-const CENTRE = 3;
+export const BITS = Object.freeze([6, 5, 4, 3, 2, 1]);
+export const CENTRE = 3;
 /** A record's event a tunnel. */
 const TUNNEL = 3;
 /** The goal section. */
