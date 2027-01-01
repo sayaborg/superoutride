@@ -1261,6 +1261,9 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   water are drawn longer than what repeats of them and closed on one period, which is the source's `extend`.
 - **An overpass's deck** is one height, as its original's ([Overpasses](../originals/README.md#overpasses)): the near one the
   drawn deck's face down to its lower edge's line, the far one its dark face.
+- **The water lies** (`154`, `158`, `160`; K, 2027-01-01), as the original's screen has it, below the horizon: one picture a
+  record (`lies`), its shore nearest the road and its sea going on outward, in place of the two boards the original's
+  course stands there.
 - **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
   the outermost lane, and A to D keep it there.
 - **A row is a repeat**: an even row of one picture is one repeat, with the rows beside it of its step and number.
