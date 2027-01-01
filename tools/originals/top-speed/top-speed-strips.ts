@@ -9,7 +9,6 @@ import type { RoadSpan } from '../shared/road-layout.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
 import { micrometre, simplified, stripElement } from '../shared/section-writing.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
-import { STEP_METRES } from './top-speed-heights.js';
 import { partColors, type RoadPart, type TopSpeedLooks } from './top-speed-looks.js';
 import { flatPieceMetres, type FlatRun } from './top-speed-placed.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
@@ -20,11 +19,12 @@ import { POSITION_METRES } from './top-speed-road.js';
 /** The road's material. */
 export const ROAD: Material = 'ASPHALT';
 
-/** A Section as its strips are laid in it: its span, its stations' Positions and its lanes there, left to right. */
+/** A Section as its strips are laid in it: its span, its stations' Positions, its lanes there, left to right, and where each is open. */
 export interface StripSpan {
   readonly span: RoadSpan;
   readonly positionAt: (s: number) => CoursePosition;
   readonly present: readonly string[];
+  readonly openAt: (lane: string, s: number) => boolean;
 }
 
 /** Lane `lane`'s side `side`, `offset` metres right of it. */
@@ -106,20 +106,32 @@ function roadBands(
  * The course's own lines: about each side between its lanes but P's; at P the right half's line, its right half where
  * three lanes lie right of P and both halves where one or two do, none where a side has none (its edge there), by each
  * record's mask, at once where it changes, nor where a fork's pictures are drawn, each half's band at P in its place.
+ * REJOINED draws both halves everywhere, so that all its lanes are alike (K, 2027-01-02).
  */
 function laneLines(
   { across: { lineHalf } }: TopSpeedReads,
   { run, records, back, recordOf }: TopSpeedRoad,
   parted: PartStrips,
-  { span, present }: StripSpan,
+  { span, present, openAt }: StripSpan,
   steps: readonly number[],
 ) {
+  /** The stretches of the span along which both lanes of a pair are open: a lane closed has an edge, not a line. */
+  const openOver = (x: string, y: string) =>
+    steps.slice(1).reduce<[number, number][]>((over, b, j) => {
+      const a = steps[j]!;
+      if (![x, y].every((lane) => openAt(lane, a) || openAt(lane, b))) return over;
+      if (over.at(-1)?.[1] === a) over.at(-1)![1] = b;
+      else over.push([a, b]);
+      return over;
+    }, []);
   const between = present
     .slice(0, -1)
-    .flatMap((x) =>
+    .flatMap((x, j) =>
       LANES.indexOf(x) === 2
         ? []
-        : parted(laneSide(x, 'right', -lineHalf), laneSide(x, 'right', lineHalf), 'line', null),
+        : openOver(x, present[j + 1]!).flatMap((over) =>
+            parted(laneSide(x, 'right', -lineHalf), laneSide(x, 'right', lineHalf), 'line', null, over),
+          ),
     );
   if (!(present.includes('c') && present.includes('d'))) return between;
   /** How many lanes lie right of P where P's line is drawn at `s`; none where it is not. */
@@ -129,11 +141,12 @@ function laneLines(
     const at = s - back;
     return left === 0 || run.forks.some((f) => at >= f.from - 1e-6 && at < f.to - 1e-6) ? 0 : right;
   };
-  const cuts = [span.from, ...steps.slice(1, -1).filter((s) => rightOf(s) !== rightOf(s - STEP_METRES)), span.to];
+  const cuts = [span.from, ...steps.slice(1, -1).filter((s, j) => rightOf(s) !== rightOf(steps[j]!)), span.to];
   const centre = cuts.slice(0, -1).flatMap((a, j) => {
     const n = rightOf(a);
     if (n === 0) return [];
-    const [left, right] = [laneSide('d', 'left', n === 3 ? 0 : -lineHalf), laneSide('d', 'left', lineHalf)];
+    const halved = n === 3 && !run.merging.length;
+    const [left, right] = [laneSide('d', 'left', halved ? 0 : -lineHalf), laneSide('d', 'left', lineHalf)];
     return parted(left, right, 'line', null, [a, cuts[j + 1]!]);
   });
   return [...between, ...centre];
@@ -190,7 +203,7 @@ function waterStrips(
 /**
  * A road beside the course's own within a Section, leaving or merging, named `id`: its P (a merging road's inner side)
  * and its outer side two Boundaries straight between its steps, its water `flats`, its body over its lanes, its lines and
- * its edge's bands as the course's, striped as the course's and drawn over it, of no material (the original slows a car
+ * its edge's bands as the course's, at P the half's band alone or, of a road `driven`, its edge there too, striped as the course's and drawn over it, of no material (the original slows a car
  * by its lateral alone); null where none of it lies there.
  */
 function besideStrips(
@@ -230,7 +243,12 @@ function besideStrips(
     strips: [
       ...waterStrips(reads, within, flats, (x) => ({ boundary: centreId, offset: micrometre(x) })),
       ...band(fromCentre(0), fromOuter(0), 'body'),
-      ...band(fromCentre(0), fromCentre(fork.band), 'outer'),
+      ...(n.driven
+        ? [
+            ...band(fromCentre(-edge), fromCentre(-innerOut), 'outer'),
+            ...band(fromCentre(-innerOut), fromCentre(innerIn), 'inner'),
+          ]
+        : band(fromCentre(0), fromCentre(fork.band), 'outer')),
       ...Array.from({ length: Math.max(0, n.lanes - 1) }, (_, k) =>
         band(fromCentre((k + 1) * LANE_METRES - lineHalf), fromCentre((k + 1) * LANE_METRES + lineHalf), 'line'),
       ).flat(),
