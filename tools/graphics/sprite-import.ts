@@ -80,12 +80,14 @@ export interface SpriteRecipe {
   readonly extend?: SpriteExtend;
   /** All of the picture lies on the road, as a puddle does (`CourseImageDocument.lies`). */
   readonly lies?: true;
+  /** The image is the ground's own, which casts no shadow (`CourseImageDocument.terrain`). */
+  readonly terrain?: true;
   /** What a vehicle meets where the picture stands (`CourseImageDocument.body`), absent where vehicles pass through it. */
   readonly body?: ImageBody;
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'extend', 'lies', 'body'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'extend', 'lies', 'terrain', 'body'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -155,6 +157,8 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
     requireAdmission(document.mirror === true, 'invalid_value', '/mirror', 'mirror must be true when present');
   if (document.lies !== undefined)
     requireAdmission(document.lies === true, 'invalid_value', '/lies', 'lies must be true when present');
+  if (document.terrain !== undefined)
+    requireAdmission(document.terrain === true, 'invalid_value', '/terrain', 'terrain must be true when present');
   return {
     format: SPRITE_RECIPE_FORMAT,
     version: SPRITE_RECIPE_VERSION,
@@ -170,6 +174,7 @@ function readSpriteRecipe(value: unknown): SpriteRecipe {
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
     ...(document.extend === undefined ? {} : { extend: readExtend(document.extend, '/extend') }),
     ...(document.lies === undefined ? {} : { lies: true as const }),
+    ...(document.terrain === undefined ? {} : { terrain: true as const }),
     ...(document.body === undefined ? {} : { body: readImageBody(document.body, '/body') }),
   };
 }
@@ -218,6 +223,7 @@ function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): C
     indices: quantizeSpriteSamples(samples, width, palettes.colors[palettes.default]!, recipe.dither ?? 'none'),
     ...(recipe.extend ? { extend: recipe.extend } : {}),
     ...(recipe.lies ? { lies: true as const } : {}),
+    ...(recipe.terrain ? { terrain: true as const } : {}),
     ...(recipe.body ? { body: recipe.body } : {}),
   };
 }

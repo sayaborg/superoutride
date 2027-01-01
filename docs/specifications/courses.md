@@ -1266,6 +1266,15 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   course stands there.
 - **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
   the outermost lane, and A to D keep it there.
+- **REJOINED's tunnels are boards of one opening** (K, 2027-01-01), as the overpass is: the mouth's face, and a record apart
+  (12.3 m) from it to the exit, the inside's boards, each the walls and lamps from its opening back to the eye. No
+  window and no inside color takes part, so the sky changes at the mouth. An opening reaches the shoulders' outer edges, which
+  are the course's limits there, and is 10.575 m high; its shape is its lanes': round over five, square over four and
+  three. `tunnel-<original's mouth>-<lanes>` is the mouth, in the original's colors, and `tunnel-inside-<lanes>` the
+  inside's. The originals' openings are 1.2 m inside the lanes to 1.0 m outside them.
+- **REJOINED's halves part by one width** (K, 2027-01-01): the gap at P before a fork and after a merge is 0.195 m wide, P in
+  its middle, with a band of 0.316 m on each side. The original's is 3, 7, 8 and 9 pixels by turns, up to one and a half off
+  P's middle.
 - **A row is a repeat**: an even row of one picture is one repeat, with the rows beside it of its step and number.
 - **A Section's road is wide bands painted over each other**: the ground, the shoulders, the edge lines' ground, the
   carriageway, then the lines, each its colors in one Strip and its stripes a repeat, in place of the original's bands side by
