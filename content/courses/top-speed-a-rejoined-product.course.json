@@ -7564,7 +7564,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-003",
+              "image": "product-topspeed-003-295",
               "palette": "original",
               "at": { "joint": "end", "offset": -49.141613 },
               "lateral": -12.502703,
@@ -7572,7 +7572,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-064",
+              "image": "product-topspeed-064-295",
               "palette": "original",
               "at": { "joint": "end", "offset": -49.141613 },
               "lateral": 8.902703,
@@ -15450,7 +15450,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-235",
           "palette": "original",
           "at": { "joint": "c2", "offset": -282.564275 },
           "lateral": -12.502703,
@@ -15466,7 +15466,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-064",
+          "image": "product-topspeed-064-235",
           "palette": "original",
           "at": { "joint": "c2", "offset": -257.993468 },
           "lateral": 8.902703,
@@ -15490,7 +15490,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-235",
           "palette": "original",
           "at": { "joint": "c2", "offset": -233.422662 },
           "lateral": -12.502703,
@@ -15521,7 +15521,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-064",
+          "image": "product-topspeed-064-235",
           "palette": "original",
           "at": { "joint": "c2", "offset": -208.851855 },
           "lateral": 8.902703,
@@ -23756,7 +23756,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-064",
+          "image": "product-topspeed-064-159",
           "palette": "original",
           "at": { "joint": "end", "offset": -78.785403 },
           "lateral": 8.902703,
@@ -23764,7 +23764,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-064",
+          "image": "product-topspeed-064-159",
           "palette": "original",
           "at": { "joint": "end", "offset": -29.64379 },
           "lateral": 8.902703,
@@ -24225,7 +24225,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-064",
+          "image": "product-topspeed-064-159",
           "palette": "original",
           "at": { "joint": "s0", "offset": 19.497823 },
           "lateral": 8.902703,
@@ -36939,7 +36939,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-003",
+              "image": "product-topspeed-003-68",
               "palette": "original",
               "at": { "joint": "s2", "offset": -18.428105 },
               "lateral": -16.102703,
@@ -45553,7 +45553,7 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-8",
           "palette": "original",
           "at": { "joint": "c0", "offset": 6.142702 },
           "lateral": -16.102703,
@@ -45561,7 +45561,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-8",
           "palette": "original",
           "at": { "joint": "c0", "offset": 18.428105 },
           "lateral": -16.102703,
@@ -47679,7 +47679,7 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-8",
           "palette": "original",
           "at": { "joint": "c0", "offset": 6.142702 },
           "lateral": -16.102703,
@@ -47687,7 +47687,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-003",
+          "image": "product-topspeed-003-8",
           "palette": "original",
           "at": { "joint": "c0", "offset": 18.428105 },
           "lateral": -16.102703,
