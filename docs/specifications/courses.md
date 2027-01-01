@@ -1224,7 +1224,9 @@ GOAL.
 ### TOP SPEED's product courses
 
 `top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates and
-every thing's place. The rejoined courses have none. Their pictures are its product pictures,
+every thing's place. `top-speed-a-rejoined-product` to `-d-rejoined-product` are [TOP SPEED
+REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s, made of its four courses by the same rules, and name
+one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictures are its product pictures,
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 
@@ -1241,7 +1243,7 @@ every thing's place. The rejoined courses have none. Their pictures are its prod
   carriageway, then the lines, each its colors in one Strip and its stripes a repeat, in place of the original's bands side by
   side. Where the ground is of one material on both sides, one Strip says it from side to side. It paints what the original paints
   at every place.
-- **A widening lane and a leaving road's edge** keep only the places where their lines turn, within 1 mm.
+- **A widening lane and the edge of a road leaving or joining** keep only the places where their lines turn, within 1 mm.
 - **Its finish has the player stop by the handbrake** (`handbrake`; K, 2026-12-31), as the original's car turns round and
   stands past its gate ([Past its goal](../originals/top-speed/road-data.md#top-speeds-courses)). The original spins it 135° to the
   right on the spot, 33 m past the line; here it brakes and slides as any vehicle does. Its driver, who stands up and waves, is left

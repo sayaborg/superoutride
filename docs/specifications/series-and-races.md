@@ -344,7 +344,8 @@ vehicle in eight a motorcycle; none drives the racing line. It stands on its own
 OUTRUN's title track for now.
 
 Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs [TOP SPEED A to D
-REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at each fork
+REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s [product courses](courses.md#top-speeds-product-courses)
+(K, 2027-01-01), whose four roads meet just after GO, part at each fork
 and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always goodbye, at a merge
 always hello): four cars drive A to D, one each, every rival running its own course's road ([Series
 documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first

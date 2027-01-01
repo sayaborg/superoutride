@@ -420,8 +420,8 @@ course](specifications/courses.md#wec-le-mans-24s-product-course) is what its se
 course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
 runs. TOP SPEED's are made (K, 2026-12-31): its four [product
-courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs; to come are
-the rejoined courses and GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs, and the rejoined
+four (K, 2027-01-01) RENDEZVOUS; to come is GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
 its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are made (K, 2026-12-31): its six [product
 courses](specifications/courses.md#outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are its flag
