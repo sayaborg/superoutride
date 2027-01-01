@@ -646,7 +646,7 @@ competitor's presence and the player's STAGE. A competitor appearing on the road
 K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
 (`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's
 route station plus its `offset`, ahead or behind it, on that lane (along its lane line), moving at the player's speed
-then and `APPEARANCE_CLOSING` (8 m/s, the same for every appearance) more, and awaits only the race gates after that
+then and `APPEARANCE_CLOSING` (8 m/s, the same for every appearance) more, no faster than its driver plans to pass there, and awaits only the race gates after that
 station. An appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the
 drivers' rules ([Drivers](driving-and-contact.md#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that
 speed, is one ahead to those behind it. A rival appearing on the road drivers drive takes the racing line from its
