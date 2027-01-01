@@ -533,14 +533,15 @@ Every road not taken is closed by barricades (K, 2026-12-31), SUPER OUTRIDE's ow
 [partings](#section-gates-and-run-settings) alone, and compilation closes the lanes and stands the barricades by one rule
 (`compileCourseClosures`, `BARRICADES`). A course whose roads part names their pictures with its other images:
 `fork-barrier` where its road goes right and its mirror `fork-barrier-mirrored` where it goes left, the arrow to the
-road taken; 2.4 m wide, movable, so that a hit sends it flying.
+road taken; 1.2 m wide and 1.0 m high, the size of a common A-frame barricade (K, 2027-01-01), movable, so that a hit sends
+it flying.
 
 - **The lanes that close** are those before the parting on the side not taken of its line, lateral 0 at its Section's
-  start: as many as there are 12 m before it. They close one by one from the outermost, one more every three rows, the
-  innermost two rows before the parting, and stay closed to the parting. The lanes on that side past it are
+  start: as many as there are 36 m before it. They close one by one from the outermost, one more every 36 m, the
+  innermost 36 m before the parting, and stay closed to the parting. The lanes on that side past it are
   closed over its Section, where they end as the roads part.
-- **The rows** stand every 12 m: before the parting one barricade in the middle of each closed lane that is as wide as one;
-  at it and twice past it as many abreast as 3.5 m apart fit, evenly, across the road not taken clear of the open lanes.
+- **The barricades** are few (K, 2027-01-01): one in the middle of each lane where it closes, if the lane is as wide as one
+  there, and at the parting a row across the road not taken, as many as 3.5 m apart fit, evenly, clear of the open lanes.
 
 A closed lane is road as any other to a vehicle. Drivers keep to its closing ([Lanes and the racing
 line](driving-and-contact.md#lanes-and-the-racing-line)); a rival leaving by the road not taken does not, and bursts
