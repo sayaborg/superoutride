@@ -13968,10 +13968,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-coconut-beach",
           "palette": "original",
           "at": { "joint": "s0", "offset": 160.132759 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],
@@ -28839,10 +28839,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-devils-canyon",
           "palette": "original",
           "at": { "joint": "c57", "offset": -1.47268 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],
@@ -42349,10 +42349,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-ammonia",
+          "image": "product-outrun-fork-sign-alps",
           "palette": "original",
           "at": { "joint": "s12", "offset": 106.664711 },
-          "lateral": 6.9465,
+          "lateral": 8.4068,
           "groundOffset": 6.030181
         }
       ],
@@ -55439,10 +55439,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-old-capital",
           "palette": "original",
           "at": { "joint": "end", "offset": -179.700281 },
-          "lateral": 4.6648,
+          "lateral": 6.1251,
           "groundOffset": 6.030181
         }
       ],

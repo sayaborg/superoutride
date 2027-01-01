@@ -13968,10 +13968,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-coconut-beach",
           "palette": "original",
           "at": { "joint": "s0", "offset": 160.132759 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],
@@ -31708,6 +31708,22 @@
           "at": { "joint": "end", "offset": -167.662633 },
           "lateral": 8.1127,
           "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-outrun-fork-post",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -130 },
+          "lateral": 7.707,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-outrun-fork-sign-gateway",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -129.802469 },
+          "lateral": 4.2997,
+          "groundOffset": 6.030181
         }
       ],
       "crossings": [],
@@ -51379,10 +51395,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-ammonia",
+          "image": "product-outrun-fork-sign-desert",
           "palette": "original",
           "at": { "joint": "s32", "offset": 102.659332 },
-          "lateral": 6.9465,
+          "lateral": 8.4068,
           "groundOffset": 6.030181
         }
       ],
@@ -66467,10 +66483,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-winston",
+          "image": "product-outrun-fork-sign-wilderness",
           "palette": "original",
           "at": { "joint": "s17", "offset": 0.541743 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],

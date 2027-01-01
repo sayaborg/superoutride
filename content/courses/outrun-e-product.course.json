@@ -13968,10 +13968,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-coconut-beach",
           "palette": "original",
           "at": { "joint": "s0", "offset": 160.132759 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],
@@ -28839,10 +28839,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-vulture",
+          "image": "product-outrun-fork-sign-devils-canyon",
           "palette": "original",
           "at": { "joint": "c57", "offset": -1.47268 },
-          "lateral": 2.8394,
+          "lateral": 4.2997,
           "groundOffset": 6.030181
         }
       ],
@@ -45012,10 +45012,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-winston",
+          "image": "product-outrun-fork-sign-cloudy-mountain",
           "palette": "original",
           "at": { "joint": "s32", "offset": 90.643198 },
-          "lateral": 8.2141,
+          "lateral": 9.6744,
           "groundOffset": 6.030181
         }
       ],
@@ -63119,10 +63119,10 @@
         },
         {
           "kind": "sprite",
-          "image": "product-outrun-fork-sign-ammonia",
+          "image": "product-outrun-fork-sign-seaside-town",
           "palette": "original",
-          "at": { "joint": "s15", "offset": 148.74074 },
-          "lateral": 4.6648,
+          "at": { "joint": "s15", "offset": 148.740741 },
+          "lateral": 6.1251,
           "groundOffset": 6.030181
         }
       ],
