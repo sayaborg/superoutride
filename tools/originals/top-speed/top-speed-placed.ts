@@ -69,9 +69,15 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
   const { back, besides, length, lanesBeside, lanesSet, stationOf } = road;
   const merges = road.run.merging.length > 0;
   const flats: FlatRun[] = [];
+  // REJOINED's ground patches lie as far out on the left as on the right: the sand's and the grass's left pictures stand
+  // a piece further out than the right's, where the sand grains' does not.
+  const flatOf = (t: FlatThing) => {
+    const flat = pictures.flat(t);
+    return merges && t.kind === 'patch' ? { ...flat, lateral: rightOfP(t.lateral) } : flat;
+  };
   for (const t of things.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
     const from = back + t.record * RECORD_METRES;
-    const run = { kind: t.kind, side: t.side, ...pictures.flat(t), from, to: from + RECORD_METRES };
+    const run = { kind: t.kind, side: t.side, ...flatOf(t), from, to: from + RECORD_METRES };
     const alike = (w: FlatRun) => w.side === run.side && w.kind === run.kind && w.colors.join() === run.colors.join();
     const last = flats.findIndex((w) => alike(w) && Math.abs(w.to - from) < 1e-6 && w.lateral === run.lateral);
     if (last >= 0) flats[last] = { ...flats[last]!, to: run.to };
@@ -151,7 +157,7 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
     .filter((t) => t.kind === 'water' || t.kind === 'patch')
     .map((t) => ({
       s: stationOf(t),
-      lateral: pictures.flat(t).lateral,
+      lateral: flatOf(t).lateral,
       sprites: pictures.flatSprites(t),
     }));
   // The posts whose hits lie wholly beyond their gates' pictures, and so add no part to their bodies.

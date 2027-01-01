@@ -226,6 +226,13 @@ section 12, which none of them holds.
   over 28.4 m, where the original's records place their things by the lanes they set at once. A roadside thing beside a
   lane yet to close stands further out by what its side has left to close, so that each keeps its distance from the
   road's edge and none stands in a lane. A to D's stand where the original puts them.
+- **Its rows even and whole** (K, 2027-01-01): the original's patterns part a record into 1, 2, 3, 4 or 6 alike, written
+  to a 32nd of it, so that its thirds and sixths are uneven. REJOINED takes each pattern's first offset and lays the
+  others an equal part of the record on. Its two walls, the rocks (descriptor 38) and the tall trees (102), which the
+  original thins on some records, keep their densest pattern all along, a sixth of a record (4.1 m, the rocks' 4.2 m
+  wide) and a quarter. Record 5's things, which the original never puts out as its camera starts in record 0, stand
+  like any other's. Its ground patches lie as far from the road on the left as on the right, where the original's left
+  sand and grass stand a piece (3.0 m) further out.
 - **Its start, stage 4's goal section** (`gathered`, K 2026-12-21): the player starts alone and the four roads meet just
   after GO, not in the original. Stage 4's merges lie at stage 1's start too, as many records from it as they lie into
   stage 4's goal section, each road coming in as it does there: C with D at 8, A with B at 14, the two at 24.
