@@ -299,7 +299,7 @@ ARCADE TRIBUTE - WEC LE MANS 24 is delivered on its [product
 course](courses.md#wec-le-mans-24s-product-course), its cars for now (K, 2026-12-31): no Group C car is in the catalog, so
 each part is played by one Formula One car, to be replaced by name in its document: the player's by the MP4/4
 (`fixedColors`), its rivals' by the FERRARI 640 and its traffic's by the LOTUS 79 ARCADE SPEC. It is one run of the
-original's three laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
+original's four laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
 running program: the player third, in the grid's slot 2 (`own`), as the original's own car is behind the two on either
 side of it. Its traffic is of one group, on the racing line, at 5.5 a kilometre and up to 270 km/h, as the original's
 other cars ran in one drive of it. Its title track is its original's own.

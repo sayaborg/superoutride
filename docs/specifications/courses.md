@@ -1052,7 +1052,7 @@ ground color: a course whose ground changes color has its sky's changed too.
 ### WEC LE MANS 24's product course
 
 `wec-le-mans-24-le-mans-product` keeps its original's gates and times of day, and its road's lengths, heights and
-lanes; its objects stand in the original's rows, brought into line. Its bearing alone closes (K, 2026-12-30): each of its three laps turns once round, where its original's turns 290°,
+lanes; its objects stand in the original's rows, brought into line. Its bearing alone closes (K, 2026-12-30): each of its four laps turns once round, where its original's turns 290°,
 by one number: of its arcs, each as long as it was, the right ones turn 4.35 % more and the left ones as much less. So a place has one
 bearing on every lap, and each sky faces one way all race. The lap closes in neither place nor height. Its pictures are its product pictures, `product-weclemana-<picture>`, each redrawn
 from its original by day and brought to its size, a source pixel a texel, in RGB555 (K, 2026-12-30). A picture's palettes
@@ -1069,16 +1069,17 @@ channel fitted to its color codes 0xC0, 0xC1 and 0xD4. By day it is white.
 
 Its times of day change as its original's do (K, 2026-12-31): the ROM mixes the road, the ground, the sky and every
 object by one share between two times' palettes (M 0x472E), so a thing in a Section that changes names the two and takes
-its colors where it stands, with the ground beneath it. GITANES,
-KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
+its colors where it stands, with the ground beneath it. GITANES, KONAMI and LUCKY STRIKE blink by night (`cycle`), their original's looks brought down to three pictures each (K,
 2026-12-31): GITANES dark, half lit and lit; KONAMI's one band, its other and both; LUCKY STRIKE's disc, its ring with it
-and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them).
+and its rim. Those nights are pictures of their own (`0b1-dark`, `136-orange`, `146-disc` and the looks after them), and
+so is a lit street lamp (`029`): each is lit, in the night's colors, wherever its Section turns to night or is night. The
+original lights GITANES and KONAMI too, but passes them on its second lap before its night has come.
 
 Its flags wave in four pictures each, 0.27 s a picture, and the man with the chequered flag in eight, 2 s a turn
 (`cycle`; K, 2026-12-31). A thing's pictures share one set of 15 colors, and its pole or his feet keep their place. The man
 stands past the finish alone, 28.06 m past the line as the original's table has him, but on the grass past the right kerb,
 as far from the road's middle as the flags on the left, not on the road, 2.35 m right of its middle, where cars would pass
-through him. The original's own race never shows him: its program puts his place out while the third lap still runs. Like
+through him. The original's own race never shows him: its program puts his place out while the last lap still runs. Like
 every person he has no body.
 
 Its ending is its original's (K, 2026-12-31): the player stops past the line and a crowd runs in round it (`crowd`), four
@@ -1110,13 +1111,10 @@ Its document is as small as what it draws allows (K, 2026-12-30):
   are 15.17 m: the kerb's black band is painted first and the road over it.
 - **Its heights are one point an arc**, where the original's table is cut into many along each, within 1 cm of it.
 
-Its rows are brought into line where the original's break their own rule, and nothing leaves its row (K, 2026-12-31): of its
-three laps' objects 30 move one step along the road, 63 move across it to their row's distance, 1.58 m at the most, and 27
-fill a gap in a row with the row's own picture. No other kind of object is added.
+Its rows are brought into line where the original's break their own rule, and nothing leaves its row (K, 2026-12-31): of a lap's objects 10 move one step along the road, 21 move across it to their row's distance, 1.58 m at the most, and 9 fill a gap in a row with the row's own picture. No other kind of object is added.
 
 Its chevrons follow the original's rule on every turn (K, 2026-12-31): a row on the outside starts no more than 15 m
-into the turn, and on the second turn of an S it is four, about where the turn starts. Two rows of the original's broke it, and 18 chevrons more
-on the three laps complete them: the left turn of 77 m at 9,169 m from the lap's start, whose two stood only at its
+into the turn, and on the second turn of an S it is four, about where the turn starts. Two rows of the original's broke it, and six chevrons more a lap complete them: the left turn of 77 m at 9,169 m from the lap's start, whose two stood only at its
 tightest, has seven from its start, and the right turn of 71 m at 5,852 m has four, not three. The original's rows of one
 sign stand as it has them, each whole.
 
@@ -1124,8 +1122,7 @@ Its course limits stand two lanes of 3.6 m, 7.2 m, outside its lanes (K, 2026-12
 original's stand at 11.29 m.
 
 Its grid (K, 2026-12-31) is rows of two and one by turns, 6 m apart: two cars 4.23 m to either side of the middle, as far as
-the original's line-up has them, then one on it. The third place, the first on the middle, is where the original's own car
-stands at GO.
+the original's line-up has them, then one on it. The third place, the first on the middle, is where the original's own car stands at GO, 3.8 m past the line and short of the start gate.
 
 What the original draws of parts, or as one, the product places as things:
 
@@ -1462,8 +1459,7 @@ A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING L
 BEAT. ENDURO RACER's plays its original's music during the race and at GOAL, there twice through,
 81 s, and fading out (K, 2026-12-31).
 WEC LE MANS 24's plays its original's music, as the original does (K, 2026-12-31): the song before its start as the start
-jingle, 7.4 s; in the race its four songs in turn, changing at each lap's second checkpoint, so at STAGES 3, 6 and 9 of the three
-laps laid end to end; and its goal's song at GOAL.
+jingle, 7.4 s; in the race its four songs in turn, one a lap, changing at the line, so at STAGES 4, 7 and 10 of the four laps laid end to end; and its goal's song at GOAL.
 TOP SPEED's eight, REJOINED's among them, play its original's music, as the original does (K, 2027-01-01): a song for each of the
 five stages, changing at each check point, the first also its series' title track; and its ending's at GOAL, fading from 62.0 s
 and over at 68.7 s, as there.

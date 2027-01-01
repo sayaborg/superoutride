@@ -1,25 +1,27 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "2d2fc8b83cc5c5fec45a2f2b6a2668ff7b9b27a8c2ae23f36e911e7088b0a1ba",
+  "courseBuildSha256": "a53c4e8ec89a9562060b9218d271c7ffe2a6a74b93f4375db82da01a46abc7b1",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "4582808370c44630bf3e6d48fcc47fc6aed7a7c7e7fdb4c095614326f385e394",
+  "racingLinesSha256": "43a52ac2922defbedb052ee617822226c9dc2889b9b9577018883fe6444abb1b",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "d93e095d2f8436354ad103315a7ddbdb8002d60ca8c42784584e8598601294ec",
-      "initialSeconds": 4.723336482068365,
+      "initialSeconds": 52.544332292014104,
       "after": [
-        ["wec-le-mans-24-le-mans-CP1", [49.26401402201533]],
-        ["wec-le-mans-24-le-mans-CP2", [54.28628905340004]],
-        ["wec-le-mans-24-le-mans-CP3", [42.811635888982124]],
-        ["wec-le-mans-24-le-mans-CP4", [48.57063176530471]],
-        ["wec-le-mans-24-le-mans-CP5", [54.25291633117493]],
-        ["wec-le-mans-24-le-mans-CP6", [42.85134887276641]],
-        ["wec-le-mans-24-le-mans-CP7", [48.901778294231406]],
-        ["wec-le-mans-24-le-mans-CP8", [54.22508261975901]],
-        ["wec-le-mans-24-le-mans-CP9", [42.81883391135864]]
+        ["wec-le-mans-24-le-mans-CP1", [54.2465158350263]],
+        ["wec-le-mans-24-le-mans-CP2", [42.862898568347745]],
+        ["wec-le-mans-24-le-mans-CP3", [48.573712410283036]],
+        ["wec-le-mans-24-le-mans-CP4", [54.216780355805355]],
+        ["wec-le-mans-24-le-mans-CP5", [42.81201437998462]],
+        ["wec-le-mans-24-le-mans-CP6", [48.56135377167823]],
+        ["wec-le-mans-24-le-mans-CP7", [54.25970559621362]],
+        ["wec-le-mans-24-le-mans-CP8", [42.80743160317627]],
+        ["wec-le-mans-24-le-mans-CP9", [48.622208231572415]],
+        ["wec-le-mans-24-le-mans-CP10", [54.26503579048483]],
+        ["wec-le-mans-24-le-mans-CP11", [42.84006544186161]]
       ]
     }
   ]

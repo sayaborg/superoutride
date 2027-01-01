@@ -109,8 +109,7 @@ K's decisions (2026-12-11 to 2026-12-16):
 2. Its set is `weclemana`, version 2.00. Its graphics ROMs' swapped address lines and data bits are keyless wiring, read
    as the ROMs' arrangement, not as encryption ([Rules of the originals](originals/README.md#rules-of-the-originals)).
 3. Its course is LE MANS, its original's race as it runs it, laid end to end and not closed: its curve table's arcs at
-   its own metres and angles over its three laps from its place at GO (0x1F00 positions before the line) to the line's
-   fourth crossing, its heights at factor 1 with no mean taken off. The course closed on K's model `sarthe_1986`
+   its own metres and angles over its four laps from its place at GO, just past the line, to the line's fourth crossing, its heights at factor 1 with no mean taken off. The course closed on K's model `sarthe_1986`
    (LA SARTHE) is discarded (K, 2026-12-16).
 4. Its rivals are not mapped to the course; the series' rule places them. The original's condition at position 0x70000
    is written in its chapter as a fact alone.

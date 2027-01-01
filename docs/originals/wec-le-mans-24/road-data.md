@@ -48,11 +48,11 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
 
 ## Its road tables
 
-- **Its lap and clock.** Its lap is 0x9F7ED road positions (M 0x8722), its line at 0x9F6ED (M 0x27AC), the player at
-  0x9D7ED at GO, 0x1F00 positions (117.6 m) before the line: the race's setting up puts it at 0x997ED (M 0x80E2) and
+- **Its lap and clock.** Its lap is 0x9F7ED road positions (M 0x8722), its line at 0x9F6ED (M 0x27AC), the player at 0 at GO, 0x100 positions (3.8 m) past the line: the race's setting up puts it at 0x997ED (M 0x80E2) and
   moves it on 0x4000 positions as it puts out the objects ahead, 128 ticks at 0x80 positions (M 0x80EA, M 0x80F0,
-  M 0x8716), and nothing puts it back. The race ends at the line's fourth crossing (M 0x27C6),
-  the first its start's: three laps. A tick is every second frame of the video's 60 (the frame interrupt's work, M
+  M 0x8716); the camera then comes up behind the line-up over 64 ticks more at 0x80 (M 0x2336, M 0x2340), which reaches the
+  lap's end, 0 (M 0x8722), and there it stands through the signal and drives off, by MAME too. The race ends at the line's
+  fourth crossing (M 0x27C6), the start none of them: four laps. A tick is every second frame of the video's 60 (the frame interrupt's work, M
   0x124C, while $1CA's bit 7 is set): 30 ticks a second. The speed word over 2^7 is the positions a tick (M 0x89BA);
   its km/h shown are the word over 2^3 to its first three digits (M 0x209E). A road position is so 1/67.5 m
   (0.0148148 m), and its lap 9,678.4 m (`wec-le-mans-24-course`).
@@ -137,6 +137,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   0x4D5C, M 0x4E62), the race starting it unscrolled (M 0x48B2): 1600 pixels across, its last row the screen's last,
   its middle column 160 (`cloudBankBand`). At the overcast time the course lays it as its sky's one band: 1 copy a turn
   at scale 0.94.
+- **Its songs**, by MAME: each lap has its own, 0x05, 0x02, 0x04 and 0x03, changed as the line is crossed, and its goal
+  0x0C.
 - **Its times of day.** At the line, CP1 and CP2 (M 0x27F4, M 0x2844, M 0x2876) the program steps its time over 1,024
   ticks (M 0x443C): from the table at 0x44D4, each step a time held or changed, by turns: day (0), evening (1), night
   (2), dawn (4), overcast (3), day, the step's bit 7 its overcast (M 0x4484, `timeSteps`); its race starts at one of
@@ -197,19 +199,17 @@ changed, laid end to end and not closed ([A road laid out](../README.md#a-road-l
 `wec-le-mans-24-race`: its one course (K, 2026-12-16: a course laid closed on a model of the Circuit de la Sarthe is not
 kept).
 
-- **Its road**: its curve table's records over its three laps, each an arc or a straight
+- **Its road**: its curve table's records over its four laps, each an arc or a straight
   ([Plan from a table's arcs](../README.md#plan-from-a-tables-arcs)) at its original's metres (0.0148148 m a
-  position), from 6 m behind its place at GO (0x1F00 positions before the line) to the end of the straight its finish
+  position), from 6 m behind its place at GO (0x100 positions past the line) to the end of the straight its finish
   lies on, 37,500 positions past the lap's start (555.6 m past the finish); behind them a straight, level, as
   [the road's plan](../README.md#the-roads-plan) lays one. Its laps turn −290° each, so that each lies
-  rotated on the one before; its tightest arc is 53.3 m. It is 29,898.2 m long, its finish 29,152.8 m past GO.
+  rotated on the one before; its tightest arc is 53.3 m. It is 39,455.2 m long, its finish 38,709.9 m past GO.
 - **Its heights**: its height table's grade at factor 1, at each record's position and at 32 points along each arc,
   straight between them, its mean not taken off (K, 2026-12-13), then the vertical curves' rule (a circuit's, 700 m and 140 m, 30 %);
-  its steepest grade is 0.268 and its end lies 876.9 m above its start, each lap about 292 m above the one before.
-- **Its gates**: each crossing of its line, CP1 and CP2 over its laps, nine checkpoints, the line's first, just after
-  GO, among them: its program adds time at each (M 0x27A4, its table at M 0x2A7C indexed by the crossings so far) and
-  steps its time of day; its finish the line's fourth crossing (M 0x27C6). Its Sections begin at each, and where a
-  stretch comes near itself ([Sections' cuts](../README.md#sections-cuts)): thirteen.
+  its steepest grade is 0.268 and its end lies 1,169.2 m above its start, each lap about 292 m above the one before.
+- **Its gates**: each crossing of CP1, CP2 and its line over its laps, eleven checkpoints: its program adds time at each (M 0x27A4, its table at M 0x2A7C indexed by the crossings so far) and
+  steps its time of day; its finish the line's fourth crossing (M 0x27C6). Its Sections begin at each, and where a stretch comes near itself ([Sections' cuts](../README.md#sections-cuts)): sixteen.
 - **Its grids**: [the grid](../README.md#the-grid)'s rule at its place at GO, its own car's on P (M 0x1B70: its
   lateral 0); its rivals are its traffic, not its grid. Its program lines up twelve
   cars at GO, its own among them, by MAME: along the road from its own, two at +1.90 m, two at -1.36 m, one at -3.79 m, two at -7.59 m,
@@ -219,19 +219,18 @@ kept).
 - **Its times of day** in its original's order through the race (K, 2026-12-13), by
   [its times of day on its race](#its-times-of-day-on-its-race). Its race starts at the step its count of races'
   first gives, 0 (M 0x43D4: its counter's long 0), day held; each crossing of a gate steps once from one entry of the
-  table at 0x44D4 to the next (`timeSteps`): line 1 holds day, CP1 changes it to evening, CP2 holds, line 2 changes to
-  night, CP1 holds, CP2 changes to dawn, line 3 to overcast, CP1 to day, CP2 and the finish hold. All five times show:
-  day to 3,697.9 m, evening by 7,194.7 m, night by 13,376.4 m, dawn at 19,660.4 m, overcast, its bank of cloud its sky,
-  at 23,054.8 m, day again at 26,551.5 m. Its skies are one a time of day, all five.
+  table at 0x44D4 to the next (`timeSteps`): on the first lap CP1 holds day, CP2 changes it to evening and the line holds; on the second CP1 changes to
+  night, CP2 holds and the line changes to dawn; on the third CP1 changes to overcast, CP2 to day and the line holds, and
+  the fourth is day throughout, by MAME too. All five times show: day to 7,073.3 m, evening by 9,860.6 m, night by
+  16,751.8 m, dawn at 22,933.4 m, overcast, its bank of cloud its sky, at 26,430.2 m, day again at 29,217.5 m. Its skies are one a time of day, all five.
 - **Its objects' colours**: each object coloured at one time, the time of its place's mix nearer it, the set before a
   change's middle and the set after from it (K, 2026-12-13); type 8 draws that time's picture.
 - **Its objects**: every record its program puts out ([Its objects](#its-objects)), lap by lap from its place at GO to
-  its road's end, those within C12 and C13 among them: 2,160 records, 703 at each of the lap words 1 to 3, 24 put out
-  before the line's first crossing and 27 after its last, 2,389 pieces. The program puts a record out as the position 0x4000 ahead of the player passes it
+  its road's end, those within C12 and C13 among them: 2,859 records, 723 at the lap word 0, 703 at each of 1 to 3 and 27 past the finish, 3,153 pieces. The program puts a record out as the position 0x4000 ahead of the player passes it
   (M 0x8754), its type drawn at the lap word then, the line's crossings so far (M 0x27C2): the records ahead of GO as
   the race is set up at 0 (M 0x191C), those past the finish at 4, so that a flag mirrored on odd laps is laid each lap
   as its program draws it, and a type drawn on the finish's lap alone stands where it is put out past the finish. Its
-  pictures are one set (`wecLeMans24Boards`), 90 images. The signal's lamps stand at their first frame.
+  pictures are one set (`wecLeMans24Boards`), 82 images. Of its signs' lights LUCKY STRIKE's alone are seen: no lap passes GITANES or KONAMI once night has come. The signal's lamps stand at their first frame.
 
 ## Its times of day on its race
 
