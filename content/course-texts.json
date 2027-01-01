@@ -283,6 +283,11 @@
       "description": "The hilly streets of the city by the bay! Steep climbs, sudden dives and ninety-degree corners all the way."
     },
     {
+      "id": "japan",
+      "name": "JAPAN",
+      "description": "A year of Japan in one day! Cherries in the morning, the sea at noon, maples at dusk, snow by night, neon, then Fuji at sunrise."
+    },
+    {
       "id": "tsukuba",
       "name": "TSUKUBA",
       "description": "Tsukuba in 1989, before the 1990 chicane for bikes: a long right at the first corner, the esses, two hairpins, then the back straight into the fast final corner."
