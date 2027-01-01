@@ -1358,27 +1358,27 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-office-glass",
           "palette": "original",
           "at": { "joint": "s0", "offset": 26.713503 },
-          "lateral": -17.834027,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -17.871527
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-office-glass",
           "palette": "original",
           "at": { "joint": "end", "offset": -20.124598 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-office-glass",
           "palette": "original",
           "at": { "joint": "end", "offset": -7.839195 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         }
       ],
       "crossings": [],
@@ -2104,11 +2104,11 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-office-glass",
           "palette": "original",
           "at": { "joint": "s0", "offset": 4.446208 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
@@ -2422,7 +2422,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-031",
+              "image": "product-topspeed-030",
               "palette": "original",
               "at": { "joint": "s0", "offset": 2.142694 },
               "lateral": -18.049,
@@ -2432,7 +2432,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-031-mirrored",
+          "image": "product-topspeed-030-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.142694 },
           "lateral": 17.295004,
@@ -2445,7 +2445,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-031-mirrored",
+              "image": "product-topspeed-030-mirrored",
               "palette": "original",
               "at": { "joint": "s0", "offset": 14.428097 },
               "lateral": 18.049,
@@ -2476,19 +2476,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-029",
+              "image": "product-topspeed-shop-brick",
               "palette": "original",
               "at": { "joint": "end", "offset": -22.428114 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-029-mirrored",
+              "image": "product-topspeed-shop-brick-mirrored",
               "palette": "original",
               "at": { "joint": "end", "offset": -22.428114 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         }
@@ -2693,35 +2693,35 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.142692 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029-mirrored",
+          "image": "product-topspeed-shop-brick-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.142692 },
-          "lateral": 17.777486,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 17.814986
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428095 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029-mirrored",
+          "image": "product-topspeed-shop-brick-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428095 },
-          "lateral": 16.22073,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 16.25823
         },
         {
           "kind": "sprite",
@@ -4361,19 +4361,19 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "c0", "offset": 15.195931 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "end", "offset": -10.142712 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         }
       ],
       "crossings": [],
@@ -6490,35 +6490,35 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.14269 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030-mirrored",
+          "image": "product-topspeed-hotel-deco-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.14269 },
-          "lateral": 17.294985,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 17.332485
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428093 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030-mirrored",
+          "image": "product-topspeed-hotel-deco-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428093 },
-          "lateral": 18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 18.0865
         },
         {
           "kind": "repeat",
@@ -6573,19 +6573,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-029",
+              "image": "product-topspeed-shop-tile",
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.428119 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-029-mirrored",
+              "image": "product-topspeed-shop-tile-mirrored",
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.428119 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6596,19 +6596,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-030",
+              "image": "product-topspeed-office-band",
               "palette": "original",
               "at": { "joint": "s2", "offset": 2.142686 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-030-mirrored",
+              "image": "product-topspeed-office-band-mirrored",
               "palette": "original",
               "at": { "joint": "s2", "offset": 2.142686 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6619,19 +6619,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-031",
+              "image": "product-topspeed-hotel-streamline",
               "palette": "original",
               "at": { "joint": "s2", "offset": 75.855105 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-031-mirrored",
+              "image": "product-topspeed-hotel-streamline-mirrored",
               "palette": "original",
               "at": { "joint": "s2", "offset": 75.855105 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6792,19 +6792,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-030",
+              "image": "product-topspeed-office-glass",
               "palette": "original",
               "at": { "joint": "c3", "offset": -46.998932 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-030-mirrored",
+              "image": "product-topspeed-office-glass-mirrored",
               "palette": "original",
               "at": { "joint": "c3", "offset": -46.998932 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6838,7 +6838,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-031",
+              "image": "product-topspeed-030",
               "palette": "original",
               "at": { "joint": "s4", "offset": -22.428127 },
               "lateral": -18.049,
@@ -6846,7 +6846,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-031-mirrored",
+              "image": "product-topspeed-030-mirrored",
               "palette": "original",
               "at": { "joint": "s4", "offset": -22.428127 },
               "lateral": 18.049,
@@ -6864,11 +6864,11 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "c5", "offset": -46.998935 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "repeat",
@@ -6877,21 +6877,21 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-029-mirrored",
+              "image": "product-topspeed-shop-brick-mirrored",
               "palette": "original",
               "at": { "joint": "c5", "offset": -46.998935 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "c5", "offset": -34.713531 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -18.0865
         },
         {
           "kind": "repeat",
@@ -6915,19 +6915,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-030",
+              "image": "product-topspeed-hotel-deco",
               "palette": "original",
               "at": { "joint": "c5", "offset": 26.713484 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-030-mirrored",
+              "image": "product-topspeed-hotel-deco-mirrored",
               "palette": "original",
               "at": { "joint": "c5", "offset": 26.713484 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6976,19 +6976,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-029",
+              "image": "product-topspeed-shop-tile",
               "palette": "original",
               "at": { "joint": "s6", "offset": 26.71348 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-029-mirrored",
+              "image": "product-topspeed-shop-tile-mirrored",
               "palette": "original",
               "at": { "joint": "s6", "offset": 26.71348 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -6999,19 +6999,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-030",
+              "image": "product-topspeed-office-band",
               "palette": "original",
               "at": { "joint": "s6", "offset": 100.425899 },
-              "lateral": -18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -18.0865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-030-mirrored",
+              "image": "product-topspeed-office-band-mirrored",
               "palette": "original",
               "at": { "joint": "s6", "offset": 100.425899 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 18.0865
             }
           ]
         },
@@ -7166,27 +7166,12 @@
           "groundOffset": 0
         },
         {
-          "kind": "repeat",
-          "every": 147.424836,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-016-mirrored",
-              "palette": "original",
-              "at": { "joint": "c7", "offset": -46.998944 },
-              "lateral": 18.049,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-016-mirrored",
-              "palette": "original",
-              "at": { "joint": "c7", "offset": -34.71354 },
-              "lateral": 18.049,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-house-beam-mirrored",
+          "palette": "original",
+          "at": { "joint": "c7", "offset": -46.998944 },
+          "groundOffset": 0,
+          "lateral": 19.3865
         },
         {
           "kind": "repeat",
@@ -7205,7 +7190,15 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014",
+          "image": "product-topspeed-house-beam-mirrored",
+          "palette": "original",
+          "at": { "joint": "c7", "offset": -34.71354 },
+          "groundOffset": 0,
+          "lateral": 19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-015",
           "palette": "original",
           "at": { "joint": "c7", "offset": -22.428138 },
           "lateral": -18.049,
@@ -7228,7 +7221,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014",
+          "image": "product-topspeed-015",
           "palette": "original",
           "at": { "joint": "c7", "offset": -10.142735 },
           "lateral": -18.049,
@@ -7252,7 +7245,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-014",
           "palette": "original",
           "at": { "joint": "s8", "offset": -22.428139 },
           "lateral": -18.049,
@@ -7260,7 +7253,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-014",
           "palette": "original",
           "at": { "joint": "s8", "offset": -10.142735 },
           "lateral": -18.049,
@@ -7283,27 +7276,36 @@
           "groundOffset": 0
         },
         {
-          "kind": "repeat",
-          "every": 147.424836,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-015",
-              "palette": "original",
-              "at": { "joint": "c9", "offset": 2.142667 },
-              "lateral": -18.049,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-015",
-              "palette": "original",
-              "at": { "joint": "c9", "offset": 14.428071 },
-              "lateral": -18.049,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-house-ranch",
+          "palette": "original",
+          "at": { "joint": "c9", "offset": 2.142667 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-ranch",
+          "palette": "original",
+          "at": { "joint": "c9", "offset": 14.428071 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-ranch-mirrored",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": -22.42814 },
+          "groundOffset": 0,
+          "lateral": 19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-ranch-mirrored",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": -10.142737 },
+          "groundOffset": 0,
+          "lateral": 19.3865
         },
         {
           "kind": "sprite",
@@ -7456,6 +7458,14 @@
           ]
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-015",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": 100.42589 },
+          "lateral": -18.049,
+          "groundOffset": 0
+        },
+        {
           "kind": "repeat",
           "every": 49.141611,
           "count": 6,
@@ -7480,6 +7490,30 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-015",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": 112.711293 },
+          "lateral": -18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-015-mirrored",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": 124.996697 },
+          "lateral": 18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-015-mirrored",
+          "palette": "original",
+          "at": { "joint": "s10", "offset": 137.282099 },
+          "lateral": 18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-014",
           "palette": "original",
           "at": { "joint": "s10", "offset": 149.567502 },
@@ -7496,7 +7530,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
+          "image": "product-topspeed-014-mirrored",
           "palette": "original",
           "at": { "joint": "s10", "offset": 174.138308 },
           "lateral": 18.049,
@@ -7504,7 +7538,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
+          "image": "product-topspeed-014-mirrored",
           "palette": "original",
           "at": { "joint": "s10", "offset": 186.423711 },
           "lateral": 18.049,
@@ -7512,71 +7546,103 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-house-ranch",
           "palette": "original",
           "at": { "joint": "s10", "offset": 198.709115 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -19.3865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-house-ranch",
           "palette": "original",
           "at": { "joint": "s10", "offset": 210.994518 },
-          "lateral": -18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -19.3865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-house-ranch-mirrored",
           "palette": "original",
           "at": { "joint": "c11", "offset": -218.994597 },
-          "lateral": 18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 19.3865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-house-ranch-mirrored",
           "palette": "original",
           "at": { "joint": "c11", "offset": -206.709194 },
-          "lateral": 18.049,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 19.3865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014",
+          "image": "product-topspeed-016",
           "palette": "original",
-          "at": { "joint": "c11", "offset": -145.282179 },
+          "at": { "joint": "c11", "offset": -194.42379 },
           "lateral": -18.049,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-014",
-          "palette": "original",
-          "at": { "joint": "c11", "offset": -132.996776 },
-          "lateral": -18.049,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
-          "palette": "original",
-          "at": { "joint": "c11", "offset": -120.711373 },
-          "lateral": 18.049,
-          "groundOffset": 0
-        },
-        {
-          "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
-          "palette": "original",
-          "at": { "joint": "c11", "offset": -108.42597 },
-          "lateral": 18.049,
           "groundOffset": 0
         },
         {
           "kind": "sprite",
           "image": "product-topspeed-016",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -182.138388 },
+          "lateral": -18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-016-mirrored",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -169.852985 },
+          "lateral": 18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-016-mirrored",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -157.567581 },
+          "lateral": 18.049,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-beam",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -145.282179 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-beam",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -132.996776 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-beam-mirrored",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -120.711373 },
+          "groundOffset": 0,
+          "lateral": 19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-house-beam-mirrored",
+          "palette": "original",
+          "at": { "joint": "c11", "offset": -108.42597 },
+          "groundOffset": 0,
+          "lateral": 19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-015",
           "palette": "original",
           "at": { "joint": "c11", "offset": -96.140567 },
           "lateral": -18.049,
@@ -7584,7 +7650,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-015",
           "palette": "original",
           "at": { "joint": "c11", "offset": -83.855164 },
           "lateral": -18.049,
@@ -7592,7 +7658,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-015-mirrored",
           "palette": "original",
           "at": { "joint": "c11", "offset": -71.569761 },
           "lateral": 18.049,
@@ -7600,7 +7666,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-015-mirrored",
           "palette": "original",
           "at": { "joint": "c11", "offset": -59.284358 },
           "lateral": 18.049,
@@ -7659,11 +7725,11 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-014-mirrored",
+              "image": "product-topspeed-house-ranch-mirrored",
               "palette": "original",
               "at": { "joint": "c11", "offset": 51.284269 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 19.3865
             }
           ]
         },
@@ -7682,11 +7748,11 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-015-mirrored",
+              "image": "product-topspeed-house-beam-mirrored",
               "palette": "original",
               "at": { "joint": "c12", "offset": -22.428152 },
-              "lateral": 18.049,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 19.3865
             }
           ]
         }
@@ -8953,29 +9019,29 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-014",
+              "image": "product-topspeed-house-ranch",
               "palette": "original",
               "at": { "joint": "c1", "offset": -46.998969 },
-              "lateral": -14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -15.7865
             }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-house-ranch-mirrored",
           "palette": "original",
           "at": { "joint": "c1", "offset": -46.998969 },
-          "lateral": 14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 15.7865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-014-mirrored",
+          "image": "product-topspeed-house-ranch-mirrored",
           "palette": "original",
           "at": { "joint": "c1", "offset": -34.713567 },
-          "lateral": 14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 15.7865
         },
         {
           "kind": "repeat",
@@ -8999,7 +9065,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-015",
+              "image": "product-topspeed-014",
               "palette": "original",
               "at": { "joint": "c1", "offset": 26.713449 },
               "lateral": -14.449,
@@ -9007,7 +9073,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-015-mirrored",
+              "image": "product-topspeed-014-mirrored",
               "palette": "original",
               "at": { "joint": "c1", "offset": 26.713449 },
               "lateral": 14.449,
@@ -9022,19 +9088,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-016",
+              "image": "product-topspeed-house-beam",
               "palette": "original",
               "at": { "joint": "end", "offset": -22.428165 },
-              "lateral": -14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -15.7865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-016-mirrored",
+              "image": "product-topspeed-house-beam-mirrored",
               "palette": "original",
               "at": { "joint": "end", "offset": -22.428165 },
-              "lateral": 14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 15.7865
             }
           ]
         }
@@ -9994,35 +10060,35 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-house-beam",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.14264 },
-          "lateral": -14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -15.7865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016-mirrored",
+          "image": "product-topspeed-house-beam-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 2.14264 },
-          "lateral": 13.905986,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 15.243486
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016",
+          "image": "product-topspeed-house-beam",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428043 },
-          "lateral": -14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -15.7865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-016-mirrored",
+          "image": "product-topspeed-house-beam-mirrored",
           "palette": "original",
           "at": { "joint": "s0", "offset": 14.428043 },
-          "lateral": 10.849,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 12.1865
         },
         {
           "kind": "repeat",
@@ -10031,7 +10097,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-014",
+              "image": "product-topspeed-015",
               "palette": "original",
               "at": { "joint": "s0", "offset": 51.284252 },
               "lateral": -14.449,
@@ -10039,7 +10105,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-014-mirrored",
+              "image": "product-topspeed-015-mirrored",
               "palette": "original",
               "at": { "joint": "s0", "offset": 51.284252 },
               "lateral": 10.849,
@@ -10069,7 +10135,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-015",
+              "image": "product-topspeed-016",
               "palette": "original",
               "at": { "joint": "c1", "offset": 2.142638 },
               "lateral": -14.449,
@@ -10079,7 +10145,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
+          "image": "product-topspeed-016-mirrored",
           "palette": "original",
           "at": { "joint": "c1", "offset": 26.713444 },
           "lateral": 10.849,
@@ -10087,7 +10153,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-015-mirrored",
+          "image": "product-topspeed-016-mirrored",
           "palette": "original",
           "at": { "joint": "c1", "offset": 38.998847 },
           "lateral": 10.849,
@@ -10100,19 +10166,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-016",
+              "image": "product-topspeed-house-ranch",
               "palette": "original",
               "at": { "joint": "s2", "offset": -22.42817 },
-              "lateral": -14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -15.7865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-016-mirrored",
+              "image": "product-topspeed-house-ranch-mirrored",
               "palette": "original",
               "at": { "joint": "s2", "offset": -22.42817 },
-              "lateral": 10.849,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 12.1865
             }
           ]
         },
@@ -10146,19 +10212,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-015",
+              "image": "product-topspeed-house-beam",
               "palette": "original",
               "at": { "joint": "s2", "offset": 124.996666 },
-              "lateral": -14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -15.7865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-015-mirrored",
+              "image": "product-topspeed-house-beam-mirrored",
               "palette": "original",
               "at": { "joint": "s2", "offset": 124.996666 },
-              "lateral": 10.849,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 12.1865
             }
           ]
         },
@@ -10668,34 +10734,19 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-022",
+          "image": "product-topspeed-barn-red",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 2.142622 },
-          "lateral": 9.174505,
-          "groundOffset": 0
-        },
-        {
-          "kind": "repeat",
-          "every": 49.141612,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-032",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 8.285324 },
-              "lateral": -12.503,
-              "groundOffset": 0
-            }
-          ]
+          "at": { "joint": "s0", "offset": 8.285324 },
+          "groundOffset": 0,
+          "lateral": -15.7865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-022",
+          "image": "product-topspeed-barn-red-mirrored",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 14.428025 },
-          "lateral": 10.731261,
-          "groundOffset": 0
+          "at": { "joint": "s0", "offset": 8.285324 },
+          "groundOffset": 0,
+          "lateral": 13.236383
         },
         {
           "kind": "repeat",
@@ -10735,6 +10786,21 @@
           "at": { "joint": "s0", "offset": 51.284234 },
           "lateral": 12.503,
           "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 49.141612,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-032",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 57.426936 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -12743,35 +12809,36 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "c1", "offset": -22.428199 },
-              "lateral": -16.103,
-              "groundOffset": 0
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "product-topspeed-006",
           "palette": "original",
-          "at": { "joint": "c1", "offset": 2.142608 },
-          "lateral": 5.303,
+          "at": { "joint": "c1", "offset": -22.428199 },
+          "lateral": -16.103,
           "groundOffset": 0
         },
         {
           "kind": "sprite",
           "image": "product-topspeed-006",
           "palette": "original",
-          "at": { "joint": "c2", "offset": -10.142795 },
-          "lateral": 5.303,
+          "at": { "joint": "c1", "offset": -10.142796 },
+          "lateral": -16.103,
           "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 8.285309 },
+          "groundOffset": 0,
+          "lateral": -15.8865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": 8.285309 },
+          "groundOffset": 0,
+          "lateral": 5.0865
         },
         {
           "kind": "repeat",
@@ -13431,6 +13498,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285511 },
+          "groundOffset": 0,
+          "lateral": -15.8865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285511 },
+          "groundOffset": 0,
+          "lateral": 12.2865
         }
       ],
       "crossings": [],
@@ -14184,14 +14267,7 @@
               "at": { "joint": "c6", "offset": 2.142584 },
               "lateral": -8.903,
               "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 6,
-          "elements": [
+            },
             {
               "kind": "sprite",
               "image": "product-topspeed-096",
@@ -14204,19 +14280,19 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-096",
+          "image": "product-topspeed-barn-grey",
           "palette": "original",
-          "at": { "joint": "c8", "offset": 2.142584 },
-          "lateral": -5.303,
-          "groundOffset": 0
+          "at": { "joint": "c8", "offset": 8.285285 },
+          "groundOffset": 0,
+          "lateral": -12.1865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-096",
+          "image": "product-topspeed-barn-grey-mirrored",
           "palette": "original",
-          "at": { "joint": "end", "offset": -10.142819 },
-          "lateral": -5.303,
-          "groundOffset": 0
+          "at": { "joint": "c8", "offset": 8.285285 },
+          "groundOffset": 0,
+          "lateral": 15.7865
         }
       ],
       "crossings": [],
@@ -14702,7 +14778,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-005",
+              "image": "product-topspeed-006",
               "palette": "original",
               "at": { "joint": "s2", "offset": 2.142583 },
               "lateral": -12.503,
@@ -14712,7 +14788,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-005",
+          "image": "product-topspeed-006",
           "palette": "original",
           "at": { "joint": "s2", "offset": 2.142583 },
           "lateral": 12.503,
@@ -14720,7 +14796,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-005",
+          "image": "product-topspeed-006",
           "palette": "original",
           "at": { "joint": "s2", "offset": 14.427985 },
           "lateral": 12.503,
@@ -14748,7 +14824,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-006",
+              "image": "product-topspeed-007",
               "palette": "original",
               "at": { "joint": "c3", "offset": 26.713388 },
               "lateral": -12.503,
@@ -14756,7 +14832,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-006",
+              "image": "product-topspeed-007",
               "palette": "original",
               "at": { "joint": "c3", "offset": 26.713388 },
               "lateral": 12.503,
@@ -14771,7 +14847,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-005",
               "palette": "original",
               "at": { "joint": "c4", "offset": -22.428227 },
               "lateral": -12.503,
@@ -14779,7 +14855,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-005",
               "palette": "original",
               "at": { "joint": "c4", "offset": -22.428227 },
               "lateral": 12.503,
@@ -14788,23 +14864,39 @@
           ]
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "s5", "offset": -40.856334 },
+          "groundOffset": 0,
+          "lateral": -12.2865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "s5", "offset": -40.856334 },
+          "groundOffset": 0,
+          "lateral": 12.2865
+        },
+        {
           "kind": "repeat",
-          "every": 12.285402,
-          "count": 4,
+          "every": 12.285401,
+          "count": 2,
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-005",
+              "image": "product-topspeed-006",
               "palette": "original",
-              "at": { "joint": "s5", "offset": -46.999035 },
+              "at": { "joint": "s5", "offset": -22.428229 },
               "lateral": -12.503,
               "groundOffset": 0
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-005",
+              "image": "product-topspeed-006",
               "palette": "original",
-              "at": { "joint": "s5", "offset": -46.999035 },
+              "at": { "joint": "s5", "offset": -22.428229 },
               "lateral": 12.503,
               "groundOffset": 0
             }
@@ -14832,7 +14924,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-006",
+              "image": "product-topspeed-007",
               "palette": "original",
               "at": { "joint": "s5", "offset": 26.713383 },
               "lateral": -12.503,
@@ -14847,7 +14939,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-005",
               "palette": "original",
               "at": { "joint": "s5", "offset": 100.425801 },
               "lateral": -12.503,
@@ -14857,7 +14949,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-005",
+          "image": "product-topspeed-006",
           "palette": "original",
           "at": { "joint": "c6", "offset": -46.99904 },
           "lateral": -12.503,
@@ -14865,7 +14957,7 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-005",
+          "image": "product-topspeed-006",
           "palette": "original",
           "at": { "joint": "c6", "offset": -34.713636 },
           "lateral": -12.503,
@@ -15391,7 +15483,7 @@
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 8,
+          "count": 6,
           "elements": [
             {
               "kind": "sprite",
@@ -15427,19 +15519,36 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 12.285402,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-022",
-              "palette": "original",
-              "at": { "joint": "end", "offset": -46.99905 },
-              "lateral": 8.903,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-022",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -46.99905 },
+          "lateral": 8.903,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-022",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -34.713647 },
+          "lateral": 8.903,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-barn-red",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285543 },
+          "groundOffset": 0,
+          "lateral": -15.7865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-barn-red-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.285543 },
+          "groundOffset": 0,
+          "lateral": 12.1865
         }
       ],
       "crossings": [],
@@ -18735,34 +18844,19 @@
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-020",
+          "image": "product-topspeed-motel-court",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -46.99907 },
-          "lateral": -13.67,
-          "groundOffset": 0
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-020",
-              "palette": "original",
-              "at": { "joint": "c1", "offset": -46.99907 },
-              "lateral": 13.67,
-              "groundOffset": 0
-            }
-          ]
+          "at": { "joint": "c1", "offset": -40.856369 },
+          "groundOffset": 0,
+          "lateral": -15.7865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-020",
+          "image": "product-topspeed-motel-court-mirrored",
           "palette": "original",
-          "at": { "joint": "c1", "offset": -34.713667 },
-          "lateral": -13.67,
-          "groundOffset": 0
+          "at": { "joint": "c1", "offset": -40.856369 },
+          "groundOffset": 0,
+          "lateral": 15.7865
         },
         {
           "kind": "repeat",
@@ -18778,6 +18872,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-020",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -22.428264 },
+          "lateral": 13.67,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-020",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -10.142861 },
+          "lateral": 13.67,
+          "groundOffset": 0
         }
       ],
       "crossings": [],
@@ -19170,6 +19280,52 @@
               "at": { "joint": "s1", "offset": -46.999073 },
               "lateral": 12.503,
               "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -40.856372 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage-mirrored",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -40.856372 },
+              "groundOffset": 0,
+              "lateral": 12.7865
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -16.285566 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote-mirrored",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -16.285566 },
+              "groundOffset": 0,
+              "lateral": 12.7865
             }
           ]
         }
@@ -19783,27 +19939,20 @@
           "groundOffset": 0
         },
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-097",
-              "palette": "original",
-              "at": { "joint": "end", "offset": -22.428271 },
-              "lateral": -16.103,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-097",
-              "palette": "original",
-              "at": { "joint": "end", "offset": -22.428271 },
-              "lateral": 12.503,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.28557 },
+          "groundOffset": 0,
+          "lateral": -15.8865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -16.28557 },
+          "groundOffset": 0,
+          "lateral": 12.2865
         }
       ],
       "crossings": [],
@@ -20673,6 +20822,37 @@
         {
           "kind": "repeat",
           "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 8.285236 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-bush-creosote",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": -40.856378 },
+          "groundOffset": 0,
+          "lateral": -16.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-bush-creosote",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": -28.570975 },
+          "groundOffset": 0,
+          "lateral": -16.3865
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
           "count": 2,
           "elements": [
             {
@@ -20980,27 +21160,20 @@
           "groundOffset": 0
         },
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "s2", "offset": -22.428274 },
-              "lateral": -16.103,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "s2", "offset": -22.428274 },
-              "lateral": 8.903,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-gas-station",
+          "palette": "original",
+          "at": { "joint": "s2", "offset": -16.285573 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-gas-station-mirrored",
+          "palette": "original",
+          "at": { "joint": "s2", "offset": -16.285573 },
+          "groundOffset": 0,
+          "lateral": 12.1865
         }
       ],
       "crossings": [],
@@ -21469,7 +21642,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 20,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
@@ -21486,6 +21659,160 @@
               "at": { "joint": "c0", "offset": 63.569541 },
               "lateral": 8.903,
               "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 69.712242 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote-mirrored",
+              "palette": "original",
+              "at": { "joint": "c0", "offset": 69.712242 },
+              "groundOffset": 0,
+              "lateral": 9.1865
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285402,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -65.427195 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage-mirrored",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -65.427195 },
+              "groundOffset": 0,
+              "lateral": 9.1865
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -16.285583 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote-mirrored",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": -16.285583 },
+              "groundOffset": 0,
+              "lateral": 9.1865
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-adobe",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": 8.285223 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-adobe-mirrored",
+          "palette": "original",
+          "at": { "joint": "s1", "offset": 8.285223 },
+          "groundOffset": 0,
+          "lateral": 12.1865
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-097",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": 26.713328 },
+              "lateral": -16.103,
+              "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-097",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": 26.713328 },
+              "lateral": 8.903,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": 32.856029 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-sage-mirrored",
+              "palette": "original",
+              "at": { "joint": "s1", "offset": 32.856029 },
+              "groundOffset": 0,
+              "lateral": 9.1865
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -40.856391 },
+              "groundOffset": 0,
+              "lateral": -16.3865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-bush-creosote-mirrored",
+              "palette": "original",
+              "at": { "joint": "end", "offset": -40.856391 },
+              "groundOffset": 0,
+              "lateral": 9.1865
             }
           ]
         },
@@ -21823,6 +22150,22 @@
         },
         {
           "kind": "sprite",
+          "image": "product-topspeed-bush-sage",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 8.285221 },
+          "groundOffset": 0,
+          "lateral": -16.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-bush-sage-mirrored",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 8.285221 },
+          "groundOffset": 0,
+          "lateral": 10.23637
+        },
+        {
+          "kind": "sprite",
           "image": "product-topspeed-128",
           "palette": "original",
           "at": { "joint": "s0", "offset": 11.356572 },
@@ -21852,6 +22195,22 @@
           "at": { "joint": "s0", "offset": 17.499273 },
           "lateral": 11.120438,
           "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-bush-sage",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 20.570624 },
+          "groundOffset": 0,
+          "lateral": -16.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-bush-sage-mirrored",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 20.570624 },
+          "groundOffset": 0,
+          "lateral": 11.793127
         },
         {
           "kind": "sprite",
@@ -21890,6 +22249,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-court",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -53.141797 },
+          "groundOffset": 0,
+          "lateral": -19.3865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-court-mirrored",
+          "palette": "original",
+          "at": { "joint": "end", "offset": -53.141797 },
+          "groundOffset": 0,
+          "lateral": 15.7865
         }
       ],
       "crossings": [],
@@ -23026,27 +23401,20 @@
           "groundOffset": 0
         },
         {
-          "kind": "repeat",
-          "every": 12.285403,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-023",
-              "palette": "original",
-              "at": { "joint": "c0", "offset": 38.998719 },
-              "lateral": -12.503,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-023",
-              "palette": "original",
-              "at": { "joint": "c0", "offset": 38.998719 },
-              "lateral": 12.503,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 45.14142 },
+          "groundOffset": 0,
+          "lateral": -12.2865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 45.14142 },
+          "groundOffset": 0,
+          "lateral": 12.2865
         },
         {
           "kind": "repeat",
@@ -23055,7 +23423,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-024",
+              "image": "product-topspeed-025",
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.428298 },
               "lateral": -12.503,
@@ -23063,7 +23431,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-024",
+              "image": "product-topspeed-025",
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.428298 },
               "lateral": 12.503,
@@ -23078,7 +23446,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-025",
+              "image": "product-topspeed-023",
               "palette": "original",
               "at": { "joint": "c1", "offset": 51.28412 },
               "lateral": -12.503,
@@ -23086,7 +23454,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-025",
+              "image": "product-topspeed-023",
               "palette": "original",
               "at": { "joint": "c1", "offset": 51.28412 },
               "lateral": 12.503,
@@ -23101,7 +23469,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-023",
+              "image": "product-topspeed-024",
               "palette": "original",
               "at": { "joint": "c2", "offset": -46.999107 },
               "lateral": -12.503,
@@ -23109,7 +23477,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-023",
+              "image": "product-topspeed-024",
               "palette": "original",
               "at": { "joint": "c2", "offset": -46.999107 },
               "lateral": 12.503,
@@ -23364,7 +23732,7 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 16,
+          "count": 14,
           "elements": [
             {
               "kind": "sprite",
@@ -23373,14 +23741,7 @@
               "at": { "joint": "s0", "offset": 36.993268 },
               "lateral": -8.903,
               "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285402,
-          "count": 32,
-          "elements": [
+            },
             {
               "kind": "sprite",
               "image": "product-topspeed-096",
@@ -23390,6 +23751,22 @@
               "groundOffset": 0
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-gas-station",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -40.856414 },
+          "groundOffset": 0,
+          "lateral": -15.7865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-gas-station-mirrored",
+          "palette": "original",
+          "at": { "joint": "c1", "offset": -40.856414 },
+          "groundOffset": 0,
+          "lateral": 15.7865
         },
         {
           "kind": "repeat",
@@ -23402,6 +23779,21 @@
               "palette": "original",
               "at": { "joint": "c1", "offset": -22.428309 },
               "lateral": -12.503,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12.285403,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-096",
+              "palette": "original",
+              "at": { "joint": "c1", "offset": -22.428309 },
+              "lateral": 8.903,
               "groundOffset": 0
             }
           ]
@@ -24076,16 +24468,40 @@
           "groundOffset": 0
         },
         {
+          "kind": "sprite",
+          "image": "product-topspeed-022",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 14.427893 },
+          "lateral": 8.903,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-adobe",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 32.855997 },
+          "groundOffset": 0,
+          "lateral": -15.7865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-motel-adobe-mirrored",
+          "palette": "original",
+          "at": { "joint": "c0", "offset": 32.855997 },
+          "groundOffset": 0,
+          "lateral": 12.1865
+        },
+        {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 13,
+          "count": 18,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "c0", "offset": 14.427893 },
-              "lateral": 8.903,
+              "at": { "joint": "s1", "offset": -22.428317 },
+              "lateral": -12.503,
               "groundOffset": 0
             }
           ]
@@ -24093,14 +24509,14 @@
         {
           "kind": "repeat",
           "every": 12.285403,
-          "count": 20,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
               "image": "product-topspeed-022",
               "palette": "original",
-              "at": { "joint": "c0", "offset": 26.713296 },
-              "lateral": -12.503,
+              "at": { "joint": "s1", "offset": -22.428317 },
+              "lateral": 8.903,
               "groundOffset": 0
             }
           ]
@@ -26242,39 +26658,24 @@
               "at": { "joint": "s0", "offset": 14.427883 },
               "lateral": -12.503,
               "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-022",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 38.998689 },
-              "lateral": 8.903,
-              "groundOffset": 0
             }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-022",
+          "image": "product-topspeed-motel-court",
           "palette": "original",
-          "at": { "joint": "s0", "offset": 26.713286 },
-          "lateral": 9.333,
-          "groundOffset": 0
+          "at": { "joint": "s0", "offset": 32.855987 },
+          "groundOffset": 0,
+          "lateral": -15.7865
         },
         {
-          "kind": "repeat",
-          "every": 49.141612,
-          "count": 5,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-033",
-              "palette": "original",
-              "at": { "joint": "s0", "offset": 32.855987 },
-              "lateral": -12.503,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-motel-court-mirrored",
+          "palette": "original",
+          "at": { "joint": "s0", "offset": 32.855987 },
+          "groundOffset": 0,
+          "lateral": 12.1865
         },
         {
           "kind": "repeat",
@@ -26296,6 +26697,14 @@
               "at": { "joint": "s0", "offset": 75.854898 },
               "lateral": 8.903,
               "groundOffset": 0
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-022",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 88.140301 },
+              "lateral": 8.903,
+              "groundOffset": 0
             }
           ]
         },
@@ -26306,6 +26715,21 @@
           "at": { "joint": "s0", "offset": 57.426793 },
           "lateral": 8.903,
           "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 49.141612,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-033",
+              "palette": "original",
+              "at": { "joint": "s0", "offset": 81.997599 },
+              "lateral": -12.503,
+              "groundOffset": 0
+            }
+          ]
         },
         {
           "kind": "sprite",
@@ -26893,19 +27317,19 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-016",
+              "image": "product-topspeed-house-ranch",
               "palette": "original",
               "at": { "joint": "c2", "offset": -22.428335 },
-              "lateral": -14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": -15.7865
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-016-mirrored",
+              "image": "product-topspeed-house-ranch-mirrored",
               "palette": "original",
               "at": { "joint": "c2", "offset": -22.428335 },
-              "lateral": 10.849,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 12.1865
             }
           ]
         },
@@ -39571,29 +39995,29 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-029-mirrored",
+              "image": "product-topspeed-shop-brick-mirrored",
               "palette": "original",
               "at": { "joint": "c2", "offset": -22.428412 },
-              "lateral": 14.449,
-              "groundOffset": 0
+              "groundOffset": 0,
+              "lateral": 14.4865
             }
           ]
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "c2", "offset": 2.142394 },
-          "lateral": -14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -14.4865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-029",
+          "image": "product-topspeed-shop-brick",
           "palette": "original",
           "at": { "joint": "c3", "offset": -10.143009 },
-          "lateral": -14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -14.4865
         }
       ],
       "crossings": [],
@@ -39918,40 +40342,40 @@
       "sprites": [
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "c0", "offset": 2.142393 },
-          "lateral": -14.720476,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -14.757976
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030-mirrored",
+          "image": "product-topspeed-hotel-deco-mirrored",
           "palette": "original",
           "at": { "joint": "c0", "offset": 2.142393 },
-          "lateral": 14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 14.4865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030-mirrored",
+          "image": "product-topspeed-hotel-deco-mirrored",
           "palette": "original",
           "at": { "joint": "c0", "offset": 14.427796 },
-          "lateral": 14.449,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": 14.4865
         },
         {
           "kind": "sprite",
-          "image": "product-topspeed-030",
+          "image": "product-topspeed-hotel-deco",
           "palette": "original",
           "at": { "joint": "c0", "offset": 14.427796 },
-          "lateral": -16.277232,
-          "groundOffset": 0
+          "groundOffset": 0,
+          "lateral": -16.314732
         },
         {
           "kind": "repeat",
           "every": 12.285402,
-          "count": 20,
+          "count": 10,
           "elements": [
             {
               "kind": "sprite",
@@ -39960,14 +40384,7 @@
               "at": { "joint": "c1", "offset": -46.999221 },
               "lateral": -16.103,
               "groundOffset": 0
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.285402,
-          "count": 16,
-          "elements": [
+            },
             {
               "kind": "sprite",
               "image": "product-topspeed-033-mirrored",
@@ -39980,9 +40397,40 @@
         },
         {
           "kind": "repeat",
+          "every": 24.570806,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-oil-pump",
+              "palette": "original",
+              "at": { "joint": "c2", "offset": -16.285716 },
+              "groundOffset": 0,
+              "lateral": -17.8865
+            },
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-oil-pump-mirrored",
+              "palette": "original",
+              "at": { "joint": "c2", "offset": -16.285716 },
+              "groundOffset": 0,
+              "lateral": 14.2865
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
           "every": 12.285403,
           "count": 4,
           "elements": [
+            {
+              "kind": "sprite",
+              "image": "product-topspeed-033",
+              "palette": "original",
+              "at": { "joint": "c3", "offset": -22.428418 },
+              "lateral": -16.103,
+              "groundOffset": 0
+            },
             {
               "kind": "sprite",
               "image": "product-topspeed-012-mirrored",
@@ -45848,27 +46296,20 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 12.285402,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "c8", "offset": 75.854767 },
-              "lateral": -12.503,
-              "groundOffset": 0
-            },
-            {
-              "kind": "sprite",
-              "image": "product-topspeed-006",
-              "palette": "original",
-              "at": { "joint": "c8", "offset": 75.854767 },
-              "lateral": 8.903,
-              "groundOffset": 0
-            }
-          ]
+          "kind": "sprite",
+          "image": "product-topspeed-windpump",
+          "palette": "original",
+          "at": { "joint": "c8", "offset": 81.997468 },
+          "groundOffset": 0,
+          "lateral": -12.2865
+        },
+        {
+          "kind": "sprite",
+          "image": "product-topspeed-windpump-mirrored",
+          "palette": "original",
+          "at": { "joint": "c8", "offset": 81.997468 },
+          "groundOffset": 0,
+          "lateral": 8.6865
         },
         {
           "kind": "repeat",
@@ -45900,7 +46341,7 @@
           "elements": [
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-006",
               "palette": "original",
               "at": { "joint": "s9", "offset": -71.570073 },
               "lateral": -12.503,
@@ -45908,7 +46349,7 @@
             },
             {
               "kind": "sprite",
-              "image": "product-topspeed-007",
+              "image": "product-topspeed-006",
               "palette": "original",
               "at": { "joint": "s9", "offset": -71.570073 },
               "lateral": 8.903,

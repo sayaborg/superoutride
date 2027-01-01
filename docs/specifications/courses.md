@@ -1253,6 +1253,9 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 
+- **Every thing's color is three quarters of the way to its original's** (K, 2027-01-02), by one rule for signs, buildings, trees and
+  ground alike: the mean and the spread of its lightness and its two color axes (OKLab), from as drawn to the original's. The skies,
+  walls, decks and sea are at the original's already, so things and skies agree.
 - **The skies are drawn again** (K, 2026-12-31), at the originals' own size, one picture a turn as theirs:
   `top-speed-product-sky-<front>-<clouds>`, its town, mountains, rocks or mesas on the front plane, its clouds on the back
   one. The original's nine pairs of front and clouds are nine pictures; the hours are their palettes, `set-<c>` the
@@ -1283,6 +1286,11 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   - A family of several kinds goes by blocks, as the original's rows at the end of STAGE 1 do: two records of one kind, a record
     empty, then the next kind.
   - Lamps and poles may stand on the two sides by turns, alone or with trees, or boards, as the original's do.
+  - Seventeen things the original has none of stand among them (K, 2027-01-02): two hotels, two shops and two offices between the
+    town's buildings, two houses between the houses, two bushes between the dead trees. In the middle of a scene of eight records or
+    more stands one landmark, facing, by its stage: a barn in STAGE 2's green; a windpump in the dry land of STAGE 2, 4 and 5; a
+    motel, a gas station or a windpump in STAGE 3; three records of oil pumps among STAGE 5's lamps. Their inner sides are as far
+    from the road as a building's, and their colors move as their family's redrawn pictures do on the average.
   - Two scenes part at a record of the original's nearest board, facing, or at an empty one.
   - Four arrows stand outside each curve of three records or more, from the record before it.
   - STAGE 1 is laid by the same rules from a list: a town of blocks with a tree between them, houses and trees by turns, a row of
