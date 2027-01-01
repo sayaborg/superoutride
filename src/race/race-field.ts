@@ -314,8 +314,8 @@ export function createRaceField(options: {
   };
   // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears from its first stage on at its planned place
   // (`PlannedAppearance`): once the player is `offset` metres behind that place, it appears `offset` metres from the
-  // player, at the player's speed then and `APPEARANCE_CLOSING` more, its progress counting the gates after that
-  // station. On a road coming in, the place is where the road's lane first holds it. It drives from its lane's centre,
+  // player, at the player's speed then and `APPEARANCE_CLOSING` more, no faster than it plans there, its progress
+  // counting the gates after that station. On a road coming in, the place is where the road's lane first holds it. It drives from its lane's centre,
   // the racing line where drivers drive that road, else that lane (`head`). It waits for a later step while its lane
   // there has no room for it or is on the way over to another, its place lies on another vehicle's footprint, or a driver
   // behind could not keep behind it. Once the player or its place is past where its part ends, it never comes.

@@ -182,7 +182,8 @@ export function createLaneDriving(options: {
     /**
      * How fast a vehicle of `model` appears at route station `s` and lateral `l` under `driver` along `line`, seeing
      * the present vehicles and standing objects as they stand now: its planned speed there on its way among them, or
-     * the speed `given` (an entry appearing on the road takes the player's and `APPEARANCE_CLOSING` more). Null when a
+     * the speed `given` (an entry appearing on the road takes the player's and `APPEARANCE_CLOSING` more) where its plan
+     * allows it there, so that it appears before no curve too fast for it. Null when a
      * driver behind could not keep behind it at that speed, so the appearance waits; the player avoids it.
      */
     appearanceSpeed(
@@ -195,7 +196,7 @@ export function createLaneDriving(options: {
     ): number | null {
       observe(s);
       const { footprint } = model.compiledVehicle;
-      const speed = given ?? plannedSpeed(road, s, driver, line.at, route, true, appearingPlan);
+      const speed = Math.min(given ?? Infinity, plannedSpeed(road, s, driver, line.at, route, true, appearingPlan));
       Object.assign(appearing, { s, l, length: footprint, width: footprint, speed, path: () => l });
       if (given === undefined) {
         holdWay(appearingWay, l - line.at(s));
