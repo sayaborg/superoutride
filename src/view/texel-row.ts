@@ -74,12 +74,14 @@ export function drawTexelRow(
     turned = size < 0,
     wide = Math.abs(size) * k >= 2;
   let written = 0;
-  // Its opaque runs alone are drawn; a row that continues, whose runs may repeat, as one.
-  const first = extend ? 0 : pattern.firstRun(row),
-    last = extend ? 1 : pattern.firstRun(row + 1);
-  for (let r = first; r < last; r++) {
-    let x = extend ? from : pixelFrom(turned ? pattern.runEnd(r) : pattern.runStart(r), left, size, k, from, to);
-    const end = extend ? to : pixelFrom(turned ? pattern.runStart(r) : pattern.runEnd(r), left, size, k, x, to);
+  // Its opaque runs alone are drawn, and on each side it continues to, whose runs may repeat, what lies beyond it as one.
+  const first = pattern.firstRun(row),
+    last = pattern.firstRun(row + 1);
+  for (let r = extend ? first - 1 : first; r < (extend ? last + 1 : last); r++) {
+    const start = r < first ? -Infinity : r < last ? pattern.runStart(r) : width,
+      stop = r < first ? 0 : r < last ? pattern.runEnd(r) : Infinity;
+    let x = pixelFrom(turned ? stop : start, left, size, k, from, to);
+    const end = pixelFrom(turned ? start : stop, left, size, k, x, to);
     // Each texel's pixels from the first meeting it.
     while (x < end) {
       const column = Math.floor((pixelCentre(x, k) - left) / size);

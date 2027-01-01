@@ -392,14 +392,14 @@ their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
  mask: [{x,y,width,height,hidden}, ...], palettes: {default: name, colors: {name: [rgb555, ...], ...}} | null,
- dither?: "none" | "ordered" | "diffusion", mirror?: true, extend?: {left?: N, right?: N, up?: N}, lies?: true}
+ dither?: "none" | "ordered" | "diffusion", mirror?: true, extend?: {left?: N, right?: N, up?: N}, lies?: true, terrain?: true}
 ```
 
 The fields marked `?` may be omitted, which means a recipe without them. `anchor.y` is the ground row in source
 texel-centre coordinates; `dither` chooses the nearest colors (`none`), an ordered 4×4 Bayer dither or error diffusion;
 `mirror: true` also writes `<name>-mirrored`, the picture reflected; `extend`, in the
 master's texels, is its master's `extend`; `lies: true` makes a picture that lies on the road,
-its master's `lies`; `body` is its master's `body`.
+its master's `lies` and `terrain` its `terrain`; `body` is its master's `body`.
 
 Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
 takes alpha zero, and a shown one gets its source alpha back. `palettes.colors` names one or more palettes of 16 slots:
