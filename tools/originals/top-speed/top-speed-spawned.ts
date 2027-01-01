@@ -81,15 +81,18 @@ function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement
  * record and the four ahead at once (S 0x666A to 0x66BC), then a record's as the camera enters the record five behind
  * it (S 0x6596 to 0x65D0): the camera, starting in record 0, never puts out record 5's. On past its goal, as far as a
  * thing is drawn from it, the records of the block after the fifth stage's, put out by the stage after the fifth and
- * its section 0 (`past`). A road leaving's are its branch's first records' (`branchRecords`), the camera then in the
- * fork's section.
+ * its section 0 (`past`). REJOINED's rows are even and whole (K, 2027-01-01): each pattern's things an equal part of a
+ * record apart, and record 5's put out as any other's. A road leaving's are its branch's first records'
+ * (`branchRecords`), the camera then in the fork's section.
  */
 export function topSpeedSpawning({ sub, colorSet, art }: TopSpeedReads) {
-  const place = topSpeedPlacements(sub);
+  const [asRead, even] = [topSpeedPlacements(sub), topSpeedPlacements(sub, true)];
   const past: readonly TopSpeedRecord[] = recordsPastGoal(sub).slice(0, thingSight(sub) / RECORD_UNITS);
   const pastThings = past.map((record) => ({ record, stage: stagePast(sub, STAGES - 1), section: 0 }));
   const branched = branchRecords(sub);
-  const spawn = ({ records, leaving }: TopSpeedRun): SpawnedRun => {
+  const spawn = ({ records, leaving, merging }: TopSpeedRun): SpawnedRun => {
+    const rejoined = merging.length > 0;
+    const place = rejoined ? even : asRead;
     const own = [...records, ...pastThings];
     /** The things of `r`, record `i` of its road, put out as the course's record `ahead` is five ahead. */
     const put = (r: (typeof own)[number], i: number, ahead: number) => {
@@ -100,7 +103,7 @@ export function topSpeedSpawning({ sub, colorSet, art }: TopSpeedReads) {
       );
     };
     return {
-      own: own.flatMap((r, i) => (i === SPAWN_AHEAD ? [] : put(r, i, i))),
+      own: own.flatMap((r, i) => (i === SPAWN_AHEAD && !rejoined ? [] : put(r, i, i))),
       beside: leaving.map((n) =>
         n.records.slice(0, branched).flatMap((record, i) => put({ ...n, record }, i, n.from + i)),
       ),

@@ -7,6 +7,7 @@
  */
 import { instruction, long, sword } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
+import { RECORD_UNITS } from '../taito/course-records.js';
 import type { TopSpeedRecord } from './top-speed-road.js';
 import { descriptorOfCode } from './top-speed-things.js';
 
@@ -24,6 +25,11 @@ const COLOR_SETS = 10;
 /** A pattern's row's bytes, and its end. */
 const PATTERN_BYTES = 8;
 const PATTERN_END = 0xff;
+/** The walls beside the road, the rocks' and the ivy's pieces, each with the densest pattern a record lays it at. */
+const WALLS: ReadonlyMap<number, number> = new Map([
+  [38, 7],
+  [102, 6],
+]);
 
 /** A thing's hit: its parts' middles (laterals from its point), half their width, and whether a car meets it only from its side of P. */
 export interface TopSpeedHit {
@@ -146,9 +152,11 @@ function tables(sub: Uint8Array) {
  * descriptor (S 0x7738 to 0x7746), 0x100 added to each word, its low word the half width and its high word its depth;
  * a thing that only bumps a car (its byte non-zero, S 0x7772) has no hit; the outermost lanes' centres by the mask
  * (S 0x69AE, 0x69C8: a lane each clear bit from bit 0 up, or from bit 7 down); a gantry's the lanes' middle (S 0x5974),
- * its code by the camera's section `cameraSection` (S 0x6B7E).
+ * its code by the camera's section `cameraSection` (S 0x6B7E). With `even`, REJOINED's rows (K, 2027-01-01): a pattern's
+ * things are its first and the others an equal part of the record apart each, which the table gives to a 32nd of a
+ * record, and a wall is at its densest pattern all along.
  */
-export function topSpeedPlacements(sub: Uint8Array) {
+export function topSpeedPlacements(sub: Uint8Array, even = false) {
   instruction(sub, 0x685a, [0x0242, 0x001f], "a roadside code's type (andi.w #$1f)");
   instruction(sub, 0x685e, [0x0c42, FLAT_TYPE, 0x6604, 0x0042, 0x8000], "a flat type's bit 15 (cmpi.w, ori.w)");
   instruction(sub, 0x7778, [0x1031, 0x4000, 0x660e], 'a thing that only bumps a car (move.b, bne)');
@@ -179,7 +187,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
     const out: number[] = [];
     for (let k = 0; k < PATTERN_BYTES; k++) {
       const b = sub[t.patterns + row * PATTERN_BYTES + k]!;
-      if (b === PATTERN_END) return out;
+      if (b === PATTERN_END) return even ? out.map((_, i) => out[0]! + (i * RECORD_UNITS) / out.length) : out;
       out.push(((b << 24) >> 24) * 0x100);
     }
     throw romDiffers(`TOP SPEED's pattern ${row} has no end`);
@@ -224,12 +232,13 @@ export function topSpeedPlacements(sub: Uint8Array) {
       const flat = type === FLAT_TYPE;
       const code = ((flat ? 0x8000 : 0) | type | ((section << 5) & 0x1e0) | ((stage << 9) & 0xe00)) + t.base;
       const index = indexOf(code);
+      const row = (even && WALLS.get(index)) || byte >> 5;
       const push = sword(sub, t.pushes + 2 * index);
       const lateral = right ? rightmost(record.mask, t.right) + push : leftmost(record.mask, t.left) - push;
       // A flat one, which only bumps a car: water where its descriptor is one of water's, else a ground patch.
       if (flat && !bumps(index)) throw romDiffers(`TOP SPEED's flat thing ${index} does not only bump a car`);
       if (flat)
-        for (const ahead of offsets(byte >> 5))
+        for (const ahead of offsets(row))
           out.push({
             code,
             index,
@@ -241,7 +250,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
             ...(waters.has(index) ? { water: right ? ('right' as const) : ('left' as const) } : {}),
           });
       else
-        place(code, byte >> 5, lateral, (index) => ({ middles: [0], half: box(index).half, ownSide: true }), {
+        place(code, row, lateral, (index) => ({ middles: [0], half: box(index).half, ownSide: true }), {
           table: 'roadside',
         });
     }
