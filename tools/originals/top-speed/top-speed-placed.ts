@@ -12,7 +12,7 @@ import { STEP_POSITIONS } from './top-speed-heights.js';
 import type { TopSpeedHit } from './top-speed-objects.js';
 import { mouthsOf, type ThingSprite, type TopSpeedPictures } from './top-speed-pictures.js';
 import { RECORD_METRES } from './top-speed-plan.js';
-import type { TopSpeedReads } from './top-speed-reads.js';
+import { P, type TopSpeedReads } from './top-speed-reads.js';
 import { besideOffset, type TopSpeedRoad } from './top-speed-road-laid.js';
 import { POSITION_METRES } from './top-speed-road.js';
 import {
@@ -58,14 +58,16 @@ const hitAcross = (hit: TopSpeedHit, lateral: number, metres: number) =>
 
 /**
  * The course's own things: each at its station, its water and patches' runs joined where the next record's goes on
- * alike. On a road beside its own that cars drive (K, 2026-12-21) no thing of its own stands, as no car is set down on a
- * thing (`placeTaken`): one whose feet lie across a road leaving as it is drawn, from its P outward over its lanes and
- * its edge, is left out (`off`), as is every one whose middle lies on the side a road merges from, along that road and a
+ * alike, and where roads merge each roadside thing clear of the lanes yet to close beside it (`outward`). On a road
+ * beside its own that cars drive (K, 2026-12-21) no thing of its own stands, as no car is set down on a thing
+ * (`placeTaken`): one whose feet lie across a road leaving as it is drawn, from its P outward over its lanes and its
+ * edge, is left out (`off`), as is every one whose middle lies on the side a road merges from, along that road and a
  * record before it, so that the road is seen coming in.
  */
 function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSpeedRoad, things: SpawnedRun['own']) {
   const { metresAcross, rightOfP, across } = reads;
-  const { back, besides, length, stationOf } = road;
+  const { back, besides, length, lanesBeside, lanesSet, stationOf } = road;
+  const merges = road.run.merging.length > 0;
   const flats: FlatRun[] = [];
   for (const t of things.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
     const from = back + t.record * RECORD_METRES;
@@ -82,14 +84,22 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
     lateral: rightOfP(m.lateral),
     face: pictures.faceOf(m.pair),
   }));
+  // REJOINED's masks close lanes beside things its original placed by narrower roads: each keeps its distance from the
+  // road's edge as drawn, further out by what its side's lanes have yet to close.
+  const outward = (t: StandingThing, s: number) => {
+    if (!merges) return 0;
+    const right = t.lateral >= P;
+    return (right ? 1 : -1) * Math.max(0, lanesBeside(s, right) - lanesSet(t.record, right) * LANE_METRES);
+  };
   // What stands on the ground, where across: its hit's parts, or its lateral where it has none.
   const standing = [
     ...things
       .filter((t) => t.kind === 'standing')
       .map((t) => {
-        const lateral = rightOfP(t.lateral);
+        const s = stationOf(t);
+        const lateral = rightOfP(t.lateral) + (t.table === 'roadside' ? outward(t, s) : 0);
         return {
-          s: stationOf(t),
+          s,
           lateral,
           feet: t.hit ? hitAcross(t.hit, lateral, metresAcross) : [[lateral, lateral] as const],
           record: t.record,

@@ -1261,6 +1261,8 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
   water are drawn longer than what repeats of them and closed on one period, which is the source's `extend`.
 - **An overpass's deck** is one height, as its original's ([Overpasses](../originals/README.md#overpasses)): the near one the
   drawn deck's face down to its lower edge's line, the far one its dark face.
+- **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
+  the outermost lane, and A to D keep it there.
 - **A row is a repeat**: an even row of one picture is one repeat, with the rows beside it of its step and number.
 - **A Section's road is wide bands painted over each other**: the ground, the shoulders, the edge lines' ground, the
   carriageway, then the lines, each its colors in one Strip and its stripes a repeat, in place of the original's bands side by

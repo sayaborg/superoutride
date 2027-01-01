@@ -12,6 +12,8 @@ import { recordKinks, STEP_METRES, stepGrades } from './top-speed-heights.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
 import {
+  BITS,
+  CENTRE,
   groundAlong,
   LANES,
   limitCuts,
@@ -124,6 +126,15 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     stepGrades: stepGrades(sub, grades),
     cuts,
     lanes,
+    /** How far its lanes as drawn reach from P at station `s` on its right or its left, metres. */
+    lanesBeside: (s: number, right: boolean) =>
+      (right ? lanes.slice(CENTRE) : lanes.slice(0, CENTRE)).reduce(
+        (sum, { pieces }) => sum + (pieces.filter((p) => p.from <= s + 1e-9).at(-1) ?? pieces[0]!).width(s),
+        0,
+      ),
+    /** How many lanes record `i`'s mask sets on P's right or its left. */
+    lanesSet: (i: number, right: boolean) =>
+      (right ? BITS.slice(CENTRE) : BITS.slice(0, CENTRE)).filter((bit) => (records[i]!.record.mask >> bit) & 1).length,
     ground: { left: groundSide('left'), right: groundSide('right') },
     /** Its limits' stretches at the course's stations, the first from its start. */
     along: stretches.map((x, i) => ({ ...x, from: i === 0 ? 0 : x.from + back, to: x.to + back })),
