@@ -896,12 +896,11 @@ accepted cross sections and laps and suppresses crossing credit for that step.
 
 ## Product courses
 
-A product course, one the game ships, is made by hand in one of three ways (K, 2026-10-24): an original course, raised
+A product course, one the game ships, is made by hand in one of two ways (K, 2026-10-24): an original course, raised
 from its ROMs by the road data tool ([Original road data](../originals/README.md)), is mended by hand ([An original's
 product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its reference
 material, its maps and dimensions, with the course command, and from the open data that [Reference
-data](../NEXT.md#reference-data) lists (K, 2026-11-09); an imagined course, whose geography is free, is composed
-(K, 2027-01-01). K's videos check how a course looks; no course's curves are taken
+data](../NEXT.md#reference-data) lists (K, 2026-11-09). K's videos check how a course looks; no course's curves are taken
 from video.
 
 `tsukuba` (TSUKUBA) is the first product course: Tsukuba Circuit's four-wheel course, without the motorcycle chicane.
@@ -935,28 +934,6 @@ Scotts Valley (K, 2027-01-02): the first real road, its two carriageways driven 
 - **Its data** are in the public domain: the U.S. Geological Survey's 1 m elevation model (3DEP, Santa Clara and Santa Cruz
   Counties, 2020), whose paved bench gives the middle and the heights, found from the Census Bureau's TIGER/Line road in the
   Survey's National Transportation Dataset.
-
-`japan` (JAPAN) is an imagined course, an homage to OUTRUN and TURBO OUTRUN (K, 2027-01-01): a year of Japan driven in
-one day, on one wide, fast road without forks. Each of its five Sections is a STAGE, one season at one hour:
-
-| Section         | Season and hour      | What its last kilometre shows                             |
-| --------------- | -------------------- | --------------------------------------------------------- |
-| `cherry-castle` | Spring, morning      | An avenue of cherries in falling petals, and a castle     |
-| `inland-sea`    | Summer, noon         | A suspension bridge over the sea, past a torii in the sea |
-| `maple-valley`  | Autumn, evening      | Vermilion torii across the road, and a pagoda             |
-| `snow-country`  | Winter, night        | Falling snow on a village of thatched houses              |
-| `neon-sunrise`  | New Year's Day, dawn | The first sunrise, then Mount Fuji ahead to the GOAL      |
-
-- **The road** is six lanes of 3.6 m throughout. A STAGE is 4,000 m, in kilometres that each add one thing to see; the
-  first has 200 m before it for the grid, the last 300 m after the GOAL. Arcs are of 600, 300 or 150 m radius, 150 m at
-  most once a STAGE. A STAGE begins and ends level for 250 m and has seven grades of 500 m between, at most 8 %, each
-  change a vertical curve of 1,000 m radius.
-- **The land's edge**, its Boundaries `verge-left` and `verge-right`, is two lanes off the road, and 1.8 m off it on the
-  bridge and in the tunnel.
-- **The objects'** kinds and density are TURBO OUTRUN's (K, 2027-01-01), which has about 830 a kilometre and 24 kinds a
-  stage.
-- **The pictures are stand-ins**: TURBO OUTRUN's product pictures, other courses' skies, and flat silhouettes at true
-  size (`japan-*`), which are also the sketches for the pictures to be drawn.
 
 The other courses are the originals', written by the road data tool from their ROMs ([the
 originals](../originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
