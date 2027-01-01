@@ -182,8 +182,8 @@ apart>`), placed once at the middle between
 Four more courses, TOP SPEED A REJOINED to D REJOINED (`top-speed-a-rejoined` to `top-speed-d-rejoined`,
 `TOP_SPEED_REJOINED_ROUTES`), not the original's but composed of it, are A to D's words over the stages with the least
 change that makes every road of a stage one that a course runs and merges back (K, 2026-12-20): in the original a
-stage's roads split and never visibly meet, each ending in its own goal section, and the next stage starts from the one
-section 0. The conversion has three steps. A course is read from the original's tables as a run (`readRun`,
+stage's roads split and no road is drawn coming back, though their records do come together ("Each merge the
+original's" below), and the next stage starts from the one section 0. The conversion has three steps. A course is read from the original's tables as a run (`readRun`,
 `top-speed-run`): its records, the roads leaving at its forks and its forks' pictures. REJOINED's runs are composed of
 such runs, read over its own stages (`rejoinedRuns`, `top-speed-rejoined`), by the changes below, from their values
 alone. Every run is then laid alike ([TOP SPEED's courses](#top-speeds-courses)), by what it holds: its roads merging,
@@ -203,36 +203,34 @@ section 12, which none of them holds.
   cross-section of the course's road meets it (`partingOffsets`), with none of the original's slide, until it is 40 m
   across, past the side of all the view but its farthest rows: 35 to 43 m on, 62 to 74 m at two forks. The lanes not
   taken end at the fork, over one of the heights' steps a lane, as the format's Link joins roads of the same lanes.
-- **Each merge its fork in a mirror** (`merged`, K 2026-12-21): in each stage that forks, the second half's records take
-  the first half's masks in reverse order, the record as far from the stage's end as it lies from its start, so that the
-  lanes close up as they opened. The roads that split last merge first: in stages 4 and 5 A with B and C with D at the
-  start of the stage's last section before its goal section, then the two at the goal section's start; in stage 3 C with
-  D, then with A and B's road; in stage 2 the one merge. Each merge is its fork read backwards, all from the ROM's fork
-  and nothing placed by hand: the other road comes in on the side the course did not take at the fork, its road not
-  taken seen in the mirror (its P coming in from 40 m out onto the course's, drawn as a road not taken is, its edges the
-  `joining-*` Boundaries, the Section beginning where it begins); its lanes become the
-  course's own, the fork's road (0x7E, or stage 4's second fork's 0x3C, two lanes a side), each half where the fork had
-  it; and the road narrows back as the road before the fork widened, to the stage's first mask. The drawn edges are the
-  first half's seen in the mirror, a change still moving where the next began included, so a change ends where its
-  record starts (`laneWidths`' mirrored stretches); the limits change at once at the records' starts, mirrored. The
-  fork's picture, the gap between the halves over its last four records and the course's half's band at P, is drawn
-  mirrored too. The last stage's last four records keep their own masks: its END as the original has it (0x3C to 0x1C),
-  leading on to the road past the goal. Curves, heights and things are the course's own; things placed beside the mask's
-  outermost lanes stand beside the mirrored lanes. The side a road merges from is open, so that it is seen coming in:
-  no thing of the course's own whose middle lies on that side stands along the road merging as it is drawn or over the
-  record before it, 14 to 22 a course (the report's `merging`).
-- **Its start, stage 4's end** (`gathered`, K 2026-12-21): the player starts alone and the four roads meet just after
-  GO, not in the original. Stage 1's first half takes the masks of stage 4's second, record by record, with its roads
-  merging, their pictures, their lanes (`laneWidths`' copied stretches) and the fork's picture, as far from GO: A with B
-  and C with D, then the two, at the same records on every course, each coming in on the side it comes in by at stage
-  4's end, from where it stands apart on its own road, before stage 1's road goes on as the original's.
+- **Each merge the original's** (`mergesOf`, K 2027-01-01): a stage's goal sections bring its roads together. From one
+  record on, two roads hold the same records to the stage's end, curves, grades, masks and things alike, each having
+  turned in toward the other before it, and the record before it is marked by its side (its join, 1 the left road's and
+  2 the right's; stage 5's section 12's path alone unmarked). There they merge (`meets`), nothing placed by hand, all
+  but one at a quarter of the goal section: in stage 2 A and B's road with C and D's 8 records into it; in stage 3 C
+  with D at 8 and A and B's with theirs at 16; in stage 4 C with D at 8, A with B at 14 and the two at 24; in stage 5 A
+  with B at 8, D with theirs at 16 and C at 24. So the courses are one map: past a merge they are one road, and no
+  tunnel lies over one or over the four records before it. Nothing in the program is known to draw them.
+- **Each merge's picture a fork read backwards** (`merged`, K 2026-12-21, 2027-01-01): over the four records before a
+  merge (`MERGE`, as many as a fork's halves part over) the course's road is its own three lanes on its side of P, over
+  the four after it both roads' six, its fork's picture there seen in the mirror, and every other record keeps its own
+  mask. The other road comes in beside it, its P where the two roads' own plans put it, laid back from the merge on one
+  heading (`partingOffsets`), from 40 m out or from the four records' start where nearer: C's at stage 5's last merge,
+  which runs beside the others' 6 m off; drawn as a road not taken is, its edges the `joining-*` Boundaries, the Section
+  beginning where it begins. Its lanes become the course's own at the merge, over one of the heights' steps a lane.
+  It is drawn on the course's own heights, which the two roads share but at stage 2's merge, where the original's stand
+  about 7 m apart. The side a road merges from is open, so that it is seen coming in: no thing of the course's own
+  whose middle lies on that side stands along the road merging as it is drawn or over the record before it (the report's
+  `merging`).
+- **Its start, stage 4's goal section** (`gathered`, K 2026-12-21): the player starts alone and the four roads meet just
+  after GO, not in the original. Stage 4's merges lie at stage 1's start too, as many records from it as they lie into
+  stage 4's goal section, each road coming in as it does there: C with D at 8, A with B at 14, the two at 24.
 - **Its joinings** (K, 2026-12-21): each road merging is a [`joining`
   gate](../../specifications/courses.md#section-gates-and-run-settings) on its lane one out from P's
-  nearest on the side it comes in by, e or b, from where that lane opens at the merge; its `courses` the
-  other REJOINED courses that took the other side at the fork it mirrors, having taken the course's sides at that
-  stage's forks before it; its `parting` the Section of that fork's parting, a start's none (on A: B at the start's
-  first merge and at stages 4 and 5's first, C and D at the start's second and at each stage's last). RENDEZVOUS's
-  SPORTS CARS read them.
+  nearest on the side it comes in by, e or b, from where that lane opens at the merge; its `courses` those whose road it
+  is, and its `parting` the Section of the first fork of the stage they took the other side at, a start's none. Courses
+  that left at two forks and come in as one road are two joinings at one place (on C, A and B with D at stage 5's).
+  RENDEZVOUS's SPORTS CARS read them.
 
 ## Its plan
 

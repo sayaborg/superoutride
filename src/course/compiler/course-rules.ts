@@ -133,12 +133,13 @@ export function compileCourseGates(
       );
       previous = gate.at.s;
     }
-    // Its joinings in order along it, each on a lane of it, mirroring a Section that begins at a parting.
+    // Its joinings in order along it, each on a lane of it, naming a Section that begins at a parting; two at one
+    // place are one road's courses that left by two partings.
     let joined = -Infinity;
     const joinings = authored.flatMap(({ gate, section: owner, path }) => {
       if (gate.kind !== 'joining' || owner !== section) return [];
       const at = resolve(section, gate.at, `${path}/at`);
-      check(at.s >= 0 && at.s <= endS(section) && at.s > joined, path, 'Joinings lie in their Section in order');
+      check(at.s >= 0 && at.s <= endS(section) && at.s >= joined, path, 'Joinings lie in their Section in order');
       joined = at.s;
       check(
         section.lanes.elements.some((e) => e.kind === 'lane' && e.lane.id === gate.lane),
@@ -149,7 +150,7 @@ export function compileCourseGates(
       check(
         parting !== undefined && (parting === null || parting.parting !== null),
         `${path}/parting`,
-        'A joining mirrors a Section that begins at a parting',
+        'A joining names a Section that begins at a parting',
       );
       return [Object.freeze({ at, lane: gate.lane, parting: parting ?? null, courses: gate.courses })];
     });

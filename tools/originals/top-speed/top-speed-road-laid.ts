@@ -74,7 +74,6 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
   const back = Math.ceil(gridReach(startGrids(go, stretches[0]!)) + cameraDistance(CAMERA_DEFINITION));
   // A station on the heights' steps, so that the Sections' cuts are the profile's breaks to the bit.
   const onStep = (s: number) => back + Math.round(s / STEP_METRES) * STEP_METRES;
-  const atRecord = (i: number) => onStep(i * RECORD_METRES);
   const besides: RoadBeside[] = [
     ...leaving.map((n) => ({ n, from: back + n.from * RECORD_METRES })),
     ...merging.map((n) => ({ n, from: back + n.to * RECORD_METRES - n.steps * n.step })),
@@ -89,8 +88,6 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     records[0]!.record.mask,
     maskChanges(main, run, records).map((c) => ({ ...c, at: onStep(c.at) })),
     cuts,
-    run.mirrored.map((m) => ({ from: atRecord(m.from), to: atRecord(m.to), until: atRecord(m.until) })),
-    run.copied.map((c) => ({ from: atRecord(c.from), to: atRecord(c.to), source: atRecord(c.source) })),
   );
   const ground = groundAlong(
     main,

@@ -5,7 +5,6 @@
  * composed of such runs (`rejoinedRuns`), and every run is laid alike.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
-import type { CopiedStretch, MirroredStretch } from '../shared/lane-mask.js';
 import { STEP_POSITIONS } from './top-speed-heights.js';
 import { RECORD_METRES } from './top-speed-plan.js';
 import type { topSpeedForkPicture } from './top-speed-road-picture.js';
@@ -20,10 +19,11 @@ export interface RoadLeaving extends RoadNotTaken {
 /** A road merging into the course's, which cars drive: a road beside it up to record `to`. */
 export interface RoadMerging extends Pick<RoadLeaving, 'beside' | 'lanes' | 'steps' | 'step' | 'offsets' | 'driven'> {
   readonly to: number;
-  /** The road leaving, by its index, at whose fork the two parted; none where they part on no road of the course. */
-  readonly fork: number | null;
-  /** The courses whose road it is, by id. */
-  readonly courses: readonly string[];
+  /**
+   * The courses whose road it is, by id, by the road leaving, by its index, at whose fork they parted; none where they
+   * part on no road of the course.
+   */
+  readonly roads: readonly { readonly fork: number | null; readonly courses: readonly string[] }[];
 }
 
 /**
@@ -44,9 +44,6 @@ export interface TopSpeedRun {
   readonly name: string;
   /** Its five stages' records, from its start. */
   readonly records: readonly CourseRecord[];
-  /** The stretches of its lanes that are others' seen in a mirror or repeated, in records from its start. */
-  readonly mirrored: readonly MirroredStretch[];
-  readonly copied: readonly CopiedStretch[];
   /** The roads beside its own, and its forks' pictures. */
   readonly leaving: readonly RoadLeaving[];
   readonly merging: readonly RoadMerging[];
@@ -112,8 +109,6 @@ export function readRun(
     id,
     name,
     records,
-    mirrored: [],
-    copied: [],
     leaving: notTaken.map((n) => ({ ...n, driven: false })),
     merging: [],
     forks: forkPictures(records, notTaken, fork, pixelMetres),
