@@ -1657,7 +1657,8 @@ twice, midway to its far deck and at it, which seen from below join into its und
   below the near face, which stands for the underside the original does not draw, and the lit row above TOP SPEED's far
   one.
 - **Its underside** is the far deck placed again midway between the two. The original places two decks alone.
-- Each is a band across the road ([Strips](#strips)), and its road is dark from its near deck to its far one.
+- Each is a band across the road ([Strips](#strips)), and its road is dark from its near deck to its far one, but
+  TOP SPEED REJOINED's, which its own shadow alone darkens (K, 2027-01-02).
 
 TOP SPEED's and CHASE H.Q.'s overpasses are of this rule.
 

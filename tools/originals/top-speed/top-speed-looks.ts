@@ -65,7 +65,8 @@ export const partColors =
  * the car (`limitStretches`), at once at their ends (an estimate, not confirmed: the dark is taken over the walls); its
  * mouths are each near mouth and the far mouth after it (a far mouth's record walled over its first half). Under an
  * overpass the road is dark too, from its near deck, whose line begins the dark road, to its far deck, whose line ends it
- * (S 0x1689E, M 0x3A0C); the sky is not (an estimate, not confirmed).
+ * (S 0x1689E, M 0x3A0C); the sky is not (an estimate, not confirmed). REJOINED's is not (K, 2027-01-02): the overpass's own
+ * shadow lies there.
  */
 function darkPlaces(
   { sub }: TopSpeedReads,
@@ -81,7 +82,7 @@ function darkPlaces(
       throw contractUnmet(`${run.name}'s tunnel's near mouth at ${round1(entry.s)} m has no far one`);
     return [{ entry, exit }];
   });
-  return { tunnels, dark: [...along.filter((x) => x.walled), ...overpasses] };
+  return { tunnels, dark: [...along.filter((x) => x.walled), ...(run.merging.length ? [] : overpasses)] };
 }
 
 /**

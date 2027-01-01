@@ -211,13 +211,13 @@ section 12, which none of them holds.
   with D at 8 and A and B's with theirs at 16; in stage 4 C with D at 8, A with B at 14 and the two at 24; in stage 5 A
   with B at 8, D with theirs at 16 and C at 24. So the courses are one map: past a merge they are one road, and no
   tunnel lies over one or over the four records before it. Nothing in the program is known to draw them.
-- **Each merge's picture a fork read backwards** (`merged`, K 2026-12-21, 2027-01-01): over the four records before a
+- **Each merge's road** (`merged`, K 2026-12-21, 2027-01-01): over the four records before a
   merge (`MERGE`, as many as a fork's halves part over) the course's road is its own three lanes on its side of P, over
-  the four after it both roads' six, its fork's picture there seen in the mirror, and every other record keeps its own
-  mask. The other road comes in beside it, its P where the two roads' own plans put it, laid back from the merge on one
+  the four after it both roads' six, and every other record keeps its own mask. The line at P after it is a line like the
+  others (K, 2027-01-02): the original draws no picture at a merge, its mask alone changing. The other road comes in beside it, its P where the two roads' own plans put it, laid back from the merge on one
   heading (`partingOffsets`), from 40 m out or from the four records' start where nearer: C's at stage 5's last merge,
   which runs beside the others' 6 m off; drawn as a road not taken is, its edges the `joining-*` Boundaries, the Section
-  beginning where it begins. Its lanes become the course's own at the merge, over one of the heights' steps a lane.
+  beginning where it begins. Its lanes are the course's own from the merge, opened beneath it over one of the heights' steps a lane before.
   It is drawn on the course's own heights, which the two roads share but at stage 2's merge, where the original's stand
   about 7 m apart. The side a road merges from is open, so that it is seen coming in: no thing of the course's own
   whose middle lies on that side stands along the road merging as it is drawn or over the record before it (the report's
@@ -230,6 +230,9 @@ section 12, which none of them holds.
   P the line at P is its right half alone, half as wide as the others. REJOINED's is as wide as the others everywhere, so
   that each lane shows the same width of road, 3.45 m between its lines; and where its road or one beside it ends at P,
   parted or not yet merged, its side there is an edge as its other side is, not the fork's picture's band alone.
+- **Its overpasses' road lit** (K, 2027-01-02): the original shows the road under an overpass in its tunnels' colors, a
+  black ground, a dark surface and an orange inner band. REJOINED's keeps its place's colors, the overpass's own shadow
+  lying on it.
 - **Its lines end with their lanes**: a line lies where the lanes on both its sides are open. A lane closed has the
   road's edge in its place, as the original's mask has it, and no line over that edge.
 - **Its rows even and whole** (K, 2027-01-01): the original's patterns part a record into 1, 2, 3, 4 or 6 alike, written
