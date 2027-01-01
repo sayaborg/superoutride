@@ -1390,14 +1390,19 @@ and nothing where the original has nothing to strike.
 
 ### OUTRUN's product courses
 
-`outrun-a-product`, `-b-product`, `-c-left-product`, `-c-right-product`, `-d-product` and `-e-product` keep their originals'
-roads, forks, gates, skies and every thing's place. Their pictures are its product pictures, `product-outrun-<what it shows>`,
-each redrawn from its originals and brought to their size, a source pixel a texel, in RGB555 (K, 2026-12-31). A color of its
-own is a picture of its own (`boat-house`, `boat-house-pink`).
+`outrun-a-product`, `-b-product`, `-c-left-product`, `-c-right-product`, `-d-product` and `-e-product` keep their
+originals' roads, forks, gates, skies and every thing's place but the forks' signs. Their pictures are its product
+pictures, `product-outrun-<what it shows>`, each redrawn from its originals and brought to their size, a source pixel a
+texel, in RGB555 (K, 2026-12-31). A color of its own is a picture of its own (`boat-house`, `boat-house-pink`).
 
 - **A thing the original joins from parts is its parts**: the START gate is `gate-post-left`, `gate-post-right` and
   `banner-start`; the castle's arch, of twenty widths, is `castle-arch` and its mirror, laid as far over each other as the width
   asks; the row of ancient people is two pictures.
+- **A fork's sign names the two STAGEs it parts to**, `fork-sign-<the STAGE it ends>` (K, 2027-01-02): the original's board on
+  one post, drawn by the Swiss standard for motorway signs (the letters, the border, the arrow of sign 4.66) and as wide as its
+  largest letters, 42 cm, make it, 7.8 m. Every fork has one, where the original's post stands, 180 m before; WHEAT FIELD's
+  original is a post alone and GATEWAY's nothing, for its castle is over the road there, so GATEWAY's stands past the castle,
+  130 m before.
 - **What the original mirrors is mirrored, its letters too** (K, 2026-12-31): the crowd's stand reads OUTRUN backward on one
   side. The arrow signs' SLOW DOWN, which the original writes the right way round on both, is a picture a side.
 - **What continues sideways joins itself**, as [TOP SPEED's](#top-speeds-product-courses) does; the sand and the water have
