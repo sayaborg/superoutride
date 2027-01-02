@@ -1246,7 +1246,7 @@ GOAL.
 `top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates and
 every thing's place. `top-speed-a-rejoined-product` to `-d-rejoined-product` are [TOP SPEED
 REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s, made of its four courses by the same rules, and name
-one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictures are its product pictures,
+one another in their joinings; RENDEZVOUS (K, 2027-01-01) and ARCADE TRIBUTE - TOP SPEED (K, 2027-01-02) run them. Their pictures are its product pictures,
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 
