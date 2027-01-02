@@ -32,6 +32,7 @@ const STARTUP_KINDS: readonly ContentKind[] = [
   'screen-picture',
   'music',
   'series',
+  'class',
   'front-end',
   'explosion',
   'explosion-picture',

@@ -169,6 +169,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       initial: at(selectable, (s) => s.id === (seriesChoice?.id ?? latest('series'))),
       cards: selectable.map((entry): Card => ({
         name: entry.name,
+        line: () => entry.origin,
         ...(entry.picture ? { picture: entry.picture } : {}),
         dim: entry.series !== null && !offers(entry),
         deny: entry.series === null,

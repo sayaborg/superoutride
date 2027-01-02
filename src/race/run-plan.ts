@@ -287,13 +287,11 @@ export function planRun(
         `The grid of ${course.id} has no slot ${gridSlot(entry)}`,
       );
     // A bike's reference run, alone, starts from the bike grid; its class's field must start there too.
-    (runClass.vehicles ?? [vehicleId]).forEach((candidate, i) =>
-      requireAdmission(
-        bikesOnly || course.gates.bikeGrid === null || !bike(candidate),
-        'invalid_value',
-        runClass.vehicles ? `${classAt}/vehicles/${i}` : `${classAt}/vehicles`,
-        `${candidate} starts from the bike grid of ${course.id}, where only a field of bikes starts`,
-      ),
+    requireAdmission(
+      bikesOnly || course.gates.bikeGrid === null || !bike(vehicleId),
+      'invalid_value',
+      `${classAt}/vehicles`,
+      `${vehicleId} starts from the bike grid of ${course.id}, where only a field of bikes starts`,
     );
     const field = entries.map((entry) =>
       placeOnRun(entry, course, run, definitionOf(vehicleOf(entry))!.compiledVehicle.footprint),

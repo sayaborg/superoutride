@@ -1,0 +1,47 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "chase-traffic",
+  "title": "CHASE + TRAFFIC",
+  "description": "One rival in the same machine as yours passes you at top speed: run it down through traffic.",
+  "laps": 3,
+  "vehicles": null,
+  "entries": [
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "chase"
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "first",
+  "chase": {
+    "seconds": 3
+  },
+  "traffic": [
+    {
+      "density": 10.6,
+      "path": "lane",
+      "vehicles": [
+        {
+          "vehicle": null,
+          "weight": 1
+        }
+      ],
+      "speedKilometersPerHour": 80
+    }
+  ],
+  "timeMargin": null,
+  "fixedColors": false
+}

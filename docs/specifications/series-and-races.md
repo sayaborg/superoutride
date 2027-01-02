@@ -7,10 +7,39 @@ course documents, [Driving and contact](driving-and-contact.md) what the vehicle
 
 ## Series documents
 
-A series document (`superoutride.series`) is the one owner of its classes, the races it runs. A series
-holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
-repeat the same values. It is saved
-as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
+A series is a set of courses, and a class is a way of playing it (K, 2027-01-02, in place of 2026-12-19's series named
+by a way of playing). A course is in one series; a class may be played in several, and plays every course of each.
+FREE PLAY alone owns no courses: it offers every one.
+
+A class document (`superoutride.class`), `content/classes/<id>.class.json`, names a way of playing and gives the rules
+that hold wherever it is played. A series document (`superoutride.series`), `content/series/<id>.series.json`, names
+its courses and the classes that play them, and gives each class the rules its document leaves out, since they depend
+on the courses. Each rule is given once, by the one or the other; a rule given by both, or by neither, is refused. Each
+`id` equals its file name stem, which is also its manifest ID. For example, a class and a series that plays it:
+
+```json
+{
+  "format": "superoutride.class",
+  "version": …,
+  "id": "traffic",
+  "title": "TRAFFIC",
+  "description": "A drive through everyday traffic.",
+  "laps": 1,
+  "vehicles": ["911_TURBO_3_3_1986"],
+  "entries": [
+    {
+      "vehicle": "911_TURBO_3_3_1986",
+      "color": "silver",
+      "start": { "from": "grid", "slot": 14 },
+      "messages": null
+    }
+  ],
+  "playerSlot": "last",
+  "chase": null,
+  "timeMargin": 1.35,
+  "fixedColors": false
+}
+```
 
 ```json
 {
@@ -19,27 +48,14 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
-  "image": "clubman",
+  "original": null,
+  "image": "tsukuba",
   "music": { "title": "placeholder-two" },
   "dev": true,
-  "racingLines": "own",
+  "courses": ["tsukuba"],
   "classes": [
     {
-      "id": "traffic",
-      "title": "TRAFFIC",
-      "courses": [{ "course": "tsukuba" }],
-      "laps": 1,
-      "vehicles": ["911_TURBO_3_3_1986"],
-      "entries": [
-        {
-          "vehicle": "911_TURBO_3_3_1986",
-          "color": "silver",
-          "start": { "from": "grid", "slot": 14 },
-          "messages": null
-        }
-      ],
-      "playerSlot": "last",
-      "chase": null,
+      "class": "traffic",
       "traffic": [
         {
           "density": 6,
@@ -56,9 +72,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
           "vehicles": [{ "vehicle": "911_TURBO_3_3_1986", "weight": 1 }],
           "speedKilometersPerHour": 150
         }
-      ],
-      "timeMargin": 1.35,
-      "fixedColors": false
+      ]
     }
   ]
 }
@@ -66,20 +80,23 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 
 `title` is the official display name, written in full wherever the series is named, and `description` its English
 description (K, 2026-11-11), as a course's: in the text tiles' characters, at most 40 and 190 characters, of the
-series alone and never of how a mode is played. An ARCADE TRIBUTE series' describes its reference game: its maker and
-year, and what it was. `image` names its series image, an opaque 40×30-tile [screen
+series alone and never of how a class is played. A series of an arcade original's courses describes that game: its maker and
+year, and what it was. `original` is that original, `{maker, year}`, or null. SELECT SERIES says under the card where the
+courses come from (`originLine`; K, 2027-01-02): `INSPIRED BY THE 1986 SEGA ARCADE GAME` for an original's,
+`A SUPER OUTRIDE ORIGINAL` for the game's own courses and `ALL COURSES` for FREE PLAY's. `image` names its series image, an opaque 40×30-tile [screen
 picture](image-assets.md#screen-pictures), or is null for a series without a world of its own, which stands in the
 main world (FREE PLAY, K, 2026-11-19). `music` names its `title` track, or null for a silent series, a delivered track
 by ID, which plays on its SELECT SERIES card and in its world; a run's race tracks are its course's ([Course
 sounds](courses.md#course-sounds); K, 2026-11-11). `dev: true` marks a development series: front ends show it only with DEV; it
-is visibility, not a rule. `racingLines` says whose racing lines its classes drive (K, 2026-12-02): `own`, its
-vehicles time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's
-courses (the game's own series, a way of playing on the originals' roads) drives the lines that course's own series
-time and times none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course,
-borrows. `classes` lists at least one class in selection order. A class is one set of
-rules and the courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full
+is visibility, not a rule. `courses` lists the series' courses in SELECT COURSE's order, each delivered, once and in no
+other series, or is null for every course offered. `classes` lists at least one class in selection order, each once by
+its ID. The first is the one the series' courses are measured by: its vehicles time their [racing lines](#racing-lines).
+Every class document is played by some series.
+
+A class has a display name `title` in full
 (at most a course name's 40 of the text tiles' characters, which break at the last space that fits into one or two
-lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its
+lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), a `description` of the way of playing alone,
+held as a series' is, and these rules: its `laps` (1 through 99), its
 RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
 `playerSlot`, `chase`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
 vehicles; see [Traffic](driving-and-contact.md#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), one for every
@@ -134,29 +151,28 @@ events](#race-time-and-events)). A `chase` class has two entries: the player's i
 starts from `chase` and takes part to the end, standing on no grid; the road
 beside the player's slot has room for it. Like any race it is won by being ahead at the goal.
 
-`courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
-the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
-rival), `traffic` (its density, a whole traffic value) and `timeMargin` (its clock, as OUTRUN A's none). A value a
-course leaves out is the class's, and the class gives it unless every course gives its own, in which case it gives
-none; every other rule is the class's alone. A class's offer of one course is its `CourseOffer` (`courseOffer`), which a run's plan
-resolves ([Run setup](#run-setup)). For example, ARCADE TRIBUTE - OUTRUN's one class OUTRUN has the margin 1.35 and OUTRUN A
+Three rules are a road's to decide, `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS road's
+rivals), `traffic` (its density, a whole traffic value) and `timeMargin` (its clock, as OUTRUN A's none), and may be given for one course alone: a class in a series document may list, in `courses`, those of the series'
+courses that give any, each `{ "course": <ID> }` with its values. A value a course leaves out is the class's, and the
+class gives it unless every course gives its own, in which case neither document does; every other rule is the same on every course.
+A class's offer of one course is its `CourseOffer` (`courseOffer`), which a run's plan
+resolves ([Run setup](#run-setup)). For example, OUTRUN's ARCADE TRIBUTE has the margin 1.35 and OUTRUN A
 `"timeMargin": null`, and each of its six courses its own traffic.
 
-A class may leave its course and vehicle to the player (K, 2026-11-19: FREE PLAY's six classes). `courses: null` is any
-course the front end offers; such a class has no clock (`timeMargin: null`) and no `stages`, its laps
+A class may leave its vehicle to the player, and FREE PLAY's six also their course (K, 2026-11-19). A class of a series whose
+`courses` is null has no clock (`timeMargin: null`) and no `stages`, its laps
 are cut to the course's lap maximum, and a course's grid takes as many of its grid entries as it holds, from the front.
 `vehicles: null` is any catalog vehicle; such a class names no vehicle and fixes no colors: each entry's `vehicle` and
 `color` are null, the player's own vehicle in a color the run's seed draws among its colors, apart from the player's
 while it has others, and its traffic's one candidate is `{ "vehicle": null, "weight": 1 }`, the player's vehicle. A
 class of any course or vehicle is admitted against its course when a run is planned on it (`planRun`), and the attract
-demo shows only classes of their own course and vehicles. FREE PLAY's classes (`content/series/free-play.series.json`)
+demo shows only classes of their own course and vehicles. FREE PLAY's classes
 run 3 laps, SOLO and TRAFFIC one grid entry (`playerSlot: first`), RACE and RACE + TRAFFIC sixteen (`last`), and CHASE
 and CHASE + TRAFFIC two (`chase: { "seconds": 3 }`, the player's entry in the first slot); their traffic is on lanes at
 80 km/h (K, 2026-11-19), 11.6, 8.7 and 10.6 vehicles per kilometre for TRAFFIC, RACE + TRAFFIC and CHASE + TRAFFIC,
 as OUTRUN A shows them.
 Admission checks each document once, from the build's files or the delivery manifest alike, against the delivered course
-IDs, the vehicle catalog, the screen pictures and the tracks. A course may be run by several classes of one or several
-series. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
+IDs, the vehicle catalog, the screen pictures and the tracks. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
 its field uses of the grid it starts from (the bike grid when every entry is a bike and the course has one), no bike
 among the candidate vehicles of a field that is not all bikes on a course with a bike grid (below, [Measured
 products](#measured-products)), every appearing entry having its place in its first stage for its vehicle
@@ -167,155 +183,49 @@ standing on a grid); the player's color does not change a
 plan's admission, so it is drawn or chosen after. A run plans the run it drives. The measured products serve the same
 set: each class on each course with every vehicle it offers there.
 
-The game's own series are one series a way of playing (K, 2026-12-19; [Product](product.md#the-games-own-series)),
-each named by it, its ID the name in lower case. The first product series is CLUBMAN; its
-document holds its classes, with their fields. It has the title track
-`placeholder-one` until K delivers its own. CLUBMAN runs TSUKUBA in PRODUCTION 750 (VFR750R),
-GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of 1.35, without traffic: sixteen grid entries of the
-class's vehicle in its four colors in turn, the player last.
+### The classes
 
-GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
-one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN SECTION 1 to
-4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), without a clock (K, 2026-12-20: places alone, as CANNONBALL;
-`timeMargin: null`), so its bikes have no reference times. Its sixteen entries are road
-motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
+ARCADE TRIBUTE (`arcade-tribute`) plays an original as it was, in that original's own series: every rule but `fixedColors` is the series' ([below](#the-originals-series)). Every other class is a way of playing the game's own.
+
+CLUBMAN (`clubman`) is a one-make race of 5 laps with a margin of 1.35, without traffic: sixteen grid entries, each the
+player's own vehicle, the VFR750R, the GOLF GTI 16V or the 911 TURBO 3.3, the player last (K, 2027-01-02: one class
+whose vehicle the player chooses, in place of a class a vehicle).
+
+GHOST RIDERS (`ghost-riders`; K, 2026-12-01) is sixteen road motorcycles through thick traffic, one run without a clock
+(K, 2026-12-20: places alone, as CANNONBALL), so its bikes have no reference times: four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
 entries in its sprite set's four colors in order; the player rides any of the four, taking the rearmost entry of its
-bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, each road's own: its
-original's ARCADE TRIBUTE lane vehicles, of equal weight, at 6.5 to 20.9 a kilometre by road and up to 90 km/h; nothing drives the racing line. It
-stands on its own picture (K, 2026-12-20) and plays TURBO OUTRUN's title track.
+bike, in its own chosen color, and the other fifteen are its rivals. Its traffic, each road's own, is one group in the lanes: that
+road's ARCADE TRIBUTE lane vehicles, of equal weight, at 6.5 to 20.9 a kilometre and up to 90 km/h; nothing drives the racing line.
 The bikes and their numbers and the density are for now.
 
-CANNONBALL (`cannonball`; K, 2026-12-02/03 and 2026-12-19) is the game's own series of sixteen sports cars of the
-1980s, one of each, across the open road: its one class, SPORTS CARS (ID `sports-cars`), runs TURBO OUTRUN SECTION 1
-to 4, then TOP SPEED A to D, each once without a clock (places alone, `timeMargin: null`), on its
-road's racing lines (`borrowed`). Its sixteen entries, one a vehicle in its listing's own color, stand on the grid by
+CANNONBALL (`cannonball`; K, 2026-12-02/03) is sixteen sports cars of the
+1980s, one of each, across the open road, one run without a clock (places alone). Its sixteen entries, one a vehicle in its listing's own color, stand on the grid by
 power to weight, the lowest in front (the curve's peak power over the mass: the FIREBIRD TRANS AM, RX-7 TURBO II,
 CORVETTE C4, 300ZX TURBO, SUPRA TURBO, CORVETTE C3, M3, TURBO ESPRIT, 928 S4, 911 TURBO, V8 VANTAGE, TESTAROSSA,
 959, COUNTACH 5000 QV, GTO and F40); the player drives any of the sixteen, taking its car's entry to the rearmost slot
 (`playerSlot: last`), and the other fifteen, in grid order, are its rivals. Its traffic is each road's ARCADE TRIBUTE
-lane group, its vehicles and 90 km/h, at 1.9 to 8.5 a kilometre by road; its racing-line traffic is left out. It stands on a provisional
-picture, TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
+lane group, its vehicles and 90 km/h, at 1.9 to 8.5 a kilometre by road; its racing-line traffic is left out.
 
-SIDEWAYS (`sideways`) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
-`drift`), runs TSUKUBA, then POLE POSITION II FUJI, TEST, SUZUKA and SEASIDE (K, 2026-12-19), 3 laps without a clock, eight DRIFT SPEC cars on the grid (the RX-7, the 300ZX
-and the Supra in turn), the player last. It borrows the racing lines and stands on a provisional picture, CLUBMAN's drawn again under its name (K, 2026-12-20).
+DRIFT BATTLE (`drift-battle`; K, 2026-12-19, and 2027-01-02 for a name plain to Japanese players too, in place of
+SIDEWAYS) is a field in which every car drifts: 3 laps without a clock, eight DRIFT SPEC cars on the grid (the RX-7, the
+300ZX and the Supra in turn), the player last.
 
-SUNDAY DRIVERS (`sunday-drivers`; K, 2026-12-19) is the game's own series of an everyday car among
-traffic that drifts in earnest: its one class, FAMILY CARS (ID `family-cars`), runs OUTRUN A, B, C LEFT, C RIGHT, D and
-E, one run each on their racing lines (`borrowed`), without a clock (`timeMargin: null`; K, 2026-12-29), since
+SUNDAY DRIVERS (`sunday-drivers`; K, 2026-12-19) is an everyday car among traffic that drifts in earnest, one run
+without a clock (K, 2026-12-29), since
 at its traffic's density no vehicle its run driver drove kept OUTRUN's. The player drives the VOLKSWAGEN BEETLE 1500 of 1968, the NOVA of 1975 or the LTD COUNTRY SQUIRE of 1979,
 or, on trial (K, 2026-12-29), the TESTAROSSA or the F40 of 1988, alone: its one entry names no vehicle, the player's own in its own color, in the grid's first slot (`own`). Its
 traffic is OUTRUN's lane cars and the TESTAROSSA at 30 a kilometre (K, 2026-12-29: as dense as it goes; the most cars slide at once near 30,
 and denser traffic queues and slides less), on the racing line (K, 2026-12-20: the
 traffic may aim at the racing line too, which is simpler than its lanes) at full speed (no traffic speed; K,
 2026-12-20: every one of them flat out, drifting), every vehicle in its DRIFT SPEC (the BEETLE, C3, CARGO, E30, SJ410,
-W123, MORRIS and TESTAROSSA DRIFT SPEC), which drift as their drivers drive the line; OUTRUN's racing-line traffic is left out. It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
+W123, MORRIS and TESTAROSSA DRIFT SPEC), which drift as their drivers drive the line.
 
-ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
-is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
-courses POLE POSITION II FUJI and the others; K, 2026-11-11: names are written in full; K, 2026-12-19). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
-SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting). Its clock
-gives the laps what the original's does: a margin of 1.6 on the first, 1.15 on the second and 1.3 on the last two (K, 2027-01-02),
-which is 1.35 over the race dealt out as the original's [lap times](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road) are, 75, 49, 56 and 56.
-Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
-rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
-WHITE/BLUE (`fixedColors`). The cars the player laps are traffic (K, 2027-01-02: as many around the player on every lap
-as [the original's](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road)): M23 ARCADE SPECs at 20 a kilometre on every course, driving their lanes at up to 180 km/h and slowing for the corners as every driver does. It runs POLE POSITION II's [product
-courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording.
+RENDEZVOUS (`rendezvous`; K, 2026-12-01) is roads that fork and join without end: a rival met
+where two roads join drives with the player until a fork parts them, and all of them drive the last stage together. Each
+series that plays it gives its vehicle, its rivals, its traffic and its clock.
 
-ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its [product
-course](courses.md#enduro-racers-product-course) (K, 2026-12-30). Its one class, ENDURO RACER, is one run of the five stages with a margin of 1.35. It is ridden on
-the Honda XR600R of 1985 (K, 2026-11-18; [Road
-motorcycles](../vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
-the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
-(`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
-first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): XR600Rs driven hard on
-the racing line at 9 a kilometre, and Wranglers of 1987 in their lanes at 3, in place of the original's buggies until the
-Mitsubishi Pajero 2600 is delivered (K, 2027-01-02). All drive at up to 100 km/h, 0.8 of the player's top speed, and about
-two stand within 150 m ahead, as in the [original](../originals/enduro-racer/research.md#the-clock-and-the-riders-on-the-road).
-Their shares are provisional.
-
-ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its [product
-courses](courses.md#super-hang-ons-product-courses) (K, 2026-12-30): AFRICA, ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
-limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](../vehicles/NSR500_1984.md)): its
-field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
-(`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
-GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
-passes are traffic of one group, NSR500s driven hard on the racing line (`path: line`) in any of its liveries, at 0.2
-to 2.1 a kilometre by course and up to 150 km/h (provisional). The original's turbo is not made.
-
-ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
-courses](courses.md#outruns-product-courses) A, B, C LEFT, C RIGHT, D
-and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
-rivals. Its traffic is of two groups, after the original's (K, 2026-12-01). In the lanes, seven vehicles of equal
-weight: the Beetle 1500 of 1968, the Corvette Stingray of 1970, the Cargo CF6000 of 1986, the 325i Convertible of 1986,
-the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 to 10.9 a kilometre by road and up to 90 km/h; on the racing line, European sports cars driven hard, the 911 Turbo 3.3 of 1986 and the M3 of
-1987 (K, 2026-12-03), of equal weight, at 0.5 to 2.3 a kilometre by road and up to 150 km/h. The
-GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
-gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
-margin of 1.35; A has no clock for now ([open](../NEXT.md#courses-of-the-originals)). The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
-mended.
-
-ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its [product
-courses](courses.md#top-speeds-product-courses), A to D REJOINED (K, 2027-01-02), each one run without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE RED (`fixedColors`), from the grid's
-first slot (`own`), without rivals; the original's nitro is not made. Its traffic is of two groups (K, 2026-12-01). In
-the lanes, US vehicles alone, seven of equal weight: the Nova of 1975, the F-150 of 1975, the Wrangler of 1987, the LTD
-Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of 1980, at 13.3 to 14.1 a
-kilometre by road and up to 90 km/h; on the racing line, Japanese sports cars driven hard, the 300ZX Turbo
-of 1986 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre by road and up to 150 km/h. The 325i Convertible of 1986 and the 240D of 1977 left it
-(K, 2026-12-01). The densities and speeds are OUTRUN's, for now.
-
-ARCADE TRIBUTE - CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
-nothing new, on its [product courses](courses.md#chase-hqs-product-courses) STAGE 1 to 5 (K, 2026-12-31),
-each one run without a clock. The player drives the 928 S4 of 1987, in BLACK (`fixedColors`), from the
-grid's first slot, and each stage's car passes it from behind as every CHASE's rival does, GO coming 3 seconds after it
-passes in every class for now (`chase: { "seconds": 3 }`; K, 2026-11-28, each class's to be set): the Turbo Esprit of
-1984 in MONACO WHITE, the Countach 5000 QV of 1985 in GIALLO FLY, the 911 Turbo 3.3 of 1986 in SILVER, the GTO of 1984
-in H.Q. BLUE and the 928 S4 of 1987 in GUARDS RED (K, 2026-11-24: the player's own car in red; K's choice, not a reading
-of the original). It is won by being ahead of the car at the goal. Its traffic is one group, in the lanes, for now six
-vehicles of equal weight: the F-150 of 1975, the Nova of 1975 (K, 2026-11-26 and 2026-11-28), the LTD Country Squire of
-1979, a woodgrain family wagon (K, 2026-11-30), the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of
-1980 (K, 2026-12-01), at 9.4 to 12.4 a kilometre by stage and up to 90 km/h; none drives the racing line. The original's clock, its time
-extensions, turbo, beacon and siren, and stopping the car by ramming are not made.
-
-ARCADE TRIBUTE - TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
-courses](courses.md#turbo-outruns-product-courses) SECTION 1 to 4 (K, 2026-12-31), each one
-run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in
-GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`). Its
-traffic is of two groups (K, 2026-12-01). In the lanes, seven vehicles of equal weight: the Nova of 1975, the Morris 850
-of 1960, the Wrangler of 1987, the 911 Turbo 3.3 of 1986, the F-700 of 1980 (K, 2026-12-26), the F-150 of 1975 and the
-Beetle 1500 of 1968, at 9 to 11.4 a kilometre by section and up to 90 km/h; on the racing line, US sports cars driven
-hard, the Corvette C4 of 1984 (K, 2026-12-01) and the Firebird Trans Am of 1979, of equal weight, at 0.2 to 1.2 a
-kilometre by section and up to 150 km/h. The densities and speeds are for now. The police Nova of 1975 is to chase the
-player (K, 2026-12-01); no vehicle chases the player in main, and the rules of a chasing car are not designed. On the
-original courses the F40's reference runs recover 4 to 10 times a section.
-
-ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its [product
-courses](courses.md#final-lap-2s-product-courses) JAPAN, MONACO, ITALY and USA (K, 2026-12-31), 4 laps each with a margin of 1.35. The player drives the MP4/4, for now, from the last of
-eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
-traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
-(provisional).
-
-ARCADE TRIBUTE - WEC LE MANS 24 is delivered on its [product
-course](courses.md#wec-le-mans-24s-product-course), its cars for now (K, 2026-12-31): no Group C car is in the catalog, so
-each part is played by one Formula One car, to be replaced by name in its document: the player's by the MP4/4
-(`fixedColors`), its rivals' by the FERRARI 640 and its traffic's by the LOTUS 79 ARCADE SPEC. It is one run of the
-original's four laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
-running program: the player third, in the grid's slot 2 (`own`), as the original's own car is behind the two on either
-side of it. Its traffic is of one group, on the racing line, at 5.5 a kilometre and up to 270 km/h, as the original's
-other cars ran in one drive of it. Its title track is its original's own.
-
-ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
-Turbo of 1986 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,
-of one group, on the racing line; no traffic drives the lanes. Cars stand parked on its streets: the Firebird Trans Am
-of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
-deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
-
-RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival met
-where two roads join drives with the player until a fork parts them, and all of them drive the last stage together. Its
-one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](../originals/outrun/road-data.md#outruns-roads) themselves,
-on their racing lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E
+In OUTRUN it runs the [six roads](../originals/outrun/road-data.md#outruns-roads) from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as ARCADE TRIBUTE's: B to E
 with a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot
 (`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
 the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster
@@ -342,12 +252,10 @@ follow me into the sun." and "Going my way? Lead on, I'm right behind.". At stag
 fork, the Countach's entry alone says one, as it joins, as ALL: "Miss us?". Its traffic is one group, in the lanes, at
 10.7 to 13.2 a kilometre by road and up to 90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on
 its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one
-vehicle in eight a motorcycle; none drives the racing line. It stands on its own picture (K, 2026-12-20) and plays
-OUTRUN's title track for now.
+vehicle in eight a motorcycle; none drives the racing line.
 
-Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs [TOP SPEED A to D
-REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s [product courses](courses.md#top-speeds-product-courses)
-(K, 2027-01-01), whose four roads meet just after GO, part at each fork
+In TOP SPEED (K, 2026-12-20) it runs the [roads](../originals/top-speed/road-data.md#top-speed-rejoined) A to D REJOINED,
+whose four roads meet just after GO, part at each fork
 and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always goodbye, at a merge
 always hello): four cars drive A to D, one each, every rival running its own course's road ([Series
 documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first
@@ -359,7 +267,124 @@ says a line as it comes in and, as it leaves, one where it passes the fork first
 C3 "Howdy, partner! Mind the company?", "Trail splits here, partner. Adios!" and "Easy there, cowboy. Till the next
 merge."; the C4 "Coming through! Room for one more?", "Splitting off. See you down the line!" and "You lead, I turn. See
 you at the merge."; the Trans Am "Hey, rotary! Let's see what you got.", "My road goes this way. Catch ya later!" and
-"Not bad, rotary. See ya at the merge!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group on the same road.
+"Not bad, rotary. See ya at the merge!". Its traffic is ARCADE TRIBUTE's lane group on the same road.
+
+### The game's own series
+
+TSUKUBA (`tsukuba`) has one course, TSUKUBA, and is played as CLUBMAN and DRIFT BATTLE. It has the title track
+`placeholder-one` until K delivers its own.
+
+### The originals' series
+
+Each original's series has its [product courses](courses.md), in the original's order, is named by the original's title,
+and is played first as ARCADE TRIBUTE, whose rules follow here, then in the game's own ways (K, 2027-01-02):
+
+| Series           | Besides ARCADE TRIBUTE                   |
+| ---------------- | ---------------------------------------- |
+| POLE POSITION II | DRIFT BATTLE                             |
+| OUTRUN           | RENDEZVOUS, GHOST RIDERS, SUNDAY DRIVERS |
+| TOP SPEED        | RENDEZVOUS, GHOST RIDERS, CANNONBALL     |
+| CHASE H.Q.       | GHOST RIDERS                             |
+| TURBO OUTRUN     | GHOST RIDERS, CANNONBALL                 |
+| The others       | none                                     |
+
+POLE POSITION II (K, 2026-11-09) plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
+SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting). Its clock
+gives the laps what the original's does: a margin of 1.6 on the first, 1.15 on the second and 1.3 on the last two (K, 2027-01-02),
+which is 1.35 over the race dealt out as the original's [lap times](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road) are, 75, 49, 56 and 56.
+Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
+rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
+WHITE/BLUE (`fixedColors`). The cars the player laps are traffic (K, 2027-01-02: as many around the player on every lap
+as [the original's](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road)): M23 ARCADE SPECs at 20 a kilometre on every course, driving their lanes at up to 180 km/h and slowing for the corners as every driver does. It runs POLE POSITION II's [product
+courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30). Its title track is K's recording.
+
+ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its [product
+course](courses.md#enduro-racers-product-course) (K, 2026-12-30). It is one run of the five stages with a margin of 1.35. It is ridden on
+the Honda XR600R of 1985 (K, 2026-11-18; [Road
+motorcycles](../vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
+the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
+(`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
+first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): XR600Rs driven hard on
+the racing line at 9 a kilometre, and Wranglers of 1987 in their lanes at 3, in place of the original's buggies until the
+Mitsubishi Pajero 2600 is delivered (K, 2027-01-02). All drive at up to 100 km/h, 0.8 of the player's top speed, and about
+two stand within 150 m ahead, as in the [original](../originals/enduro-racer/research.md#the-clock-and-the-riders-on-the-road).
+Their shares are provisional.
+
+SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its [product
+courses](courses.md#super-hang-ons-product-courses) (K, 2026-12-30): AFRICA, ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
+limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](../vehicles/NSR500_1984.md)): its
+field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
+(`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
+GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
+passes are traffic of one group, NSR500s driven hard on the racing line (`path: line`) in any of its liveries, at 0.2
+to 2.1 a kilometre by course and up to 150 km/h (provisional). The original's turbo is not made.
+
+OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
+courses](courses.md#outruns-product-courses) A, B, C LEFT, C RIGHT, D
+and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
+rivals. Its traffic is of two groups, after the original's (K, 2026-12-01). In the lanes, seven vehicles of equal
+weight: the Beetle 1500 of 1968, the Corvette Stingray of 1970, the Cargo CF6000 of 1986, the 325i Convertible of 1986,
+the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 to 10.9 a kilometre by road and up to 90 km/h; on the racing line, European sports cars driven hard, the 911 Turbo 3.3 of 1986 and the M3 of
+1987 (K, 2026-12-03), of equal weight, at 0.5 to 2.3 a kilometre by road and up to 150 km/h. The
+GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
+gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
+margin of 1.35; A has no clock for now ([open](../NEXT.md#courses-of-the-originals)). The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
+mended.
+
+TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its [product
+courses](courses.md#top-speeds-product-courses), A to D REJOINED (K, 2027-01-02), each one run without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE RED (`fixedColors`), from the grid's
+first slot (`own`), without rivals; the original's nitro is not made. Its traffic is of two groups (K, 2026-12-01). In
+the lanes, US vehicles alone, seven of equal weight: the Nova of 1975, the F-150 of 1975, the Wrangler of 1987, the LTD
+Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of 1980, at 13.3 to 14.1 a
+kilometre by road and up to 90 km/h; on the racing line, Japanese sports cars driven hard, the 300ZX Turbo
+of 1986 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre by road and up to 150 km/h. The 325i Convertible of 1986 and the 240D of 1977 left it
+(K, 2026-12-01). The densities and speeds are OUTRUN's, for now.
+
+CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
+nothing new, on its [product courses](courses.md#chase-hqs-product-courses) STAGE 1 to 5 (K, 2026-12-31),
+each one run without a clock. The player drives the 928 S4 of 1987, in BLACK (`fixedColors`), from the
+grid's first slot, and each stage's car passes it from behind as every CHASE's rival does, GO coming 3 seconds after it
+passes in every class for now (`chase: { "seconds": 3 }`; K, 2026-11-28, each class's to be set): the Turbo Esprit of
+1984 in MONACO WHITE, the Countach 5000 QV of 1985 in GIALLO FLY, the 911 Turbo 3.3 of 1986 in SILVER, the GTO of 1984
+in H.Q. BLUE and the 928 S4 of 1987 in GUARDS RED (K, 2026-11-24: the player's own car in red; K's choice, not a reading
+of the original). It is won by being ahead of the car at the goal. Its traffic is one group, in the lanes, for now six
+vehicles of equal weight: the F-150 of 1975, the Nova of 1975 (K, 2026-11-26 and 2026-11-28), the LTD Country Squire of
+1979, a woodgrain family wagon (K, 2026-11-30), the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of
+1980 (K, 2026-12-01), at 9.4 to 12.4 a kilometre by stage and up to 90 km/h; none drives the racing line. The original's clock, its time
+extensions, turbo, beacon and siren, and stopping the car by ramming are not made.
+
+TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
+courses](courses.md#turbo-outruns-product-courses) SECTION 1 to 4 (K, 2026-12-31), each one
+run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in
+GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`). Its
+traffic is of two groups (K, 2026-12-01). In the lanes, seven vehicles of equal weight: the Nova of 1975, the Morris 850
+of 1960, the Wrangler of 1987, the 911 Turbo 3.3 of 1986, the F-700 of 1980 (K, 2026-12-26), the F-150 of 1975 and the
+Beetle 1500 of 1968, at 9 to 11.4 a kilometre by section and up to 90 km/h; on the racing line, US sports cars driven
+hard, the Corvette C4 of 1984 (K, 2026-12-01) and the Firebird Trans Am of 1979, of equal weight, at 0.2 to 1.2 a
+kilometre by section and up to 150 km/h. The densities and speeds are for now. The police Nova of 1975 is to chase the
+player (K, 2026-12-01); no vehicle chases the player in main, and the rules of a chasing car are not designed. On the
+original courses the F40's reference runs recover 4 to 10 times a section.
+
+FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its [product
+courses](courses.md#final-lap-2s-product-courses) JAPAN, MONACO, ITALY and USA (K, 2026-12-31), 4 laps each with a margin of 1.35. The player drives the MP4/4, for now, from the last of
+eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
+traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
+(provisional).
+
+WEC LE MANS 24 is delivered on its [product
+course](courses.md#wec-le-mans-24s-product-course), its cars for now (K, 2026-12-31): no Group C car is in the catalog, so
+each part is played by one Formula One car, to be replaced by name in its document: the player's by the MP4/4
+(`fixedColors`), its rivals' by the FERRARI 640 and its traffic's by the LOTUS 79 ARCADE SPEC. It is one run of the
+original's four laps, laid end to end, with a margin of 1.35. Its field is the original's twelve at GO, read from its
+running program: the player third, in the grid's slot 2 (`own`), as the original's own car is behind the two on either
+side of it. Its traffic is of one group, on the racing line, at 5.5 a kilometre and up to 270 km/h, as the original's
+other cars ran in one drive of it. Its title track is its original's own.
+
+CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
+Turbo of 1986 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,
+of one group, on the racing line; no traffic drives the lanes. Cars stand parked on its streets: the Firebird Trans Am
+of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
+deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
 
 ## Front end selection document
 
@@ -369,19 +394,18 @@ you at the merge."; the Trans Am "Hey, rotary! Let's see what you got.", "My roa
 ```text
 FrontEndSelection {
   format: "superoutride.front-end-selection", version,
-  series: [<series ID> | {id, music, title, description, image}]
+  series: [<series ID> | {id, music, title, description, original, image}]
 }
 ```
 
-`series` are SELECT SERIES' series in order, ARCADE TRIBUTE's in the reference games' order and the game's own after
-them (K, 2026-11-09), in K's order of the ways of playing: RENDEZVOUS, GHOST RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS
-and CLUBMAN, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
+`series` are SELECT SERIES' series in order, the originals' in the reference games' order and the game's own after
+them (K, 2026-11-09), TSUKUBA, then FREE PLAY. The reference games' order is that of their first arcade operation in Japan (K, 2026-11-18):
 POLE POSITION II (1983), ENDURO RACER and OUTRUN (July and September 1986), WEC LE MANS 24 (1986, after OUTRUN until
 its month is confirmed), SUPER HANG-ON, TOP SPEED and CONTINENTAL
 CIRCUS (1987), CHASE H.Q. (1988), TURBO OUTRUN and BIG RUN (February and autumn 1989), FINAL LAP 2 and CISCO HEAT
 (August and October 1990); the [course texts](courses.md#course-texts) and the series' title tracks' `selectionOrder` follow it.
 A series with a document is listed by its ID alone. One without a document yet is a teaser, which names what its
-document will hold: a delivered track, its title, its description and its picture, the
+document will hold: a delivered track, its title, its description, its original and its picture, the
 [screen picture](image-assets.md#screen-pictures) of that name, 40×30 tiles and opaque, as a series document's `image`
 (`seriesImage`). A series is listed once it has a document or a whole teaser. SELECT SERIES shows a teaser and denies its
 CONFIRM. Every series document but a DEV one is listed, and no DEV one is: with `dev=1` every DEV series follows the
@@ -791,9 +815,9 @@ last bits, so the Node tool alone measures.
 ## Racing lines
 
 A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../../tools/authoring/racing-line.ts)). Every vehicle drives the same lines. They depend on the
-course and on the vehicles that time them, every vehicle a class of a series with its own lines (`racingLines: own`)
-runs on the course (`measuringVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
-reference runs drive the lines the course's own series time. A course no class of such a series runs is timed by no
+course and on the vehicles that time them, every vehicle the first class of the course's series
+offers (`measuringVehicles`). The series' other classes time none (K, 2026-12-02): their vehicles'
+reference runs drive the same lines, so adding a way of playing never moves a road's lines, reference times or clocks. A course in no series is timed by no
 vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only ones solved.
 
 - **Shape.** For a length weight `λ` they minimise `J_λ = Σ m κ² + λ Σ len`. The first sum is the squared path

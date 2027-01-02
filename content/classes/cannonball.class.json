@@ -1,0 +1,176 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "cannonball",
+  "title": "CANNONBALL",
+  "description": "Sixteen sports cars of the '80s, one of each, flat out across the open road through everyday traffic. No clock: only the order at the finish counts.",
+  "laps": 1,
+  "vehicles": [
+    "PONTIAC_FIREBIRD_TRANS_AM_1979",
+    "RX_7_TURBO_II_1987",
+    "CORVETTE_C4_1984",
+    "NISSAN_300ZX_TURBO_1987",
+    "TOYOTA_SUPRA_TURBO_1987",
+    "CORVETTE_C3_1970",
+    "BMW_M3_1987",
+    "TURBO_ESPRIT_1984",
+    "PORSCHE_928_S4_1987",
+    "911_TURBO_3_3_1986",
+    "ASTON_MARTIN_V8_VANTAGE_1987",
+    "TESTAROSSA",
+    "PORSCHE_959_1987",
+    "COUNTACH_5000_QV_1985",
+    "FERRARI_GTO_1984",
+    "FERRARI_F40_1988"
+  ],
+  "entries": [
+    {
+      "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+      "color": "starlight-black",
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "RX_7_TURBO_II_1987",
+      "color": "sunrise-red",
+      "start": {
+        "from": "grid",
+        "slot": 1
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "CORVETTE_C4_1984",
+      "color": "red",
+      "start": {
+        "from": "grid",
+        "slot": 2
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "NISSAN_300ZX_TURBO_1987",
+      "color": "regatta-red",
+      "start": {
+        "from": "grid",
+        "slot": 3
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+      "color": "red-pearl",
+      "start": {
+        "from": "grid",
+        "slot": 4
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "CORVETTE_C3_1970",
+      "color": "monza-red",
+      "start": {
+        "from": "grid",
+        "slot": 5
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "BMW_M3_1987",
+      "color": "henna-red",
+      "start": {
+        "from": "grid",
+        "slot": 6
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "TURBO_ESPRIT_1984",
+      "color": "monaco-white",
+      "start": {
+        "from": "grid",
+        "slot": 7
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "PORSCHE_928_S4_1987",
+      "color": "black",
+      "start": {
+        "from": "grid",
+        "slot": 8
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "911_TURBO_3_3_1986",
+      "color": "silver",
+      "start": {
+        "from": "grid",
+        "slot": 9
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987",
+      "color": "suffolk-red",
+      "start": {
+        "from": "grid",
+        "slot": 10
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "TESTAROSSA",
+      "color": "rosso-corsa",
+      "start": {
+        "from": "grid",
+        "slot": 11
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "PORSCHE_959_1987",
+      "color": "grand-prix-white",
+      "start": {
+        "from": "grid",
+        "slot": 12
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "COUNTACH_5000_QV_1985",
+      "color": "giallo-fly",
+      "start": {
+        "from": "grid",
+        "slot": 13
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "FERRARI_GTO_1984",
+      "color": "rosso-corsa",
+      "start": {
+        "from": "grid",
+        "slot": 14
+      },
+      "messages": null
+    },
+    {
+      "vehicle": "FERRARI_F40_1988",
+      "color": "rosso-corsa",
+      "start": {
+        "from": "grid",
+        "slot": 15
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "last",
+  "chase": null,
+  "timeMargin": null,
+  "fixedColors": false
+}

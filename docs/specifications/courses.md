@@ -1275,7 +1275,7 @@ GOAL.
 `top-speed-a-rejoined-product` to `-d-rejoined-product` are [TOP SPEED
 REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s, the original's four roads as one map (K, 2027-01-02:
 they alone are TOP SPEED's product). They keep its roads, forks, merges and gates, and name one another in their
-joinings; ARCADE TRIBUTE - TOP SPEED and RENDEZVOUS run them. Their pictures are its product pictures,
+joinings; the TOP SPEED series runs them. Their pictures are its product pictures,
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 

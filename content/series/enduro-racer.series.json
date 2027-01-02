@@ -1,0 +1,102 @@
+{
+  "format": "superoutride.series",
+  "version": 34,
+  "id": "enduro-racer",
+  "title": "ENDURO RACER",
+  "description": "An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
+  "original": {
+    "maker": "SEGA",
+    "year": 1986
+  },
+  "image": "enduro-racer",
+  "music": {
+    "title": "enduro-racer"
+  },
+  "dev": false,
+  "courses": [
+    "enduro-racer-product"
+  ],
+  "classes": [
+    {
+      "class": "arcade-tribute",
+      "laps": 1,
+      "vehicles": [
+        "XR600R_1985"
+      ],
+      "entries": [
+        {
+          "vehicle": "XR600R_1985",
+          "color": "blue-white",
+          "start": {
+            "from": "grid",
+            "slot": 0
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "XR600R_1985",
+          "color": "white-red",
+          "start": {
+            "from": "grid",
+            "slot": 1
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "XR600R_1985",
+          "color": "yellow-blue",
+          "start": {
+            "from": "grid",
+            "slot": 2
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "XR600R_1985",
+          "color": "black-lime",
+          "start": {
+            "from": "grid",
+            "slot": 3
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "XR600R_1985",
+          "color": "red-yellow",
+          "start": {
+            "from": "grid",
+            "slot": 4
+          },
+          "messages": null
+        }
+      ],
+      "playerSlot": "first",
+      "chase": null,
+      "traffic": [
+        {
+          "density": 3,
+          "path": "lane",
+          "speedKilometersPerHour": 100,
+          "vehicles": [
+            {
+              "vehicle": "JEEP_WRANGLER_1987",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "density": 9,
+          "path": "line",
+          "speedKilometersPerHour": 100,
+          "vehicles": [
+            {
+              "vehicle": "XR600R_1985",
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "timeMargin": 1.35
+    }
+  ]
+}

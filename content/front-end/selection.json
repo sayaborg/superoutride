@@ -1,43 +1,50 @@
 {
   "format": "superoutride.front-end-selection",
-  "version": 5,
+  "version": 6,
   "series": [
-    "arcade-tribute-pole-position-ii",
-    "arcade-tribute-enduro-racer",
-    "arcade-tribute-outrun",
-    "arcade-tribute-wec-le-mans-24",
-    "arcade-tribute-super-hang-on",
-    "arcade-tribute-top-speed",
+    "pole-position-ii",
+    "enduro-racer",
+    "outrun",
+    "wec-le-mans-24",
+    "super-hang-on",
+    "top-speed",
     {
-      "id": "arcade-tribute-continental-circus",
-      "music": "arcade-tribute-continental-circus",
-      "title": "ARCADE TRIBUTE - CONTINENTAL CIRCUS",
-      "description": "TAITO, 1987. Formula One around eight Grands Prix of the world, seen in true 3D through shutter glasses hung over the cabinet: billed as the world's first 3D racing game.",
-      "image": "arcade-tribute-continental-circus"
+      "id": "continental-circus",
+      "music": "continental-circus",
+      "title": "CONTINENTAL CIRCUS",
+      "description": "Formula One around eight Grands Prix of the world, seen in true 3D through shutter glasses hung over the cabinet: billed as the world's first 3D racing game.",
+      "original": {
+        "maker": "TAITO",
+        "year": 1987
+      },
+      "image": "continental-circus"
     },
-    "arcade-tribute-chase-hq",
-    "arcade-tribute-turbo-outrun",
+    "chase-hq",
+    "turbo-outrun",
     {
-      "id": "arcade-tribute-big-run",
-      "music": "arcade-tribute-big-run",
-      "title": "ARCADE TRIBUTE - BIG RUN",
-      "description": "JALECO, 1989. The Paris-Dakar rally from Tripoli to Dakar, over desert, savanna and swamp, in a car like the 1986 winner, against the clock on every leg.",
-      "image": "arcade-tribute-big-run"
+      "id": "big-run",
+      "music": "big-run",
+      "title": "BIG RUN",
+      "description": "The Paris-Dakar rally from Tripoli to Dakar, over desert, savanna and swamp, in a car like the 1986 winner, against the clock on every leg.",
+      "original": {
+        "maker": "JALECO",
+        "year": 1989
+      },
+      "image": "big-run"
     },
-    "arcade-tribute-final-lap-2",
+    "final-lap-2",
     {
-      "id": "arcade-tribute-cisco-heat",
-      "music": "arcade-tribute-cisco-heat",
-      "title": "ARCADE TRIBUTE - CISCO HEAT",
-      "description": "JALECO, 1990. A police car race through San Francisco: squad cars flying over its hills and around its corners, past the Golden Gate, with taxis, trams and fire engines in the way.",
-      "image": "arcade-tribute-cisco-heat"
+      "id": "cisco-heat",
+      "music": "cisco-heat",
+      "title": "CISCO HEAT",
+      "description": "A police car race through San Francisco: squad cars flying over its hills and around its corners, past the Golden Gate, with taxis, trams and fire engines in the way.",
+      "original": {
+        "maker": "JALECO",
+        "year": 1990
+      },
+      "image": "cisco-heat"
     },
-    "rendezvous",
-    "ghost-riders",
-    "cannonball",
-    "sunday-drivers",
-    "sideways",
-    "clubman",
+    "tsukuba",
     "free-play"
   ]
 }

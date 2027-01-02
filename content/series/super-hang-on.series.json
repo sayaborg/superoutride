@@ -1,0 +1,174 @@
+{
+  "format": "superoutride.series",
+  "version": 34,
+  "id": "super-hang-on",
+  "title": "SUPER HANG-ON",
+  "description": "The sequel to Hang-On: a 500cc racer across four continents, from Africa's six stages to Europe's eighteen, with a turbo beyond 280 km/h and four tunes to ride to.",
+  "original": {
+    "maker": "SEGA",
+    "year": 1987
+  },
+  "image": "super-hang-on",
+  "music": {
+    "title": "super-hang-on"
+  },
+  "dev": false,
+  "courses": [
+    "super-hang-on-africa-product",
+    "super-hang-on-asia-product",
+    "super-hang-on-america-product",
+    "super-hang-on-europe-product"
+  ],
+  "classes": [
+    {
+      "class": "arcade-tribute",
+      "laps": 1,
+      "vehicles": [
+        "NSR500_1984"
+      ],
+      "entries": [
+        {
+          "vehicle": "NSR500_1984",
+          "color": "yellow-black",
+          "start": {
+            "from": "grid",
+            "slot": 0
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "green-yellow",
+          "start": {
+            "from": "grid",
+            "slot": 1
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "black-red",
+          "start": {
+            "from": "grid",
+            "slot": 2
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "sky-pink",
+          "start": {
+            "from": "grid",
+            "slot": 3
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "navy-orange",
+          "start": {
+            "from": "grid",
+            "slot": 4
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "lime-purple",
+          "start": {
+            "from": "grid",
+            "slot": 5
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "white-green",
+          "start": {
+            "from": "grid",
+            "slot": 6
+          },
+          "messages": null
+        },
+        {
+          "vehicle": "NSR500_1984",
+          "color": "red-blue",
+          "start": {
+            "from": "grid",
+            "slot": 7
+          },
+          "messages": null
+        }
+      ],
+      "playerSlot": "last",
+      "chase": null,
+      "timeMargin": 1.35,
+      "courses": [
+        {
+          "course": "super-hang-on-africa-product",
+          "traffic": [
+            {
+              "density": 1.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NSR500_1984",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "super-hang-on-asia-product",
+          "traffic": [
+            {
+              "density": 2.1,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NSR500_1984",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "super-hang-on-america-product",
+          "traffic": [
+            {
+              "density": 0.2,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NSR500_1984",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "super-hang-on-europe-product",
+          "traffic": [
+            {
+              "density": 0.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NSR500_1984",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

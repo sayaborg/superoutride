@@ -1,0 +1,1110 @@
+{
+  "format": "superoutride.series",
+  "version": 34,
+  "id": "top-speed",
+  "title": "TOP SPEED",
+  "description": "Called Full Throttle in Japan. A red sports car across America in five stages, roads forking halfway through, and a nitro button for bursts past 400 km/h.",
+  "original": {
+    "maker": "TAITO",
+    "year": 1987
+  },
+  "image": "top-speed",
+  "music": {
+    "title": "top-speed"
+  },
+  "dev": false,
+  "courses": [
+    "top-speed-a-rejoined-product",
+    "top-speed-b-rejoined-product",
+    "top-speed-c-rejoined-product",
+    "top-speed-d-rejoined-product"
+  ],
+  "classes": [
+    {
+      "class": "arcade-tribute",
+      "laps": 1,
+      "vehicles": [
+        "RX_7_TURBO_II_1987"
+      ],
+      "entries": [
+        {
+          "vehicle": "RX_7_TURBO_II_1987",
+          "color": "sunrise-red",
+          "start": {
+            "from": "grid",
+            "slot": 0
+          },
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "timeMargin": null,
+      "courses": [
+        {
+          "course": "top-speed-a-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b-rejoined-product",
+          "traffic": [
+            {
+              "density": 14.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.3,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.3,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "NISSAN_300ZX_TURBO_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "TOYOTA_SUPRA_TURBO_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "rendezvous",
+      "vehicles": [
+        "RX_7_TURBO_II_1987"
+      ],
+      "timeMargin": null,
+      "courses": [
+        {
+          "course": "top-speed-a-rejoined-product",
+          "entries": [
+            {
+              "vehicle": "RX_7_TURBO_II_1987",
+              "color": "sunrise-red",
+              "start": {
+                "from": "grid",
+                "slot": 0
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Howdy, partner! Mind the company?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Trail splits here, partner. Adios!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Easy there, cowboy. Till the next merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "CORVETTE_C4_1984",
+              "color": "white",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Coming through! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Splitting off. See you down the line!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "You lead, I turn. See you at the merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "color": "starlight-black",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
+                "onward": null
+              }
+            }
+          ],
+          "traffic": [
+            {
+              "density": 13.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b-rejoined-product",
+          "entries": [
+            {
+              "vehicle": "RX_7_TURBO_II_1987",
+              "color": "sunrise-red",
+              "start": {
+                "from": "grid",
+                "slot": 0
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Howdy, partner! Mind the company?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Trail splits here, partner. Adios!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Easy there, cowboy. Till the next merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "CORVETTE_C4_1984",
+              "color": "white",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Coming through! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Splitting off. See you down the line!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "You lead, I turn. See you at the merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "color": "starlight-black",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
+                "onward": null
+              }
+            }
+          ],
+          "traffic": [
+            {
+              "density": 13.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c-rejoined-product",
+          "entries": [
+            {
+              "vehicle": "RX_7_TURBO_II_1987",
+              "color": "sunrise-red",
+              "start": {
+                "from": "grid",
+                "slot": 0
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Howdy, partner! Mind the company?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Trail splits here, partner. Adios!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Easy there, cowboy. Till the next merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "CORVETTE_C4_1984",
+              "color": "white",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Coming through! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Splitting off. See you down the line!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "You lead, I turn. See you at the merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "color": "starlight-black",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
+                "onward": null
+              }
+            }
+          ],
+          "traffic": [
+            {
+              "density": 12.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d-rejoined-product",
+          "entries": [
+            {
+              "vehicle": "RX_7_TURBO_II_1987",
+              "color": "sunrise-red",
+              "start": {
+                "from": "grid",
+                "slot": 0
+              },
+              "messages": null
+            },
+            {
+              "vehicle": "CORVETTE_C3_1970",
+              "color": "daytona-yellow",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Howdy, partner! Mind the company?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Trail splits here, partner. Adios!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Easy there, cowboy. Till the next merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "CORVETTE_C4_1984",
+              "color": "white",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Coming through! Room for one more?"
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "Splitting off. See you down the line!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "You lead, I turn. See you at the merge."
+                  }
+                },
+                "onward": null
+              }
+            },
+            {
+              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
+              "color": "starlight-black",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined-product"
+              },
+              "messages": {
+                "join": {
+                  "speaker": null,
+                  "text": "Hey, rotary! Let's see what you got."
+                },
+                "fork": {
+                  "ahead": {
+                    "speaker": null,
+                    "text": "My road goes this way. Catch ya later!"
+                  },
+                  "behind": {
+                    "speaker": null,
+                    "text": "Not bad, rotary. See ya at the merge!"
+                  }
+                },
+                "onward": null
+              }
+            }
+          ],
+          "traffic": [
+            {
+              "density": 12.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "ghost-riders",
+      "courses": [
+        {
+          "course": "top-speed-a-rejoined-product",
+          "traffic": [
+            {
+              "density": 14.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d-rejoined-product",
+          "traffic": [
+            {
+              "density": 13.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "cannonball",
+      "courses": [
+        {
+          "course": "top-speed-a-rejoined-product",
+          "traffic": [
+            {
+              "density": 7.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-b-rejoined-product",
+          "traffic": [
+            {
+              "density": 8.5,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-c-rejoined-product",
+          "traffic": [
+            {
+              "density": 6.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "top-speed-d-rejoined-product",
+          "traffic": [
+            {
+              "density": 6.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_150_1975",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "JEEP_WRANGLER_1987",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_F_700_1980",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

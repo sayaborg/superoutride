@@ -892,8 +892,7 @@ required, as the title logo is, and is 40×30 tiles (the 320×240 frame), its tr
 bottom tile row is left free for LOADING's percentage. LOADING reads it first, with the text tiles, before the rest of
 the startup's files.
 
-A series image is named by its series' ID, and an ARCADE TRIBUTE series' ID is `arcade-tribute-` and its original's ID,
-as `arcade-tribute-pole-position-ii` (K, 2026-11-09). The main picture, which TITLE and FREE PLAY's rows stand on,
+A picture of an original, or of a course of the game's own, is named by it, as `pole-position-ii` or `tsukuba`. The main picture, which TITLE and FREE PLAY's rows stand on,
 will be 40×30 tiles too and may be transparent: its source's alpha marks the clear parts through which the attract
 demo shows (K, 2026-11-09); until it is made, the title logo placed in a picture of that size at tile column 2, row 2,
 clear elsewhere, stands for it. Like a series image, it is FREE PLAY's card on the scaled plane, over the demo alone
@@ -919,21 +918,21 @@ color in linear light, the mean of the channels' differences (of kept colors ali
 mixed or made, and there is no dithering. A tile's palette holds the colors its pixels take in value order, so identical tiles
 share their pattern and palette, which are saved once.
 
-| Picture                             | Source            | Recipe           |
-| ----------------------------------- | ----------------- | ---------------- |
-| `title-logo`                        | the logo, cut out | 36×14, `contain` |
-| `clubman`                           | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-enduro-racer`       | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-super-hang-on`      | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-outrun`             | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-turbo-outrun`       | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-pole-position-ii`   | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-final-lap-2`        | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-top-speed`          | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-continental-circus` | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-chase-hq`           | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-big-run`            | 4:3               | 40×30, `fill`    |
-| `arcade-tribute-cisco-heat`         | 4:3               | 40×30, `fill`    |
-| `rendezvous`                        | 4:3               | 40×30, `fill`    |
-| `ghost-riders`                      | 4:3               | 40×30, `fill`    |
-| `controls`                          | 4:3               | 40×30, `fill`    |
+| Picture              | Source            | Recipe           |
+| -------------------- | ----------------- | ---------------- |
+| `title-logo`         | the logo, cut out | 36×14, `contain` |
+| `tsukuba`            | 4:3               | 40×30, `fill`    |
+| `enduro-racer`       | 4:3               | 40×30, `fill`    |
+| `super-hang-on`      | 4:3               | 40×30, `fill`    |
+| `outrun`             | 4:3               | 40×30, `fill`    |
+| `turbo-outrun`       | 4:3               | 40×30, `fill`    |
+| `pole-position-ii`   | 4:3               | 40×30, `fill`    |
+| `final-lap-2`        | 4:3               | 40×30, `fill`    |
+| `top-speed`          | 4:3               | 40×30, `fill`    |
+| `continental-circus` | 4:3               | 40×30, `fill`    |
+| `chase-hq`           | 4:3               | 40×30, `fill`    |
+| `big-run`            | 4:3               | 40×30, `fill`    |
+| `cisco-heat`         | 4:3               | 40×30, `fill`    |
+| `rendezvous`         | 4:3               | 40×30, `fill`    |
+| `ghost-riders`       | 4:3               | 40×30, `fill`    |
+| `controls`           | 4:3               | 40×30, `fill`    |

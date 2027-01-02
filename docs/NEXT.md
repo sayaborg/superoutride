@@ -19,7 +19,7 @@ Awaiting K's DEV check: [Stage WR](#stage-wr--everything-by-the-one-straightened
 
 Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) on main,
 [passing in traffic](#stage-ap--passing-and-braking-in-traffic), [Stage GR](#stage-gr--ghost-riders),
-[Stage TF](#stage-tf--traffic-in-two-kinds), [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing),
+[Stage TF](#stage-tf--traffic-in-two-kinds),
 [the card UI](#card-ui) and the [pending product decisions](#pending-product-decisions).
 
 To do, in order:
@@ -105,7 +105,7 @@ For K to look at in DEV:
 K's decisions (2026-12-11 to 2026-12-16):
 
 1. WEC LE MANS 24 returns to ARCADE TRIBUTE, revising its leaving out of 2026-11-08
-   ([Reference games](specifications/product.md#arcade-tribute)).
+   ([Reference games](specifications/product.md#the-originals-series-and-arcade-tribute)).
 2. Its set is `weclemana`, version 2.00. Its graphics ROMs' swapped address lines and data bits are keyless wiring, read
    as the ROMs' arrangement, not as encryption ([Rules of the originals](originals/README.md#rules-of-the-originals)).
 3. Its course is LE MANS, its original's race as it runs it, laid end to end and not closed: its curve table's arcs at
@@ -328,12 +328,6 @@ it reads small and far away):
 - **Countach 5000 QV of 1985**: the yellow's brightness and shaded side; the wing, badge and brake lamps; the airbox
   and the NACA ducts.
 
-## Stage OS — The game's own series named by their way of playing
-
-The game's own series are one series a way of playing (K, 2026-12-19;
-[Product](specifications/product.md#the-games-own-series)). What remains is K's: CANNONBALL's and SIDEWAYS' own
-pictures, now copies of TURBO OUTRUN's and CLUBMAN's.
-
 ## Stage RV — RENDEZVOUS
 
 RENDEZVOUS is made ([series](specifications/series-and-races.md#series-documents)). What remains:
@@ -344,7 +338,7 @@ RENDEZVOUS is made ([series](specifications/series-and-races.md#series-documents
 - Provisional, and kept so (K, 2026-12-16): the name; stage 5's order; the motorcycles in its traffic and their share
   (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the rivals' pace (their power to mass against the
   TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic, not timed runs), which K
-  considers with the drivers' AI; its picture and music, OUTRUN's.
+  considers with the drivers' AI.
 - Not made: a win or loss shown.
 
 ## Stage TF — Traffic in two kinds
@@ -402,7 +396,7 @@ from the choice of the way.
 ## Stage GR — GHOST RIDERS
 
 GHOST RIDERS is made ([series](specifications/series-and-races.md#series-documents)); its name, its bikes and their
-numbers, its traffic's density and its classes' titles are for now. Left for K:
+numbers and its traffic's density are for now. Left for K:
 
 - Load on a device: sixteen bikes in traffic of 20 a kilometre took 11 to 13 ms an update on average and 21 to 23 ms at
   worst on the implementer's machine, against 16.7 ms a frame.
@@ -419,17 +413,14 @@ course](specifications/courses.md#wec-le-mans-24s-product-course) is what its se
 course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
 runs. TOP SPEED's are made (K, 2026-12-31): its four rejoined [product
-courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series (K, 2027-01-02) and
-RENDEZVOUS (K, 2027-01-01) run; to come is GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#top-speeds-product-courses) are what its series (K, 2027-01-02) runs. FINAL LAP 2's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
 its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are made (K, 2026-12-31): its six [product
-courses](specifications/courses.md#outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are its flag
-waver's pictures and its skies, drawn again, and the other series' move to the products. TURBO OUTRUN's are made (K, 2026-12-31): its four [product
-courses](specifications/courses.md#turbo-outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are the
-pictures of its three boards that flash, nine of its lit windows and lamps drawn for the night, its skies, drawn again, and
-the other series' move to the products. CHASE H.Q.'s are made (K, 2026-12-31): its five [product
-courses](specifications/courses.md#chase-hqs-product-courses) are what its ARCADE TRIBUTE series runs; to come is
-GHOST RIDERS' move to the products. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+courses](specifications/courses.md#outruns-product-courses) are what its series runs; to come are its flag
+waver's pictures and its skies, drawn again. TURBO OUTRUN's are made (K, 2026-12-31): its four [product
+courses](specifications/courses.md#turbo-outruns-product-courses) are what its series runs; to come are the
+pictures of its three boards that flash, nine of its lit windows and lamps drawn for the night, and its skies, drawn again. CHASE H.Q.'s are made (K, 2026-12-31): its five [product
+courses](specifications/courses.md#chase-hqs-product-courses) are what its series runs. No other original's is made until K starts it (K, 2026-11-06). The browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
 decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
 Far scenery is outside it.
 
@@ -561,7 +552,7 @@ from 7,914 m).
 
 - **CS-5** closes the stage: this section goes, what is left goes to [Courses of the
   originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
-  product](specifications/product.md#arcade-tribute).
+  product](specifications/product.md#the-originals-series-and-arcade-tribute).
 
 ## Stage SR — The flattest road a screen shows
 
@@ -602,9 +593,9 @@ until the cards are designed. What follows goes to K first:
 ## Stage 16 — Produce product courses
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
-experience and time margins on real devices. The first product series is CLUBMAN: the TSUKUBA circuit and its three
-classes ([Series](specifications/product.md#5-series)). ARCADE TRIBUTE's ten series follow, one at a time in the order K
-decides, and the game's own series after them (K, 2026-11-05; [Series](specifications/product.md#5-series)). The
+experience and time margins on real devices. The first product series is TSUKUBA, the real circuit,
+played as CLUBMAN ([Series](specifications/product.md#5-series)). The originals' series follow, one at a time in the order K
+decides (K, 2026-11-05). The
 following production and authoring goals are collected from the topic specifications; their order within this stage is
 not yet scheduled.
 
@@ -640,8 +631,8 @@ replace them under the same names, with no code change
 ([Audio](specifications/audio.md#recordings-and-music-documents)):
 
 - Music (`content/music/`): `placeholder-one.m4a` and `placeholder-two.m4a`, each with its music document; the product
-  tracks bring their own names and documents. CLUBMAN's title track is `placeholder-one` until K delivers one. An ARCADE
-  TRIBUTE series' title track is named by its series' ID. Those K has delivered, and ENDURO RACER's own, stand in until
+  tracks bring their own names and documents. TSUKUBA's title track is `placeholder-one` until K delivers one. An
+  original's series' title track is named by its series' ID. Those K has delivered, and ENDURO RACER's own, stand in until
   the game's internal sound source plays the series' music (K, 2026-11-09); each other series the [front end
   selection](specifications/series-and-races.md#front-end-selection-document) lists without a document yet has
   `placeholder-two` until K delivers its track.
@@ -776,7 +767,7 @@ Left by the stages that raised them, beside what follows:
   middle 3.6 m) by driving in DEV, where K also sees what its chapter names: the grey green ground, the lanes and limits
   at its forks and merges, the limits on stage 4 and 5's tight bends, and the nearer sky bands' proportions; its grades
   are its original's (−34 % to +54 %), a rise table having no grade limit.
-- CONTINENTAL CIRCUS: its ARCADE TRIBUTE series, of the classes [the product](specifications/product.md#arcade-tribute)
+- CONTINENTAL CIRCUS: its ARCADE TRIBUTE series, of the classes [the product](specifications/product.md#the-originals-series-and-arcade-tribute)
   names, is not made. Estimates, not confirmed ([its
   chapter](originals/continental-circus/road-data.md#its-conversion)): its rises' resolution (1.5 units a sample), which
   counting its laps' runs at 1, 1.5 and 2 units would confirm; its skies' facing at the start, which a run of both
@@ -790,7 +781,7 @@ Left by the stages that raised them, beside what follows:
   vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m (Stage RW; K, 2026-12-08). K adjusts its grade limit
   (`VERTICAL_RULES`, its heights' factors 0.371 to 0.989) by driving in DEV, its courses with a model then solved again;
   MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
-- BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](specifications/product.md#arcade-tribute) names, is
+- BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](specifications/product.md#the-originals-series-and-arcade-tribute) names, is
   not made. One road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's
   picture is not drawn, its pictures between the roads are boards baked to the heights apart, and its heights' factor is
   its lens ratio, 2.676 ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as the original draws them
@@ -878,7 +869,7 @@ and switching is a cut.
   the texture unchanged; its puffs spray every 3 m rolling.
 
 - The McLaren M23 ARCADE SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
-  ([Stage TR](#stage-tr--the-brush-tire)); it is every car of ARCADE TRIBUTE - POLE POSITION II (K, 2026-11-16);
+  ([Stage TR](#stage-tr--the-brush-tire)); it is every car of POLE POSITION II's ARCADE TRIBUTE (K, 2026-11-16);
   its own engine sound (it borrows the Lotus's DFV).
 
 - Vehicle sprite resolution: generated picture sets have 64 yaw images (5.625° apart; the provisional ones 48); the
@@ -892,7 +883,7 @@ and switching is a cut.
 | Series values    | CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                |
 | Rivals           | Whether one-make rivals' pace ratios are shuffled each run (today each slot keeps its own)                                                                                                                                                                                                               |
 | Series content   | ARCADE TRIBUTE: each series' vehicles, field, traffic and clock, decided when it is produced, in the order K decides                                                                                                                                                                                     |
-| Own series       | One series a way of playing (K, 2026-12-19; [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing)). Candidates K has not taken: CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31) and RALLY STAGE, an original game and not a tribute                                |
+| Ways of playing  | Candidates K has not taken: CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31) and RALLY STAGE, an original game and not a tribute                                                                                                                                                        |
 | Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                    |
 | Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                    |
 | Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                            |
@@ -911,7 +902,7 @@ and switching is a cut.
 | Steering         | Whether the default steering rule keeps a 7 m lane change at 240 km/h from overshooting: the cone-row scenario approaching from 120 m knocks 7 of its 10 objects, so it approaches from 160 m (real devices)                                                                                             |
 | Steering         | Which one front tire use at full steering the product keeps (real devices); SETTINGS then drops the choice. Until then the three choices move a player's cornering speed by about ±2.6% against the AI                                                                                                   |
 | Steering         | Whether the steering lever takes other lengths (such as the wheelbase, a rear-wheel reference) or is fixed at one design value                                                                                                                                                                           |
-| Steering         | Future, not built now: series-level rules for scoring, steering and camera, if a drift series is ever scored; SIDEWAYS is not (K, 2026-12-19), and SETTINGS alone owns them                                                                                                                              |
+| Steering         | Future, not built now: series-level rules for scoring, steering and camera, if a drift class is ever scored; DRIFT BATTLE is not (K, 2026-12-19), and SETTINGS alone owns them                                                                                                                           |
 | Camera           | The horizon row (DEV 60–120 rows; 120 today)                                                                                                                                                                                                                                                             |
 | Bank             | How the displayed vehicle bank follows lean (real-device evaluation)                                                                                                                                                                                                                                     |
 | Art              | Production assets, new physical materials and tunnel/background content                                                                                                                                                                                                                                  |

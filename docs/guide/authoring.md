@@ -52,7 +52,7 @@ A course made by hand, as TSUKUBA is. An original's course is never written by h
    reflection made with the image it reflects, never a source's.
 3. **Its name and description**, its entry in the [course texts](../specifications/courses.md#course-texts).
 4. **Its music and jingles**, if it has its own, a [course-sound document](../specifications/courses.md#course-sounds).
-5. **A class that runs it** in `courses` ([A series](#a-series)). FREE PLAY drives any course.
+5. **The series it is in**, in its `courses` ([A series](#a-series)). FREE PLAY drives any course.
 
 **Measured:** its racing lines, and its reference times where a class with a clock runs it. A later change measures them
 again only where [what a run reads](../specifications/courses.md#compiled-identity-and-project-publication) changes: the
@@ -117,8 +117,9 @@ a solid object's size, or a tread's texels lying on the road.
 ## A series
 
 1. **Its document**, `content/series/<id>.series.json` ([Series
-   documents](../specifications/series-and-races.md#series-documents)): its classes, each with its courses, vehicles,
-   field, traffic and clock.
+   documents](../specifications/series-and-races.md#series-documents)): its courses, and the classes that play them, each
+   with the rules its class document leaves to the series. A new way of playing is a class document,
+   `content/classes/<id>.class.json`.
 2. **Its place in SELECT SERIES**, its ID in `content/front-end/selection.json` ([Front end selection
    document](../specifications/series-and-races.md#front-end-selection-document)). A series with `dev` true is not
    listed there and shows with `dev=1` alone.
@@ -130,7 +131,7 @@ a solid object's size, or a tread's texels lying on the road.
 ## Changing a name and removing
 
 The name shown is a line of its own: a vehicle's in its listing's `metadata`, a color's in its `colorNames`, a course's in
-the course texts, a series' and a class's in the series document. It is changed there alone, and nothing is measured.
+the course texts, a series' in its series document and a class's in its class document. It is changed there alone, and nothing is measured.
 
 A file's name, and a vehicle's folder's, is its ID, so a new name is a new file and a changed reference wherever the old
 one is named. Change or remove the references first, then the file or folder; the build names each reference left

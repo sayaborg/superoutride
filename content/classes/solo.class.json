@@ -1,0 +1,25 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "solo",
+  "title": "SOLO",
+  "description": "You and the road, and nobody else on it.",
+  "laps": 3,
+  "vehicles": null,
+  "entries": [
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "first",
+  "chase": null,
+  "traffic": null,
+  "timeMargin": null,
+  "fixedColors": false
+}
