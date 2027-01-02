@@ -14,7 +14,7 @@ import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 /** The racing line procedure: its name, version and the values deciding its lines. */
 export const RACING_LINE_PROCEDURE = Object.freeze({
   name: 'superoutride.racing-line',
-  version: 7,
+  version: 8,
   /**
    * Per square metre: the length weights λ the lines are solved for, ascending from 0 (the minimum-curvature lines),
    * each from the lines of the one before; the one whose lines the timing driver drives fastest is chosen. Author
@@ -31,6 +31,11 @@ export const RACING_LINE_PROCEDURE = Object.freeze({
    * (`plannedLineSeconds`).
    */
   driver: PLANNED_DRIVER,
+  /**
+   * How many times over a curvature term weighs where either of its chords is flown: a vehicle in the air cannot turn, so the
+   * lines run straight there as nearly as the road leaves room.
+   */
+  flightWeight: 100,
   /**
    * Metres: the width of the vehicle the lines are solved for, every course's (K, 2026-10-26), and the room it keeps
    * from the road's edges and from a fixed body, on the road or beside it. A line keeps half the width plus the room
@@ -88,15 +93,22 @@ interface Term {
 /**
  * A curvature term, `m κ²` at the middle of three samples: `κ` the path's curvature as the planned driver reads it, the
  * heading change of the chord to the third point from the chord from the first over the chords' mean length `m`. Its
- * residual is `√m κ`.
+ * residual is `√(w m) κ` for its weight `w`.
  */
 interface CurvatureTerm extends Term {
+  /** How many times over it weighs: the procedure's `flightWeight` beside a flown chord, else 1. */
+  readonly weight: number;
   /**
    * A term across a seam, whose points lie on two lines, places its beginning line's points in the ending line's frame
    * by the Link's rigid motion, since each Section's plan coordinates are its own frame; null within one line.
    */
   readonly frame: PlanarTransform | null;
 }
+
+/**
+ * The chords of a course's lines that its timing vehicles fly over, by Section: each the index of the sample it runs from.
+ */
+export type FlownChords = ReadonlyMap<CompiledSection, ReadonlySet<number>>;
 
 /** A racing line solution and its timing: the lines, their length weight, and each timing vehicle's seconds. */
 export interface RacingLineSolution {
@@ -154,6 +166,9 @@ export interface RacingLineCorridor {
  * each seam, so the slope carries across it. Of the procedure's length weights, the one whose lines `time` (each timing vehicle's seconds on them) sums least
  * is chosen, the smaller on a tie.
  *
+ * Where the timing vehicles fly (`fly`, each one's flown chords along the lanes' centres) a vehicle cannot turn, and
+ * the curvature terms weigh `flightWeight` times over.
+ *
  * The lines are solved from their lanes' centres, and lines one of which turns by a right angle or more at a sample
  * total Infinity, so no step leads to them: a line doubling back across a wide road turns seldom over long chords, and
  * would sum to less than a smooth one.
@@ -171,11 +186,22 @@ export function solveRacingLines(
   course: CompiledCourse,
   procedure: RacingLineProcedure,
   time: (laterals: RacingLineLaterals) => readonly number[],
+  fly: (laterals: RacingLineLaterals) => FlownChords,
 ): RacingLineSolution {
   const { lines, centres } = layoutLines(course);
   const count = centres.length;
   const { lower, upper, relaxations } = corridorOf({ lines, centres }, procedure);
-  const curvatures = curvatureTerms(lines);
+  const scale = 1 / procedure.resolution;
+  const lateralsOf = (x: Float64Array): RacingLineLaterals => {
+    const sections = new Map<string, readonly number[]>();
+    for (const line of lines)
+      sections.set(
+        line.section.id,
+        line.stations.map((_, i) => Math.round((x[line.variables[i]!]! + line.offsets[i]!) * scale) / scale + 0),
+      );
+    return sections;
+  };
+  const curvatures = curvatureTerms(lines, fly(lateralsOf(centres)), procedure.flightWeight);
   const chords = chordTerms(lines);
   const terms = [...curvatures, ...chords];
   const system = createSystem(lines, curvatures, terms, count);
@@ -232,23 +258,13 @@ export function solveRacingLines(
     }
     return false;
   };
-  const scale = 1 / procedure.resolution;
-  const lateralsOf = (): RacingLineLaterals => {
-    const sections = new Map<string, readonly number[]>();
-    for (const line of lines)
-      sections.set(
-        line.section.id,
-        line.stations.map((_, i) => Math.round((x[line.variables[i]!]! + line.offsets[i]!) * scale) / scale + 0),
-      );
-    return sections;
-  };
   const sum = (seconds: readonly number[]) => seconds.reduce((total, value) => total + value, 0);
   let chosen: Pick<RacingLineSolution, 'laterals' | 'lengthWeight' | 'seconds'> | null = null,
     minimumCurvatureSeconds: readonly number[] = [];
   const limited: number[] = [];
   for (const lengthWeight of procedure.lengthWeights) {
     if (!minimise(lengthWeight)) limited.push(lengthWeight);
-    const laterals = lateralsOf();
+    const laterals = lateralsOf(x);
     const seconds = time(laterals);
     if (lengthWeight === 0) minimumCurvatureSeconds = seconds;
     if (!chosen || sum(seconds) < sum(chosen.seconds)) chosen = { laterals, lengthWeight, seconds };
@@ -496,14 +512,16 @@ function roadAt(line: Line, s: number): [number, number] {
  * The curvature terms: one at each interior sample of every line, and one at each seam for every line ending there and
  * every line beginning there.
  */
-function curvatureTerms(lines: readonly Line[]): CurvatureTerm[] {
+function curvatureTerms(lines: readonly Line[], flown: FlownChords, flightWeight: number): CurvatureTerm[] {
   const terms: CurvatureTerm[] = [];
+  const flies = (line: Line, chord: number) => flown.get(line.section)?.has(chord) ?? false;
   const add = (points: readonly (readonly [Line, number])[], frame: PlanarTransform | null) =>
     terms.push({
       coordinates: points.map(([line]) => line.section.coordinates),
       stations: points.map(([line, i]) => line.stations[i]!),
       variables: points.map(([line, i]) => line.variables[i]!),
       offsets: points.map(([line, i]) => line.offsets[i]!),
+      weight: flies(...points[0]!) || flies(...points[1]!) ? flightWeight : 1,
       frame,
       coefficients: new Float64Array(3),
       constant: 0,
@@ -592,13 +610,14 @@ function linearise(terms: readonly CurvatureTerm[], x: Float64Array): number {
       (lengthA(nx[1]!, nz[1]!) - lengthB(nx[1]!, nz[1]!)) / 2,
       lengthB(nx[2]!, nz[2]!) / 2,
     ];
-    const root = Math.sqrt(m);
-    term.constant = root * kappa;
+    const root = Math.sqrt(m),
+      weigh = Math.sqrt(term.weight);
+    term.constant = weigh * root * kappa;
     for (let j = 0; j < term.variables.length; j++) {
-      term.coefficients[j] = (turns[j]! - (kappa * lengths[j]!) / 2) / root;
+      term.coefficients[j] = (weigh * (turns[j]! - (kappa * lengths[j]!) / 2)) / root;
       term.constant -= term.coefficients[j]! * x[term.variables[j]!]!;
     }
-    total += m * kappa * kappa;
+    total += term.weight * m * kappa * kappa;
   }
   return total;
 }
