@@ -6,12 +6,13 @@ import {
   racingLineDocument,
   readRacingLines,
   type RacingLineDocument,
+  type RacingLineLaterals,
 } from '../../src/content/racing-line.js';
 import type { RunVehicle } from '../../src/content/run-vehicle.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { MEASURED_PLACE } from './content-places.js';
 import { solveRacingLines, type RacingLineProcedure } from './racing-line.js';
-import { plannedLineSeconds } from './line-time.js';
+import { flownChords, plannedLineSeconds } from './line-time.js';
 import {
   AdmissionError,
   admit,
@@ -91,18 +92,25 @@ export function measureRacingLines(
   return requireLoaded(
     admit(`course ${course.id}`, () => {
       const solved = vehicles.length ? procedure : { ...procedure, lengthWeights: [0] };
-      const solution = solveRacingLines(course, solved, (laterals) => {
+      const planned = (laterals: RacingLineLaterals) => {
         const lines = createRacingLines(course, laterals);
-        return vehicles.map(({ vehicle }) =>
-          plannedLineSeconds(
-            course,
-            lines,
-            vehicle,
-            catalog,
-            vehicle.drivingDefinition.compiledDriving.roles.standard.utilization,
-          ),
+        return vehicles.map(
+          ({ vehicle }) =>
+            [
+              course,
+              lines,
+              vehicle,
+              catalog,
+              vehicle.drivingDefinition.compiledDriving.roles.standard.utilization,
+            ] as const,
         );
-      });
+      };
+      const solution = solveRacingLines(
+        course,
+        solved,
+        (laterals) => planned(laterals).map((run) => plannedLineSeconds(...run)),
+        (laterals) => flownChords(planned(laterals)),
+      );
       const document = racingLineDocument(course, procedureSha256, {
         laterals: solution.laterals,
         lengthWeight: solution.lengthWeight,

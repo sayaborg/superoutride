@@ -799,6 +799,12 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   curvature, measured as the planned driver reads a smooth path's curvature ([Drivers](driving-and-contact.md#drivers)): at each station the
   heading change from the chord before it to the chord after it, between the world points of the line's laterals, over
   the two chords' mean length `m`, which also weights it. The second is the lines' length, the sum of their chords.
+- **Flight.** A vehicle in the air cannot turn, so the lines run straight where the timing vehicles fly: a curvature
+  term beside a flown chord weighs 100 times over (`flightWeight`, an author value: the lines are straight there as
+  nearly as the bounds leave room). What is flown is read once, before the first solve, from each timing vehicle's own
+  speed plan along the lanes' centres (`flownChords`): the vehicle leaves the road where the road falls away from the arc
+  gravity gives it at its planned speed, and flies that arc until the road comes up to it again. The stretch begins a
+  driver's response (`responseSeconds`) before the vehicle leaves, when it must already point where it will land.
 - **Choice of `λ`.** The lines are solved for each length weight of the procedure in turn, ascending from 0 (the
   minimum-curvature lines), each from the lines of the one before: 0 and four weights to a decade from 10⁻⁵ to 10⁻¹
   per square metre. These are author values: the length term weighs as much as the squared curvature of a turn of
@@ -859,7 +865,7 @@ which the vehicle limits (drive by gear, each axle's friction circle) are not, s
 same limits beside the one every driver plans with. Timing needs no gradient, so the one limits model times the lines.
 
 The saved product (`superoutride.racing-line`) has `courseBuildSha256`, `procedureSha256` (the racing line
-procedure's identity, whose record holds the vehicle width and clearances, the length weights and the timing driver), `spacing` (the schedule spacing, 5 m), `lengthWeight` (the `λ` chosen), `vehicles`
+procedure's identity, whose record holds the vehicle width and clearances, the length weights, the flight weight and the timing driver), `spacing` (the schedule spacing, 5 m), `lengthWeight` (the `λ` chosen), `vehicles`
 (each timing vehicle in catalog order: its `vehicleId`, `vehicleSha256`, `seconds` on the lines and
 `minimumCurvatureSeconds` on the lines of `λ = 0`, to the millisecond, so the product records what the choice gained)
 and `lines`: for each Section in course order, its `section` and `laterals`, one at each of the Section's schedule
