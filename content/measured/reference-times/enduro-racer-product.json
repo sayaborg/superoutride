@@ -1,0 +1,21 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "af8316998a5b88f68dc8fbe2caf5fe86f6807ca7203e09b228e1fd448dcd04d7",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "59f06d03941368a776ca6be3be6ee0ee815ff8c943950edfd2ce1fc85372d4ef",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "XR600R_1985",
+      "vehicleSha256": "75f5ba36cee1bd03daafcd2765256ff18f2dafc260355806efc5569a2ae47660",
+      "initialSeconds": 103.60886059412174,
+      "after": [
+        ["enduro-racer-CP1", [122.2728741476743]],
+        ["enduro-racer-CP2", [112.8530641565431]],
+        ["enduro-racer-CP3", [134.5089851647113]],
+        ["enduro-racer-CP4", [139.25022216598194]]
+      ]
+    }
+  ]
+}

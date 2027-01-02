@@ -151,6 +151,15 @@ by research decryption, not in the repository.
 Readable lettering on the pictures, for when the product's pictures are drawn again: GRAND LODGE (type 31), JIMBEER
 (type 32) and VICTORY WIN / GO! (type 33).
 
+## The clock and the riders on the road
+
+- The clock starts at 60 s and each checkpoint adds 50 s, at the factory setting, 60 frames a second.
+- In the race (MAME, `endurobl`, 2027-01-02: full throttle, the bike held on the road) one to three riders and buggies,
+  two on the mean, stand within about 150 m ahead of the player; one passed comes out again ahead. Their median speed is
+  159 km/h, 0.8 of the top speed of 199, and the player passes about 3.5 a kilometre.
+- A jump taken with the bars down ends in a crash. With them up the bike flies 1.55 s and 71 m at 199 km/h, 1.2 s and
+  26 m at 110, and follows the road's curve in the air.
+
 ## Open
 
 - The grade tables' units, the jumps (heights, airtime) and the mounds on other passages.

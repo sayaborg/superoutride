@@ -83,7 +83,7 @@ lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `cou
 RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
 `playerSlot`, `chase`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
 vehicles; see [Traffic](driving-and-contact.md#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), one for every
-lap or a list of each lap's, or null for a RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
+lap or a list of each lap's, or null for a RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish): it needs no
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
 `entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares, its
 `start` and its `messages`. A `start` is one of four forms, named by its `from`, each with its own fields alone:
@@ -225,15 +225,16 @@ as [the original's](../originals/pole-position-ii/research.md#the-clock-and-the-
 courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording.
 
 ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its [product
-course](courses.md#enduro-racers-product-course) (K, 2026-12-30). Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
-the drivers do not avoid the rocks and logs on the road and its reference run is recovered from them. It is ridden on
+course](courses.md#enduro-racers-product-course) (K, 2026-12-30). Its one class, ENDURO RACER, is one run of the five stages with a margin of 1.35. It is ridden on
 the Honda XR600R of 1985 (K, 2026-11-18; [Road
 motorcycles](../vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
 the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
 (`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
-first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): Wranglers of 1987 in their
-lanes at 0.2 a kilometre, and XR600Rs driven hard on the racing line at 0.7 a kilometre, both at up to 100 km/h, the
-former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same shares. The values are provisional.
+first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): XR600Rs driven hard on
+the racing line at 9 a kilometre, and Wranglers of 1987 in their lanes at 3, in place of the original's buggies until the
+Mitsubishi Pajero 2600 is delivered (K, 2027-01-02). All drive at up to 100 km/h, 0.8 of the player's top speed, and about
+two stand within 150 m ahead, as in the [original](../originals/enduro-racer/research.md#the-clock-and-the-riders-on-the-road).
+Their shares are provisional.
 
 ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its [product
 courses](courses.md#super-hang-ons-product-courses) (K, 2026-12-30): AFRICA, ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank

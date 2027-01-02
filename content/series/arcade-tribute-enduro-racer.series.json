@@ -74,7 +74,7 @@
       "chase": null,
       "traffic": [
         {
-          "density": 0.2,
+          "density": 3,
           "path": "lane",
           "speedKilometersPerHour": 100,
           "vehicles": [
@@ -85,7 +85,7 @@
           ]
         },
         {
-          "density": 0.7,
+          "density": 9,
           "path": "line",
           "speedKilometersPerHour": 100,
           "vehicles": [
@@ -96,7 +96,7 @@
           ]
         }
       ],
-      "timeMargin": null,
+      "timeMargin": 1.35,
       "fixedColors": true
     }
   ]

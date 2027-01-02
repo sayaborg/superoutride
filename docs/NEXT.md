@@ -751,10 +751,8 @@ Left by the stages that raised them, beside what follows:
   reference run hits the finish gates' posts over lanes a and f is not checked. A run through all 16 stages, if made, belongs to the game's own
   series of joined roads, as one course joining the four (K, 2026-10-31). At a leg's start the original adds figures
   beside the 959 by the leg before's result (0xC2B0, 0xC318, by 0x60B72 and 0x60B76); they are not made.
-- ENDURO RACER: its ARCADE TRIBUTE series runs without a clock, since no driver avoids the rocks
-  and logs on its road and the reference run did not reach the GOAL (K, 2026-11-10); on the XR600R of 1985 it reaches
-  the GOAL after recoveries (XR-3). Its clock (the original's own start time and extensions, or that reference run),
-  its sounds and race music, the motion of what moves, and the ending's text.
+- ENDURO RACER: its series' Wranglers become Mitsubishi Pajeros 2600 of 1983 once that vehicle is delivered (K,
+  2027-01-02). It has no wheelie (K, 2027-01-02). Not made: its sounds, the motion of what moves, and the ending's text.
 - POLE POSITION II: its sounds and race music. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
   (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
