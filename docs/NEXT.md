@@ -418,9 +418,9 @@ every series runs. WEC LE MANS 24's is started too (K, 2026-12-30): its [product
 course](specifications/courses.md#wec-le-mans-24s-product-course) is what its series runs. ENDURO RACER's is made (K, 2026-12-30): its [product
 course](specifications/courses.md#enduro-racers-product-course) is what its series runs. SUPER HANG-ON's are made (K,
 2026-12-30): its four [product courses](specifications/courses.md#super-hang-ons-product-courses) are what its series
-runs. TOP SPEED's are made (K, 2026-12-31): its four [product
-courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series runs, and the rejoined
-four (K, 2027-01-01) RENDEZVOUS; to come is GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
+runs. TOP SPEED's are made (K, 2026-12-31): its four rejoined [product
+courses](specifications/courses.md#top-speeds-product-courses) are what its ARCADE TRIBUTE series (K, 2027-01-02) and
+RENDEZVOUS (K, 2027-01-01) run; to come is GHOST RIDERS' move to the products. FINAL LAP 2's are made (K, 2026-12-31): its four [product
 courses](specifications/courses.md#final-lap-2s-product-courses) are what its series runs; to come are the second drawings of
 its three gate banners and of its Agip stairs, and its flag woman's. OUTRUN's are made (K, 2026-12-31): its six [product
 courses](specifications/courses.md#outruns-product-courses) are what its ARCADE TRIBUTE series runs; to come are its flag

@@ -16,7 +16,7 @@
       "title": "TOP SPEED",
       "courses": [
         {
-          "course": "top-speed-a-product",
+          "course": "top-speed-a-rejoined-product",
           "traffic": [
             {
               "density": 13.8,
@@ -71,7 +71,7 @@
           ]
         },
         {
-          "course": "top-speed-b-product",
+          "course": "top-speed-b-rejoined-product",
           "traffic": [
             {
               "density": 14.1,
@@ -126,7 +126,7 @@
           ]
         },
         {
-          "course": "top-speed-c-product",
+          "course": "top-speed-c-rejoined-product",
           "traffic": [
             {
               "density": 13.3,
@@ -181,7 +181,7 @@
           ]
         },
         {
-          "course": "top-speed-d-product",
+          "course": "top-speed-d-rejoined-product",
           "traffic": [
             {
               "density": 13.3,
