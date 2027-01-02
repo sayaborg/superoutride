@@ -1287,7 +1287,10 @@ joinings; ARCADE TRIBUTE - TOP SPEED and RENDEZVOUS run them. Their pictures are
   - A bar holds the original's board row there, else what faces the water or the cliff on the other side, else the place's scene: one
     family, face to face on both sides, of those the original sets in that place. Which is the choice of least cost: the nearest to what
     the original sets there, with a cost for each change. Two families, or lamps and poles alone, may take the two sides by turns.
-  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture.
+  - Things stand two a record (12.3 m), the original's own commonest step, as far from the road as it mostly stands that picture on the
+    four roads together.
+  - The four roads are one map: past a merge, to the next fork, each thing is the same on every road that runs there. So a
+    curve is counted anew from a merge, and a row ends before a fork as before a change.
   - A family of several kinds goes to its next kind each bar. The record before any change is empty, but for a tree between the
     town's buildings and a pump among the drums.
   - A board row is an original's row of three boards or more, of its commonest kind, on the sides where it has it, on the nearest bars.
@@ -1301,7 +1304,10 @@ joinings; ARCADE TRIBUTE - TOP SPEED and RENDEZVOUS run them. Their pictures are
 - **REJOINED arrives at a city** (K, 2027-01-02): its last place before the goal is Los Angeles at dusk, its windows lit, where the
   original has trees, drums and poles. Its eight bars are eight buildings, laid as the town's are and ever higher: two theaters (10 m),
   two of tile (14 m), two offices (18 m) and two towers (20 m). They keep the colors they were drawn in. The original's rows of boards
-  stay, and no sign to the city stands in it.
+  stay, and no sign to the city stands in it. Past the goal the two towers go on by turns, a bar each, as far as the road does.
+- **REJOINED's city has its skyline** (K, 2027-01-02): from the bar before its first, the sky's front is the original's own town in
+  place of its mountains and mesas, in the clouds and the color set the place has (`set-10`, which the original never gives its
+  town). The town's middle stands where the road comes to the goal.
 - **REJOINED's LOS ANGELES signs count down** (K, 2027-01-02), where the original's say 72 MILES everywhere. The course is the way from
   San Francisco, whose bridge stands in STAGE 1, 382 miles: a sign says the share of it left from the middle of its place, the
   original's section, so a place's signs agree. They go 295, 235, 159, 114, 83, 68 and 38, `<sign>-<miles>` each.
