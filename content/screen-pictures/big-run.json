@@ -1,7 +1,7 @@
 {
   "format": "superoutride.tile-picture",
   "version": 1,
-  "name": "arcade-tribute-big-run",
+  "name": "big-run",
   "columns": 40,
   "patterns": [
     {

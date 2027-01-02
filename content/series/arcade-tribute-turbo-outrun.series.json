@@ -4,9 +4,9 @@
   "id": "arcade-tribute-turbo-outrun",
   "title": "ARCADE TRIBUTE - TURBO OUTRUN",
   "description": "SEGA, 1989. Coast to coast across America, from New York to Los Angeles in sixteen stages, against a rival's white sports car and the police, with a turbo and a tune-up between sections.",
-  "image": "arcade-tribute-turbo-outrun",
+  "image": "turbo-outrun",
   "music": {
-    "title": "arcade-tribute-turbo-outrun"
+    "title": "turbo-outrun"
   },
   "dev": false,
   "racingLines": "own",

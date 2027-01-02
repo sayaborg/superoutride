@@ -19,7 +19,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
-  "image": "clubman",
+  "image": "tsukuba",
   "music": { "title": "placeholder-two" },
   "dev": true,
   "racingLines": "own",
