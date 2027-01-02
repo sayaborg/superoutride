@@ -960,7 +960,7 @@ road and its ground alone for now, under TOP SPEED's sky.
 | STAGE | Course                          | The real road                                                      |   Length | Turn per km | Tightest | Grade at most |
 | ----- | ------------------------------- | ------------------------------------------------------------------ | -------: | ----------: | -------: | ------------: |
 | 1     | `waioeka-gorge` (WAIOEKA GORGE) | State Highway 2 up the Waioeka Gorge                               | 13,848 m |        186° |     60 m |        13.6 % |
-| 2     | `desert-road` (DESERT ROAD)     | State Highway 1 over the plain east of Mount Ruapehu               | 13,762 m |        175° |     31 m |        17.2 % |
+| 2     | `desert-road` (DESERT ROAD)     | State Highway 1 out of the bush onto the plain below Mount Ruapehu | 15,859 m |        129° |     43 m |        16.7 % |
 | 3     | `punakaiki` (PUNAKAIKI)         | State Highway 6 down the west coast from Punakaiki                 | 13,762 m |        159° |     29 m |        23.4 % |
 | 4     | `milford-road` (MILFORD ROAD)   | State Highway 94 from below the Homer Tunnel down to Milford Sound | 13,845 m |        217° |     56 m |        24.8 % |
 
