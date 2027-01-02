@@ -10,27 +10,27 @@
     "arcade-tribute-top-speed",
     {
       "id": "arcade-tribute-continental-circus",
-      "music": "arcade-tribute-continental-circus",
+      "music": "continental-circus",
       "title": "ARCADE TRIBUTE - CONTINENTAL CIRCUS",
       "description": "TAITO, 1987. Formula One around eight Grands Prix of the world, seen in true 3D through shutter glasses hung over the cabinet: billed as the world's first 3D racing game.",
-      "image": "arcade-tribute-continental-circus"
+      "image": "continental-circus"
     },
     "arcade-tribute-chase-hq",
     "arcade-tribute-turbo-outrun",
     {
       "id": "arcade-tribute-big-run",
-      "music": "arcade-tribute-big-run",
+      "music": "big-run",
       "title": "ARCADE TRIBUTE - BIG RUN",
       "description": "JALECO, 1989. The Paris-Dakar rally from Tripoli to Dakar, over desert, savanna and swamp, in a car like the 1986 winner, against the clock on every leg.",
-      "image": "arcade-tribute-big-run"
+      "image": "big-run"
     },
     "arcade-tribute-final-lap-2",
     {
       "id": "arcade-tribute-cisco-heat",
-      "music": "arcade-tribute-cisco-heat",
+      "music": "cisco-heat",
       "title": "ARCADE TRIBUTE - CISCO HEAT",
       "description": "JALECO, 1990. A police car race through San Francisco: squad cars flying over its hills and around its corners, past the Golden Gate, with taxis, trams and fire engines in the way.",
-      "image": "arcade-tribute-cisco-heat"
+      "image": "cisco-heat"
     },
     "rendezvous",
     "ghost-riders",

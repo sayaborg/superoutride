@@ -6,7 +6,7 @@
   "description": "Sixteen superbikes of the '80s race through the thick traffic of the open road, filtering at full speed between the cars.",
   "image": "ghost-riders",
   "music": {
-    "title": "arcade-tribute-turbo-outrun"
+    "title": "turbo-outrun"
   },
   "dev": false,
   "racingLines": "borrowed",

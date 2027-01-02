@@ -6,7 +6,7 @@
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
   "image": "rendezvous",
   "music": {
-    "title": "arcade-tribute-outrun"
+    "title": "outrun"
   },
   "dev": false,
   "racingLines": "borrowed",

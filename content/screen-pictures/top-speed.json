@@ -1,7 +1,7 @@
 {
   "format": "superoutride.tile-picture",
   "version": 1,
-  "name": "arcade-tribute-top-speed",
+  "name": "top-speed",
   "columns": 40,
   "patterns": [
     {
