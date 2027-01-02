@@ -155,7 +155,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 13984,
+          "color": 15880,
           "material": null
         },
         {
@@ -169,7 +169,32 @@
               "end": { "joint": "s1", "offset": 10 },
               "left": null,
               "right": null,
-              "color": 12896,
+              "color": 13767,
+              "material": null
+            }
+          ]
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "s1", "offset": 0 },
+          "end": { "joint": "s3", "offset": -152.194 },
+          "left": null,
+          "right": { "lane": "b", "side": "right", "offset": -17 },
+          "color": 12884,
+          "material": null
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 40,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "s1", "offset": 0 },
+              "end": { "joint": "s1", "offset": 10 },
+              "left": null,
+              "right": { "lane": "b", "side": "right", "offset": -17 },
+              "color": 11827,
               "material": null
             }
           ]
@@ -275,13 +300,5514 @@
           ]
         }
       ],
-      "sprites": [],
+      "sprites": [
+        {
+          "kind": "repeat",
+          "every": 8,
+          "count": 1826,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-barrier-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8,
+          "count": 1826,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-barrier-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 2 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8,
+          "count": 1826,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-barrier-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 4 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8,
+          "count": 1826,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-barrier-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 6 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 0 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 22,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 6 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 22,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 12 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 4 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 28 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 52 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 76 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 100 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 124 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 8,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -240.987 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -40.987 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -34.987 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -28.987 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -36.987 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": -12.987 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "c2", "offset": 11.013 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-b",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": 35.013 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-c",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": 59.013 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-c",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": 83.013 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 7 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 21 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 45,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 0 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 45,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 6 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 12 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 4 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 28 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 52 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 76 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 100 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 144,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 124 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 7 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 21 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 30,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -152.194 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -144.194 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -136.194 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 216.813 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 222.813 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 228.813 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 220.813 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 234.813 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c4", "offset": 248.813 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 30,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a",
+              "palette": "day",
+              "at": { "joint": "c5", "offset": -182.001 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c5", "offset": -174.001 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c5", "offset": -166.001 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 1.148 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 7.148 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 13.148 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 5.148 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 19.148 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 33.148 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 34,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a",
+              "palette": "day",
+              "at": { "joint": "c8", "offset": -48.339 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c8", "offset": -40.339 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c8", "offset": -32.339 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 116.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 122.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 128.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 120.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 134.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 148.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 72,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -145.194 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 71,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -131.194 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 71,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -117.194 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -152.194 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -146.194 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -140.194 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 34,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -148.194 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -134.194 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -120.194 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c6", "offset": 109.895 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c6", "offset": 117.895 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c6", "offset": 125.895 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 1.148 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 7.148 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 13.148 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 34,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 5.148 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 19.148 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 33.148 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 72,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -145.194 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 71,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -131.194 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 71,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": -117.194 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 216.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 222.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 228.235 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 220.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 238.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 256.235 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -239.005 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -221.005 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-c",
+          "palette": "day",
+          "at": { "joint": "c11", "offset": -203.005 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 63,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-c",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -97.005 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 62,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-a",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -89.005 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 223.235 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 237.235 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 251.235 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 67,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 216.235 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 67,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 222.235 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 66,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 228.235 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 220.235 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 238.235 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 256.235 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -239.005 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -221.005 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": -203.005 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 223.235 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 237.235 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c10", "offset": 251.235 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -27.516 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -21.516 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -15.516 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -23.516 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -9.516 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": 4.484 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": -169.727 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": -161.727 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 130.273 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 136.273 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 142.273 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 134.273 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 148.273 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 162.273 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": -109.47 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": -101.47 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 90.53 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 96.53 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 102.53 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 94.53 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 108.53 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 122.53 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c17", "offset": -96.323 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c17", "offset": -88.323 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -136.354 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -130.354 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -124.354 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -132.354 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -118.354 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -104.354 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -36.354 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c18", "offset": -28.354 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -112.85 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -106.85 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -100.85 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -108.85 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -94.85 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": -80.85 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -20.516 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -6.516 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": 7.484 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 34,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -27.516 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -21.516 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -15.516 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -23.516 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -9.516 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": 4.484 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": -109.47 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 16,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": -101.47 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 56,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 90.53 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 56,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 96.53 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 102.53 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 94.53 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 108.53 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c16", "offset": 122.53 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -20.516 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": -6.516 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": 7.484 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-a",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 33.609 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-b",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 41.609 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-c",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 49.609 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": 65.942 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": 71.942 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": 77.942 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-a",
+          "palette": "day",
+          "at": { "joint": "s22", "offset": 69.942 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-a",
+          "palette": "day",
+          "at": { "joint": "s22", "offset": 87.942 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-b",
+          "palette": "day",
+          "at": { "joint": "c23", "offset": -75.063 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-b",
+          "palette": "day",
+          "at": { "joint": "c23", "offset": -57.063 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-c",
+          "palette": "day",
+          "at": { "joint": "c23", "offset": -39.063 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-c",
+          "palette": "day",
+          "at": { "joint": "c23", "offset": -21.063 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-a",
+              "palette": "day",
+              "at": { "joint": "c23", "offset": -15.063 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-b",
+              "palette": "day",
+              "at": { "joint": "c23", "offset": -7.063 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-c",
+              "palette": "day",
+              "at": { "joint": "c23", "offset": 0.937 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": -77.554 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": -71.554 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": -65.554 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-a",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": -73.554 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-a",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": -55.554 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-b",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": -37.554 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-b",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": -19.554 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-live-oak-c",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": -1.554 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-c",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": 16.446 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 34,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-a",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": 22.446 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-b",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": 30.446 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 33,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-rock-cut-c",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": 38.446 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c28", "offset": 100.96 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c28", "offset": 106.96 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": -112.636 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "c28", "offset": 104.96 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": -102.636 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": -84.636 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": -66.636 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": -48.636 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-c",
+          "palette": "day",
+          "at": { "joint": "s29", "offset": -30.636 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 40.609 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 54.609 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 47,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 68.609 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 112,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 33.609 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 111,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 39.609 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 111,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 45.609 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 37.609 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 55.609 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 73.609 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 18,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": -76.058 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 18,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": -58.058 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 108,
+          "count": 18,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s22", "offset": -40.058 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 40.609 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 54.609 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 47,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c21", "offset": 68.609 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 84,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 75.364 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 83,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 81.364 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 83,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 87.364 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 79.364 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 95.364 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 111.364 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 127.364 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 30,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a",
+              "palette": "day",
+              "at": { "joint": "c34", "offset": -86.096 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b",
+              "palette": "day",
+              "at": { "joint": "c34", "offset": -78.096 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c",
+              "palette": "day",
+              "at": { "joint": "c34", "offset": -70.096 },
+              "lateral": 9.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 3.906 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 9.906 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 15.906 },
+              "lateral": 11.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 7.906 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 23.906 },
+              "lateral": 17.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-redwood-grove-c",
+          "palette": "day",
+          "at": { "joint": "c36", "offset": 39.906 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-madrone-a",
+          "palette": "day",
+          "at": { "joint": "c36", "offset": 55.906 },
+          "lateral": 17.2,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 82.364 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 96.364 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 54,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 110.364 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 75.364 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 83.364 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 91.364 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 83.765 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 89.765 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 95.765 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 87.765 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 103.765 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 119.765 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 3,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 135.765 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c32", "offset": -86.077 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c32", "offset": -78.077 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-earth-bank-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c32", "offset": -70.077 },
+              "lateral": -11.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 99.548 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 105.548 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chaparral-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 111.548 },
+              "lateral": -14.1,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 103.548 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 119.548 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": 135.548 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c34", "offset": -134.096 },
+              "lateral": -19.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 82.364 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 96.364 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 42,
+          "count": 54,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s29", "offset": 110.364 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2,
+          "count": 100,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a",
+              "palette": "day",
+              "at": { "joint": "c30", "offset": -138.572 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2,
+          "count": 200,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 83.765 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2,
+          "count": 100,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a",
+              "palette": "day",
+              "at": { "joint": "s33", "offset": -100.452 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 87.15 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 92.15 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-c",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 97.15 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 89.65 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 94.65 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 80,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 99.65 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 87.15 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 137.15 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 87.15 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 109.15 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 131.15 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 153.15 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 98.15 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 120.15 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 14,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 142.15 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 164.15 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 87.15 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 103.15 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 119.15 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 95.15 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 111.15 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c19", "offset": 127.15 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 154,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 103.906 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 154,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 108.906 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 154,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-c",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 113.906 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 154,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 106.406 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 154,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 111.406 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 15,
+          "count": 153,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-dry-grass-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 116.406 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 103.906 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 153.906 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 27,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 103.906 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 125.906 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 147.906 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 169.906 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 27,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-madrone-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 114.906 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 136.906 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-live-oak-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 158.906 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 88,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-pine-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c37", "offset": -168.896 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 49,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-a",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 103.906 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 119.906 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 135.906 },
+              "lateral": 41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-redwood-grove-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 111.906 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 127.906 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 48,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c36", "offset": 143.906 },
+              "lateral": -41,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-roadhouse-a",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": -220.987 },
+          "lateral": 21,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-exit-sign-c",
+          "palette": "day",
+          "at": { "joint": "c8", "offset": -48.339 },
+          "lateral": 11.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-exit-sign-b",
+          "palette": "day",
+          "at": { "joint": "s13", "offset": -128.899 },
+          "lateral": 11.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-exit-sign-a",
+          "palette": "day",
+          "at": { "joint": "c19", "offset": 37.15 },
+          "lateral": 11.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-sign-a",
+          "palette": "day",
+          "at": { "joint": "c19", "offset": 237.15 },
+          "lateral": 12.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-station-a",
+          "palette": "day",
+          "at": { "joint": "c19", "offset": 272.15 },
+          "lateral": 23,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-roadhouse-b",
+          "palette": "day",
+          "at": { "joint": "c19", "offset": 417.15 },
+          "lateral": 21,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-roadhouse-c",
+          "palette": "day",
+          "at": { "joint": "c20", "offset": -317.238 },
+          "lateral": 16,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-parked-vehicle-c",
+          "palette": "day",
+          "at": { "joint": "c20", "offset": -267.238 },
+          "lateral": 14,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-boulder-a-mirrored",
+          "palette": "day",
+          "at": { "joint": "c20", "offset": -467.238 },
+          "lateral": -12.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 390,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-billboard-a",
+              "palette": "day",
+              "at": { "joint": "c20", "offset": -207.238 },
+              "lateral": 18,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-billboard-b",
+          "palette": "day",
+          "at": { "joint": "c20", "offset": -77.238 },
+          "lateral": 18,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-billboard-c",
+          "palette": "day",
+          "at": { "joint": "c20", "offset": 52.762 },
+          "lateral": 18,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-attraction-sign-b",
+          "palette": "day",
+          "at": { "joint": "c25", "offset": 22.446 },
+          "lateral": 12.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-attraction-sign-c",
+          "palette": "day",
+          "at": { "joint": "s35", "offset": 102.434 },
+          "lateral": 12.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-distance-sign-b",
+          "palette": "day",
+          "at": { "joint": "s22", "offset": -34.058 },
+          "lateral": 11.5,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-billboard-a",
+          "palette": "day",
+          "at": { "joint": "c36", "offset": 163.906 },
+          "lateral": 18,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-billboard-b",
+          "palette": "day",
+          "at": { "joint": "c37", "offset": -55.896 },
+          "lateral": 18,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-billboard-c",
+          "palette": "day",
+          "at": { "joint": "c37", "offset": 74.104 },
+          "lateral": 18,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-station-b",
+              "palette": "day",
+              "at": { "joint": "c38", "offset": 5.547 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-c",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 39.295 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-a",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 129.295 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-station-c",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -96.007 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-b",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -6.007 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-a",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": -5.705 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-station-c",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 84.295 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-b",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -141.007 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-station-b",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -51.007 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-diner-c",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": 38.993 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-sign-b",
+              "palette": "day",
+              "at": { "joint": "c38", "offset": -24.453 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-c",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 9.295 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 99.295 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-sign-c",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -126.007 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-a",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -36.007 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c38", "offset": 20.547 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-sign-c",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 54.295 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c39", "offset": 144.295 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-sign-b",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": -81.007 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 450,
+          "count": 4,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s40", "offset": 8.993 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-overhead-sign-a",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": -240.987 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-overhead-sign-a",
+          "palette": "day",
+          "at": { "joint": "c36", "offset": -196.094 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 2800,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-route-shield-b",
+              "palette": "day",
+              "at": { "joint": "s3", "offset": 47.806 },
+              "lateral": 9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2800,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-regulatory-sign-a",
+              "palette": "day",
+              "at": { "joint": "c5", "offset": -182.001 },
+              "lateral": 9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2800,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-regulatory-sign-c",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 1.148 },
+              "lateral": 9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2800,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-warning-sign-b",
+              "palette": "day",
+              "at": { "joint": "c8", "offset": 151.661 },
+              "lateral": 9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a-mirrored",
+          "palette": "day",
+          "at": { "joint": "c2", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "day",
+          "at": { "joint": "c6", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c6", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 46,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c7", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 30,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c8", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "day",
+          "at": { "joint": "c10", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c11", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "day",
+          "at": { "joint": "c14", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c14", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c15", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "day",
+          "at": { "joint": "c21", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "day",
+          "at": { "joint": "c23", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 27,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c23", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 30,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c24", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 19,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c25", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 20,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c26", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 22,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c27", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "day",
+          "at": { "joint": "c30", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 31,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c31", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "day",
+          "at": { "joint": "c34", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 18,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "day",
+              "at": { "joint": "c34", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "day",
+          "at": { "joint": "c37", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gate-a",
+          "palette": "day",
+          "at": { "joint": "s1", "offset": 182 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gate-b",
+          "palette": "day",
+          "at": { "joint": "c43", "offset": 184.564 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 20 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 28 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 36 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 24 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 32 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "s1", "offset": 40 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 64.564 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 72.564 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 80.564 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b-mirrored",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 68.564 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c-mirrored",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 76.564 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a-mirrored",
+              "palette": "day",
+              "at": { "joint": "c43", "offset": 84.564 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        }
+      ],
       "crossings": [],
       "environments": [
         {
           "at": { "joint": "s1", "offset": 0 },
           "name": "HIGHWAY 17",
-          "background": { "image": "top-speed-product-sky-mountains-small-clouds", "horizonY": 320, "yawOrigin": 0 },
+          "background": { "image": "california-h17-sky", "horizonY": 320, "yawOrigin": -204 },
           "window": null,
           "transition": 0
         }

@@ -379,7 +379,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": null,
           "right": null,
-          "color": 13984,
+          "color": 4262,
           "material": null
         },
         {
@@ -393,7 +393,7 @@
               "end": { "joint": "s1", "offset": 10 },
               "left": null,
               "right": null,
-              "color": 12896,
+              "color": 3205,
               "material": null
             }
           ]
@@ -413,7 +413,7 @@
           "end": { "joint": "end", "offset": 0 },
           "left": { "lane": "b", "side": "right", "offset": -8.1 },
           "right": { "lane": "b", "side": "right", "offset": 8.1 },
-          "color": 15855,
+          "color": 9515,
           "material": "ASPHALT"
         },
         {
@@ -427,7 +427,7 @@
               "end": { "joint": "s1", "offset": 10 },
               "left": { "lane": "b", "side": "right", "offset": -8.1 },
               "right": { "lane": "b", "side": "right", "offset": 8.1 },
-              "color": 14798,
+              "color": 8458,
               "material": null
             }
           ]
@@ -499,13 +499,6196 @@
           ]
         }
       ],
-      "sprites": [],
+      "sprites": [
+        {
+          "kind": "repeat",
+          "every": 40,
+          "count": 617,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-street-lamp-b",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 0 },
+              "lateral": 9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 40,
+          "count": 616,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-street-lamp-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 20 },
+              "lateral": -9.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-b",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 60 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-c",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -52.885 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-a",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -7.885 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-c",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": 37.115 },
+              "lateral": 27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-c",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": -9.895 },
+              "lateral": 12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-b",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 35.105 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 80.105 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 125.105 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-b",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -99.511 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-c",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -54.511 },
+              "lateral": 21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-b",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -9.511 },
+              "lateral": 12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-a",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": 35.489 },
+              "lateral": 12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-a",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 38 },
+              "lateral": 17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-b",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -29.885 },
+              "lateral": 17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-c",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": -31.895 },
+              "lateral": 17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-b",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 80.105 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-c",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 125.105 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-a",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -99.511 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hotel-c",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -54.511 },
+              "lateral": -27,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-c",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": -9.511 },
+              "lateral": -12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 5,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-b",
+              "palette": "night",
+              "at": { "joint": "c4", "offset": 35.489 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-shop-a",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 60 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-a",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -52.885 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-b",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -7.885 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-club-c",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": 37.115 },
+              "lateral": -21.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-b",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": -9.895 },
+              "lateral": -12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 540,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-neon-sign-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 35.105 },
+              "lateral": -12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-b",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": -74.885 },
+              "lateral": -17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-c",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": 15.115 },
+              "lateral": -17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 270,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-strip-billboard-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 13.105 },
+              "lateral": -17,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 5 },
+              "lateral": 10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-b",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 35 },
+              "lateral": 10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 20 },
+              "lateral": -10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 50 },
+              "lateral": -10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": 42.115 },
+              "lateral": 11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": -13.895 },
+              "lateral": 11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 22.105 },
+              "lateral": 11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 58.105 },
+              "lateral": 11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-c",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 94.105 },
+              "lateral": 11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": -31.895 },
+              "lateral": -11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 4.105 },
+              "lateral": -11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 40.105 },
+              "lateral": -11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 76.105 },
+              "lateral": -11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-parked-vehicle-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c3", "offset": 112.105 },
+              "lateral": -11.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 63,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 0 },
+              "lateral": 38,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 62,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 24 },
+              "lateral": 38,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 63,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 12 },
+              "lateral": -38,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 48,
+          "count": 62,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 36 },
+              "lateral": -38,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 267.025 },
+              "lateral": 10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-b",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 282.025 },
+              "lateral": 10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 297.025 },
+              "lateral": 10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 274.525 },
+              "lateral": -10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 289.525 },
+              "lateral": -10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 45,
+          "count": 57,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 304.525 },
+              "lateral": -10.8,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 274.025 },
+              "lateral": 15,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 304.025 },
+              "lateral": 15,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 289.025 },
+              "lateral": -15,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 319.025 },
+              "lateral": -15,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 145,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 267.025 },
+              "lateral": 19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 145,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 273.025 },
+              "lateral": 19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 144,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 279.025 },
+              "lateral": 19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 145,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 270.025 },
+              "lateral": -19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 144,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 276.025 },
+              "lateral": -19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 18,
+          "count": 144,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 282.025 },
+              "lateral": -19,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 267.025 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 337.025 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 407.025 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 302.025 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 372.025 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 210,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c13", "offset": -392.041 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 37,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 267.025 },
+              "lateral": 46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 36,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 291.025 },
+              "lateral": 46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 36,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 315.025 },
+              "lateral": 46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 36,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 279.025 },
+              "lateral": -46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 36,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 303.025 },
+              "lateral": -46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 36,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c12", "offset": 327.025 },
+              "lateral": -46,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -142.908 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c16", "offset": 58.092 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": 67.092 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s17", "offset": 93.643 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c18", "offset": -88.976 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c19", "offset": 23.646 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c19", "offset": 32.646 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c20", "offset": -162.91 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c20", "offset": -153.91 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c20", "offset": 47.09 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c20", "offset": 56.09 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c21", "offset": 106.639 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c21", "offset": 115.639 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c23", "offset": -61.849 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c23", "offset": -52.849 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c23", "offset": 148.151 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-a",
+              "palette": "night",
+              "at": { "joint": "c23", "offset": 157.151 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c24", "offset": -31.772 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c24", "offset": -21.772 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -142.908 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c16", "offset": 58.092 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": 67.092 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s17", "offset": 93.643 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c18", "offset": -88.976 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c19", "offset": 23.646 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c19", "offset": 32.646 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c20", "offset": -162.91 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c20", "offset": -153.91 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c20", "offset": 47.09 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c20", "offset": 56.09 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c21", "offset": 106.639 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c21", "offset": 115.639 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c23", "offset": -61.849 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c23", "offset": -52.849 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c23", "offset": 148.151 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c23", "offset": 157.151 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c24", "offset": -31.772 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c24", "offset": -21.772 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -142.908 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -120.908 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -98.908 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -131.908 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -109.908 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -87.908 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -142.908 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -67.908 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": 7.092 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -105.408 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": -30.408 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": 44.592 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": -12.772 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c26", "offset": 4.338 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c27", "offset": -0.165 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c30", "offset": -71.989 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c30", "offset": -62.989 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c30", "offset": 138.011 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c30", "offset": 147.011 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c31", "offset": -6.683 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c31", "offset": 2.317 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c32", "offset": 44.708 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c32", "offset": 53.708 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "s33", "offset": -110.874 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "s33", "offset": -101.874 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c34", "offset": -41.613 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "c34", "offset": -32.613 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s35", "offset": 34.716 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "s35", "offset": 43.716 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c36", "offset": 35.343 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c36", "offset": 45.343 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": -12.772 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c26", "offset": 4.338 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c27", "offset": -0.165 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c30", "offset": -71.989 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c30", "offset": -62.989 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c30", "offset": 138.011 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c30", "offset": 147.011 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c31", "offset": -6.683 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c31", "offset": 2.317 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c32", "offset": 44.708 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c32", "offset": 53.708 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s33", "offset": -110.874 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s33", "offset": -101.874 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c34", "offset": -41.613 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c34", "offset": -32.613 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s35", "offset": 34.716 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s35", "offset": 43.716 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c36", "offset": 35.343 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c36", "offset": 45.343 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": -12.772 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 7.228 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 27.228 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 47.228 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": -2.772 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 17.228 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 24,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 37.228 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 80,
+          "count": 23,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 57.228 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": -12.772 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c25", "offset": -53.145 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "c25", "offset": 21.855 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c24", "offset": 24.728 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c25", "offset": -15.645 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c26", "offset": -9.162 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 54.343 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c37", "offset": 103.713 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": 112.713 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s38", "offset": 54.153 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "s38", "offset": 63.153 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c39", "offset": 63.193 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "s40", "offset": -60.532 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s40", "offset": 140.468 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "s40", "offset": 149.468 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c41", "offset": -6.31 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c41", "offset": 2.69 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c43", "offset": -91.586 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c43", "offset": -82.586 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c43", "offset": 118.414 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c43", "offset": 127.414 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c44", "offset": -4.309 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-b",
+              "palette": "night",
+              "at": { "joint": "c44", "offset": 4.691 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "s45", "offset": 66.888 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s45", "offset": 76.888 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 54.343 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c37", "offset": 103.713 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": 112.713 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s38", "offset": 54.153 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s38", "offset": 63.153 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c39", "offset": 63.193 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s40", "offset": -60.532 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s40", "offset": 140.468 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s40", "offset": 149.468 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c41", "offset": -6.31 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c41", "offset": 2.69 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c43", "offset": -91.586 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c43", "offset": -82.586 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c43", "offset": 118.414 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c43", "offset": 127.414 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c44", "offset": -4.309 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c44", "offset": 4.691 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s45", "offset": 66.888 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s45", "offset": 76.888 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 54.343 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -75.287 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -53.287 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 65.343 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -64.287 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -42.287 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 54.343 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -22.287 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": 52.713 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": -59.787 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": 15.213 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c37", "offset": 90.213 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-overhead-sign-b",
+          "palette": "night",
+          "at": { "joint": "s45", "offset": -34.112 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 2,
+          "count": 150,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a",
+              "palette": "night",
+              "at": { "joint": "s45", "offset": 85.888 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2,
+          "count": 150,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s45", "offset": 86.888 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 50,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b",
+              "palette": "night",
+              "at": { "joint": "s45", "offset": 85.888 },
+              "lateral": 14,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 50,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s45", "offset": 110.888 },
+              "lateral": -14,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 59,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-a",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 100,
+          "count": 59,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-utility-pole-b",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 149.83 },
+              "lateral": 11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 82,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 82,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 123.83 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 72,
+          "count": 82,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 147.83 },
+              "lateral": -11.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s47", "offset": -87.861 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s47", "offset": -78.861 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c48", "offset": -121.922 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c48", "offset": -112.922 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c48", "offset": 88.078 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c48", "offset": 97.078 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": -40.001 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": -31.001 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": 169.999 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": 178.999 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": 379.999 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": 388.999 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": -266.945 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": -257.945 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": -56.945 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": -47.945 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": 153.055 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": 162.055 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s52", "offset": 17.606 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s52", "offset": 26.606 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s52", "offset": 227.606 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "s52", "offset": 236.606 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c53", "offset": -60.746 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c53", "offset": -51.746 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c54", "offset": -3.772 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-c",
+              "palette": "night",
+              "at": { "joint": "c54", "offset": 5.228 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -162.397 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s47", "offset": -87.861 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s47", "offset": -78.861 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c48", "offset": -121.922 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c48", "offset": -112.922 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c48", "offset": 88.078 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c48", "offset": 97.078 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": -40.001 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": -31.001 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": 169.999 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": 178.999 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s50", "offset": 379.999 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s50", "offset": 388.999 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": -266.945 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": -257.945 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": -56.945 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": -47.945 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c51", "offset": 153.055 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c51", "offset": 162.055 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s52", "offset": 17.606 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s52", "offset": 26.606 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s52", "offset": 227.606 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s52", "offset": 236.606 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c53", "offset": -60.746 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c53", "offset": -51.746 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c54", "offset": -3.772 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 26,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-hedge-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c54", "offset": 5.228 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -162.397 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-a",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 121.83 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 143.83 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 110.83 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 132.83 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 66,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 154.83 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 99.83 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 174.83 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "s47", "offset": -138.861 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c46", "offset": 137.33 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s47", "offset": -176.361 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s47", "offset": -101.361 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": -15.682 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c58", "offset": 8.268 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": 17.268 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "s59", "offset": -101.146 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "s59", "offset": -92.146 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "s59", "offset": 108.854 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "s59", "offset": 117.854 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c60", "offset": -6.136 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c60", "offset": 2.864 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c61", "offset": 10.746 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c61", "offset": 19.746 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c62", "offset": -69.21 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c62", "offset": -60.21 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c63", "offset": -47.376 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c63", "offset": -38.376 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c63", "offset": 162.624 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c63", "offset": 171.624 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "s64", "offset": -7.294 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "s64", "offset": 1.706 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s64", "offset": 202.706 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "s64", "offset": 211.706 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": -225.613 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": -216.613 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": -15.613 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": -6.613 },
+              "lateral": 13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": 64.387 },
+          "lateral": 15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": -15.682 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c58", "offset": 8.268 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": 17.268 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "s59", "offset": -101.146 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s59", "offset": -92.146 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s59", "offset": 108.854 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s59", "offset": 117.854 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c60", "offset": -6.136 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c60", "offset": 2.864 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c61", "offset": 10.746 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c61", "offset": 19.746 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c62", "offset": -69.21 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c62", "offset": -60.21 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c63", "offset": -47.376 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c63", "offset": -38.376 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c63", "offset": 162.624 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c63", "offset": 171.624 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "s64", "offset": -7.294 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s64", "offset": 1.706 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "s64", "offset": 202.706 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s64", "offset": 211.706 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-c-mirrored",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": -225.613 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 32,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": -216.613 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-a",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": -15.613 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 6,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": -6.613 },
+              "lateral": -13.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-estate-gate-b-mirrored",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": 64.387 },
+          "lateral": -15,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-b",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": -15.682 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 4.318 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-c",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 24.318 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 44,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": -5.682 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 14.318 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 60,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 34.318 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": -15.682 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 59.318 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": -42.732 },
+              "lateral": 33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c57", "offset": 21.818 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": -80.232 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 225,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": -5.232 },
+              "lateral": -33,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 360,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-station-a",
+              "palette": "night",
+              "at": { "joint": "c55", "offset": -123.397 },
+              "lateral": 22,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-diner-a",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -33.397 },
+          "lateral": 22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-station-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": 56.603 },
+          "lateral": 22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-diner-c",
+          "palette": "night",
+          "at": { "joint": "c56", "offset": 27.368 },
+          "lateral": 22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-station-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -78.397 },
+          "lateral": -22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-diner-c",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": 11.603 },
+          "lateral": -22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-station-a",
+          "palette": "night",
+          "at": { "joint": "c56", "offset": -17.632 },
+          "lateral": -22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-diner-a",
+          "palette": "night",
+          "at": { "joint": "c57", "offset": -70.682 },
+          "lateral": -22,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 360,
+          "count": 2,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-gas-sign-a",
+              "palette": "night",
+              "at": { "joint": "c55", "offset": -153.397 },
+              "lateral": 12,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-neon-sign-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -63.397 },
+          "lateral": 12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-sign-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": 26.603 },
+          "lateral": 12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-neon-sign-a",
+          "palette": "night",
+          "at": { "joint": "c56", "offset": -2.632 },
+          "lateral": 12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-sign-b",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -108.397 },
+          "lateral": -12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-neon-sign-a",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -18.397 },
+          "lateral": -12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gas-sign-a",
+          "palette": "night",
+          "at": { "joint": "c56", "offset": -47.632 },
+          "lateral": -12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-neon-sign-b",
+          "palette": "night",
+          "at": { "joint": "c56", "offset": 42.368 },
+          "lateral": -12,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 73.387 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 83.387 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 93.387 },
+              "lateral": 13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 78.387 },
+              "lateral": -13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 88.387 },
+              "lateral": -13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 30,
+          "count": 70,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 98.387 },
+              "lateral": -13,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 59,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 73.387 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 85.387 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 97.387 },
+              "lateral": 21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 59,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 79.387 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 91.387 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 58,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 103.387 },
+              "lateral": -21,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 75,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 73.387 },
+              "lateral": 30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 75,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 87.387 },
+              "lateral": 30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 75,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 80.387 },
+              "lateral": -30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 28,
+          "count": 75,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-canyon-tree-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 94.387 },
+              "lateral": -30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 3,
+          "count": 1681,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-guardrail-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -86.209 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -86.209 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -70.209 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -54.209 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -38.209 },
+              "lateral": 12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -78.209 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -62.209 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 79,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -46.209 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 64,
+          "count": 78,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-fan-palm-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -30.209 },
+              "lateral": -12.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 421,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-a",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -86.209 },
+              "lateral": 15.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 420,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-flower-wall-b",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -80.209 },
+              "lateral": 15.5,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 29,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-a",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -86.209 },
+              "lateral": 30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-b",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -26.209 },
+              "lateral": 30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 180,
+          "count": 28,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-mansion-c",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": 33.791 },
+              "lateral": 30,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 141,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-date-palm-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -86.209 },
+              "lateral": -20,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 36,
+          "count": 140,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-eucalyptus-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s75", "offset": -68.209 },
+              "lateral": -20,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-overhead-sign-c",
+          "palette": "night",
+          "at": { "joint": "c90", "offset": 89.405 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 2200,
+          "count": 10,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-regulatory-sign-a",
+              "palette": "night",
+              "at": { "joint": "c13", "offset": -267.041 },
+              "lateral": 9.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 2200,
+          "count": 10,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-regulatory-sign-c",
+              "palette": "night",
+              "at": { "joint": "c15", "offset": 107.416 },
+              "lateral": 9.9,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c2", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c4", "offset": 30.93 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c8", "offset": 81.628 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a-mirrored",
+          "palette": "night",
+          "at": { "joint": "c11", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c16", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 15,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c16", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c18", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 21,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c21", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 43,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c23", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c26", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c31", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c34", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c36", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 13,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c36", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a-mirrored",
+          "palette": "night",
+          "at": { "joint": "c39", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c39", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c41", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c41", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 12,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c44", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c49", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 10,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c49", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c55", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 10,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c55", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 27,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c58", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c60", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c62", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c62", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c65", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 31,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c65", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 50,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c66", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c70", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c70", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a-mirrored",
+          "palette": "night",
+          "at": { "joint": "c72", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 11,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c72", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c74", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c74", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c76", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 8,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c76", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c82", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 9,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c83", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a-mirrored",
+          "palette": "night",
+          "at": { "joint": "c85", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c85", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-a",
+          "palette": "night",
+          "at": { "joint": "c87", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-curve-sign-c",
+          "palette": "night",
+          "at": { "joint": "c89", "offset": -90 },
+          "lateral": 9.8,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 25,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c89", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 55,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c90", "offset": 0 },
+              "lateral": 9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 12,
+          "count": 16,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-chevron-a",
+              "palette": "night",
+              "at": { "joint": "c92", "offset": 0 },
+              "lateral": -9.2,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gate-a",
+          "palette": "night",
+          "at": { "joint": "c2", "offset": 24.115 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "sprite",
+          "image": "california-gate-b",
+          "palette": "night",
+          "at": { "joint": "c92", "offset": -114.124 },
+          "lateral": 0,
+          "groundOffset": 0
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 20 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 28 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 36 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 24 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 32 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "s1", "offset": 40 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 152.091 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 160.091 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 168.091 },
+              "lateral": 10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-b-mirrored",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 156.091 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 7,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-c-mirrored",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 164.091 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 24,
+          "count": 6,
+          "elements": [
+            {
+              "kind": "sprite",
+              "image": "california-people-a-mirrored",
+              "palette": "night",
+              "at": { "joint": "c91", "offset": 172.091 },
+              "lateral": -10.6,
+              "groundOffset": 0
+            }
+          ]
+        }
+      ],
       "crossings": [],
       "environments": [
         {
           "at": { "joint": "s1", "offset": 0 },
           "name": "SUNSET BOULEVARD",
-          "background": { "image": "top-speed-product-sky-mountains-small-clouds", "horizonY": 320, "yawOrigin": 0 },
+          "background": { "image": "california-sunset-sky", "horizonY": 320, "yawOrigin": -270 },
           "window": null,
           "transition": 0
         }

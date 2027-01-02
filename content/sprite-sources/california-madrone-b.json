@@ -1,0 +1,48 @@
+{
+  "format": "superoutride.sprite-recipe",
+  "version": 8,
+  "crop": {
+    "x": 0,
+    "y": 0,
+    "width": 348,
+    "height": 360
+  },
+  "widthMeters": 8.7,
+  "anchor": {
+    "x": 173.5
+  },
+  "mask": [],
+  "palettes": {
+    "default": "day",
+    "colors": {
+      "day": [
+        0,
+        7393,
+        8481,
+        10594,
+        11490,
+        13763,
+        16644,
+        16931,
+        20100,
+        21829,
+        21959,
+        24294,
+        25990,
+        28497,
+        29161,
+        29323
+      ]
+    }
+  },
+  "mirror": true,
+  "body": {
+    "movable": false,
+    "parts": [
+      {
+        "across": -0.425,
+        "width": 1.0
+      }
+    ]
+  }
+}

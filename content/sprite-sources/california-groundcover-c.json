@@ -1,0 +1,38 @@
+{
+  "format": "superoutride.sprite-recipe",
+  "version": 8,
+  "crop": {
+    "x": 0,
+    "y": 0,
+    "width": 128,
+    "height": 19
+  },
+  "widthMeters": 3.2,
+  "anchor": {
+    "x": 63.5
+  },
+  "mask": [],
+  "palettes": {
+    "default": "sunset",
+    "colors": {
+      "sunset": [
+        0,
+        5217,
+        8417,
+        10402,
+        11555,
+        14693,
+        15555,
+        15652,
+        16839,
+        19978,
+        20807,
+        20904,
+        26059,
+        26189,
+        30417,
+        31278
+      ]
+    }
+  }
+}
