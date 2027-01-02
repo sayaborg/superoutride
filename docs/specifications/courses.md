@@ -920,8 +920,7 @@ recording's frames, lamp posts and masts are drawn for the course, and barriers,
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 **California from north to south** (K, 2027-01-02) is four real roads, each a course of its own and a STAGE of the series to
-come. Each is one Section driven one way, and for now the road and its ground alone: no object stands beside it, and its
-sky is TOP SPEED's.
+come, with one scene at one hour. Each is one Section driven one way.
 
 | STAGE | Course                                        | The real road                                                                      |   Length | Turn per km | Tightest | Grade at most |
 | ----- | --------------------------------------------- | ---------------------------------------------------------------------------------- | -------: | ----------: | -------: | ------------: |
@@ -942,6 +941,18 @@ sky is TOP SPEED's.
   the middle and the heights, found from the Census Bureau's TIGER/Line road in the Survey's National Transportation
   Dataset. Where the redwoods' level floor hides the bench, AVENUE OF THE GIANTS follows the Census Bureau's line, some tens
   of metres from the real road at the most.
+
+- **The scenery** is the real roadside's, told from photographs and the Survey's laser points (trees' heights, and the
+  land's beside the road). Each STAGE has one outline: a wall of trees on both sides (morning); the median's wall on the
+  left and a hill on one side, a valley on the other (noon); the sea on the right and a slope on the left (sunset); posts on
+  both sides under a wide sky (night). Objects stand in even rows, a row's kinds in turn, and the kinds change where the real
+  land does. A bank stands where the land rises, a guardrail where it falls, tall trees where there are some. A curve sign
+  stands 90 m before a bend of 30° or more under 260 m in radius, arrows through the outside of the tightest. Shops and
+  signs are real ones of the 1980s.
+- **The pictures** are `california-<kind>-<a|b|c>`, two or three real examples of a kind. One the STAGEs share keeps a
+  palette for each hour, `morning`, `day`, `sunset` and `night`, its daylight colors under that hour's light.
+- **The skies**, `california-<road>-sky`, show the real skyline from the road, at its compass bearing, from public elevation
+  data. They are provisional until K's drawings of them come.
 
 The other courses are the originals', written by the road data tool from their ROMs ([the
 originals](../originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
