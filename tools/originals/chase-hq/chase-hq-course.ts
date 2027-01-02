@@ -30,7 +30,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './chase-hq-backgrounds.js';
-import { CEILING_METRES, CEILING_SCALE } from '../taito/cloud-ceiling.js';
+import { ceilingMetres, CEILING_SCALE } from '../taito/cloud-ceiling.js';
 import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqMouthFaces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
 import { FOCAL_ROWS, chaseHqHeights, STEP_METRES } from './chase-hq-heights.js';
@@ -76,6 +76,9 @@ import {
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
+
+/** The rows over the projection's farthest row at which a bank of cloud comes out (M 0x44FE6, 0x4500E, 0x450B6). */
+const BANK_ROWS = 42;
 
 export const CHASE_HQ_CONVERSION_VERSION = 40;
 
@@ -201,7 +204,7 @@ export function chaseHqCourses(set: RomSet) {
   const spritesOf = (thing: ChaseHqPlacement, lateral: number) => {
     if (thing.across === 'gate' || thing.across === 'bank') {
       const band = bandOf.get(thing.kind)!;
-      const height = thing.across === 'bank' ? CEILING_METRES : 0;
+      const height = thing.across === 'bank' ? ceilingMetres(BANK_ROWS) : 0;
       return [
         { image: band.name, palette: band.palette, lateral: 0, groundOffset: height + band.groundOffset, body: null },
       ];

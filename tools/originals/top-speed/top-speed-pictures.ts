@@ -14,11 +14,17 @@ import {
   type MouthPair,
 } from './top-speed-boards.js';
 import type { TopSpeedHit } from './top-speed-objects.js';
-import { CEILING_METRES, CEILING_SCALE } from '../taito/cloud-ceiling.js';
+import { ceilingMetres, CEILING_SCALE } from '../taito/cloud-ceiling.js';
 import { STANDING_CURVE, type TopSpeedReads } from './top-speed-reads.js';
 import type { BankThing, FlatThing, PostThing, SpawnedRun, StandingThing } from './top-speed-spawned.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
 import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE } from './top-speed-things.js';
+
+/**
+ * The rows over the road's farthest row at which a cloud bank comes out: its bottom is the screen's row 138 (0x18, S
+ * 0x1670A, and 114 on, its curve's first height 0), the road's farthest 160.
+ */
+const BANK_ROWS = 22;
 
 /**
  * A thing's body ([Chosen lines](../../../docs/originals/README.md#chosen-lines)), metres right of its lateral `at`:
@@ -180,7 +186,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
     /** A cloud bank's band across the road, with no body. */
     bankSprites: (t: BankThing): readonly ThingSprite[] => {
       const { name, palette, groundOffset } = bankBands.get(t.shown)!;
-      return [{ image: name, palette, lateral: 0, groundOffset: CEILING_METRES + groundOffset, body: null }];
+      return [{ image: name, palette, lateral: 0, groundOffset: ceilingMetres(BANK_ROWS) + groundOffset, body: null }];
     },
     /**
      * A standing thing's sprites: its picture, its hit and `posts` its body, none where null (the car never reaches

@@ -453,7 +453,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   from the second stage's tenth record on every course and 6 to 40 records more in the fourth and fifth stages of every
   course: 80, 126, 86 and 58 banks on A to D. A bank is tied to the road and is no part of the sky: four
   pieces of a fixed width side by side, 512 pixels across the screen about the road's place at its distance (S 0x166BA
-  to 0x166CA, 0x16A30), from 0x8000 positions (98.3 m) ahead. A course lays each as a band across the road at its
+  to 0x166CA, 0x16A30), from 0x8000 positions (98.3 m) ahead, where its bottom is the screen's row 138, 22 over the
+  road's farthest (S 0x1670A; the size curve's first height is 0). A course lays each as a band across the road at its
   station, at P, with no body ([Strips](../README.md#strips)): its picture its four pieces, and beyond each edge its outer piece, its
   ragged edges' clear texels kept (`topSpeedBands`, `topspeed-<index>-across`), in the descriptor of the camera's
   color set as it is put out, at a [ceiling](../README.md#a-ceiling-of-cloud)'s height and size. Two replacements cannot
