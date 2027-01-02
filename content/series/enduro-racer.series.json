@@ -1,24 +1,24 @@
 {
   "format": "superoutride.series",
-  "version": 33,
-  "id": "arcade-tribute-enduro-racer",
-  "title": "ARCADE TRIBUTE - ENDURO RACER",
-  "description": "SEGA, 1986. An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
+  "version": 34,
+  "id": "enduro-racer",
+  "title": "ENDURO RACER",
+  "description": "An enduro bike over five stages of dirt, hills and hairpins, with logs, rocks and rival riders in the way. Its big cabinet was a dirt bike whose bars lifted for a wheelie.",
+  "original": {
+    "maker": "SEGA",
+    "year": 1986
+  },
   "image": "enduro-racer",
   "music": {
     "title": "enduro-racer"
   },
   "dev": false,
-  "racingLines": "own",
+  "courses": [
+    "enduro-racer-product"
+  ],
   "classes": [
     {
-      "id": "enduro-racer",
-      "title": "ENDURO RACER",
-      "courses": [
-        {
-          "course": "enduro-racer-product"
-        }
-      ],
+      "class": "arcade-tribute",
       "laps": 1,
       "vehicles": [
         "XR600R_1985"
@@ -96,8 +96,7 @@
           ]
         }
       ],
-      "timeMargin": 1.35,
-      "fixedColors": true
+      "timeMargin": 1.35
     }
   ]
 }

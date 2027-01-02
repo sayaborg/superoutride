@@ -1,5 +1,6 @@
 import {
   admit,
+  AdmissionError,
   readDocument,
   readArray,
   readRecord,
@@ -16,7 +17,7 @@ import { courseTextString } from './course-texts.js';
 import { admitSingleDocument, type DocumentSource } from './document-catalog.js';
 import type { MusicCatalog } from './recording-catalog.js';
 import { seriesImage, type ScreenPictureCatalog } from './screen-picture-catalog.js';
-import type { CompiledSeries, SeriesCatalog } from './series-catalog.js';
+import { originLine, readOriginal, type CompiledSeries, type Original, type SeriesCatalog } from './series-catalog.js';
 
 /** The single front end selection document's identifier: its file name and manifest ID. */
 export const FRONT_END_SELECTION_ID = 'selection';
@@ -24,7 +25,7 @@ export const FRONT_END_SELECTION_ID = 'selection';
 export const FRONT_END_DIRECTORY = 'front-end';
 const FRONT_END_SELECTION_FORMAT = Object.freeze({
   format: 'superoutride.front-end-selection',
-  version: 5,
+  version: 6,
 } as const);
 
 /** What a series without a document yet shows of it: its title track, title, description and picture. */
@@ -33,6 +34,7 @@ export interface SeriesTeaser {
   readonly music: string;
   readonly title: string;
   readonly description: string;
+  readonly original: Original;
   readonly image: string;
 }
 
@@ -41,7 +43,7 @@ export interface FrontEndSelectionDocument {
   readonly series: readonly (string | SeriesTeaser)[];
 }
 
-/** A series SELECT SERIES shows: its picture, its document (null for a teaser), title track, name and description. */
+/** A series SELECT SERIES shows: its picture, its document (null for a teaser), title track, name and origin. */
 export interface SelectableSeries {
   readonly id: string;
   /**
@@ -52,7 +54,8 @@ export interface SelectableSeries {
   /** Its title track; null for a silent series. */
   readonly titleTrack: MusicTrack | null;
   readonly name: string;
-  readonly description: string;
+  /** Where its courses come from (`originLine`). */
+  readonly origin: string;
 }
 
 /** The admitted selection. */
@@ -62,12 +65,18 @@ export interface FrontEndSelection {
 }
 
 const id = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
+const readTeaserOriginal = (value: unknown, at: string): Original => {
+  const original = readOriginal(value, at);
+  if (original === null) throw new AdmissionError('invalid_value', at, 'A series without a document is of an original');
+  return original;
+};
 const readTeaser = (entry: Readonly<Record<string, unknown>>, at: string): SeriesTeaser =>
   Object.freeze({
     id: readString(entry.id, `${at}/id`, id),
     music: readString(entry.music, `${at}/music`, id),
     title: courseTextString(entry.title, `${at}/title`, COURSE_TEXT_LIMITS.nameCodeUnits),
     description: courseTextString(entry.description, `${at}/description`, COURSE_TEXT_LIMITS.descriptionCodeUnits),
+    original: readTeaserOriginal(entry.original, `${at}/original`),
     image: readString(entry.image, `${at}/image`, id),
   });
 
@@ -85,7 +94,7 @@ export function readFrontEndSelection(value: unknown, document = ''): AdmissionR
       const entry =
         typeof item === 'string'
           ? readString(item, at, id)
-          : readTeaser(readRecord(item, at, ['id', 'music', 'title', 'description', 'image']), at);
+          : readTeaser(readRecord(item, at, ['id', 'music', 'title', 'description', 'original', 'image']), at);
       const named = typeof entry === 'string' ? entry : entry.id;
       requireAdmission(!seen.has(named), 'duplicate_id', at, `Series ${named} is listed twice`);
       seen.add(named);
@@ -116,7 +125,7 @@ function compileFrontEndSelection(
         series: compiled,
         titleTrack: compiled.music.title,
         name: compiled.title,
-        description: compiled.description,
+        origin: originLine(compiled),
       });
     const listed = document.series.map((entry, i): SelectableSeries => {
       const at = `/series/${i}`;
@@ -136,7 +145,7 @@ function compileFrontEndSelection(
         series: null,
         titleTrack,
         name: entry.title,
-        description: entry.description,
+        origin: originLine({ original: entry.original, courses: null }),
       });
     });
     for (const compiled of series.series)

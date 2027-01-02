@@ -201,8 +201,8 @@ the changes outside them. The rows ([selection flow](../../src/shell/selection-f
 A row is shown even with one card. BACK returns to the row before, CONFIRM on SELECT VEHICLE requests the run
 (`menu-entry`), which shows the PRE-RACE card and then starts. Each row starts from the current choice, else the player
 record's latest choice (keys `series`, `class`, `course`, a class of any course's, and `vehicle`), else its first
-card; each CONFIRM saves its choice as the latest. The courses a class of any course offers are those the offered
-series' classes run, and with `dev=1` every delivered course; with none, its class is dimmed.
+card; each CONFIRM saves its choice as the latest. The courses a class of any course offers are those of the offered
+series, and with `dev=1` every delivered course; with none, its class is dimmed.
 
 A card is 28×21 tiles (224×168 pixels) at 1:1. At rest the card in focus stands at x 48 (column 6) and y 32 (row 4),
 four rows clear above and below it over the path's row, which balances it in the frame (K, 2026-11-11), its
@@ -312,7 +312,7 @@ it: text that would is an error.
 
 Every row but TITLE shows its path on the frame's last row (K, 2026-11-11), as a folder's: from SUPER OUTRIDE, the
 names chosen down to the row and the card in focus (a list card's chosen entry), each in full and joined by `>` (`SUPER
-OUTRIDE>ARCADE TRIBUTE - OUTRUN>OUTRUN A>OUTRUN A>FERRARI TESTAROSSA`), in WHITE but the card in focus in YELLOW, over a
+OUTRIDE>OUTRUN>ARCADE TRIBUTE>OUTRUN A>FERRARI TESTAROSSA`), in WHITE but the card in focus in YELLOW, over a
 plain band in the cards' ground. A path longer than the row's 40 columns is cut on its left and begins with `..` in
 DARK, the card in focus always whole; a font of 4×8 pixels may hold it all later, two characters to a tile written by
 the CPU. A row's path goes with it: it thins in and out with the row and stays through the zoom into a series.
@@ -320,7 +320,9 @@ the CPU. A row's path goes with it: it thins in and out with the row and stays t
 A card that offers nothing is dimmed, painted with its palettes at half brightness, and denies CONFIRM (`menu-deny`).
 SELECT SERIES shows the series pictures of the front end selection, 40×30 tiles, on the one scaled plane at 0.7, the
 picture in focus covering a card's place exactly, 41 tiles apart on the plane (229.6 pixels on the frame), with no
-text over them; a series without a document yet shows its picture and denies CONFIRM, and one that offers no class is
+text over them. The row under the card in focus, the frame's 26th, says where the series' courses come from, centred in
+WHITE (`originLine`; K, 2027-01-02: the card stands a row above the frame's middle, and the line fills that row), and goes with the
+row as its path does. A series without a document yet shows its picture and denies CONFIRM, and one that offers no class is
 dimmed.
 
 LEFT and RIGHT choose a card: a row of three or more wraps at both ends; in a row of one or two a move past an end
@@ -530,8 +532,8 @@ among them, are other URL data and ignored. A class whose course's reference tim
 load.
 
 ```text
-?series=clubman&class=gti-cup
-?series=arcade-tribute-outrun&class=outrun&course=outrun-c-left
+?series=tsukuba&class=clubman&vehicle=GOLF_GTI_16V
+?series=outrun&class=arcade-tribute&course=outrun-c-left-product
 ?series=free-play&class=race&course=tsukuba&vehicle=TESTAROSSA
 ?course=tsukuba&vehicle=TESTAROSSA
 ```

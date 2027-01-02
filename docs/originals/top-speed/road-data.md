@@ -250,7 +250,7 @@ section 12, which none of them holds.
   nearest on the side it comes in by, e or b, from where that lane opens at the merge; its `courses` those whose road it
   is, and its `parting` the Section of the first fork of the stage they took the other side at, a start's none. Courses
   that left at two forks and come in as one road are two joinings at one place (on C, A and B with D at stage 5's).
-  RENDEZVOUS's SPORTS CARS read them.
+  RENDEZVOUS reads them.
 
 ## Its plan
 

@@ -1,24 +1,24 @@
 {
   "format": "superoutride.series",
-  "version": 33,
-  "id": "arcade-tribute-wec-le-mans-24",
-  "title": "ARCADE TRIBUTE - WEC LE MANS 24",
-  "description": "KONAMI, 1986. The 24 hours of Le Mans in a Group C car: four laps from day through night to dawn and day again, against the clock. Its big cabinet spun round with the car.",
+  "version": 34,
+  "id": "wec-le-mans-24",
+  "title": "WEC LE MANS 24",
+  "description": "The 24 hours of Le Mans in a Group C car: four laps from day through night to dawn and day again, against the clock. Its big cabinet spun round with the car.",
+  "original": {
+    "maker": "KONAMI",
+    "year": 1986
+  },
   "image": "wec-le-mans-24",
   "music": {
     "title": "wec-le-mans-24"
   },
   "dev": false,
-  "racingLines": "own",
+  "courses": [
+    "wec-le-mans-24-le-mans-product"
+  ],
   "classes": [
     {
-      "id": "wec-le-mans-24",
-      "title": "WEC LE MANS 24",
-      "courses": [
-        {
-          "course": "wec-le-mans-24-le-mans-product"
-        }
-      ],
+      "class": "arcade-tribute",
       "laps": 1,
       "vehicles": [
         "MCLAREN_MP4_4"
@@ -148,8 +148,7 @@
           "speedKilometersPerHour": 270
         }
       ],
-      "timeMargin": 1.35,
-      "fixedColors": true
+      "timeMargin": 1.35
     }
   ]
 }

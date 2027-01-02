@@ -5,7 +5,7 @@ import { THINNING_STEPS, thinLines } from '../view/line-thinning.js';
 import { DEMO_TICKER, drawOther, tickerSteps, type DemoReel, type DemoSubjects } from './demo-director.js';
 import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
 import { SIM_DT } from '../race/fixed-step.js';
-import { isFixedClass, type FixedClass, type SeriesClass } from '../content/series-catalog.js';
+import { isFixedClass, originLine, type FixedClass, type SeriesClass } from '../content/series-catalog.js';
 import { runPlayerColor } from '../race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { TextLayer } from '../view/text-layer.js';
@@ -117,7 +117,8 @@ export function createAttractDemo(
       }),
       subjects: {
         course: subject(course?.name ?? courseId, course?.description ?? ''),
-        series: subject(`${shown.series.title} ${shown.title}`, shown.series.description),
+        series: subject(shown.series.title, `${originLine(shown.series)}. ${shown.series.description}`),
+        way: subject(shown.title, shown.description),
         machine: subject(
           `${metadata.manufacturer} ${metadata.model} ${vehicle.listing.visuals.colorNames[color]!}`,
           machineWords(metadata),

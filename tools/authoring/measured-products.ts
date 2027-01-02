@@ -1,5 +1,4 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
-import type { SERIES_RACING_LINES } from '../../src/content/series-catalog.js';
 import {
   RACING_LINE_FORMAT,
   createRacingLines,
@@ -47,15 +46,15 @@ interface MeasuredClass {
   readonly settings: {
     readonly vehicles: readonly string[];
     readonly timeMargin: readonly number[] | null;
-    readonly series: { readonly racingLines: (typeof SERIES_RACING_LINES)[number] };
+    readonly timesLines: boolean;
   };
 }
 
 /** Which vehicles measure each course, by course ID, each list in catalog order. */
 export interface MeasuringVehicles {
   /**
-   * The vehicles that time a course's racing lines: every vehicle a class of a series with its own lines runs there. A
-   * series that borrows its courses' lines times none (K, 2026-12-02), so it never moves them.
+   * The vehicles that time a course's racing lines: those of its series' first class. The other ways of playing it
+   * drive those lines and never move them (K, 2026-12-02).
    */
   readonly racingLines: ReadonlyMap<string, readonly string[]>;
   /** The vehicles whose reference runs a course needs: every vehicle a class with a clock runs there. */
@@ -71,7 +70,7 @@ export function measuringVehicles(classes: readonly MeasuredClass[], catalog: re
     return new Map([...courses].map(([id, runs]) => [id, catalog.filter((vehicle) => runs.has(vehicle))]));
   };
   return {
-    racingLines: byCourse(({ series }) => series.racingLines === 'own'),
+    racingLines: byCourse(({ timesLines }) => timesLines),
     referenceTimes: byCourse(({ timeMargin }) => timeMargin !== null),
   };
 }

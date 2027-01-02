@@ -1,0 +1,160 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "race",
+  "title": "RACE",
+  "description": "A full grid, every rival in the same machine as yours.",
+  "laps": 3,
+  "vehicles": null,
+  "entries": [
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 1
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 2
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 3
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 4
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 5
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 6
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 7
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 8
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 9
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 10
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 11
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 12
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 13
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 14
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 15
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "last",
+  "chase": null,
+  "traffic": null,
+  "timeMargin": null,
+  "fixedColors": false
+}

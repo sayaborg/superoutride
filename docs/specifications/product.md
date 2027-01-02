@@ -38,22 +38,21 @@ mechanics; it is expressed by run rules and rival driving (§3).
 
 ## 2. Structure
 
-| Level   | Meaning                                                                                                             |
-| ------- | ------------------------------------------------------------------------------------------------------------------- |
-| SERIES  | A named set of classes with its title, image, title track and class order: an ARCADE TRIBUTE or the game's own (§5) |
-| CLASS   | One set of rules and the courses it runs: laps, eligible vehicles, field, traffic, clock, time margin and colors    |
-| COURSE  | One road to drive, with its music and jingles (§13), chosen among its class's; classes may share a course, or none  |
-| VEHICLE | The vehicle the player drives                                                                                       |
-| STAGE   | The route interval between consecutive race gates (checkpoints and the finish)                                      |
+| Level   | Meaning                                                                                                    |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| SERIES  | A set of courses, an arcade original's or the game's own, with its title, image and title track (§5)       |
+| CLASS   | A way of playing a series' courses: laps, eligible vehicles, field, traffic, clock, time margin and colors |
+| COURSE  | One road to drive, with its music and jingles (§13); it is in one series                                   |
+| VEHICLE | The vehicle the player drives                                                                              |
+| STAGE   | The route interval between consecutive race gates (checkpoints and the finish)                             |
 
-A series holds no rule values: every rule belongs to its classes, and classes of one series may repeat the same values.
-A class is rules, not a place (K, 2026-12-19): it runs one course or several, of one original or of several, and SELECT
-COURSE chooses among them. A course of a class gives, for its road alone, only what the road decides: its traffic, its
-field (a stage's own rival) and its clock; every other rule is the class's.
-A series' only other setting is whether it appears without DEV, which is visibility, not a rule. Steering and camera
+A series is where one drives and a class is how (K, 2027-01-02). Every class of a series is played on every course of it,
+and SELECT COURSE chooses among them. A class is the same way of playing in whichever series it is found; what depends on
+the road, its vehicles, its traffic, its field (a stage's own rival) and its clock, the series may give.
+Whether a series appears without DEV is its setting too, which is visibility, not a rule. Steering and camera
 belong to the player's SETTINGS alone; a class does not prescribe them.
 
-**FREE PLAY** is a series like any other, of six classes that name no course and no vehicle (K, 2026-11-19): any
+**FREE PLAY** is the series of every course, of six classes that name no vehicle (K, 2026-11-19): any
 course offered, any vehicle that stands on a grid, and a field and traffic of the player's own vehicle (§4). It has
 no world of its own and stands in the main world, without music. The courses its classes offer are those the other series run; with DEV,
 every delivered course.
@@ -148,17 +147,17 @@ vehicle. Traffic is at 80 km/h (K, 2026-11-19), as much in view as a series'
 
 ## 5. Series
 
-Series are of two kinds: ARCADE TRIBUTE, a series for each reference game, and the game's own series. ARCADE TRIBUTE
-comes first, and the game's own series are decided after it (K, 2026-11-05). Rule values marked in §3 are set when a
+A series is a set of courses (K, 2027-01-02, in place of 2026-12-19's series named by a way of playing): an arcade
+original's, or the game's own. SELECT SERIES says under each card which: `INSPIRED BY THE 1986 SEGA ARCADE GAME`, or
+`A SUPER OUTRIDE ORIGINAL`. Rule values marked in §3 are set when a
 series is produced. A class names a product course; an original course is in no series ([Words](../NEXT.md#words)).
 
-### ARCADE TRIBUTE
+### The originals' series and ARCADE TRIBUTE
 
-An ARCADE TRIBUTE series plays its reference game as it was: its roads, its vehicles, its field and traffic, its clock
-and its laps, within this game's rules (§1), and nothing its reference game does not have (K, 2026-10-31). Its name is
-ARCADE TRIBUTE, a dash and the reference title, as ARCADE TRIBUTE - OUTRUN. It has one class, named as its courses' names
-begin (OUTRUN, TURBO OUTRUN, …), whose courses are the reference game's course selection in the reference game's order
-(K, 2026-10-31 and 2026-12-19). A series' vehicles and rule values
+An original's series is named by its title, as OUTRUN, and its courses are the reference game's course selection in the
+reference game's order (K, 2026-10-31). Its first class is ARCADE TRIBUTE, which plays the reference game as it was: its
+roads, its vehicles, its field and traffic, its clock
+and its laps, within this game's rules (§1), and nothing its reference game does not have (K, 2026-10-31). A series' vehicles and rule values
 are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05; WEC LE MANS 24 since K, 2026-12-11). WEC LE MANS
@@ -168,23 +167,23 @@ other cars until K's car model exists (K, 2026-12-31; [its series](series-and-ra
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 ([NEXT](../NEXT.md#originals-with-a-sprite-road-surface)).
 
-| Series                              | Reference game | MAME parent set | Courses                                                        |
-| ----------------------------------- | -------------- | --------------- | -------------------------------------------------------------- |
-| ARCADE TRIBUTE - ENDURO RACER       | SEGA, 1986     | `enduror`       | ENDURO RACER                                                   |
-| ARCADE TRIBUTE - SUPER HANG-ON      | SEGA, 1987     | `shangon`       | AFRICA, ASIA, AMERICA, EUROPE                                  |
-| ARCADE TRIBUTE - OUTRUN             | SEGA, 1986     | `outrun`        | A, B, C LEFT, C RIGHT, D, E                                    |
-| ARCADE TRIBUTE - TURBO OUTRUN       | SEGA, 1989     | `toutrun`       | SECTION 1–4                                                    |
-| ARCADE TRIBUTE - POLE POSITION II   | NAMCO, 1983    | `polepos2`      | FUJI, TEST, SUZUKA, SEASIDE                                    |
-| ARCADE TRIBUTE - FINAL LAP 2        | NAMCO, 1990    | `finalap2`      | JAPAN, MONACO, ITALY, USA                                      |
-| ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–D                                                            |
-| ARCADE TRIBUTE - CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
-| ARCADE TRIBUTE - CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
-| ARCADE TRIBUTE - BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
-| ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
-| ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
+| Series             | Reference game | MAME parent set | Courses                                                        |
+| ------------------ | -------------- | --------------- | -------------------------------------------------------------- |
+| ENDURO RACER       | SEGA, 1986     | `enduror`       | ENDURO RACER                                                   |
+| SUPER HANG-ON      | SEGA, 1987     | `shangon`       | AFRICA, ASIA, AMERICA, EUROPE                                  |
+| OUTRUN             | SEGA, 1986     | `outrun`        | A, B, C LEFT, C RIGHT, D, E                                    |
+| TURBO OUTRUN       | SEGA, 1989     | `toutrun`       | SECTION 1–4                                                    |
+| POLE POSITION II   | NAMCO, 1983    | `polepos2`      | FUJI, TEST, SUZUKA, SEASIDE                                    |
+| FINAL LAP 2        | NAMCO, 1990    | `finalap2`      | JAPAN, MONACO, ITALY, USA                                      |
+| TOP SPEED          | TAITO, 1987    | `topspeed`      | A–D                                                            |
+| CONTINENTAL CIRCUS | TAITO, 1987    | `contcirc`      | BRAZIL, AMERICA, FRANCE, MONACO, GERMANY, SPAIN, MEXICO, JAPAN |
+| CHASE H.Q.         | TAITO, 1988    | `chasehq`       | STAGE 1 to 5                                                   |
+| BIG RUN            | JALECO, 1989   | `bigrun`        | STARTING RUN, SPECIAL STAGE 1–4, VICTORY RUN                   |
+| CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
+| WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
 
 WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11). CONTINENTAL CIRCUS came
-out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each keeping to its word's side at every
+out in Japan in December 1987. TOP SPEED's courses are its four roads, TOP SPEED A to D, each keeping to its word's side at every
 fork ([its courses](../originals/top-speed/road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7
 Turbo II of 1987 alone through the original's traffic, without its nitro ([its
 series](series-and-races.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
@@ -197,46 +196,42 @@ conversion](../originals/big-run/road-data.md#its-conversion); K, 2026-11-09).
 
 ### The game's own series
 
-The game's own series are one series a way of playing (K, 2026-12-19): the series is the way of playing and is named
-by it, a class is a set of rules, and its courses may be roads of several originals, the course's name saying whose.
-Most have one class, whose SELECT CLASS card introduces its rules. The six ways of playing are RENDEZVOUS, GHOST
-RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL and SIDEWAYS stand on
-provisional pictures, copies of another series' (K, 2026-12-20: "タイトル画は適当でとりあえず実装して。プレイしないと確認できない"),
-until K draws their own. CROSS COUNTRY and RALLY STAGE remain candidates K
-has not taken ([NEXT](../NEXT.md#pending-product-decisions)). Each series'
-classes, courses, field and traffic are in [Series documents](series-and-races.md#series-documents).
+TSUKUBA is the real circuit alone, played as CLUBMAN and DRIFT BATTLE.
 
-- **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. Each class
-  is one race of 5 laps on TSUKUBA (CIRCUIT): PRODUCTION 750 for 750 cc production superbikes (the VFR750R alone until
-  the GSX-R750 is in the catalog), GTI CUP for the Golf GTI 16V and 911 CUP for the 911 Turbo. Each class is one-make:
-  sixteen of its vehicle, in their four colors, with the player last on the grid. The clock extends once a lap,
+### The game's own ways of playing
+
+Besides ARCADE TRIBUTE, a series is played in those of the game's own ways that suit its roads; [which, with
+their field and traffic](series-and-races.md#the-classes), the series documents say. CROSS COUNTRY and RALLY STAGE remain candidates K
+has not taken ([NEXT](../NEXT.md#pending-product-decisions)).
+
+- **CLUBMAN** is the club race meeting of the late 1980s, where weekend racers learn their craft. It
+  is one race of 5 laps in the VFR750R, the Golf GTI 16V or the 911 Turbo (K, 2027-01-02: one class, its vehicle the
+  player's choice), one-make whichever it is:
+  sixteen of the vehicle, in its four colors, with the player last on the grid. The clock extends once a lap,
   at the finish line (K, 2026-12-25), so that a lap's margin holds the crowd at the first corners; colors are not fixed.
-- **RENDEZVOUS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is roads that fork and join without end: at
+- **RENDEZVOUS** (K, 2026-12-01) is roads that fork and join without end: at
   each stage's head a road joins, bringing a rival who drives with the player until the stage's fork parts them, after
   the manner of a series with one rival a stage, and at the last stage every rival comes back to drive to the goal
-  together. It runs OUTRUN's roads; its traffic is OUTRUN's lanes' cars with European motorcycles among them ([its
-  series](series-and-races.md#series-documents)). It stands on its own picture (K, 2026-12-20) and borrows OUTRUN's
-  title track for now.
-- **GHOST RIDERS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is sixteen road motorcycles of the 1980s,
+  together. On OUTRUN's roads its traffic is OUTRUN's lanes' cars with European motorcycles among them, and on
+  TOP SPEED's its rivals are American.
+- **GHOST RIDERS** (K, 2026-12-01) is sixteen road motorcycles of the 1980s,
   four each of four, racing through very dense traffic on the open roads of TURBO OUTRUN, OUTRUN, TOP SPEED and CHASE
-  H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. It borrows
-  its roads' racing lines, which it never moves (K, 2026-12-02). Each course is run once without a clock, the bikes racing for
+  H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. Each course is run once without a clock, the bikes racing for
   their places alone, as CANNONBALL's field does (K, 2026-12-20); the player rides one of the four bikes and starts last, the other fifteen in front of it. The
   traffic keeps its lanes alone, its road's lane vehicles at 6.5 to 20.9 a kilometre; nothing drives the racing line, chases
-  the player or boosts. It stands on its own picture (K, 2026-12-20) and borrows TURBO OUTRUN's title track for now.
+  the player or boosts.
 - **CANNONBALL** (K, 2026-12-02/03 and 2026-12-19) is a race across the open road of sixteen sports cars of the 1980s,
   one of each: the 911 TURBO, CORVETTE C3 and C4, COUNTACH 5000 QV, F40, GTO, TESTAROSSA, FIREBIRD TRANS AM, 928 S4,
   959, RX-7 TURBO II, SUPRA TURBO, 300ZX TURBO, TURBO ESPRIT, M3 and V8 VANTAGE. The player drives any of the sixteen
   and the other fifteen are its rivals; the grid stands by power to weight, the lowest in front, and the player starts
   last. It runs TURBO OUTRUN's four sections and TOP SPEED's four roads, each with its road's lane traffic, once each
-  without a clock, for the places alone. It stands on a copy of TURBO OUTRUN's picture and plays its title track for
-  now.
-- **SIDEWAYS** (K, 2026-12-19) is a field in which every car drifts in earnest: DRIFT SPEC cars on the grid, three laps
-  without a clock, the player among them, at TSUKUBA and on POLE POSITION II's four circuits. It stands on a copy of CLUBMAN's picture for now.
+  without a clock, for the places alone.
+- **DRIFT BATTLE** (K, 2026-12-19) is a field in which every car drifts in earnest: DRIFT SPEC cars on the grid, three laps
+  without a clock, the player among them, on the circuits of TSUKUBA and POLE POSITION II.
 - **SUNDAY DRIVERS** (K, 2026-12-19) is a Sunday drive in a car that is not so fast (on trial, also in the TESTAROSSA
   or the F40; K, 2026-12-29), alone on OUTRUN's roads, while
   every car of the traffic around it drifts in earnest, a mystery nobody explains. Its traffic is OUTRUN's lane cars
-  and the Testarossa in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); it has no clock (K, 2026-12-29). It stands on its own picture (K, 2026-12-21) and plays OUTRUN's title track.
+  and the Testarossa in their DRIFT SPEC, every one flat out and drifting on the racing line, passing the player from behind (K, 2026-12-20); it has no clock (K, 2026-12-29).
 
 ## 6. Flow and screens
 
@@ -274,11 +269,11 @@ CONFIRM. Every vehicle comes in its colors, four (the NSR500 of 1984 eight), eac
 is its default, and a class may fix the colors.
 
 Only two kinds of picture fill the frame: the main picture, through whose clear parts the attract demo shows, and each
-series' picture (K, 2026-11-09). TITLE and FREE PLAY's rows stand on the main picture over the attract demo; FREE PLAY
+series' picture (K, 2026-11-09), one a series. TITLE and FREE PLAY's rows stand on the main picture over the attract demo; FREE PLAY
 has no world of its own. SELECT SERIES stands on the demo alone, and the main picture is FREE PLAY's card there (K,
 2026-11-19, in place of 2026-11-09's SELECT SERIES on the main picture). SETTINGS stands on what the row it was opened
 from stands on. SELECT SERIES shows the series
-pictures at 0.7, the size of a card, with no text over them; choosing one brings it toward the player until it fills the
+pictures at 0.7, the size of a card, with no text over them, and under the card in focus where its courses come from (§5); choosing one brings it toward the player until it fills the
 frame at 1:1, and the player is in that series' world, whose rows stand on its picture. FREE PLAY's card shows the main
 picture so, the attract demo showing through its clear parts at 1:1 behind it, and choosing it brings the picture to
 1:1 over the demo, the main world (K, 2026-11-19). Within a world one row gives way to the next

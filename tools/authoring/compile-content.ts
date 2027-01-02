@@ -14,12 +14,7 @@ import {
 import { authoredDocumentSource, type DocumentSource } from '../../src/content/document-catalog.js';
 import { encodeContentJson } from '../../src/content/content-manifest.js';
 import { compileCourseDocument, type CompiledCourse } from '../../src/course/compiler/compiled-course.js';
-import {
-  classVehicles,
-  compileSeriesCatalog,
-  runsAnyCourse,
-  type CompiledSeries,
-} from '../../src/content/series-catalog.js';
+import { classVehicles, compileSeriesCatalog, runsAnyCourse } from '../../src/content/series-catalog.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
 import { planRun, type RunPlan } from '../../src/race/run-plan.js';
 import { readCourseDocumentBytes } from '../../src/course/course-document.js';
@@ -114,10 +109,9 @@ export interface DeliveredContent {
   readonly files: readonly DeliveredFile[];
 }
 
-/** A class's runs on a course: its series and ID, its laps and clock there, and the vehicles it offers. */
+/** A class's runs on a course: whether its vehicles time the course's racing lines, its laps and clock there, and the vehicles it offers. */
 export interface OfferedRuns {
-  readonly series: CompiledSeries;
-  readonly classId: string;
+  readonly timesLines: boolean;
   readonly laps: number;
   readonly timeMargin: readonly number[] | null;
   readonly vehicles: readonly string[];
@@ -448,9 +442,11 @@ async function seriesStep(
   { screenPictures, recordings }: Awaited<ReturnType<typeof presentationSteps>>,
 ) {
   const documents = await sources('series', await read(from, 'series', '.series.json'));
+  const classes = await sources('classes', await read(from, 'classes', '.class.json'));
   const catalog = requireLoaded(
     compileSeriesCatalog(
       documents,
+      classes,
       compiledCourses.map((course) => course.id),
       definitions.definitions.vehicles,
       screenPictures.catalog,
@@ -488,8 +484,8 @@ async function seriesStep(
             },
           ]);
         const settings: OfferedRuns = Object.freeze({
-          series,
-          classId: named.id,
+          // A course's racing lines are timed by the vehicles of its series' first class.
+          timesLines: named === series.classes[0] && !runsAnyCourse(named),
           laps: race.laps,
           timeMargin: race.timeMargin,
           vehicles: Object.freeze(offered),
@@ -498,7 +494,11 @@ async function seriesStep(
       });
     });
   });
-  return { catalog, seriesClasses: Object.freeze(seriesClasses), files: delivered('series', documents) };
+  return {
+    catalog,
+    seriesClasses: Object.freeze(seriesClasses),
+    files: [...delivered('class', classes), ...delivered('series', documents)],
+  };
 }
 
 /** The front end's selection is admitted against the series, the screen pictures, the tracks and the courses. */

@@ -5,7 +5,6 @@ import {
   readBoolean,
   readDocument,
   readEnum,
-  readIdentified,
   readNumber,
   readRecord,
   readString,
@@ -79,13 +78,10 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-const SERIES_DOCUMENT_VERSION = 33;
+const SERIES_DOCUMENT_VERSION = 34;
+const CLASS_DOCUMENT_FORMAT = 'superoutride.class';
+const CLASS_DOCUMENT_VERSION = 1;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
-/**
- * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
- * `borrowed`, a series set on another's courses ("… in OUTRUN") drives their lines and times none.
- */
-export const SERIES_RACING_LINES = Object.freeze(['own', 'borrowed'] as const);
 
 /** What a series is of itself, which its classes read of it (`CompiledSeries`). */
 export interface SeriesHead {
@@ -102,13 +98,44 @@ export interface SeriesHead {
   /** Its title track, null for a silent series; a course's race tracks are its course sounds' (K, 2026-11-11). */
   readonly music: { readonly title: MusicTrack | null };
   readonly dev: boolean;
-  /** `own`: its classes' vehicles time their courses' racing lines; `borrowed`: they drive the lines others time. */
-  readonly racingLines: (typeof SERIES_RACING_LINES)[number];
+  /** The arcade original its courses are of; null for courses of the game's own, or of every series. */
+  readonly original: Original | null;
+  /** Its courses in selection order, which every class of it plays; null for any course offered (FREE PLAY). */
+  readonly courses: readonly string[] | null;
+}
+
+/** An arcade original: who made it, and the year it came out. */
+export interface Original {
+  readonly maker: string;
+  readonly year: number;
+}
+
+/** Where a series' courses come from, as SELECT SERIES says under its card (K, 2027-01-02). */
+export function originLine({ original, courses }: Pick<SeriesHead, 'original' | 'courses'>): string {
+  if (original) return `INSPIRED BY THE ${original.year} ${original.maker} ARCADE GAME`;
+  return courses ? 'A SUPER OUTRIDE ORIGINAL' : 'ALL COURSES';
+}
+
+/** Admit an original: its maker and year, whose line fits the text grid's row. */
+export function readOriginal(value: unknown, path: string): Original | null {
+  if (value === null) return null;
+  const record = readRecord(value, path, ['maker', 'year']);
+  const original = Object.freeze({
+    maker: courseTextString(record.maker, `${path}/maker`, COURSE_TEXT_LIMITS.nameCodeUnits),
+    year: readNumber(record.year, `${path}/year`, { min: 1970, max: 1999, integer: true }),
+  });
+  requireAdmission(
+    originLine({ original, courses: null }).length <= TEXT_FIELDS.message,
+    'resource_limit',
+    `${path}/maker`,
+    `The line of an original holds at most ${TEXT_FIELDS.message} characters`,
+  );
+  return original;
 }
 
 /**
- * One series: a named set of classes, the one owner of its classes, the races it runs. It holds no rule values; every
- * rule is its classes', but for whose racing lines they drive (`racingLines`). `dev` series appear only with DEV.
+ * One series: a set of courses, and the ways it is played, its classes (K, 2027-01-02). A course is in one series, but
+ * for FREE PLAY, whose courses are every one offered. `dev` series appear only with DEV.
  */
 export interface CompiledSeries extends SeriesHead {
   /** The classes in selection order. */
@@ -206,17 +233,18 @@ export interface StageInterval {
 export type ClassTraffic = Omit<TrafficSettings, 'vehicles'> & { readonly vehicles: readonly (VehicleId | null)[] };
 
 /**
- * One set of rules (K, 2026-12-19): the courses it runs, which SELECT COURSE chooses among, of one original or of
- * several, and its laps, vehicle candidates, start and colors. A class may leave its course or its vehicle to the player (K,
- * 2026-11-19: FREE PLAY's classes): any course offered, and any vehicle (`vehicles` null), whose field and traffic are
- * then the player's own vehicle.
+ * One way a series' courses are played (K, 2027-01-02): a class document's rules, with the rest the series gives for
+ * its own courses. SELECT COURSE chooses among the courses. A class may leave its vehicle to the player (`vehicles`
+ * null; K, 2026-11-19), and one of any course does, whose field and traffic are then the player's own vehicle.
  */
 export interface SeriesClass {
   readonly series: SeriesHead;
-  /** Unique within its series. */
+  /** The ID of its class document, once in a series. */
   readonly id: string;
-  /** The display name. */
+  /** The display name, the same in every series that plays it. */
   readonly title: string;
+  /** Its English description, of the way of playing alone. */
+  readonly description: string;
   /**
    * Its courses in selection order, each with the values its road decides; for any course offered, one of no course
    * (`course` null).
@@ -259,6 +287,8 @@ interface RoadValues {
    */
   readonly timeMargin: readonly number[] | null;
 }
+/** The rules of a class besides them, the same on every course. */
+const CLASS_VALUES = ['laps', 'vehicles', 'playerSlot', 'chase', 'fixedColors'] as const;
 const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const satisfies readonly (keyof RoadValues)[];
 /** What one place of a document, a class or one of its courses, gives of them: undefined where it leaves one out. */
 type GivenRoadValues = { readonly [K in keyof RoadValues]: RoadValues[K] | undefined };
@@ -294,25 +324,60 @@ export interface SeriesCatalog {
   seriesClass(seriesId: string, classId: string): SeriesClass | null;
 }
 
+/** A class document: a way of playing by name, and the rules it gives wherever it is played. */
+interface ClassDocument {
+  readonly id: string;
+  readonly path: string;
+  readonly title: string;
+  readonly description: string;
+  /** The rules it gives, as written; a series that plays it gives the others. */
+  readonly rules: Readonly<Record<string, unknown>>;
+}
+
 /**
- * Admit every series document against the delivered course IDs and the vehicle catalog: each document is named by
- * its `id`, its classes are unique by ID within it and run delivered courses (a course may be run by several classes
- * of several series), and each class's candidates are unique catalog
+ * Admit every class document and every series document against the delivered course IDs and the vehicle catalog: each
+ * document is named by its `id`; a series' courses are delivered and no other series', and its classes name class
+ * documents, each once, and every class document is played; and each class's candidates are unique catalog
  * vehicles and its entries name catalog vehicles in colors of their sprite sets, with an entry for every candidate;
  * every vehicle a class names stands on a grid (`standsOnGrid`), its traffic's aside.
  */
 export function compileSeriesCatalog(
   sources: readonly DocumentSource[],
+  classSources: readonly DocumentSource[],
   courseIds: readonly string[],
   vehicles: readonly CompiledVehicleDefinition[],
   pictures: ScreenPictureCatalog,
   music: MusicCatalog,
 ): AdmissionResult<SeriesCatalog> {
+  const classes: ClassDocument[] = [];
+  for (const source of classSources) {
+    const admitted = admit(source.path, () => readClassDocument(source));
+    if (!admitted.ok) return admitted;
+    classes.push(admitted.value);
+  }
   const series: CompiledSeries[] = [];
   for (const source of sources) {
-    const admitted = admit(source.path, () => readSeries(source, courseIds, vehicles, pictures, music));
+    const admitted = admit(source.path, () => {
+      const read = readSeries(source, classes, courseIds, vehicles, pictures, music);
+      read.courses?.forEach((course, i) => {
+        const other = series.find((s) => s.courses?.includes(course));
+        requireAdmission(!other, 'duplicate_id', `/courses/${i}`, `${course} is a course of series ${other?.id}`);
+      });
+      return read;
+    });
     if (!admitted.ok) return admitted;
     series.push(admitted.value);
+  }
+  for (const { id, path } of classes) {
+    const played = admit(path, () =>
+      requireAdmission(
+        series.some((s) => s.classes.some((c) => c.id === id)),
+        'unresolved_reference',
+        '/id',
+        `No series plays class ${id}`,
+      ),
+    );
+    if (!played.ok) return played;
   }
   return {
     ok: true,
@@ -322,6 +387,29 @@ export function compileSeriesCatalog(
         series.find((s) => s.id === seriesId)?.classes.find((c) => c.id === classId) ?? null,
     }),
   };
+}
+
+function readClassDocument(source: DocumentSource): ClassDocument {
+  const { format, version, id, title, description, ...rules } = readRecord(
+    source.value,
+    '',
+    ['format', 'version', 'id', 'title', 'description'],
+    [...CLASS_VALUES, ...ROAD_VALUES],
+  );
+  readDocument({ format, version }, ['format', 'version'], CLASS_DOCUMENT_FORMAT, CLASS_DOCUMENT_VERSION);
+  requireAdmission(
+    readString(id, '/id') === source.id,
+    'invalid_value',
+    '/id',
+    `Class ID must match its file name ${source.id}`,
+  );
+  return Object.freeze({
+    id: source.id,
+    path: source.path,
+    title: classTitle(title, '/title'),
+    description: courseTextString(description, '/description', COURSE_TEXT_LIMITS.descriptionCodeUnits),
+    rules: Object.freeze(rules),
+  });
 }
 
 function classTitle(value: unknown, path: string): string {
@@ -338,6 +426,7 @@ function classTitle(value: unknown, path: string): string {
 
 function readSeries(
   source: DocumentSource,
+  classDocuments: readonly ClassDocument[],
   courseIds: readonly string[],
   catalog: readonly CompiledVehicleDefinition[],
   pictures: ScreenPictureCatalog,
@@ -346,7 +435,7 @@ function readSeries(
   const vehicleOf = (id: string) => catalog.find((vehicle) => vehicle.compiledVehicle.id === id);
   const root = readDocument(
     source.value,
-    ['format', 'version', 'id', 'title', 'description', 'image', 'music', 'dev', 'racingLines', 'classes'],
+    ['format', 'version', 'id', 'title', 'description', 'original', 'image', 'music', 'dev', 'courses', 'classes'],
     SERIES_DOCUMENT_FORMAT,
     SERIES_DOCUMENT_VERSION,
   );
@@ -362,6 +451,20 @@ function readSeries(
   };
   const tracks = readRecord(root.music, '/music', ['title']);
 
+  const seriesCourses =
+    root.courses === null
+      ? null
+      : readArray(
+          root.courses,
+          '/courses',
+          (item, at) => {
+            const course = readString(item, at);
+            requireAdmission(courseIds.includes(course), 'unresolved_reference', at, `Unknown course ${course}`);
+            return course;
+          },
+          { min: 1 },
+        );
+  requireUnique(seriesCourses ?? [], '/courses', 'course');
   const series: SeriesHead = Object.freeze({
     id,
     title: courseTextString(root.title, '/title', COURSE_TEXT_LIMITS.nameCodeUnits),
@@ -369,24 +472,40 @@ function readSeries(
     image,
     music: Object.freeze({ title: track(tracks.title, '/music/title') }),
     dev: readBoolean(root.dev, '/dev'),
-    racingLines: readEnum(root.racingLines, SERIES_RACING_LINES, '/racingLines'),
+    original: readOriginal(root.original, '/original'),
+    courses: seriesCourses,
   });
-  const classes = readIdentified(
+  const classes = readArray(
     root.classes,
     '/classes',
     (value, at) => {
-      const entry = readRecord(
-        value,
-        at,
-        ['id', 'title', 'courses', 'laps', 'vehicles', 'playerSlot', 'chase', 'fixedColors'],
-        ROAD_VALUES,
-      );
+      const entry = readRecord(value, at, ['class'], ['courses', ...CLASS_VALUES, ...ROAD_VALUES]);
+      const classId = readString(entry.class, `${at}/class`);
+      const way = classDocuments.find((c) => c.id === classId);
+      if (!way) throw new AdmissionError('unresolved_reference', `${at}/class`, `Unknown class ${classId}`);
+      // Each rule is given once, by the class document or by the series, and is read where it is given.
+      const rules = { ...way.rules, ...entry };
+      const placeOf = (name: string) => `${Object.hasOwn(way.rules, name) ? `${way.path}#` : at}/${name}`;
+      for (const name of [...CLASS_VALUES, ...ROAD_VALUES])
+        requireAdmission(
+          !(Object.hasOwn(way.rules, name) && Object.hasOwn(entry, name)),
+          'invalid_value',
+          `${at}/${name}`,
+          `Class ${classId} gives its ${name} itself`,
+        );
+      for (const name of CLASS_VALUES)
+        requireAdmission(
+          Object.hasOwn(rules, name),
+          'invalid_shape',
+          `${at}/${name}`,
+          `Class ${classId} leaves its ${name} to the series`,
+        );
       const vehicles =
-        entry.vehicles === null
+        rules.vehicles === null
           ? null
           : readArray(
-              entry.vehicles,
-              `${at}/vehicles`,
+              rules.vehicles,
+              placeOf('vehicles'),
               (item, itemAt) => {
                 const vehicle = readString(item, itemAt);
                 requireAdmission(
@@ -400,29 +519,33 @@ function readSeries(
               },
               { min: 1 },
             );
-      if (vehicles) requireUnique(vehicles, `${at}/vehicles`, 'vehicle');
+      if (vehicles) requireUnique(vehicles, placeOf('vehicles'), 'vehicle');
       const chase =
-        entry.chase === null
+        rules.chase === null
           ? null
           : Object.freeze({
-              seconds: readNumber(readRecord(entry.chase, `${at}/chase`, ['seconds']).seconds, `${at}/chase/seconds`, {
-                min: READY_SECONDS,
-                max: RUN_RULE_LIMITS.chaseSeconds,
-              }),
+              seconds: readNumber(
+                readRecord(rules.chase, placeOf('chase'), ['seconds']).seconds,
+                `${placeOf('chase')}/seconds`,
+                { min: READY_SECONDS, max: RUN_RULE_LIMITS.chaseSeconds },
+              ),
             });
-      const playerSlot = readEnum(entry.playerSlot, PLAYER_SLOTS, `${at}/playerSlot`);
-      const laps = readNumber(entry.laps, `${at}/laps`, { min: 1, max: RUN_RULE_LIMITS.laps, integer: true });
-      const fixedColors = readBoolean(entry.fixedColors, `${at}/fixedColors`);
+      const playerSlot = readEnum(rules.playerSlot, PLAYER_SLOTS, placeOf('playerSlot'));
+      const laps = readNumber(rules.laps, placeOf('laps'), { min: 1, max: RUN_RULE_LIMITS.laps, integer: true });
+      const fixedColors = readBoolean(rules.fixedColors, placeOf('fixedColors'));
       requireAdmission(
         vehicles !== null || !fixedColors,
         'invalid_value',
-        `${at}/fixedColors`,
+        placeOf('fixedColors'),
         'A class of any vehicle fixes no colors',
       );
-      // The values a road decides, where `record` gives them (the class's, or one of its courses').
-      const roadValues = (record: Record<string, unknown>, path: string): GivenRoadValues => {
+      // The values a road decides, where `record` gives them (the class's, or one of its courses'), each at its place.
+      const roadValues = (
+        record: Readonly<Record<string, unknown>>,
+        place: (name: string) => string,
+      ): GivenRoadValues => {
         const given = <T>(name: keyof RoadValues, read: (value: unknown, valueAt: string) => T): T | undefined =>
-          Object.hasOwn(record, name) ? read(record[name], `${path}/${name}`) : undefined;
+          Object.hasOwn(record, name) ? read(record[name], place(name)) : undefined;
         return {
           entries: given('entries', (value, valueAt) =>
             readEntries(value, valueAt, vehicles, vehicleOf, chase !== null, courseIds),
@@ -435,39 +558,44 @@ function readSeries(
           ),
         };
       };
-      const own = roadValues(entry, at);
-      // Any course offered: one course of no course, its values the class's. Nothing depends on the course: no clock
-      // and no entry appearing on the road.
-      const roads =
-        entry.courses === null
-          ? [{ course: null, values: roadValues({}, at) }]
-          : readArray(
-              entry.courses,
-              `${at}/courses`,
-              (item, itemAt) => {
-                const road = readRecord(item, itemAt, ['course'], ROAD_VALUES);
-                const course = readString(road.course, `${itemAt}/course`);
-                requireAdmission(
-                  courseIds.includes(course),
-                  'unresolved_reference',
-                  `${itemAt}/course`,
-                  `Unknown course ${course}`,
-                );
-                return { course, values: roadValues(road, itemAt) };
-              },
-              { min: 1 },
-            );
+      const own = roadValues(rules, placeOf);
+      // The courses whose roads give values of their own, among the series'.
+      const given = Object.hasOwn(entry, 'courses')
+        ? readArray(
+            entry.courses,
+            `${at}/courses`,
+            (item, itemAt) => {
+              const road = readRecord(item, itemAt, ['course'], ROAD_VALUES);
+              const course = readString(road.course, `${itemAt}/course`);
+              requireAdmission(
+                seriesCourses?.includes(course) ?? false,
+                'unresolved_reference',
+                `${itemAt}/course`,
+                `${course} is no course of the series`,
+              );
+              return { course, values: roadValues(road, (name) => `${itemAt}/${name}`) };
+            },
+            { min: 1 },
+          )
+        : [];
       requireUnique(
-        roads.map((road) => road.course ?? ''),
+        given.map((road) => road.course),
         `${at}/courses`,
         'course',
       );
+      // Every course of the series, or any course offered as one of no course, whose values are the class's: nothing
+      // depends on the course, no clock and no entry appearing on the road.
+      const none = roadValues({}, placeOf);
+      const roads = (seriesCourses ?? [null]).map((course) => ({
+        course,
+        values: given.find((road) => road.course === course)?.values ?? none,
+      }));
       // A value is the class's unless every course gives its own, and then the class gives none.
       for (const name of ROAD_VALUES)
         requireAdmission(
           own[name] === undefined || roads.some(({ values }) => values[name] === undefined),
           'invalid_value',
-          `${at}/${name}`,
+          placeOf(name),
           `Every course of the class gives its own ${name}, so the class gives none`,
         );
       const inherited = <K extends keyof RoadValues>(name: K, values: GivenRoadValues): RoadValues[K] => {
@@ -488,7 +616,7 @@ function readSeries(
           timeMargin: inherited('timeMargin', values),
         }),
       );
-      if (entry.courses === null)
+      if (seriesCourses === null)
         requireAdmission(
           courses.every(
             ({ timeMargin, entries }) =>
@@ -500,8 +628,9 @@ function readSeries(
         );
       return Object.freeze({
         series,
-        id: readString(entry.id, `${at}/id`),
-        title: classTitle(entry.title, `${at}/title`),
+        id: way.id,
+        title: way.title,
+        description: way.description,
         courses: Object.freeze(courses),
         laps,
         vehicles,
@@ -512,6 +641,11 @@ function readSeries(
       });
     },
     { min: 1 },
+  );
+  requireUnique(
+    classes.map((c) => c.id),
+    '/classes',
+    'class',
   );
   return Object.freeze({ ...series, classes });
 }
@@ -836,7 +970,7 @@ function requireUnique(values: readonly string[], path: string, kind: string): v
   );
 }
 
-/** Admit the delivered series against the delivered courses, the given vehicle catalog, screen pictures and tracks. */
+/** Admit the delivered series and classes against the delivered courses, the given vehicle catalog, screen pictures and tracks. */
 export async function loadSeriesCatalog(
   content: ContentDelivery,
   vehicles: readonly CompiledVehicleDefinition[],
@@ -844,6 +978,7 @@ export async function loadSeriesCatalog(
   music: MusicCatalog,
 ): Promise<SeriesCatalog> {
   const sources = await content.documents('series');
+  const classes = await content.documents('class');
   const courseIds = [...content.files.course.keys()];
-  return requireLoaded(compileSeriesCatalog(sources, courseIds, vehicles, pictures, music));
+  return requireLoaded(compileSeriesCatalog(sources, classes, courseIds, vehicles, pictures, music));
 }

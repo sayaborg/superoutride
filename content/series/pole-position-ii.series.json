@@ -1,33 +1,27 @@
 {
   "format": "superoutride.series",
-  "version": 33,
-  "id": "arcade-tribute-pole-position-ii",
-  "title": "ARCADE TRIBUTE - POLE POSITION II",
-  "description": "NAMCO, 1983. The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
+  "version": 34,
+  "id": "pole-position-ii",
+  "title": "POLE POSITION II",
+  "description": "The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
+  "original": {
+    "maker": "NAMCO",
+    "year": 1983
+  },
   "image": "pole-position-ii",
   "music": {
     "title": "pole-position-ii"
   },
   "dev": false,
-  "racingLines": "own",
+  "courses": [
+    "pole-position-ii-fuji-product",
+    "pole-position-ii-test-product",
+    "pole-position-ii-suzuka-product",
+    "pole-position-ii-seaside-product"
+  ],
   "classes": [
     {
-      "id": "pole-position-ii",
-      "title": "POLE POSITION II",
-      "courses": [
-        {
-          "course": "pole-position-ii-fuji-product"
-        },
-        {
-          "course": "pole-position-ii-test-product"
-        },
-        {
-          "course": "pole-position-ii-suzuka-product"
-        },
-        {
-          "course": "pole-position-ii-seaside-product"
-        }
-      ],
+      "class": "arcade-tribute",
       "laps": 4,
       "vehicles": [
         "MCLAREN_M23_PP_SPEC"
@@ -126,8 +120,10 @@
         1.15,
         1.3,
         1.3
-      ],
-      "fixedColors": true
+      ]
+    },
+    {
+      "class": "drift-battle"
     }
   ]
 }

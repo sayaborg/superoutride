@@ -26,6 +26,8 @@ const SHAKE = 0.06;
 /** TITLE's PRESS START row, and its blink: shown this many fixed steps, then hidden as many as the second. */
 const PRESS_START_ROW = 28;
 const BLINK = Object.freeze({ on: 32, off: 16 });
+/** SELECT SERIES' line under the picture in focus, which balances the picture in the frame with it. */
+const ORIGIN_ROW = CARD.y / TEXT_TILE_SIZE + CARD.rows;
 /** The path's row, the frame's last, a plain band, and its root: the game, the top of every path. */
 const PATH_ROW = 29;
 /** The band's dark RGB555 color (2, 2, 4). */
@@ -60,7 +62,7 @@ function pathLine(
 /** A card of a row: its face, and what UP/DOWN and CONFIRM do on it. */
 export interface Card {
   readonly name: string;
-  /** The one line under the name, read as the card is drawn. */
+  /** The one line under the name, or under SELECT SERIES' picture in focus, read as the card is drawn. */
   line?(): string;
   /**
    * SELECT SERIES' card: the series' picture, drawn on the scaled plane; absent on FREE PLAY's card, which shows the
@@ -312,7 +314,10 @@ export function createCardRows(
     }
     if (row.kind === 'series') {
       drawPlaneRow(target, planeRow(row), index, SERIES_SCALE, ZOOM_CENTRE, shiftOf(SERIES_PITCH * SERIES_SCALE));
-      return drawPath(target, shown);
+      drawPath(target, shown);
+      text.clear();
+      writeCentred(text, ORIGIN_ROW, unitOf(shown)?.line?.() ?? '', TEXT_PALETTES.WHITE);
+      return text.draw(target);
     }
     const shift = shiftOf(CARD.pitch),
       count = row.cards.length;

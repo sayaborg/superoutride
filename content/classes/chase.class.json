@@ -1,0 +1,35 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "chase",
+  "title": "CHASE",
+  "description": "One rival in the same machine as yours passes you at top speed: be ahead of it at the goal.",
+  "laps": 3,
+  "vehicles": null,
+  "entries": [
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    },
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "chase"
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "first",
+  "chase": {
+    "seconds": 3
+  },
+  "traffic": null,
+  "timeMargin": null,
+  "fixedColors": false
+}

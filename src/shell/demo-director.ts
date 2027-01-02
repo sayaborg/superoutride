@@ -85,10 +85,11 @@ export function drawOther(count: number, last: number, random: () => number): nu
 /** How many fixed steps `subject` takes to run along the ticker once. */
 export const tickerSteps = (subject: string) => (subject.length + DEMO_TICKER.columns) * DEMO_TICKER.stepsPerColumn;
 
-/** The demo's subjects (K, 2026-11-14), each `<name>  <words>`: the course's, the series' and class's, the machine's. */
+/** The demo's subjects (K, 2026-11-14), each `<name>  <words>`: the course's, the series', the class's, the machine's. */
 export interface DemoSubjects {
   readonly course: string;
   readonly series: string;
+  readonly way: string;
   readonly machine: string;
 }
 
@@ -159,7 +160,7 @@ export interface DemoReel {
 }
 
 /**
- * The reel of a watched `run`: its course film over the course, then its race film over the series and the machine:
+ * The reel of a watched `run`: its course film over the course, then its race film over the series, the class and the machine:
  * the run, stepped until it has `finished`, seen through its director's shots and drawn into the page's frame.
  */
 export function createDemoReel(
@@ -173,7 +174,7 @@ export function createDemoReel(
 ): DemoReel {
   const director = createDemoDirector(definition, random);
   const race: Film = {
-    subjects: [subjects.series, subjects.machine],
+    subjects: [subjects.series, subjects.way, subjects.machine],
     get ended() {
       return finished();
     },

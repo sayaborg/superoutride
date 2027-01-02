@@ -5,6 +5,7 @@ import type { CourseDiagnostic } from '../course/course-diagnostics.js';
 export const CONTENT_KINDS = Object.freeze([
   'course',
   'course-index',
+  'class',
   'series',
   'image',
   'explosion',

@@ -581,7 +581,7 @@ products](#measured-products) saved under `content/`; it runs no driving. Browse
 `format: "superoutride.content-manifest", version` identifies the index format; entries have only
 `{kind, id, path, sha256, size}`, `size` the delivered file's length in bytes, which the build writes from the bytes it
 digests and the progress of a reading counts by; the digest alone verifies the bytes. Every JSON file is delivered as compact JSON followed by a newline; vehicle
-mechanics, vehicle listing, driving, material, surface-sound, puff, audio, engine-sound, music, series, screen picture and text tile documents are delivered exactly as authored in that
+mechanics, vehicle listing, driving, material, surface-sound, puff, audio, engine-sound, music, class, series, screen picture and text tile documents are delivered exactly as authored in that
 encoding, so the build knows their delivered digests before staging them. Recordings are not JSON: each is delivered
 as the exact bytes its author placed under `content/`. Entries contain no payload
 format/version. The compile delivers each kind and ID once: an image two courses show is one file, and a name compiled
@@ -592,6 +592,7 @@ twice with different bytes fails the compile. The delivery layout (`layoutDelive
 | Kind                   | ID                                                                   | Path                                      | Content                                                                                                                           |
 | ---------------------- | -------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `course-index`         | `courses`                                                            | `course-index.json`                       | Course index ([Courses](../specifications/courses.md#course-index))                                                               |
+| `class`                | Class file name stem                                                 | `class/<id>.class.json`                   | Class document ([Series and races](../specifications/series-and-races.md#series-documents))                                       |
 | `series`               | Series file name stem                                                | `series/<id>.series.json`                 | Series document ([Series and races](../specifications/series-and-races.md#series-documents))                                      |
 | `screen-picture`       | Screen picture name                                                  | `screen-pictures/<id>.json`               | Screen picture, a tile picture ([Image assets](../specifications/image-assets.md#screen-pictures))                                |
 | `image`                | Course image name, or `text-tiles` for the text tiles                | `images/<sha256>.json`                    | Compiled course images and the text tiles                                                                                         |
@@ -643,7 +644,7 @@ vehicle and driving definitions admitted against those sets and engine-sound cat
 as they are saved), then text tiles, screen pictures, surface sounds (resolved against those materials), puffs, the
 contact explosion, recordings and the music documents (admitted against those recordings), the course index (each
 course's name and description from the course texts, admitted against those courses;
-[Courses](../specifications/courses.md#course-texts)), then series (admitted against those courses and the vehicle
+[Courses](../specifications/courses.md#course-texts)), then classes and series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).
 Each step receives earlier products directly, and a course and its images are delivered only after the course compiles.
 Last, the core admits the saved measured products against this content and delivers each course's racing lines and, for

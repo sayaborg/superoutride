@@ -43,6 +43,8 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
       return `explosions/${id}.json`;
     case 'explosion-picture':
       return `explosion-pictures/${id}.json`;
+    case 'class':
+      return `classes/${id}.class.json`;
     case 'series':
       return `series/${id}.series.json`;
     case 'reference-times':

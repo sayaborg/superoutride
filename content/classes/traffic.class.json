@@ -1,0 +1,37 @@
+{
+  "format": "superoutride.class",
+  "version": 1,
+  "id": "traffic",
+  "title": "TRAFFIC",
+  "description": "Alone through everyday traffic, every vehicle in it the same as yours.",
+  "laps": 3,
+  "vehicles": null,
+  "entries": [
+    {
+      "vehicle": null,
+      "color": null,
+      "start": {
+        "from": "grid",
+        "slot": 0
+      },
+      "messages": null
+    }
+  ],
+  "playerSlot": "first",
+  "chase": null,
+  "traffic": [
+    {
+      "density": 11.6,
+      "path": "lane",
+      "vehicles": [
+        {
+          "vehicle": null,
+          "weight": 1
+        }
+      ],
+      "speedKilometersPerHour": 80
+    }
+  ],
+  "timeMargin": null,
+  "fixedColors": false
+}

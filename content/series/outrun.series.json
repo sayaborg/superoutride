@@ -1,22 +1,390 @@
 {
   "format": "superoutride.series",
-  "version": 33,
-  "id": "rendezvous",
-  "title": "RENDEZVOUS",
-  "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
-  "image": "rendezvous",
+  "version": 34,
+  "id": "outrun",
+  "title": "OUTRUN",
+  "description": "A red convertible, a passenger at your side and the open road. Fifteen roads fork toward five goals, the big cabinet sways with every turn, and the radio plays three tunes.",
+  "original": {
+    "maker": "SEGA",
+    "year": 1986
+  },
+  "image": "outrun",
   "music": {
     "title": "outrun"
   },
   "dev": false,
-  "racingLines": "borrowed",
+  "courses": [
+    "outrun-a-product",
+    "outrun-b-product",
+    "outrun-c-left-product",
+    "outrun-c-right-product",
+    "outrun-d-product",
+    "outrun-e-product"
+  ],
   "classes": [
     {
-      "id": "outrun",
-      "title": "SUPERCARS",
+      "class": "arcade-tribute",
+      "laps": 1,
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "entries": [
+        {
+          "vehicle": "TESTAROSSA",
+          "color": "rosso-corsa",
+          "start": {
+            "from": "grid",
+            "slot": 0
+          },
+          "messages": null
+        }
+      ],
+      "playerSlot": "own",
+      "chase": null,
+      "timeMargin": 1.35,
       "courses": [
         {
-          "course": "outrun-a",
+          "course": "outrun-a-product",
+          "traffic": [
+            {
+              "density": 8.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.2,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ],
+          "timeMargin": null
+        },
+        {
+          "course": "outrun-b-product",
+          "traffic": [
+            {
+              "density": 8.9,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 0.5,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-left-product",
+          "traffic": [
+            {
+              "density": 8.8,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.2,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-c-right-product",
+          "traffic": [
+            {
+              "density": 10.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 0.7,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-d-product",
+          "traffic": [
+            {
+              "density": 10.2,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 1.6,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        },
+        {
+          "course": "outrun-e-product",
+          "traffic": [
+            {
+              "density": 10.9,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            },
+            {
+              "density": 2.3,
+              "path": "line",
+              "vehicles": [
+                {
+                  "vehicle": "911_TURBO_3_3_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_M3_1987",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "rendezvous",
+      "vehicles": [
+        "TESTAROSSA"
+      ],
+      "timeMargin": 1.35,
+      "courses": [
+        {
+          "course": "outrun-a-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -284,7 +652,7 @@
           "timeMargin": null
         },
         {
-          "course": "outrun-b",
+          "course": "outrun-b-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -551,7 +919,7 @@
           ]
         },
         {
-          "course": "outrun-c-left",
+          "course": "outrun-c-left-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -818,7 +1186,7 @@
           ]
         },
         {
-          "course": "outrun-c-right",
+          "course": "outrun-c-right-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -1085,7 +1453,7 @@
           ]
         },
         {
-          "course": "outrun-d",
+          "course": "outrun-d-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -1352,7 +1720,7 @@
           ]
         },
         {
-          "course": "outrun-e",
+          "course": "outrun-e-product",
           "entries": [
             {
               "vehicle": "TESTAROSSA",
@@ -1618,147 +1986,44 @@
             }
           ]
         }
-      ],
-      "laps": 1,
-      "vehicles": [
-        "TESTAROSSA"
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "timeMargin": 1.35,
-      "fixedColors": true
+      ]
     },
     {
-      "id": "top-speed",
-      "title": "SPORTS CARS",
-      "laps": 1,
-      "vehicles": [
-        "RX_7_TURBO_II_1987"
-      ],
-      "playerSlot": "own",
-      "chase": null,
-      "timeMargin": null,
-      "fixedColors": true,
+      "class": "ghost-riders",
       "courses": [
         {
-          "course": "top-speed-a-rejoined-product",
-          "entries": [
-            {
-              "vehicle": "RX_7_TURBO_II_1987",
-              "color": "sunrise-red",
-              "start": {
-                "from": "grid",
-                "slot": 0
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "start": {
-                "from": "course",
-                "course": "top-speed-b-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Howdy, partner! Mind the company?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Trail splits here, partner. Adios!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till the next merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "start": {
-                "from": "course",
-                "course": "top-speed-c-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Coming through! Room for one more?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Splitting off. See you down the line!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "You lead, I turn. See you at the merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "start": {
-                "from": "course",
-                "course": "top-speed-d-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Hey, rotary! Let's see what you got."
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "My road goes this way. Catch ya later!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Not bad, rotary. See ya at the merge!"
-                  }
-                },
-                "onward": null
-              }
-            }
-          ],
+          "course": "outrun-a-product",
           "traffic": [
             {
-              "density": 13.2,
+              "density": 19.1,
               "path": "lane",
               "vehicles": [
                 {
-                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_150_1975",
+                  "vehicle": "CORVETTE_C3_1970",
                   "weight": 1
                 },
                 {
-                  "vehicle": "JEEP_WRANGLER_1987",
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_700_1980",
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
                   "weight": 1
                 },
                 {
-                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "vehicle": "MORRIS_850_1960",
                   "weight": 1
                 }
               ],
@@ -1767,124 +2032,38 @@
           ]
         },
         {
-          "course": "top-speed-b-rejoined-product",
-          "entries": [
-            {
-              "vehicle": "RX_7_TURBO_II_1987",
-              "color": "sunrise-red",
-              "start": {
-                "from": "grid",
-                "slot": 0
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "start": {
-                "from": "course",
-                "course": "top-speed-a-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Howdy, partner! Mind the company?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Trail splits here, partner. Adios!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till the next merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "start": {
-                "from": "course",
-                "course": "top-speed-c-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Coming through! Room for one more?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Splitting off. See you down the line!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "You lead, I turn. See you at the merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "start": {
-                "from": "course",
-                "course": "top-speed-d-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Hey, rotary! Let's see what you got."
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "My road goes this way. Catch ya later!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Not bad, rotary. See ya at the merge!"
-                  }
-                },
-                "onward": null
-              }
-            }
-          ],
+          "course": "outrun-b-product",
           "traffic": [
             {
-              "density": 13.2,
+              "density": 20.9,
               "path": "lane",
               "vehicles": [
                 {
-                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_150_1975",
+                  "vehicle": "CORVETTE_C3_1970",
                   "weight": 1
                 },
                 {
-                  "vehicle": "JEEP_WRANGLER_1987",
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_700_1980",
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
                   "weight": 1
                 },
                 {
-                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "vehicle": "MORRIS_850_1960",
                   "weight": 1
                 }
               ],
@@ -1893,124 +2072,38 @@
           ]
         },
         {
-          "course": "top-speed-c-rejoined-product",
-          "entries": [
-            {
-              "vehicle": "RX_7_TURBO_II_1987",
-              "color": "sunrise-red",
-              "start": {
-                "from": "grid",
-                "slot": 0
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "start": {
-                "from": "course",
-                "course": "top-speed-a-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Howdy, partner! Mind the company?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Trail splits here, partner. Adios!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till the next merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "start": {
-                "from": "course",
-                "course": "top-speed-b-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Coming through! Room for one more?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Splitting off. See you down the line!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "You lead, I turn. See you at the merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "start": {
-                "from": "course",
-                "course": "top-speed-d-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Hey, rotary! Let's see what you got."
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "My road goes this way. Catch ya later!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Not bad, rotary. See ya at the merge!"
-                  }
-                },
-                "onward": null
-              }
-            }
-          ],
+          "course": "outrun-c-left-product",
           "traffic": [
             {
-              "density": 12.1,
+              "density": 19.1,
               "path": "lane",
               "vehicles": [
                 {
-                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_150_1975",
+                  "vehicle": "CORVETTE_C3_1970",
                   "weight": 1
                 },
                 {
-                  "vehicle": "JEEP_WRANGLER_1987",
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_700_1980",
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
                   "weight": 1
                 },
                 {
-                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "vehicle": "MORRIS_850_1960",
                   "weight": 1
                 }
               ],
@@ -2019,124 +2112,118 @@
           ]
         },
         {
-          "course": "top-speed-d-rejoined-product",
-          "entries": [
-            {
-              "vehicle": "RX_7_TURBO_II_1987",
-              "color": "sunrise-red",
-              "start": {
-                "from": "grid",
-                "slot": 0
-              },
-              "messages": null
-            },
-            {
-              "vehicle": "CORVETTE_C3_1970",
-              "color": "daytona-yellow",
-              "start": {
-                "from": "course",
-                "course": "top-speed-a-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Howdy, partner! Mind the company?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Trail splits here, partner. Adios!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Easy there, cowboy. Till the next merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "CORVETTE_C4_1984",
-              "color": "white",
-              "start": {
-                "from": "course",
-                "course": "top-speed-b-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Coming through! Room for one more?"
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "Splitting off. See you down the line!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "You lead, I turn. See you at the merge."
-                  }
-                },
-                "onward": null
-              }
-            },
-            {
-              "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
-              "color": "starlight-black",
-              "start": {
-                "from": "course",
-                "course": "top-speed-c-rejoined-product"
-              },
-              "messages": {
-                "join": {
-                  "speaker": null,
-                  "text": "Hey, rotary! Let's see what you got."
-                },
-                "fork": {
-                  "ahead": {
-                    "speaker": null,
-                    "text": "My road goes this way. Catch ya later!"
-                  },
-                  "behind": {
-                    "speaker": null,
-                    "text": "Not bad, rotary. See ya at the merge!"
-                  }
-                },
-                "onward": null
-              }
-            }
-          ],
+          "course": "outrun-c-right-product",
           "traffic": [
             {
-              "density": 12.1,
+              "density": 19.7,
               "path": "lane",
               "vehicles": [
                 {
-                  "vehicle": "CHEVROLET_NOVA_1975",
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_150_1975",
+                  "vehicle": "CORVETTE_C3_1970",
                   "weight": 1
                 },
                 {
-                  "vehicle": "JEEP_WRANGLER_1987",
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_ECONOLINE_E_150_1983",
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
                   "weight": 1
                 },
                 {
-                  "vehicle": "FORD_F_700_1980",
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
                   "weight": 1
                 },
                 {
-                  "vehicle": "CADILLAC_SEDAN_DEVILLE_1980",
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-d-product",
+          "traffic": [
+            {
+              "density": 19.1,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
+                  "weight": 1
+                }
+              ],
+              "speedKilometersPerHour": 90
+            }
+          ]
+        },
+        {
+          "course": "outrun-e-product",
+          "traffic": [
+            {
+              "density": 18.3,
+              "path": "lane",
+              "vehicles": [
+                {
+                  "vehicle": "VOLKSWAGEN_BEETLE_1500_1968",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "CORVETTE_C3_1970",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "FORD_CARGO_CF_6000_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "BMW_325I_CONVERTIBLE_1986",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "SUZUKI_SJ410_PICKUP_1983",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MERCEDES_BENZ_240D_1977",
+                  "weight": 1
+                },
+                {
+                  "vehicle": "MORRIS_850_1960",
                   "weight": 1
                 }
               ],
@@ -2145,6 +2232,9 @@
           ]
         }
       ]
+    },
+    {
+      "class": "sunday-drivers"
     }
   ]
 }

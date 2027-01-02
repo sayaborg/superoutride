@@ -1,0 +1,24 @@
+{
+  "format": "superoutride.series",
+  "version": 34,
+  "id": "tsukuba",
+  "title": "TSUKUBA",
+  "description": "Japan's club circuit in the flat fields north of Tokyo: two kilometres of hairpins and short straights, where weekend racers learn their craft.",
+  "original": null,
+  "image": "tsukuba",
+  "music": {
+    "title": "placeholder-one"
+  },
+  "dev": false,
+  "courses": [
+    "tsukuba"
+  ],
+  "classes": [
+    {
+      "class": "clubman"
+    },
+    {
+      "class": "drift-battle"
+    }
+  ]
+}
