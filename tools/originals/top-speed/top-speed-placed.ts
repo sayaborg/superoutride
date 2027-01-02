@@ -32,11 +32,12 @@ export interface PlacedThing {
   readonly sprites: readonly ThingSprite[];
 }
 
-/** Water's or a ground patch's run flat on the ground: its colors, a piece's each, outward from its inner edge. */
+/** Water's or a ground patch's run flat on the ground: its picture, by its descriptor, and how many pieces it has. */
 export interface FlatRun {
   readonly kind: FlatThing['kind'];
   readonly side: 1 | -1;
-  readonly colors: readonly number[];
+  readonly shown: number;
+  readonly pieces: number;
   readonly from: number;
   readonly to: number;
   /** Its inner edge, metres right of its road's P. */
@@ -50,7 +51,7 @@ export interface ThingOutcome {
 }
 
 /** A flat run's piece's width: a piece's 128 pixels at the flat things' full size, metres. */
-export const flatPieceMetres = ({ flatPixel }: TopSpeedReads) => BIG_SPRITE * flatPixel;
+const flatPieceMetres = ({ flatPixel }: TopSpeedReads) => BIG_SPRITE * flatPixel;
 
 /** Where hit `hit` of a thing at lateral `lateral` lies across, its parts' edges, metres right of its lateral's P. */
 const hitAcross = (hit: TopSpeedHit, lateral: number, metres: number) =>
@@ -77,8 +78,8 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
   };
   for (const t of things.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
     const from = back + t.record * RECORD_METRES;
-    const run = { kind: t.kind, side: t.side, ...flatOf(t), from, to: from + RECORD_METRES };
-    const alike = (w: FlatRun) => w.side === run.side && w.kind === run.kind && w.colors.join() === run.colors.join();
+    const run = { kind: t.kind, side: t.side, shown: t.shown, ...flatOf(t), from, to: from + RECORD_METRES };
+    const alike = (w: FlatRun) => w.side === run.side && w.kind === run.kind && w.shown === run.shown;
     const last = flats.findIndex((w) => alike(w) && Math.abs(w.to - from) < 1e-6 && w.lateral === run.lateral);
     if (last >= 0) flats[last] = { ...flats[last]!, to: run.to };
     else if (!flats.some((w) => alike(w) && from >= w.from - 1e-6 && from < w.to - 1e-6)) flats.push(run);
@@ -236,13 +237,14 @@ function thingsBeside(
     // Their water and ground patches over their records on the road as drawn.
     const flats = new Map<string, FlatRun>();
     for (const t of shown.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
-      const { colors, lateral } = pictures.flat(t);
-      const key = [t.record, t.side, t.kind, ...colors].join();
+      const { pieces, lateral } = pictures.flat(t);
+      const key = [t.record, t.side, t.kind, t.shown].join();
       if (!flats.has(key) && starts(t) < to - 1e-6)
         flats.set(key, {
           kind: t.kind,
           side: t.side,
-          colors,
+          shown: t.shown,
+          pieces,
           lateral,
           from: starts(t),
           to: Math.min(to, from + (t.record + 1) * RECORD_METRES),
@@ -251,7 +253,7 @@ function thingsBeside(
     for (const w of flats.values())
       for (const s of [w.from, w.to]) {
         const edge = besideOffset(n, s - from) + w.lateral;
-        const reach = w.kind === 'water' ? Infinity : w.colors.length * pieceMetres;
+        const reach = w.kind === 'water' ? Infinity : w.pieces * pieceMetres;
         if (w.side > 0 ? within(s, edge, edge + reach) : within(s, edge - reach, edge))
           reached.push({ at: round1(s), lateral: round3(edge), image: w.kind });
       }

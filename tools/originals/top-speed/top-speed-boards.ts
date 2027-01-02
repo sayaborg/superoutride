@@ -295,16 +295,3 @@ export function topSpeedBands(
       };
     });
 }
-
-/**
- * Water's colors, RGB555: each of its descriptor's pieces' most frequent color, its shore's (its first piece) and its
- * water's (its next), as their palettes and its load record leave them.
- */
-export function waterColors(art: TopSpeedArt, index: number): readonly number[] {
-  return art.pieces(index).map((p) => {
-    const palette = art.palettes(p.palette),
-      counts = new Map<number, number>();
-    for (const pen of p.pens) if (pen) counts.set(palette[pen]!, (counts.get(palette[pen]!) ?? 0) + 1);
-    return [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-  });
-}

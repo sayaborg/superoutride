@@ -105721,24 +105721,6 @@
           ]
         },
         {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 12.285403 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": 19.07027,
-          "right": 22.09015,
-          "color": 14796,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 12.285403 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": 22.09015,
-          "right": null,
-          "color": 14796,
-          "material": null
-        },
-        {
           "kind": "repeat",
           "every": 12.285403,
           "count": 11,
@@ -108223,42 +108205,6 @@
               "material": null
             }
           ]
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c0", "offset": 24.570806 },
-          "left": { "boundary": "leaving-7-centre", "offset": 19.07027 },
-          "right": { "boundary": "leaving-7-centre", "offset": 22.09015 },
-          "color": 14796,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c0", "offset": 24.570806 },
-          "left": { "boundary": "leaving-7-centre", "offset": 22.09015 },
-          "right": null,
-          "color": 14796,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 24.570806 },
-          "end": { "joint": "c0", "offset": 30.713508 },
-          "left": { "boundary": "leaving-7-centre", "offset": 19.07027 },
-          "right": { "boundary": "leaving-7-centre", "offset": 22.09015 },
-          "color": 14796,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 24.570806 },
-          "end": { "joint": "c0", "offset": 30.713508 },
-          "left": { "boundary": "leaving-7-centre", "offset": 22.09015 },
-          "right": null,
-          "color": 14796,
-          "material": null
         },
         {
           "kind": "strip",

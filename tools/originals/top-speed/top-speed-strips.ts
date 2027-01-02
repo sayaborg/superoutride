@@ -1,7 +1,7 @@
 /**
  * A Section's strips of a course of TOP SPEED's ([TOP SPEED road
  * data](../../../docs/originals/top-speed/road-data.md)), as the original's road picture draws them
- * (`topSpeedRoadPicture`): its bands and lines, its forks' pictures, its water and the roads beside its own, each part
+ * (`topSpeedRoadPicture`): its bands and lines, its forks' pictures and the roads beside its own, each part
  * striped by its place's colors (`partColors`).
  */
 import type { CoursePosition, Lateral } from '../../../src/course/course-document.js';
@@ -10,7 +10,6 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { micrometre, simplified, stripElement } from '../shared/section-writing.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
 import { partColors, type RoadPart, type TopSpeedLooks } from './top-speed-looks.js';
-import { flatPieceMetres, type FlatRun } from './top-speed-placed.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
 import { besideOffset, type RoadBeside, type TopSpeedRoad } from './top-speed-road-laid.js';
 import { LANES } from './top-speed-road-across.js';
@@ -176,33 +175,8 @@ function forkStrips(
 }
 
 /**
- * Water's Strips within a Section, a fixed width on the screen a replacement: a color each of its pieces outward from its
- * inner edge, a lateral by `beside`, its last reaching on outward. A patch has none: its picture shows it.
- */
-function waterStrips(
-  reads: TopSpeedReads,
-  { span, positionAt }: StripSpan,
-  flats: readonly FlatRun[],
-  beside: (x: number) => Lateral,
-) {
-  const width = flatPieceMetres(reads);
-  return flats.flatMap((w) => {
-    const over = w.kind === 'water' && withinSpan(span, w);
-    if (!over) return [];
-    const [start, end] = [positionAt(over[0]), positionAt(over[1])];
-    return w.colors.map((color, k) => {
-      const inner = beside(w.lateral + w.side * k * width);
-      const outer = k === w.colors.length - 1 ? null : beside(w.lateral + w.side * (k + 1) * width);
-      return w.side > 0
-        ? stripElement(start, end, inner, outer, color, null)
-        : stripElement(start, end, outer, inner, color, null);
-    });
-  });
-}
-
-/**
  * A road beside the course's own within a Section, leaving or merging, named `id`: its P (a merging road's inner side)
- * and its outer side two Boundaries straight between its steps, its water `flats`, its body over its lanes, its lines and
+ * and its outer side two Boundaries straight between its steps, its body over its lanes, its lines and
  * its edge's bands as the course's, at P the half's band alone or, of a road `driven`, its edge there too, striped as the course's and drawn over it, of no material (the original slows a car
  * by its lateral alone); null where none of it lies there.
  */
@@ -212,7 +186,6 @@ function besideStrips(
   within: StripSpan,
   { n, from, to }: RoadBeside,
   id: string,
-  flats: readonly FlatRun[],
 ) {
   const { across, fork } = reads;
   const { lineHalf, innerIn, innerOut, edge } = across;
@@ -241,7 +214,6 @@ function besideStrips(
     n,
     boundaries: [boundary(centreId, 0), boundary(outerId, n.lanes * LANE_METRES)],
     strips: [
-      ...waterStrips(reads, within, flats, (x) => ({ boundary: centreId, offset: micrometre(x) })),
       ...band(fromCentre(0), fromOuter(0), 'body'),
       ...(n.driven
         ? [
@@ -259,8 +231,7 @@ function besideStrips(
 }
 
 /**
- * All the strips of the Section `within`, written at `steps`, with its water `own` and its
- * roads leaving's `beside`; and the roads beside its own that lie in it.
+ * All the strips of the Section `within`, written at `steps`; and the roads beside its own that lie in it.
  */
 export function topSpeedStrips(
   reads: TopSpeedReads,
@@ -268,19 +239,16 @@ export function topSpeedStrips(
   looks: TopSpeedLooks,
   within: StripSpan,
   steps: readonly number[],
-  own: readonly FlatRun[],
-  beside: readonly (readonly FlatRun[])[],
 ) {
   const parted = partStrips(reads, road, looks, within);
   const leaving = road.run.leaving.length;
   const besides = road.besides.flatMap((r, j) => {
     const id = j < leaving ? `leaving-${j}` : `joining-${j - leaving}`;
-    return besideStrips(reads, parted, within, r, id, beside[j] ?? []) ?? [];
+    return besideStrips(reads, parted, within, r, id) ?? [];
   });
   return {
     strips: [
       ...roadBands(reads, parted, within.present),
-      ...waterStrips(reads, within, own, micrometre),
       ...laneLines(reads, road, parted, within, steps),
       ...forkStrips(reads, road, parted, within),
       ...besides.flatMap((r) => r.strips),

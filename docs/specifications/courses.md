@@ -1264,8 +1264,12 @@ one another in their joinings; RENDEZVOUS runs them (K, 2027-01-01). Their pictu
 - **The water lies** (`154`, `158`, `160`; K, 2027-01-01), as the original's screen has it, below the horizon: one picture a
   record (`lies`), its shore nearest the road and its sea going on outward, in place of the two boards the original's
   course stands there.
-- **The sand, sand grains and grass lie** too (`048`, `108`, `109`, `128`, `129`; K, 2027-01-02): each is its drawing's texture, its
-  sides worn to grains as the original's are, one picture where the original stands one.
+- **The sand, sand grains and grass lie** too (`048`, `108`, `109`, `128`, `129`; K, 2027-01-02): each is its drawing laid over
+  the ground at its own size, one behind another, as the course picture's camera sees that ground, so that no blade or
+  dune stands in it, as none seems to on the original's screen, which flattens its pictures without narrowing them. Its
+  sides are worn to grains as the original's are, and it is one picture where the original stands one.
+- **What lies has its original's colors** (K, 2027-01-02), each on as much of it as there, the darkest where the drawing is
+  darkest. Beneath it the ground keeps its two-colored stripes, beside the water too.
 - **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
   the outermost lane, and A to D keep it there.
 - **REJOINED's tunnels are boards of one opening** (K, 2027-01-01), as the overpass is: the mouth's face, and a record apart
