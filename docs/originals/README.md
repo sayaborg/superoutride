@@ -1642,9 +1642,9 @@ with no far mouth after it stops the conversion (`contractUnmet`).
 CHASE H.Q. and TOP SPEED cover the sky over a stretch of road with banks of cloud, one behind the other, each a band
 across the road put out well over the horizon and gone past the screen's top: a ceiling that streams overhead, the hills
 showing under it (`taito/cloud-ceiling`). Their composers size and place a bank by its own curve, whatever the road
-does; a board keeps one height and one size. So both courses hold every bank's bottom 35 m over the road
-(`CEILING_METRES`; K, 2026-12-31), which at this game's far depth, 200 m, is 42 rows over the horizon, where CHASE
-H.Q. puts its banks out, and draw it at three times a standing thing's pixel (`CEILING_SCALE`), so that each bank meets
+does; a board keeps one height and one size. So both courses hold every bank's bottom as high
+over the road as shows it, at this game's far depth, 200 m, as many rows over the horizon as its own original puts its
+banks out (`ceilingMetres`; K, 2026-12-31 and 2027-01-02): CHASE H.Q. 42, which is 35 m, and TOP SPEED 22, 18.3 m. They draw it at three times a standing thing's pixel (`CEILING_SCALE`), so that each bank meets
 the next behind it.
 
 ### Overpasses

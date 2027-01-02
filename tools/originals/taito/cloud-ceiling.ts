@@ -5,10 +5,10 @@
  */
 
 /**
- * How high a bank's bottom is held over the road, metres (K, 2026-12-31): at this game's far depth, 200 m, 42 rows over
- * the horizon at its 240 pixels a radian, where CHASE H.Q. puts its banks out.
+ * How high a bank's bottom is held over the road, metres, where its original puts banks out with their bottom `rows`
+ * over its horizon: as many rows at this game's far depth, 200 m, at its 240 pixels a radian (K, 2026-12-31).
  */
-export const CEILING_METRES = 35;
+export const ceilingMetres = (rows: number): number => (rows * 200) / 240;
 
 /** A bank's size over a standing thing's of its pixels, so that each bank meets the next behind it (K, 2026-12-31). */
 export const CEILING_SCALE = 3;

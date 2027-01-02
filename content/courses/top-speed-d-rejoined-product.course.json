@@ -7945,7 +7945,7 @@
               "palette": "original",
               "at": { "joint": "c1", "offset": -49.141613 },
               "lateral": 0,
-              "groundOffset": 35
+              "groundOffset": 18.333333333333332
             }
           ]
         },
@@ -8327,7 +8327,7 @@
               "palette": "original",
               "at": { "joint": "c0", "offset": 0 },
               "lateral": 0,
-              "groundOffset": 35
+              "groundOffset": 18.333333333333332
             }
           ]
         },
@@ -8841,7 +8841,7 @@
               "palette": "original",
               "at": { "joint": "c0", "offset": 0 },
               "lateral": 0,
-              "groundOffset": 35
+              "groundOffset": 18.333333333333332
             }
           ]
         },
@@ -34432,7 +34432,7 @@
               "palette": "original",
               "at": { "joint": "s1", "offset": 49.141613 },
               "lateral": 0,
-              "groundOffset": 35
+              "groundOffset": 18.333333333333332
             }
           ]
         },
