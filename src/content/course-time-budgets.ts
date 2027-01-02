@@ -34,20 +34,20 @@ export const COURSE_REFERENCE_TIMES_FORMAT = Object.freeze({
 } as const);
 const SECONDS = { min: 0, exclusiveMin: true };
 
-/** A time budget in integer milliseconds: the reference time multiplied by the class's margin, rounded up once. */
-export function timeBudgetMilliseconds(timeMargin: number, seconds: number): number {
+/** A time budget in integer milliseconds: the reference time multiplied by its lap's margin, rounded up once. */
+function timeBudgetMilliseconds(timeMargin: number, seconds: number): number {
   return Math.ceil(1000 * timeMargin * seconds);
 }
 
 /**
  * Admit a course's delivered reference times for the run vehicle of `vehicleSha256` and derive the time budgets of
- * a class with `timeMargin` from them. Browser admission consumes only these small build-generated times, never
- * simulation traces.
+ * a class with `timeMargin`, each lap's margin, from them. Browser admission consumes only these small build-generated
+ * times, never simulation traces.
  */
 export function readCourseTimeBudgets(
   course: CompiledCourse,
   vehicleSha256: string,
-  timeMargin: number,
+  timeMargin: readonly number[],
   input: unknown,
   document = '',
 ): AdmissionResult<CourseTimeBudgets> {
@@ -70,8 +70,10 @@ export function readCourseTimeBudgets(
       '/vehicleSha256',
       'Stale vehicle/calibration/assist identity',
     );
-    const budget = (seconds: number) => timeBudgetMilliseconds(timeMargin, seconds);
-    const initialMs = budget(readNumber(data.initialSeconds, '/initialSeconds', SECONDS));
+    const initialMs = timeBudgetMilliseconds(
+      timeMargin[0]!,
+      readNumber(data.initialSeconds, '/initialSeconds', SECONDS),
+    );
     const expected = courseBudgetLandmarks(course),
       values = new Map<CompiledCourseLandmark, readonly number[]>();
     readArray(
@@ -85,7 +87,7 @@ export function readCourseTimeBudgets(
         requireAdmission(!values.has(point.gate), 'duplicate_id', `${at}/0`, 'Duplicate landmark');
         values.set(
           point.gate,
-          readArray(seconds, `${at}/1`, (item, path) => budget(readNumber(item, path, SECONDS)), {
+          readArray(seconds, `${at}/1`, (item, path) => readNumber(item, path, SECONDS), {
             length: point.laps,
           }),
         );
@@ -95,7 +97,9 @@ export function readCourseTimeBudgets(
     return Object.freeze({
       initialMs,
       after(gate: CompiledCourseLandmark, lap: number) {
-        return values.get(gate)![lap - 1]!;
+        // The interval past a lap's finish is the next lap's.
+        const next = course.gates.intervals.some(({ finish }) => finish === gate);
+        return timeBudgetMilliseconds(timeMargin[next ? lap : lap - 1]!, values.get(gate)![lap - 1]!);
       },
     });
   });

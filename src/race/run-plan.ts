@@ -100,8 +100,8 @@ export interface RunPlan {
   readonly course: CompiledCourse;
   /** The laps to the finish. */
   readonly laps: number;
-  /** The clock's margin over the reference times; null for a run without a clock, whose rivals drive unpaced. */
-  readonly timeMargin: number | null;
+  /** The clock's margin over the reference times, one a lap; null for a run without a clock, whose rivals drive unpaced. */
+  readonly timeMargin: readonly number[] | null;
   /** The slots the field starts from: the course's bike grid when every competitor rides a bike (`courseStartGrid`). */
   readonly grid: readonly CompiledGridSlot[];
   /** The field: the player first, then each rival. */

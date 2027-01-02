@@ -45,7 +45,7 @@ interface MeasuredClass {
   readonly course: { readonly id: string };
   readonly settings: {
     readonly vehicles: readonly string[];
-    readonly timeMargin: number | null;
+    readonly timeMargin: readonly number[] | null;
     readonly series: { readonly racingLines: (typeof SERIES_RACING_LINES)[number] };
   };
 }

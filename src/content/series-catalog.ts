@@ -254,10 +254,10 @@ interface RoadValues {
   /** Its RACE traffic, one or two groups of different paths in document order; null for none. */
   readonly traffic: readonly ClassTraffic[] | null;
   /**
-   * The clock's margin over the reference times: positive and at most `RUN_RULE_LIMITS.timeMargin`; null for a RACE
-   * without a clock, which needs no reference times and whose rivals drive unpaced.
+   * The clock's margin over the reference times, one for each lap: positive and at most `RUN_RULE_LIMITS.timeMargin`;
+   * null for a RACE without a clock, which needs no reference times and whose rivals drive unpaced.
    */
-  readonly timeMargin: number | null;
+  readonly timeMargin: readonly number[] | null;
 }
 const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const satisfies readonly (keyof RoadValues)[];
 /** What one place of a document, a class or one of its courses, gives of them: undefined where it leaves one out. */
@@ -411,6 +411,7 @@ function readSeries(
               }),
             });
       const playerSlot = readEnum(entry.playerSlot, PLAYER_SLOTS, `${at}/playerSlot`);
+      const laps = readNumber(entry.laps, `${at}/laps`, { min: 1, max: RUN_RULE_LIMITS.laps, integer: true });
       const fixedColors = readBoolean(entry.fixedColors, `${at}/fixedColors`);
       requireAdmission(
         vehicles !== null || !fixedColors,
@@ -430,9 +431,7 @@ function readSeries(
             value === null ? null : readTraffic(value, valueAt, vehicles, vehicleOf),
           ),
           timeMargin: given('timeMargin', (value, valueAt) =>
-            value === null
-              ? null
-              : readNumber(value, valueAt, { min: 0, max: RUN_RULE_LIMITS.timeMargin, exclusiveMin: true }),
+            value === null ? null : readTimeMargin(value, valueAt, laps),
           ),
         };
       };
@@ -504,7 +503,7 @@ function readSeries(
         id: readString(entry.id, `${at}/id`),
         title: classTitle(entry.title, `${at}/title`),
         courses: Object.freeze(courses),
-        laps: readNumber(entry.laps, `${at}/laps`, { min: 1, max: RUN_RULE_LIMITS.laps, integer: true }),
+        laps,
         vehicles,
         playerSlot,
         chase,
@@ -723,6 +722,17 @@ function readStart(value: unknown, at: string, courseIds: readonly string[]): En
       readRecord(value, at, ['from']);
       return Object.freeze({ from });
   }
+}
+
+/** A clock's margin on each of `laps` laps, from one margin for every lap or a list of each lap's. */
+function readTimeMargin(value: unknown, path: string, laps: number): readonly number[] {
+  const margin = (item: unknown, at: string) =>
+    readNumber(item, at, { min: 0, max: RUN_RULE_LIMITS.timeMargin, exclusiveMin: true });
+  return Object.freeze(
+    Array.isArray(value)
+      ? readArray(value, path, margin, { length: laps })
+      : Array.from<number>({ length: laps }).fill(margin(value, path)),
+  );
 }
 
 /** A class's traffic: one traffic group of each path at most (`readTrafficGroup`), in document order. */

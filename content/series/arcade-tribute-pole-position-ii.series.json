@@ -16,68 +16,16 @@
       "title": "POLE POSITION II",
       "courses": [
         {
-          "course": "pole-position-ii-fuji-product",
-          "traffic": [
-            {
-              "density": 2.3,
-              "path": "lane",
-              "vehicles": [
-                {
-                  "vehicle": "MCLAREN_M23_PP_SPEC",
-                  "weight": 1
-                }
-              ],
-              "speedKilometersPerHour": 150
-            }
-          ]
+          "course": "pole-position-ii-fuji-product"
         },
         {
-          "course": "pole-position-ii-test-product",
-          "traffic": [
-            {
-              "density": 2.9,
-              "path": "lane",
-              "vehicles": [
-                {
-                  "vehicle": "MCLAREN_M23_PP_SPEC",
-                  "weight": 1
-                }
-              ],
-              "speedKilometersPerHour": 150
-            }
-          ]
+          "course": "pole-position-ii-test-product"
         },
         {
-          "course": "pole-position-ii-suzuka-product",
-          "traffic": [
-            {
-              "density": 2.4,
-              "path": "lane",
-              "vehicles": [
-                {
-                  "vehicle": "MCLAREN_M23_PP_SPEC",
-                  "weight": 1
-                }
-              ],
-              "speedKilometersPerHour": 150
-            }
-          ]
+          "course": "pole-position-ii-suzuka-product"
         },
         {
-          "course": "pole-position-ii-seaside-product",
-          "traffic": [
-            {
-              "density": 1,
-              "path": "lane",
-              "vehicles": [
-                {
-                  "vehicle": "MCLAREN_M23_PP_SPEC",
-                  "weight": 1
-                }
-              ],
-              "speedKilometersPerHour": 150
-            }
-          ]
+          "course": "pole-position-ii-seaside-product"
         }
       ],
       "laps": 4,
@@ -160,7 +108,25 @@
       ],
       "playerSlot": "last",
       "chase": null,
-      "timeMargin": 1.35,
+      "traffic": [
+        {
+          "density": 20,
+          "path": "lane",
+          "vehicles": [
+            {
+              "vehicle": "MCLAREN_M23_PP_SPEC",
+              "weight": 1
+            }
+          ],
+          "speedKilometersPerHour": 180
+        }
+      ],
+      "timeMargin": [
+        1.6,
+        1.15,
+        1.3,
+        1.3
+      ],
       "fixedColors": true
     }
   ]

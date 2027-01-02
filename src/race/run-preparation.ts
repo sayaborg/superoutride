@@ -46,7 +46,7 @@ export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, 
   const { vehicle } = vehicleOf(plan.entries[0]!.vehicleId);
   const vehicleSha256 = await runVehicleSha256(vehicle);
   // A timed run's reference times must be delivered; a missing file stops loading rather than dropping the clock.
-  // Its budgets are those times with the plan's margin.
+  // Its budgets are those times with the plan's margins.
   const budgets =
     plan.timeMargin !== null
       ? await admitProduct(

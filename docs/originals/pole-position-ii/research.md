@@ -165,6 +165,15 @@ model of the routines below, at full throttle on a straight road, gave the speed
   within 0x30 and 6 columns of it.
 - At GO the scroll is 0 (S 0x05AE).
 
+## The clock and the cars on the road
+
+- Each lap's time is a byte (its low seven bits) at F 0x3CF0 + 0x80 × course + 0x20 × the lap setting + 8 × the rank,
+  one a lap. At the factory settings (4 laps) FUJI and SUZUKA give 75, 49, 56 and 56, TEST 75, 45, 54 and 54, SEASIDE
+  75, 51, 57 and 57. The clock takes one off every 40 frames, 0.66 s.
+- In the race (MAME, 2027-01-02: FUJI, TEST and SEASIDE, full throttle; SUZUKA not measured) 4.6 to 5.3 cars stand
+  within 200 m ahead of the player on every lap, as many on the second as on the first. They run at about 0.8 of the
+  player's speed (the median of each lap 0.77 to 0.84), and the player passes 1.7 to 3.7 of them a kilometre.
+
 ## Open
 
 - The player car's depth while racing (0x10 is where S 0x0670 sets it).
