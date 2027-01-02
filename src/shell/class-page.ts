@@ -125,7 +125,7 @@ function classFacts(runClass: SeriesClass, courses: readonly CardCourse[], vehic
           }))),
       road.timeMargin === null
         ? { label: 'CLOCK', value: 'OFF' }
-        : { label: 'CLOCK', value: 'ON', note: `MARGIN ${road.timeMargin}` },
+        : { label: 'CLOCK', value: 'ON', note: `MARGIN ${[...new Set(road.timeMargin)].join(', ')}` },
     ];
   };
   const rules = alike(courses.map(rulesOf)),

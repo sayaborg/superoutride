@@ -119,7 +119,7 @@ export interface OfferedRuns {
   readonly series: CompiledSeries;
   readonly classId: string;
   readonly laps: number;
-  readonly timeMargin: number | null;
+  readonly timeMargin: readonly number[] | null;
   readonly vehicles: readonly string[];
 }
 
@@ -649,7 +649,7 @@ async function measuredFiles(store: ContentStore, content: MeasuredContent): Pro
       const product = courseReferenceTimesProduct(course, saved);
       // The delivered times admit as a run admits them, here with no margin.
       requireLoaded(
-        readCourseTimeBudgets(course, saved.vehicleSha256, 1, product, `reference-times/${course.id}/${id}.json`),
+        readCourseTimeBudgets(course, saved.vehicleSha256, [1], product, `reference-times/${course.id}/${id}.json`),
       );
       files.push(deliveredFile('reference-times', `${course.id}/${id}`, encodeContentJson(product)));
     }

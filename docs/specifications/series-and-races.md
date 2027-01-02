@@ -82,8 +82,8 @@ rules and the courses it runs (K, 2026-12-19): its `id`, unique within the serie
 lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its
 RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
 `playerSlot`, `chase`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
-vehicles; see [Traffic](driving-and-contact.md#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), or null for a
-RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
+vehicles; see [Traffic](driving-and-contact.md#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), one for every
+lap or a list of each lap's, or null for a RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
 `entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares, its
 `start` and its `messages`. A `start` is one of four forms, named by its `from`, each with its own fields alone:
@@ -215,13 +215,14 @@ W123, MORRIS and TESTAROSSA DRIFT SPEC), which drift as their drivers drive the 
 ARCADE TRIBUTE - POLE POSITION II is delivered too (K, 2026-11-09), to try an ARCADE TRIBUTE's play before the card UI
 is updated. An ARCADE TRIBUTE series has one class, titled as its courses' official names begin (POLE POSITION II, its
 courses POLE POSITION II FUJI and the others; K, 2026-11-11: names are written in full; K, 2026-12-19). It plays its reference game's race without the qualifying lap, which is not made for now: FUJI, TEST,
-SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35.
+SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting). Its clock
+gives the laps what the original's does: a margin of 1.6 on the first, 1.15 on the second and 1.3 on the last two (K, 2027-01-02),
+which is 1.35 over the race dealt out as the original's [lap times](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road) are, 75, 49, 56 and 56.
 Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
-WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course, driving their lanes at up to 150 km/h and
-slowing for the corners as every driver does. It runs POLE POSITION II's [product
-courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording. The density and
-the margin are provisional, to be set by driving it.
+WHITE/BLUE (`fixedColors`). The cars the player laps are traffic (K, 2027-01-02: as many around the player on every lap
+as [the original's](../originals/pole-position-ii/research.md#the-clock-and-the-cars-on-the-road)): M23 ARCADE SPECs at 20 a kilometre on every course, driving their lanes at up to 180 km/h and slowing for the corners as every driver does. It runs POLE POSITION II's [product
+courses](courses.md#pole-position-iis-product-courses) (K, 2026-12-30), as SIDEWAYS does. Its title track is K's recording.
 
 ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its [product
 course](courses.md#enduro-racers-product-course) (K, 2026-12-30). Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
@@ -710,7 +711,7 @@ record these identities as `procedureSha256`; the reference run's record is in i
 continuous histories sharing that state and its legal next checkpoint/finish alternatives.
 
 ```text
-budgetMs(state) = ceil(1000*timeMargin(class)*referenceSeconds(state))
+budgetMs(state) = ceil(1000*timeMargin(class, lap)*referenceSeconds(state))
 ```
 
 Reference times are keyed by course, vehicle and route state, and time budgets by class as well, through its margin.
@@ -719,7 +720,7 @@ Each delivered reference-times file (`superoutride.course-reference-times`: `cou
 (`<course>/<vehicle>`), and each of its values belongs to one route state, a gate and lap. A value is the longest legal
 upcoming interval from that state along the course's route. A timed run admits its course's file for its vehicle
 (`readCourseTimeBudgets`) and derives each budget
-with its class's margin as above, so every class running that course and vehicle reads the same file.
+with its class's margin on the lap the interval is driven on as above, so every class running that course and vehicle reads the same file.
 
 The margin and duration are positive finite values. START receives the initial budget. Each newly
 earned non-finish checkpoint adds the next budget once, carrying unused time without a cap. FINISH
