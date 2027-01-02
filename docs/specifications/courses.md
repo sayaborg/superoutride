@@ -606,7 +606,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | Section `activeStrips`                                                                                            |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                                                                                       |
 | Section `stripSpans` (all color and material tables)                                                              |            2097152 | The most a Section holds, FINAL LAP 2 MONACO's 0.8 M spans, doubled and rounded up to a power of two                                                                                  |
 | Section resolved `boundaryVertices`                                                                               |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                                                                                 |
-| Course `gates` (also bounds each Section array)                                                                   |                999 | The stages a run counts, no more than its gates, in the HUD's three digits (`TEXT_FIELDS`)                                                                                            |
+| Course `gates` (also bounds each Section array)                                                                   |                 99 | The sections of a course, no more than its gates, in the HUD's two digits (`TEXT_FIELDS`)                                                                                             |
 | Start gate grid slots (each grid)                                                                                 |                 16 | `RUN_RULE_LIMITS.competitors`: a grid holds no slot a run does not use                                                                                                                |
 | `lengthMeters` (chainage, signed offsets and lengths)                                                             |            42000 m | 21 km × 2                                                                                                                                                                             |
 | `lateralMeters` / `heightMeters`                                                                                  |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                                                                                             |
@@ -1433,7 +1433,7 @@ texel, in RGB555 (K, 2026-12-31). A color of its own is a picture of its own (`b
 - **A thing the original joins from parts is its parts**: the START gate is `gate-post-left`, `gate-post-right` and
   `banner-start`; the castle's arch, of twenty widths, is `castle-arch` and its mirror, laid as far over each other as the width
   asks; the row of ancient people is two pictures.
-- **A fork's sign names the two STAGEs it parts to**, `fork-sign-<the STAGE it ends>` (K, 2027-01-02): the original's board on
+- **A fork's sign names the two sections it parts to**, `fork-sign-<the section it ends>` (K, 2027-01-02): the original's board on
   one post, drawn by the Swiss standard for motorway signs (the letters, the border, the arrow of sign 4.66) and as wide as its
   largest letters, 42 cm, make it, 7.8 m. Every fork has one, where the original's post stands, 180 m before; WHEAT FIELD's
   original is a post alone and GATEWAY's nothing, for its castle is over the road there, so GATEWAY's stands past the castle,
@@ -1484,8 +1484,8 @@ K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course
 course document, so that changing them changes no course identity, record or measured product. `courses` names the
 courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
 in the [course texts](#course-texts));
-`race` names its race tracks, 0 to 16, as `{stage, track}`: a delivered music track by ID and the STAGE of the player's it plays
-from, as the HUD counts them: 1, the first's, from GO, and each other's, later than the last's, from the crossing that
+`race` names its race tracks, 0 to 16, as `{stage, track}`: a delivered music track by ID and the stage of the player's it plays
+from, as the race counts them: 1, the first's, from GO, and each other's, later than the last's, from the crossing that
 begins it, across laps. `jingles` names recordings
 of `content/jingles/` by jingle: `start`, which sounds before the signal and which the signal waits for ([the start
 phase](series-and-races.md#race-time-and-events)), or the effect it sounds in place of (`countdown-lamp`, `countdown-go`, `checkpoint`, `extend`,
@@ -1502,7 +1502,7 @@ A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING L
 BEAT. ENDURO RACER's plays its original's music during the race and at GOAL, there twice through,
 81 s, and fading out (K, 2026-12-31).
 WEC LE MANS 24's plays its original's music, as the original does (K, 2026-12-31): the song before its start as the start
-jingle, 7.4 s; in the race its four songs in turn, one a lap, changing at the line, so at STAGES 4, 7 and 10 of the four laps laid end to end; and its goal's song at GOAL.
+jingle, 7.4 s; in the race its four songs in turn, one a lap, changing at the line, so at stages 4, 7 and 10 of the four laps laid end to end; and its goal's song at GOAL.
 TOP SPEED's eight, REJOINED's among them, play its original's music, as the original does (K, 2027-01-01): a song for each of the
 five stages, changing at each check point, the first also its series' title track; and its ending's at GOAL, fading from 62.0 s
 and over at 68.7 s, as there.
@@ -1560,8 +1560,8 @@ to a bend's 1000 m, gains and losses up to 99999 m, turning up to 99999 rad, 999
 lanes. The build delivers the index only as this admission reads it: a course outside it fails the build.
 Admission requires exactly the delivered course entries of the manifest, each
 once, the rules for names and descriptions (the course texts'), laps (only `CIRCUIT` has more than one lap) and
-grid slots, and a map of points of two finite numbers, at least two on its centreline, at most 998 checkpoints (so the
-cards write a course's stages in 10 columns), a unit start direction and a positive length. Every screen that shows a
+grid slots, and a map of points of two finite numbers, at least two on its centreline, at most 98 checkpoints (the course's
+`gates` but its finish), a unit start direction and a positive length. Every screen that shows a
 course's name or map takes it from the index. A run's rivals
 that start from a grid fit it: at most its slots in use less the player's (`gridRivalCapacity`), which run
 resolution checks (FREE PLAY's rivals, drawn after admission, on either grid) and FREE PLAY's request cuts RIVALS to;

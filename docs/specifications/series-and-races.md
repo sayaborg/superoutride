@@ -175,7 +175,7 @@ GTI CUP (GOLF GTI 16V) and 911 CUP (911 TURBO 3.3), 5 laps each with a margin of
 class's vehicle in its four colors in turn, the player last.
 
 GHOST RIDERS (`ghost-riders`) is the game's own series too, not an ARCADE TRIBUTE:
-one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN SECTION 1 to
+one class, SUPERBIKES (ID `turbo-outrun`), on the roads of four originals (K, 2026-12-19): TURBO OUTRUN STAGE 1 to
 4, OUTRUN A, B, C LEFT, C RIGHT, D and E, TOP SPEED A to D and CHASE H.Q. 1 to 5, in that order, each run once on its road's racing lines (`racingLines: borrowed`; K, 2026-12-02), without a clock (K, 2026-12-20: places alone, as CANNONBALL;
 `timeMargin: null`), so its bikes have no reference times. Its sixteen entries are road
 motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA and the VFR750R (K, 2026-12-02: the
@@ -187,7 +187,7 @@ stands on its own picture (K, 2026-12-20) and plays TURBO OUTRUN's title track.
 The bikes and their numbers and the density are for now.
 
 CANNONBALL (`cannonball`; K, 2026-12-02/03 and 2026-12-19) is the game's own series of sixteen sports cars of the
-1980s, one of each, across the open road: its one class, SPORTS CARS (ID `sports-cars`), runs TURBO OUTRUN SECTION 1
+1980s, one of each, across the open road: its one class, SPORTS CARS (ID `sports-cars`), runs TURBO OUTRUN STAGE 1
 to 4, then TOP SPEED A to D, each once without a clock (places alone, `timeMargin: null`), on its
 road's racing lines (`borrowed`). Its sixteen entries, one a vehicle in its listing's own color, stand on the grid by
 power to weight, the lowest in front (the curve's peak power over the mass: the FIREBIRD TRANS AM, RX-7 TURBO II,
@@ -280,7 +280,7 @@ vehicles of equal weight: the F-150 of 1975, the Nova of 1975 (K, 2026-11-26 and
 extensions, turbo, beacon and siren, and stopping the car by ramming are not made.
 
 ARCADE TRIBUTE - TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on its [product
-courses](courses.md#turbo-outruns-product-courses) SECTION 1 to 4 (K, 2026-12-31), each one
+courses](courses.md#turbo-outruns-product-courses) STAGE 1 to 4 (K, 2026-12-31), each one
 run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its one rival, the Porsche 959 of 1987 in
 GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`). Its
 traffic is of two groups (K, 2026-12-01). In the lanes, seven vehicles of equal weight: the Nova of 1975, the Morris 850
@@ -328,7 +328,7 @@ and is seen ahead of the player joining its road before the roads become one, ab
 to 3's rivals part at their stage's fork, whichever of it and the player passes there first: first, it turns into the
 road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. The GTO drives
 on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three come back by the same rule, written as
-three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
+three more entries of the same vehicles, from stage 5 to the GOAL: one behind another on the road coming in's centre
 lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
 the player), each appearing as its place first holds it, and they drive to the goal with the GTO. On every road each
 rival of stages 1 to 4, named by its vehicle, says a line as it joins (K, 2026-12-07) and, at its stage's fork, one
@@ -567,16 +567,17 @@ on the road completes its first lap at its second FINISH line crossing. The race
 and the course type. One race function gives a competitor's clock: its finish time, else race time. The race also
 publishes the player's standing, its rank among the competitors present by `rankRaceProgress` and their count, which
 every display reads; and, when the
-only present rival takes part in a stage interval holding the player's STAGE (one rival per stage), that rival's
+only present rival takes part in a stage interval holding the player's stage (one rival per stage), that rival's
 progress less the player's, positive while it is ahead. The race time of every race line crossed is its event's. The run's other identities already
 exist: the compiled course's build identity and the run vehicle's identity (`runVehicleSha256`), which time budgets also
 carry. The race also counts simulation seconds, every advanced fixed step (READY and after the ending included), the
 time base for displays timed across the ending, and stamps each competitor observation's latest shift with it. The shell
 derives the HUD and RESULT from these facts ([Browser](browser.md#hud)).
 
-Stages count race gates: the player's STAGE is one more than the race gates (checkpoints and FINISH lines) the player
-has crossed since GO, continuing across laps and counted by number whichever branch the route takes. STAGE k runs from
-the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A competitor whose entry has a stage interval
+Stages count race gates: the player's stage is one more than the race gates (checkpoints and FINISH lines) the player
+has crossed since GO, continuing across laps and counted by number whichever branch the route takes. Stage k runs from
+the (k−1)-th gate to the k-th; stage 1 runs from GO to the first gate. The HUD's
+SECTION is that stage's number in its lap, from 1 again each lap, and stays the last at the run's finish. A competitor whose entry has a stage interval
 is present in the run until the player has crossed its last stage's closing gate and the competitor is out of view:
 behind the camera, or farther from it than the farthest rendered depth, both read from the camera window in the Route
 runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A competitor whose stages name a
@@ -603,7 +604,7 @@ its `stages`' alone: at the fork they name it leaves as above (`leaves`), at any
 publishes each step's joins and forks, in order (`presenceEvents`).
 
 A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
-station s lies in STAGE 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
+station s lies in stage 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
 before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a Section that begins at a
 `parting`, in the stage its start lies in. The plan
 settles these places as route stations (`placeOnRun`), and the race reads them alone: where a competitor appears and
@@ -645,7 +646,7 @@ anew from its place and speed, as traffic is where it appears (`createVehicleAct
 its protection, a gear or a driver's memory ends there, and the point goes along its driver's line. One
 going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing. A competitor
 that is not present is not moved, ranked, observed, drawn or voiced; the race exposes each
-competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes in;
+competitor's presence and the player's stage. A competitor appearing on the road (K, 2026-12-07: where a road comes in;
 K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
 (`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's
 route station plus its `offset`, ahead or behind it, on that lane (along its lane line), moving at the player's speed

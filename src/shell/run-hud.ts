@@ -80,12 +80,12 @@ const SLOW_DOWN_STYLES: Readonly<Record<SlowDownStage, OrnateStyle | null>> = {
 const HUD_LAYOUT = deepFreeze({
   timeLabel: [1, 1],
   timeValue: [8, 1],
-  elapsed: [11, 1],
-  positionLabel: [21, 1],
-  positionValue: [25, 1],
-  positionGap: [25, 3],
-  stageLabel: [31, 1],
-  stageValue: [38, 1],
+  elapsed: [10, 1],
+  positionLabel: [19, 1],
+  positionValue: [23, 1],
+  positionGap: [23, 3],
+  sectionLabel: [29, 1],
+  sectionValue: [38, 1],
   lapLabel: [1, 4],
   lapTime: [10, 4],
   bestLabel: [1, 5],
@@ -296,10 +296,12 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
+    // Where the road's gates divide it, or a circuit's lap: which of its sections the player is in.
     draw({ race }, text) {
-      if (race.courseType === 'CIRCUIT') return;
-      write(text, 'stageLabel', 'STAGE', large('SUNSET'));
-      writeRight(text, 'stageValue', String(race.stage), large('SUNSET'));
+      const { number, count } = race.section;
+      if (count < 2) return;
+      write(text, 'sectionLabel', 'SECTION', large('SUNSET'));
+      writeRight(text, 'sectionValue', String(number), large('SUNSET'));
     },
   },
   {
@@ -333,7 +335,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
-    // The distance to the opponent (K, 2026-12-07) under POS's value, which STAGE leaves no room beside: `+` while it
+    // The distance to the opponent (K, 2026-12-07) under POS's value, which SECTION leaves no room beside: `+` while it
     // is ahead, `-` behind; from READY, a CHASE rival's before it appears, where it would be, under no POS.
     draw({ race }, text) {
       const gap = race.opponent?.gap ?? race.approachGap;

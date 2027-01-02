@@ -56,7 +56,7 @@ const span = (least: string, most: string) => (least === most ? least : `${least
 /**
  * What a course's card says of it (K, 2026-11-12 and 2026-11-20): the course alone, the same in every series and in
  * FREE PLAY, from the course index. Beside its map its type,
- * length, laps on a circuit or else stages, grid, road (width, lanes and surfaces), forks, corners, turning per
+ * length, laps on a circuit, sections where it has two or more, grid, road (width, lanes and surfaces), forks, corners, turning per
  * kilometre and longest straight; under its profile its tightest radius, steepest and average grade, climb with its
  * highest and lowest points from its start, and gains and losses in all.
  */
@@ -65,6 +65,7 @@ function courseFacts(course: CourseIndexEntry): { beside: readonly PageFact[]; u
     { road } = figures,
     kilometres = map.lengthMeters / 1000,
     circuit = course.type === 'CIRCUIT',
+    sections = map.checkpoints.length + 1,
     corners = figures.corners.left + figures.corners.right;
   const readings = road.surfaces.reduce((sum, surface) => sum + surface.readings, 0),
     surfaces = road.surfaces
@@ -75,9 +76,11 @@ function courseFacts(course: CourseIndexEntry): { beside: readonly PageFact[]; u
     beside: [
       { label: 'TYPE', value: circuit ? 'CIRCUIT' : 'POINT TO POINT' },
       { label: 'LENGTH', value: kilometres.toFixed(3), unit: 'KM', main: true },
-      circuit
-        ? { label: 'MAX LAPS', value: String(course.maxLaps) }
-        : { label: 'STAGES', value: String(map.checkpoints.length + 1) },
+      ...(circuit
+        ? [{ label: 'MAX LAPS', value: String(course.maxLaps), ...(sections > 1 && { note: `${sections} SECTIONS` }) }]
+        : sections > 1
+          ? [{ label: 'SECTIONS', value: String(sections) }]
+          : []),
       { label: 'GRID', value: String(course.gridSlots) },
       { label: 'WIDTH', value: span(meters(road.widthMeters.least), meters(road.widthMeters.most)), unit: 'M' },
       { label: 'LANES', value: span(String(road.lanes.least), String(road.lanes.most)) },

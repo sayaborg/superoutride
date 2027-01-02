@@ -422,7 +422,7 @@ export function createRaceField(options: {
       }
     },
     /**
-     * Who joins and leaves at a step's end, the run standing at `status` and the player in STAGE `stage`. From GO, traffic
+     * Who joins and leaves at a step's end, the run standing at `status` and the player in stage `stage`. From GO, traffic
      * outside the live window leaves and the waiting places appear. While the run goes on, each rival in the run goes on,
      * parts or leaves by where it and the player were and are, then the waiting ones appear; from the ending none does.
      */

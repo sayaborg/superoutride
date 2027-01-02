@@ -18,7 +18,7 @@ import { courseGridCapacity } from '../course/compiler/course-rules.js';
 import { SHA256_TEXT } from '../core/content-digest.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { admitProduct } from './delivered-product.js';
-import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
+import { COURSE_DOCUMENT_LIMITS, COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CourseJingles } from '../audio/recordings.js';
 import { readCourseJingles, readRaceTracks, type CourseSounds, type RaceTrack } from './course-sounds.js';
 import { courseTextString, type CourseText } from './course-texts.js';
@@ -35,7 +35,7 @@ export interface CourseIndexEntry {
   readonly gridSlots: number;
   /** The compiled course's build identity, which records are kept against. */
   readonly buildSha256: string;
-  /** The music tracks its course sounds give its races, by STAGE; none when no document names it. */
+  /** The music tracks its course sounds give its races, by stage; none when no document names it. */
   readonly raceTracks: readonly RaceTrack[];
   /** The recordings its course sounds give for a run's jingles; none where the game's own effects sound. */
   readonly jingles: CourseJingles;
@@ -55,9 +55,13 @@ const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
  * larger of its spans east and north) of them all, and its points are then written in whole metres, each moved by up to
  * half a metre east and north, its length to a
  * tenth of a metre and its start direction to `directionDecimals` places. It holds at most `checkpoints` checkpoint
- * gates, so that the cards write a course's stages in their facts' 10 columns (`999 STAGES`).
+ * gates: a course's gates but its finish.
  */
-const COURSE_INDEX_MAP = Object.freeze({ share: 1 / 1000, directionDecimals: 4, checkpoints: 998 });
+const COURSE_INDEX_MAP = Object.freeze({
+  share: 1 / 1000,
+  directionDecimals: 4,
+  checkpoints: COURSE_DOCUMENT_LIMITS.gates - 1,
+});
 
 const fixed = (value: number, decimals: number) => Number(value.toFixed(decimals));
 const pair = (point: MapPoint) => [Math.round(point.east), Math.round(point.north)];

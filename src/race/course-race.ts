@@ -115,9 +115,17 @@ export function createCourseRace(options: {
         ? nextParting(course.gates, occurrence.section, sectionPosition(occurrence, player.progress.s, 0).s)
         : null;
     },
-    /** The player's STAGE (`createRaceJudgement`). */
+    /** The stage the player is in (`createRaceJudgement`). */
     get stage() {
       return judgement.stage;
+    },
+    /**
+     * The player's SECTION: its stage as the lap it lies in numbers it, from 1 again each lap, and how many a lap has; a
+     * LINEAR course is one lap. At the run's last finish it stays the last.
+     */
+    get section(): { readonly number: number; readonly count: number } {
+      const count = lines.perLap;
+      return { number: ((Math.min(judgement.stage, lines.count) - 1) % count) + 1, count };
     },
     /** The player's LAP on a CIRCUIT: one more than its accepted finishes, at most the run's lap count. */
     get lap() {
@@ -251,7 +259,7 @@ export type RaceFacts = Pick<
   | 'presenceEvents'
   | 'simulationSeconds'
   | 'slowDown'
-  | 'stage'
+  | 'section'
   | 'nextParting'
   | 'lap'
   | 'lapCount'

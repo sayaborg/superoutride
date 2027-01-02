@@ -7,8 +7,8 @@ export const TEXT_FIELDS = Object.freeze({
   /** A rival's message on the HUD: the line, the text grid's 40 columns, and over it the speaker with a colon after. */
   message: 40,
   speaker: 39,
-  /** The stage's digits after STAGE on the HUD. */
-  stageDigits: 3,
+  /** The section's digits after SECTION on the HUD. */
+  sectionDigits: 2,
   /**
    * A vehicle's name, its manufacturer, a space and its model: the speaker of its messages, and its card's title in
    * the small print where the small ornate font cannot hold it.

@@ -70,7 +70,7 @@ export interface PlannedAppearance {
 export interface EntryPart {
   /** Its run ID: `PLAYER`, or `RIVAL_nn` in field order; an entry coming in again is a new rival with its own ID. */
   readonly id: string;
-  /** The grid slot of a competitor taking part from STAGE 1; null for one appearing on the road or a CHASE rival. */
+  /** The grid slot of a competitor taking part from stage 1; null for one appearing on the road or a CHASE rival. */
   readonly slot: CompiledGridSlot | null;
   readonly appears: PlannedAppearance | null;
   /** A CHASE rival's: the Section lateral it passes the player at (`passLateral`); null for every other entry. */
@@ -556,7 +556,7 @@ function placeOnRun(
       throw new AdmissionError(
         'invalid_value',
         at('stages/fork'),
-        `${joining}STAGE ${last} of ${course.id} holds ${forks.length} forks`,
+        `${joining}Stage ${last} of ${course.id} holds ${forks.length} forks`,
       );
     leavesAt = parting.start;
   }
@@ -575,7 +575,7 @@ function placeOnRun(
       opening < closing,
       'invalid_value',
       at('stages/fork'),
-      `${joining}Fork ${fork} of STAGE ${last} of ${course.id} lies before the place the entry appears at`,
+      `${joining}Fork ${fork} of stage ${last} of ${course.id} lies before the place the entry appears at`,
     );
     placed = Object.freeze({ offset: appears.offset, lane, from: occurrence.start, opening, closing });
   }

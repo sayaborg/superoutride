@@ -190,7 +190,7 @@ export interface RoadAppearance {
 }
 
 /**
- * An inclusive stage interval; STAGE k runs from the (k−1)-th race gate of the run to the k-th. `fork` is the fork of
+ * An inclusive stage interval; stage k runs from the (k−1)-th race gate of the run to the k-th. `fork` is the fork of
  * the last stage the entry leaves at, counting from 1 (K, 2026-12-20); null where it drives through that stage.
  */
 export interface StageInterval {

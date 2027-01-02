@@ -370,8 +370,8 @@ How a driver passes and avoids is [The way](specifications/driving-and-contact.m
 - In a curve that traffic takes slower than its speed cap, short brake touches may remain. Rivals' and the player's run
   driver's brake onsets come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a second); the cause is not looked into, the
   estimate the plan's cells. K looks in DEV.
-- Vehicles alone on TURBO OUTRUN's and OUTRUN's courses still recover (the F40 of 1988 twice on SECTION 1, at 1,010 m
-  and 4,950 m, and once on SECTION 4, at 1,320 m; the TESTAROSSA once on OUTRUN B, at 7,000 m: they leave the ground
+- Vehicles alone on TURBO OUTRUN's and OUTRUN's courses still recover (the F40 of 1988 twice on STAGE 1, at 1,010 m
+  and 4,950 m, and once on STAGE 4, at 1,320 m; the TESTAROSSA once on OUTRUN B, at 7,000 m: they leave the ground
   over crests in or just before a corner and slide or have no road left when they land, as AW-1's rest below). On OUTRUN
   C-RIGHT and E the TESTAROSSA, its wheels on the ground, stops against something at about 11,290 m, not looked at yet,
   and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slid off the line into the wall, not looked at
@@ -385,7 +385,7 @@ from the choice of the way.
 
 - AW-1: a driver of the racing line goes the soonest way among the others, over one speed plan
   ([The way](specifications/driving-and-contact.md#the-way)).
-  - Left: on TURBO OUTRUN SECTION 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
+  - Left: on TURBO OUTRUN STAGE 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
     there. The speed plan must hold the speed a landing allows.
 - AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
 - AW-3: the drift driver solves the same two equations every step, without phases
@@ -406,8 +406,8 @@ numbers, its traffic's density and its classes' titles are for now. Left for K:
 
 - Load on a device: sixteen bikes in traffic of 20 a kilometre took 11 to 13 ms an update on average and 21 to 23 ms at
   worst on the implementer's machine, against 16.7 ms a frame.
-- The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (SECTION 2 at 6,190 m, SECTION 1 at 4,966 m,
-  SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
+- The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (STAGE 2 at 6,190 m, STAGE 1 at 4,966 m,
+  STAGE 4 at 8,180 m); the cause is not looked into. It stays in no series.
 - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most 10.1 m.
 
 ## Stage PS — Product pictures and courses

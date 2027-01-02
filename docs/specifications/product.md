@@ -44,7 +44,11 @@ mechanics; it is expressed by run rules and rival driving (§3).
 | CLASS   | One set of rules and the courses it runs: laps, eligible vehicles, field, traffic, clock, time margin and colors    |
 | COURSE  | One road to drive, with its music and jingles (§13), chosen among its class's; classes may share a course, or none  |
 | VEHICLE | The vehicle the player drives                                                                                       |
-| STAGE   | The route interval between consecutive race gates (checkpoints and the finish)                                      |
+| SECTION | The road between two race gates (checkpoints and the finish), numbered from 1, on a circuit each lap anew           |
+
+STAGE, where a course's name has it, is a course: the road chosen and driven. SECTION is a part of that road, in every
+series alike (K, 2027-01-02). The rules count the same intervals through the whole run, across laps, and call them
+stages.
 
 A series holds no rule values: every rule belongs to its classes, and classes of one series may repeat the same values.
 A class is rules, not a place (K, 2026-12-19): it runs one course or several, of one original or of several, and SELECT
@@ -61,7 +65,7 @@ every delivered course.
 LINEAR means one route without laps (not a straight road), and CIRCUIT a lapped course. Courses do not branch
 (K, 2026-11-12): the player drives one road on each course, and nothing on a course lets a driver choose another. A
 road may be seen leaving (its picture), another course's road may join it, and a competitor may leave the run where
-the roads part; none of these is a road the player drives. Stages are rule intervals; they need not coincide with
+the roads part; none of these is a road the player drives. Sections, and the stages the rules count, are intervals between gates; they need not coincide with
 course Sections. Series, courses and vehicles are all available from the start;
 there is no unlocking, currency or progression.
 
@@ -173,7 +177,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - ENDURO RACER       | SEGA, 1986     | `enduror`       | ENDURO RACER                                                   |
 | ARCADE TRIBUTE - SUPER HANG-ON      | SEGA, 1987     | `shangon`       | AFRICA, ASIA, AMERICA, EUROPE                                  |
 | ARCADE TRIBUTE - OUTRUN             | SEGA, 1986     | `outrun`        | A, B, C LEFT, C RIGHT, D, E                                    |
-| ARCADE TRIBUTE - TURBO OUTRUN       | SEGA, 1989     | `toutrun`       | SECTION 1–4                                                    |
+| ARCADE TRIBUTE - TURBO OUTRUN       | SEGA, 1989     | `toutrun`       | STAGE 1 to 4                                                   |
 | ARCADE TRIBUTE - POLE POSITION II   | NAMCO, 1983    | `polepos2`      | FUJI, TEST, SUZUKA, SEASIDE                                    |
 | ARCADE TRIBUTE - FINAL LAP 2        | NAMCO, 1990    | `finalap2`      | JAPAN, MONACO, ITALY, USA                                      |
 | ARCADE TRIBUTE - TOP SPEED          | TAITO, 1987    | `topspeed`      | A–D                                                            |
@@ -376,20 +380,20 @@ The product HUD is drawn inside the 320×240 frame. It reads only published obse
 the player vehicle's observations and the camera's. It is a set of independent
 elements, each reading one observation; the active run rules determine which appear.
 
-| Condition                      | Elements                                                                    |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| Always                         | SPEED (km/h), GEAR, race time, tachometer, steering, throttle, brake, tires |
-| READY                          | Signal lamps, course name and RACE                                          |
-| Clock on                       | TIME remaining, EXTEND                                                      |
-| Two or more competitors ranked | POS n/m and the distance to the opponent                                    |
-| LINEAR                         | STAGE n                                                                     |
-| CIRCUIT                        | LAP x/y, lap time, BEST lap                                                 |
-| An opponent                    | ▼ RIVAL (DUEL) or its rank, `2nd` (RACE), over the opponent while it shows  |
-| Ended                          | GOAL, or GAME OVER with TIME UP, until RESULT                               |
-| Camera held at its yaw limit   | An arrow at the screen's edge pointing the way the road goes                |
-| A parting ahead, no gate first | The road arrow at the top centre, pointing the side the course takes there  |
-| Slowing needed (SETTINGS)      | SLOW DOWN                                                                   |
-| A rival joins or parts         | Its series' message for it, if any: who speaks over what it says, for 10 s  |
+| Condition                             | Elements                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| Always                                | SPEED (km/h), GEAR, race time, tachometer, steering, throttle, brake, tires |
+| READY                                 | Signal lamps, course name and RACE                                          |
+| Clock on                              | TIME remaining, EXTEND                                                      |
+| Two or more competitors ranked        | POS n/m and the distance to the opponent                                    |
+| CIRCUIT                               | LAP x/y, lap time, BEST lap                                                 |
+| Two or more SECTIONs to a road or lap | SECTION n                                                                   |
+| An opponent                           | ▼ RIVAL (DUEL) or its rank, `2nd` (RACE), over the opponent while it shows  |
+| Ended                                 | GOAL, or GAME OVER with TIME UP, until RESULT                               |
+| Camera held at its yaw limit          | An arrow at the screen's edge pointing the way the road goes                |
+| A parting ahead, no gate first        | The road arrow at the top centre, pointing the side the course takes there  |
+| Slowing needed (SETTINGS)             | SLOW DOWN                                                                   |
+| A rival joins or parts                | Its series' message for it, if any: who speaks over what it says, for 10 s  |
 
 The player's opponent is, of the competitors present, the one ranked just above the player, or second when the player
 leads (K, 2026-12-07): one rule for a race of one rival (DUEL) and of several (RACE), and none for the player alone
@@ -523,7 +527,7 @@ beginning once the row has rested for half a second, and a move fades it out ove
 on in the series' world, fades out into READY, and starts again from its beginning when RESULT returns to the world.
 TITLE, FREE PLAY's card and FREE PLAY's rows have no music (K, 2026-11-09), and SETTINGS keeps what plays where it was
 opened. A course has zero or more race tracks, which go with the course; there is no SELECT MUSIC (K, 2026-11-08), and
-a run from the rows plays its course's, each from its STAGE on ([Audio](audio.md)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
+a run from the rows plays its course's, each from its stage on ([Audio](audio.md)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
 no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,

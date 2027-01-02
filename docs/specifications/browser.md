@@ -267,8 +267,8 @@ index](courses.md#course-index):
   foot under a WHITE line; a climb of 40 m or more stands as tall as the strip, and a smaller one in proportion.
 - **The words:** its description in WHITE in the small print, at the card's foot, broken at spaces.
 - **What it says** (K, 2026-11-20): beside its map `TYPE` (`CIRCUIT` or `POINT TO POINT`), `LENGTH` (kilometres to
-  the metre, in the normal font), `MAX LAPS` on a circuit
-  or else `STAGES`, `GRID` (its grid slots in use), `WIDTH` and `LANES` (the least and the most along its road, or the
+  the metre, in the normal font), `MAX LAPS` on a circuit, `SECTIONS`
+  where there are two or more (beside `MAX LAPS` on a circuit), `GRID` (its grid slots in use), `WIDTH` and `LANES` (the least and the most along its road, or the
   one), `SURFACE` (its first material and every other of 5 % or more, with their shares when more than one), `FORKS`
   (its partings, or `NONE`), `CORNERS`, `TURNING` (degrees a kilometre) and `STRAIGHT`; under its profile `RADIUS`,
   `CLIMB` (with its highest and lowest points from its start), `GRADE` (the steepest and the average, its gains and
@@ -657,7 +657,7 @@ The run screen writes the product HUD into the text layer after the scene is dra
 drawn ([product](product.md#9-hud)). The HUD and RESULT read only race facts ([race time and
 events](series-and-races.md#race-time-and-events)), typed as the race's `RaceFacts`, which carry no controls or
 mechanics, and the HUD the player's competitor observation and the camera's observation of its yaw limit; the race
-gives the STAGE and the LAP. It is one table of
+gives the SECTION and the LAP. It is one table of
 independent elements, each with its condition and what it writes; the table alone decides which show, from the
 Run's rules (the clock, the course type) and race facts (two or more competitors ranked, the
 opponent). Traffic is not counted: POS and every other count read the competitors only. The run's sound effects read
@@ -667,8 +667,8 @@ characters.
 
 | Rows  | Elements                                                                                                                                             |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, STAGE n                                                     |
-| 3     | Ornate small, from column 25 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                      |
+| 1–2   | Ornate large: TIME and the remaining seconds (rounded up) beside it, race time, POS n/m, SECTION n                                                   |
+| 3     | Ornate small, from column 23 under POS's value: the distance to the opponent, `+40M` or `-200M`                                                      |
 | 3–6   | Columns 18–21: the 4×4-tile road arrow, steady, pointing the side of the next parting while no gate comes before it                                  |
 | 4–5   | Ornate small: LAP x/y and the lap's time, BEST and the best lap (`-'--"---` before one)                                                              |
 | 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                   |
@@ -685,16 +685,16 @@ characters.
 | 29    | Meters 6 tiles (48 pixels) long: steering in columns 17–22, throttle in 26–31 and brake in 33–38                                                     |
 
 Rows 1–2 hold each label with its value beside it: TIME in columns 1–4 with the seconds right-aligned to column 8,
-race time from column 11, POS from column 21 with its value from column 25, and STAGE from column 31 with its number
+race time from column 10, POS from column 19 with its value from column 23, and SECTION from column 29 with its number
 right-aligned to column 38. Their styles: TIME and the seconds WHITE, the seconds RED under 10 s and SUNSET after an
-extension; race time, POS and STAGE SUNSET. LAP and its time are SUNSET; BEST and the distance WHITE. A two-row line keeps its anchor and first row, and the line under it moves
+extension; race time, POS and SECTION SUNSET. LAP and its time are SUNSET; BEST and the distance WHITE. A two-row line keeps its anchor and first row, and the line under it moves
 down a row: GAME OVER's TIME UP stands on rows 18–19. RESULT's title (GOAL or GAME OVER) and its RANK line are the ornate
 large font in the race's styles (the rank SUNSET); its other lines, its items, the menus and the other screens keep
 the normal font.
 
 The opponent ([product](product.md#9-hud); `opponent`: of the competitors present, the one ranked just above the
 player, or second when the player leads; K, 2026-12-07) has its distance under POS's value, its route station less
-the player's rounded to the metre, signed `+` ahead and `-` behind; STAGE leaves the row of POS no room for it. A
+the player's rounded to the metre, signed `+` ahead and `-` behind; SECTION leaves the row of POS no room for it. A
 CHASE's rival has its distance (`approachGap`) from READY's beginning, before it appears where it would be (K,
 2026-11-20). The opponent has its marker once drawn ([rival marker](../../src/view/rival-marker.ts)). The renderer
 finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture is drawn with
