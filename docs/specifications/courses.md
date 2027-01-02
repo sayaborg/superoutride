@@ -1243,10 +1243,10 @@ GOAL.
 
 ### TOP SPEED's product courses
 
-`top-speed-a-product`, `-b-product`, `-c-product` and `-d-product` keep their originals' roads, forks, gates and
-every thing's place. `top-speed-a-rejoined-product` to `-d-rejoined-product` are [TOP SPEED
-REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s, made of its four courses by the same rules, and name
-one another in their joinings; RENDEZVOUS (K, 2027-01-01) and ARCADE TRIBUTE - TOP SPEED (K, 2027-01-02) run them. Their pictures are its product pictures,
+`top-speed-a-rejoined-product` to `-d-rejoined-product` are [TOP SPEED
+REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)'s, the original's four roads as one map (K, 2027-01-02:
+they alone are TOP SPEED's product). They keep its roads, forks, merges and gates, and name one another in their
+joinings; ARCADE TRIBUTE - TOP SPEED and RENDEZVOUS run them. Their pictures are its product pictures,
 `product-topspeed-<picture>`, each redrawn from its original and brought to its size, a source pixel a texel, in RGB555
 (K, 2026-12-31). A picture and its reflection are one source, and two alike are one picture.
 
@@ -1271,7 +1271,7 @@ one another in their joinings; RENDEZVOUS (K, 2027-01-01) and ARCADE TRIBUTE - T
 - **What lies has its original's colors** (K, 2027-01-02), each on as much of it as there, the darkest where the drawing is
   darkest. Beneath it the ground keeps its two-colored stripes, beside the water too.
 - **REJOINED's rock wall** (`038`) stands from the shoulder's outer edge out (K, 2027-01-01): the original's is 1.0 m inside
-  the outermost lane, and A to D keep it there.
+  the outermost lane.
 - **REJOINED's tunnels are boards of one opening** (K, 2027-01-01), as the overpass is: the mouth's face, and a record apart
   (12.3 m) from it to the exit, the inside's boards, each the walls and lamps from its opening back to the eye. No
   window and no inside color takes part, so the sky changes at the mouth. An opening reaches the shoulders' outer edges, which
