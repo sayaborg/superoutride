@@ -398,10 +398,8 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     (`extend`), each with no body and placed where its record puts it out. Its descriptors (154 and 158 right, 155 left)
     are two pieces each, the shore the nearer to the road. Near, the shore and its water are as wide as the original's;
     far, the water reaches on outward where the original's picture, of a fixed width on the screen, ends: a replacement
-    that cannot be avoided. The shore is drawn once and its water alone repeats. Beneath them the ground's Strips keep
-    its colors, with no material of their own (the ground's beneath), from that point outward over its records, its shore a piece wide at the flat
-    things' full size (3.0 m) and its water beyond, each its piece's most frequent color, so that the ground showing
-    between its pictures and nearest reads as water. A roadside byte of type 0x1F places water's descriptor too, where its record's event is a
+    that cannot be avoided. The shore is drawn once and its water alone repeats. Beneath them the ground keeps
+    its stripes and its material, as the original's does (K, 2027-01-02). A roadside byte of type 0x1F places water's descriptor too, where its record's event is a
     gantry's within a stretch of water (four records each, twice in A and once in B), 0xDC0 beyond the
     leftmost lane's centre; it is laid as water.
   - its ground patches, the other roadside things of type 0x1F: sand grains, grass and dunes, flat things as water is,
@@ -419,7 +417,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
     The sub program treats a car over one as over water: within its box it sets the car's flag a tunnel's wall sets
     and no more (S 0x7772 to 0x7790, 0x7AEE), with no crash and no change of speed; the flag is read where the words
     of the board's outputs are made (S 0x146AC), what they drive not confirmed. That each record's patches are one
-    stretch of one material is a replacement that cannot be avoided, as water's colors. The courses lay 7 to 22 such
+    stretch of one material is a replacement that cannot be avoided. The courses lay 7 to 22 such
     stretches, 442 to 1,179 m a course, of 61 to 169 patches.
   - an overpass by its event 4: its near face at the record's middle and its far face 0xE80 positions (11.1 m) beyond,
     each a deck at P, the codes 0x58 and 0x98 and twice the stage, and six posts a position nearer from 0x800 every
@@ -471,7 +469,7 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   places the things of the branch it does not take that lie on its road not taken as it is drawn, within 0x2800
   positions (30.7 m) of the branch's start ([Its roads not taken](#top-speeds-courses); K, 2026-11-10), the camera
   five records behind in the fork's section: each at its lateral from that road's P as it slides away, its picture
-  with no body, water as its pictures over the ground's Strips of its colors, from its point outward of that P over its
+  with no body, water as its pictures, from its point outward of that P over its
   records there, and a ground patch as its picture. The car,
   held within its limits, reaches none of them: the nearest's box lies 1.17 m beyond the limits, and the conversion
   reports any whose box or water would lie within them (`notTaken.reached`) and gives it no body. The courses place 6
@@ -505,7 +503,7 @@ things the original puts out (`branchRecords`):
 
 - **Its roadside things** (S 0x6812), **its events' things** (S 0x69DE: a tunnel's mouths and lamps, an overpass, water,
   a gantry) and **its cloud banks** (S 0x6BB0): each thing its records put out ([Where it stands](#its-things)). Beside
-  its own road a thing is placed where it stands on its course (water as its pictures over the ground's Strips, a gate's
+  its own road a thing is placed where it stands on its course (water as its pictures, a gate's
   right post as a part of the gate's body, a bank as its band), `off-course` past its end, and `empty` where its
   descriptor has no piece and no hit, or a gate's right post's box lies wholly beyond the gate's picture and adds no
   part to its body ([Its hit](#its-things)). Beside a road not taken it is placed where it lies on the road as drawn

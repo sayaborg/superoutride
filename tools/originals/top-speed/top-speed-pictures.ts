@@ -11,7 +11,6 @@ import {
   topSpeedBoards,
   topSpeedFlatBoards,
   topSpeedMouthFaces,
-  waterColors,
   type MouthPair,
 } from './top-speed-boards.js';
 import type { TopSpeedHit } from './top-speed-objects.js';
@@ -136,7 +135,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   const faces = new Map(write(topSpeedMouthFaces(art, [...pairs.values()], standingPixel)).map((f) => [f.name, f]));
 
   // The ground patches' and water's, a descriptor's by its side, standing at their inner edges and repeating outward,
-  // water's shore drawn once and its water repeating beyond it; and their colors, each piece's most frequent.
+  // water's shore drawn once and its water repeating beyond it; and how many pieces each has.
   const flats = new Map(
     topSpeedFlatBoards(
       art,
@@ -151,7 +150,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
         `${f.index} ${f.side}`,
         {
           ...f,
-          colors: waterColors(art, f.index),
+          pieces: xs.length,
           // Its inner edge, metres outward from its lateral: its pieces lie from its head's point, which its anchor
           // moves (S 0x166BA to 0x16792), a left variant's a piece outward, each then at its pixels.
           inner: (f.side > 0 ? Math.min(...xs) : -(Math.max(...xs) + BIG_SPRITE)) * flatPixel,
@@ -164,10 +163,10 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   return {
     faces,
     faceOf: (pair: MouthPair) => faces.get(mouthFaceName(pair))!,
-    /** A flat thing's colors outward from its inner edge, and that edge's lateral, metres right of its road's P. */
+    /** How many pieces a flat thing has, and its inner edge's lateral, metres right of its road's P. */
     flat: (t: FlatThing) => {
-      const { colors, inner } = flatOf(t);
-      return { colors, lateral: rightOfP(t.lateral) + t.side * inner };
+      const { pieces, inner } = flatOf(t);
+      return { pieces, lateral: rightOfP(t.lateral) + t.side * inner };
     },
     /** A flat thing's sprites from its inner edge, with no body. */
     flatSprites: (t: FlatThing): readonly ThingSprite[] =>

@@ -84,8 +84,6 @@ export function topSpeedSections(
       looks,
       { span, positionAt, present, openAt: (lane, s) => widthOf(LANES.indexOf(lane), s) > 1e-6 },
       stations,
-      placed.own.flats,
-      placed.beside.flats,
     );
     // The road leaving that parts from its own at its start.
     const parts = besides.find(({ n }) => 'from' in n && Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6);

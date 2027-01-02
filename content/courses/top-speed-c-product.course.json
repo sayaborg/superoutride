@@ -41522,15 +41522,6 @@
         },
         {
           "kind": "strip",
-          "start": { "joint": "c0", "offset": 12.285403 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": 19.07027,
-          "right": null,
-          "color": 14796,
-          "material": null
-        },
-        {
-          "kind": "strip",
           "start": { "joint": "c0", "offset": 0 },
           "end": { "joint": "end", "offset": 0 },
           "left": { "lane": "a", "side": "left", "offset": -0.535135 },
@@ -42686,15 +42677,6 @@
               "material": null
             }
           ]
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "c0", "offset": 0 },
-          "end": { "joint": "c0", "offset": 30.713508 },
-          "left": { "boundary": "leaving-7-centre", "offset": 19.07027 },
-          "right": null,
-          "color": 14796,
-          "material": null
         },
         {
           "kind": "strip",
