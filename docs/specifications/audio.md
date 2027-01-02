@@ -326,9 +326,9 @@ condition; a run with MUSIC OFF plays no music, while its effects still sound. T
 a course's race tracks go with the course (K, 2026-11-08): a run from the rows plays its course's race tracks
 ([Course sounds](courses.md#course-sounds)), if it has any, and a run from the URL has MUSIC
 OFF. The [run music](../../src/shell/run-music.ts) is the
-one owner of when a run's tracks play, and it reads only the race's status and STAGE and whether the run is live, never a clock
+one owner of when a run's tracks play, and it reads only the race's status and stage and whether the run is live, never a clock
 or a HUD timer. When a run's race goes RUNNING at GO, after the signal (K, 2026-11-11), its first track starts from
-its beginning and loops, and each later one does as the player comes to its STAGE, in place of the one before; the next
+its beginning and loops, and each later one does as the player comes to its stage, in place of the one before; the next
 is decoded ahead. While the run is not live (paused, or the page hidden) the track pauses, and it continues from where it paused
 when the run is live again. At GOAL or GAME OVER it fades out over the TIMING `musicFadeSeconds` and stays silent
 through RESULT. Leaving the run (RETRY, QUIT or a RESULT item) stops it, and a new run, whether RETRY's or a DEV

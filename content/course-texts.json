@@ -25,7 +25,7 @@
     {
       "id": "enduro-racer",
       "name": "ENDURO RACER",
-      "description": "Five stages of dirt, end to end! Grasslands, desert, a forest lake and rolling dunes, then a dash along the beach to the finish. Clear the logs and fly the ramps!"
+      "description": "Five sections of dirt, end to end! Grasslands, desert, a forest lake and rolling dunes, then a dash along the beach to the finish. Clear the logs and fly the ramps!"
     },
     {
       "id": "outrun-a",
@@ -65,62 +65,62 @@
     {
       "id": "super-hang-on-africa",
       "name": "SUPER HANG-ON AFRICA",
-      "description": "The BEGINNER course: six stages across Africa, the shortest and gentlest of the four. Golden dunes give way to rocky mountains on the horizon. Long straights, easy bends!"
+      "description": "The BEGINNER course: six sections across Africa, the shortest and gentlest of the four. Golden dunes give way to rocky mountains on the horizon. Long straights, easy bends!"
     },
     {
       "id": "super-hang-on-asia",
       "name": "SUPER HANG-ON ASIA",
-      "description": "The JUNIOR course: ten stages across Asia. A pagoda among jagged peaks, a city skyline at dusk, then the open sea. The road bends and bends again!"
+      "description": "The JUNIOR course: ten sections across Asia. A pagoda among jagged peaks, a city skyline at dusk, then the open sea. The road bends and bends again!"
     },
     {
       "id": "super-hang-on-america",
       "name": "SUPER HANG-ON AMERICA",
-      "description": "The SENIOR course: fourteen stages across America. Skyscrapers, snowy ranges and red desert buttes roll by. The straights open up and the hills climb higher. Hang on!"
+      "description": "The SENIOR course: fourteen sections across America. Skyscrapers, snowy ranges and red desert buttes roll by. The straights open up and the hills climb higher. Hang on!"
     },
     {
       "id": "super-hang-on-europe",
       "name": "SUPER HANG-ON EUROPE",
-      "description": "The EXPERT course: eighteen stages across Europe. The Eiffel Tower, windmills, the snowy Alps and a city by night. The longest, twistiest, hilliest ride of all!"
+      "description": "The EXPERT course: eighteen sections across Europe. The Eiffel Tower, windmills, the snowy Alps and a city by night. The longest, twistiest, hilliest ride of all!"
     },
     {
       "id": "top-speed-a",
       "name": "TOP SPEED A",
-      "description": "Five stages across America! Road A keeps left at every fork, from the starting line all the way to the goal."
+      "description": "Five sections across America! Road A keeps left at every fork, from the starting line all the way to the goal."
     },
     {
       "id": "top-speed-b",
       "name": "TOP SPEED B",
-      "description": "Five stages across America! Road B keeps left at the first fork of each stage, then right at every fork after it."
+      "description": "Five sections across America! Road B keeps left at the first fork of each section, then right at every fork after it."
     },
     {
       "id": "top-speed-c",
       "name": "TOP SPEED C",
-      "description": "Five stages across America! Road C breaks right at the first fork of each stage, then left at every fork after it."
+      "description": "Five sections across America! Road C breaks right at the first fork of each section, then left at every fork after it."
     },
     {
       "id": "top-speed-d",
       "name": "TOP SPEED D",
-      "description": "Five stages across America! Road D keeps right at every fork, from the starting line all the way to the goal."
+      "description": "Five sections across America! Road D keeps right at every fork, from the starting line all the way to the goal."
     },
     {
       "id": "top-speed-a-rejoined",
       "name": "TOP SPEED A REJOINED",
-      "description": "Road A keeps left at every fork, and every road of a stage merges back into one before the next CHECK POINT."
+      "description": "Road A keeps left at every fork, and every road of a section merges back into one before the next CHECK POINT."
     },
     {
       "id": "top-speed-b-rejoined",
       "name": "TOP SPEED B REJOINED",
-      "description": "Road B keeps left at the first fork of each stage, then right, and every road of a stage merges back into one before the next CHECK POINT."
+      "description": "Road B keeps left at the first fork of each section, then right, and every road of a section merges back into one before the next CHECK POINT."
     },
     {
       "id": "top-speed-c-rejoined",
       "name": "TOP SPEED C REJOINED",
-      "description": "Road C breaks right at the first fork of each stage, then left, and every road of a stage merges back into one before the next CHECK POINT."
+      "description": "Road C breaks right at the first fork of each section, then left, and every road of a section merges back into one before the next CHECK POINT."
     },
     {
       "id": "top-speed-d-rejoined",
       "name": "TOP SPEED D REJOINED",
-      "description": "Road D keeps right at every fork, and every road of a stage merges back into one before the next CHECK POINT."
+      "description": "Road D keeps right at every fork, and every road of a section merges back into one before the next CHECK POINT."
     },
     {
       "id": "continental-circus-brazil",
@@ -189,22 +189,22 @@
     },
     {
       "id": "turbo-outrun-section-1",
-      "name": "TURBO OUTRUN SECTION 1",
+      "name": "TURBO OUTRUN STAGE 1",
       "description": "New York to Indianapolis! The Manhattan skyline, the Washington Monument and the Capitol under gray skies, Pittsburgh's snowy peaks, then Indianapolis under a red sunset."
     },
     {
       "id": "turbo-outrun-section-2",
-      "name": "TURBO OUTRUN SECTION 2",
+      "name": "TURBO OUTRUN STAGE 2",
       "description": "Chicago to Atlanta! Skyscrapers under the stars, St. Louis's tree-lined bends, Memphis in the golden afternoon, then moonlit dunes at Atlanta."
     },
     {
       "id": "turbo-outrun-section-3",
-      "name": "TURBO OUTRUN SECTION 3",
+      "name": "TURBO OUTRUN STAGE 3",
       "description": "Miami to Dallas, from surf to sand! The Miami seashore, New Orleans at dusk, then west into the dry hills of San Antonio and the desert sands of Dallas."
     },
     {
       "id": "turbo-outrun-section-4",
-      "name": "TURBO OUTRUN SECTION 4",
+      "name": "TURBO OUTRUN STAGE 4",
       "description": "Oklahoma City to Los Angeles! Steel bridges and green hills, the snowy Rockies at Denver, the Grand Canyon under a golden sky, then the night lights of L.A. and the GOAL!"
     },
     {

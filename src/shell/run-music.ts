@@ -20,16 +20,16 @@ export function playTrack(
 /** What a run's music reads of its race. */
 interface SoundedRace {
   readonly outcome: { readonly status: RaceStatus };
-  /** The STAGE the player is in. */
+  /** The stage the player is in. */
   readonly stage: number;
 }
 
 /**
  * The one owner of when a run's tracks play. The first starts from its beginning at GO, when the race is
- * first RUNNING after the signal (K, 2026-11-11), and each other as the player comes to its STAGE, in place of the one
+ * first RUNNING after the signal (K, 2026-11-11), and each other as the player comes to its stage, in place of the one
  * before; each loops. The track pauses while the run is not live and continues from there when it is again; at GOAL or
  * GAME OVER it fades out with the music fade and stays silent through RESULT. A new run (a DEV rebuild) stops the
- * previous run's track, and its own start at its GO. It reads only the race's status and STAGE and whether the run is
+ * previous run's track, and its own start at its GO. It reads only the race's status and stage and whether the run is
  * live, never a clock. A run with MUSIC OFF, or of a course without race tracks, plays none.
  */
 export function createRunMusic(

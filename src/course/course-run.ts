@@ -57,7 +57,7 @@ export function appearancePlace(
 ): AppearancePlace | AppearanceProblem {
   const { section, at } = appearance;
   const occurrence = route.occurrences.find((o) => o.section.id === section && lines.stageAt(o.start) === stage);
-  if (!occurrence) return { field: 'section', reason: `No Section ${section} begins in STAGE ${stage}` };
+  if (!occurrence) return { field: 'section', reason: `No Section ${section} begins in stage ${stage}` };
   const lanes = occurrence.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
   const lane = lanes.findIndex((l) => l.id === appearance.lane);
   if (lane < 0) return { field: 'lane', reason: `${section} has no lane ${appearance.lane}` };
@@ -76,7 +76,7 @@ export function appearancePlace(
   if (next && opening >= next.s)
     return {
       field: 'at',
-      reason: `Lane ${appearance.lane} of ${section} first has room ${native.toFixed(2)} m in, past STAGE ${stage}'s next race line`,
+      reason: `Lane ${appearance.lane} of ${section} first has room ${native.toFixed(2)} m in, past stage ${stage}'s next race line`,
     };
   return Object.freeze({ occurrence, lane, opening });
 }

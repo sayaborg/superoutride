@@ -68,7 +68,7 @@ export interface JudgedCompetitor {
 
 /**
  * The race's one judge: the start's count, the clock and its deadline, every competitor's crossings of the race lines
- * in the order of their race time, its laps and finish, the player's STAGE and the run's ending. It reads each
+ * in the order of their race time, its laps and finish, the player's stage and the run's ending. It reads each
  * vehicle's step and moves none.
  */
 export function createRaceJudgement<Competitor extends JudgedCompetitor>(options: {
@@ -83,7 +83,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
   const startPhase = createStartPhase();
   const clock = createCheckpointClock(options.budgets);
   const outcome = createRunOutcome();
-  // The race gates the player has crossed since GO, across laps: the player is in STAGE playerGates + 1.
+  // The race gates the player has crossed since GO, across laps: the player is in stage playerGates + 1.
   let playerGates = 0;
   // One ordered stream per step: every competitor's accepted crossings at their race time.
   const noEvents: readonly RaceEvent[] = Object.freeze([]);
@@ -167,7 +167,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
         return startPhase.signalLamps;
       },
     }),
-    /** The player's STAGE: one more than the race gates the player has crossed since GO, across laps. */
+    /** The player's stage: one more than the race gates the player has crossed since GO, across laps. */
     get stage() {
       return playerGates + 1;
     },

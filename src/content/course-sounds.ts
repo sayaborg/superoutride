@@ -2,7 +2,7 @@ import { JINGLES, type CourseJingles } from '../audio/recordings.js';
 import { readArray, readDocument, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
 import { courseTextId, readCourseTextId } from './course-texts.js';
 
-/** One of a course's race tracks, and the STAGE it plays from: 1 from GO, each later one from the crossing that begins it. */
+/** One of a course's race tracks, and the stage it plays from: 1 from GO, each later one from the crossing that begins it. */
 export interface RaceTrack {
   readonly stage: number;
   readonly track: string;
@@ -10,7 +10,7 @@ export interface RaceTrack {
 
 /**
  * A course's sounds, kept outside its course document: the courses it serves (an original's courses share one, and a product course
- * takes its original's), the race tracks they play, by STAGE, and their own jingles.
+ * takes its original's), the race tracks they play, by stage, and their own jingles.
  */
 export interface CourseSounds {
   readonly courses: readonly string[];
@@ -56,7 +56,7 @@ export function readCourseSounds(
   return Object.freeze({ courses: Object.freeze(courses), race, jingles });
 }
 
-/** Admit a course's race tracks, each read by `read`: the first from STAGE 1, each other from a later one than the last. */
+/** Admit a course's race tracks, each read by `read`: the first from stage 1, each other from a later one than the last. */
 export function readRaceTracks(
   value: unknown,
   path: string,

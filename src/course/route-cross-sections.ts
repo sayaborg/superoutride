@@ -83,6 +83,8 @@ export function createRouteCrossSections(course: CompiledCourse, lapCount: numbe
   return Object.freeze({
     /** How many the run has; `Infinity` without end. */
     count,
+    /** How many a lap has, or the one way along a LINEAR course: its sections, as each ends at one. */
+    perLap: lapLines.length,
     /** Line `i`; null past the run's last. */
     line,
     /** The station of the place at `s` on the lap where it lies nearest station `to` (`layCourseLap`). */
