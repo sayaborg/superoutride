@@ -1,0 +1,503 @@
+{
+  "format": "superoutride.course",
+  "version": 79,
+  "kind": "LINEAR",
+  "maxLaps": 1,
+  "bearing": 186,
+  "sections": [
+    {
+      "id": "waioeka-gorge",
+      "plan": [
+        { "kind": "arc", "id": "c1", "length": 215.823, "radius": 361, "turn": "right" },
+        { "kind": "arc", "id": "c2", "length": 185.355, "radius": 1478, "turn": "right" },
+        { "kind": "straight", "id": "s3", "length": 273.237 },
+        { "kind": "arc", "id": "c4", "length": 45.792, "radius": 385, "turn": "left" },
+        { "kind": "arc", "id": "c5", "length": 231.022, "radius": 130, "turn": "left" },
+        { "kind": "arc", "id": "c6", "length": 202.094, "radius": 394, "turn": "right" },
+        { "kind": "arc", "id": "c7", "length": 72.14, "radius": 195, "turn": "left" },
+        { "kind": "arc", "id": "c8", "length": 141.756, "radius": 184, "turn": "left" },
+        { "kind": "arc", "id": "c9", "length": 57.143, "radius": 533, "turn": "left" },
+        { "kind": "arc", "id": "c10", "length": 73.846, "radius": 41126, "turn": "left" },
+        { "kind": "arc", "id": "c11", "length": 51.401, "radius": 608, "turn": "right" },
+        { "kind": "arc", "id": "c12", "length": 102.33, "radius": 239, "turn": "right" },
+        { "kind": "arc", "id": "c13", "length": 260.035, "radius": 329, "turn": "right" },
+        { "kind": "arc", "id": "c14", "length": 124.425, "radius": 213, "turn": "right" },
+        { "kind": "arc", "id": "c15", "length": 56.629, "radius": 534, "turn": "right" },
+        { "kind": "arc", "id": "c16", "length": 204.248, "radius": 729, "turn": "left" },
+        { "kind": "arc", "id": "c17", "length": 835.412, "radius": 6633, "turn": "right" },
+        { "kind": "arc", "id": "c18", "length": 195.585, "radius": 340, "turn": "left" },
+        { "kind": "straight", "id": "s19", "length": 162.505 },
+        { "kind": "arc", "id": "c20", "length": 77.283, "radius": 273, "turn": "left" },
+        { "kind": "arc", "id": "c21", "length": 191.459, "radius": 451, "turn": "right" },
+        { "kind": "arc", "id": "c22", "length": 239.723, "radius": 1623, "turn": "right" },
+        { "kind": "arc", "id": "c23", "length": 94.934, "radius": 562, "turn": "right" },
+        { "kind": "arc", "id": "c24", "length": 169.169, "radius": 14943, "turn": "right" },
+        { "kind": "arc", "id": "c25", "length": 203.456, "radius": 789, "turn": "left" },
+        { "kind": "arc", "id": "c26", "length": 114.639, "radius": 155, "turn": "left" },
+        { "kind": "arc", "id": "c27", "length": 24.913, "radius": 452, "turn": "left" },
+        { "kind": "arc", "id": "c28", "length": 107.159, "radius": 5101, "turn": "right" },
+        { "kind": "arc", "id": "c29", "length": 70.432, "radius": 2731, "turn": "right" },
+        { "kind": "arc", "id": "c30", "length": 101.047, "radius": 225, "turn": "right" },
+        { "kind": "arc", "id": "c31", "length": 242.446, "radius": 377, "turn": "right" },
+        { "kind": "arc", "id": "c32", "length": 68, "radius": 4319, "turn": "right" },
+        { "kind": "arc", "id": "c33", "length": 155.835, "radius": 2759, "turn": "left" },
+        { "kind": "arc", "id": "c34", "length": 43.093, "radius": 181, "turn": "left" },
+        { "kind": "arc", "id": "c35", "length": 124.414, "radius": 86, "turn": "left" },
+        { "kind": "straight", "id": "s36", "length": 59.271 },
+        { "kind": "arc", "id": "c37", "length": 25.49, "radius": 166, "turn": "right" },
+        { "kind": "arc", "id": "c38", "length": 102.946, "radius": 98, "turn": "right" },
+        { "kind": "arc", "id": "c39", "length": 88.074, "radius": 169, "turn": "right" },
+        { "kind": "arc", "id": "c40", "length": 240.399, "radius": 1101, "turn": "right" },
+        { "kind": "arc", "id": "c41", "length": 124.789, "radius": 392, "turn": "left" },
+        { "kind": "arc", "id": "c42", "length": 119.12, "radius": 1938, "turn": "right" },
+        { "kind": "arc", "id": "c43", "length": 114.645, "radius": 228, "turn": "right" },
+        { "kind": "arc", "id": "c44", "length": 95.245, "radius": 91, "turn": "right" },
+        { "kind": "arc", "id": "c45", "length": 207.269, "radius": 425, "turn": "right" },
+        { "kind": "arc", "id": "c46", "length": 77.513, "radius": 392, "turn": "left" },
+        { "kind": "arc", "id": "c47", "length": 43.518, "radius": 746, "turn": "left" },
+        { "kind": "arc", "id": "c48", "length": 100.298, "radius": 60, "turn": "left" },
+        { "kind": "arc", "id": "c49", "length": 268.215, "radius": 305, "turn": "left" },
+        { "kind": "arc", "id": "c50", "length": 347.985, "radius": 327, "turn": "right" },
+        { "kind": "arc", "id": "c51", "length": 226.602, "radius": 1115, "turn": "right" },
+        { "kind": "arc", "id": "c52", "length": 133.448, "radius": 354, "turn": "left" },
+        { "kind": "arc", "id": "c53", "length": 168.921, "radius": 116, "turn": "right" },
+        { "kind": "arc", "id": "c54", "length": 208.15, "radius": 131, "turn": "left" },
+        { "kind": "straight", "id": "s55", "length": 178.24 },
+        { "kind": "arc", "id": "c56", "length": 216.197, "radius": 128, "turn": "left" },
+        { "kind": "straight", "id": "s57", "length": 36.22 },
+        { "kind": "arc", "id": "c58", "length": 155.089, "radius": 112, "turn": "right" },
+        { "kind": "arc", "id": "c59", "length": 73.383, "radius": 123, "turn": "right" },
+        { "kind": "arc", "id": "c60", "length": 212.804, "radius": 222, "turn": "right" },
+        { "kind": "straight", "id": "s61", "length": 48.347 },
+        { "kind": "arc", "id": "c62", "length": 86.365, "radius": 487, "turn": "left" },
+        { "kind": "arc", "id": "c63", "length": 251.02, "radius": 881, "turn": "right" },
+        { "kind": "arc", "id": "c64", "length": 37.4, "radius": 782, "turn": "left" },
+        { "kind": "arc", "id": "c65", "length": 44.302, "radius": 589, "turn": "left" },
+        { "kind": "arc", "id": "c66", "length": 136.767, "radius": 200, "turn": "left" },
+        { "kind": "arc", "id": "c67", "length": 183.28, "radius": 497, "turn": "left" },
+        { "kind": "arc", "id": "c68", "length": 222.906, "radius": 1335, "turn": "right" },
+        { "kind": "arc", "id": "c69", "length": 291.138, "radius": 19553, "turn": "left" },
+        { "kind": "arc", "id": "c70", "length": 63.845, "radius": 453, "turn": "right" },
+        { "kind": "arc", "id": "c71", "length": 146.451, "radius": 239, "turn": "right" },
+        { "kind": "arc", "id": "c72", "length": 112.662, "radius": 827, "turn": "left" },
+        { "kind": "arc", "id": "c73", "length": 79.513, "radius": 175, "turn": "right" },
+        { "kind": "arc", "id": "c74", "length": 0.992, "radius": 657, "turn": "left" },
+        { "kind": "arc", "id": "c75", "length": 147.749, "radius": 115, "turn": "left" },
+        { "kind": "arc", "id": "c76", "length": 122.607, "radius": 3914, "turn": "right" },
+        { "kind": "arc", "id": "c77", "length": 144.327, "radius": 312, "turn": "left" },
+        { "kind": "arc", "id": "c78", "length": 92.184, "radius": 3620, "turn": "left" },
+        { "kind": "arc", "id": "c79", "length": 249.627, "radius": 2421, "turn": "right" },
+        { "kind": "arc", "id": "c80", "length": 162.444, "radius": 206, "turn": "right" },
+        { "kind": "arc", "id": "c81", "length": 4.561, "radius": 204, "turn": "left" },
+        { "kind": "arc", "id": "c82", "length": 90.244, "radius": 352, "turn": "left" },
+        { "kind": "arc", "id": "c83", "length": 29.472, "radius": 92, "turn": "left" },
+        { "kind": "arc", "id": "c84", "length": 55.371, "radius": 83, "turn": "left" },
+        { "kind": "arc", "id": "c85", "length": 70.3, "radius": 67, "turn": "left" },
+        { "kind": "arc", "id": "c86", "length": 91.511, "radius": 726, "turn": "left" },
+        { "kind": "arc", "id": "c87", "length": 5.179, "radius": 120, "turn": "right" },
+        { "kind": "arc", "id": "c88", "length": 204.609, "radius": 258, "turn": "right" },
+        { "kind": "arc", "id": "c89", "length": 172.704, "radius": 165, "turn": "right" },
+        { "kind": "arc", "id": "c90", "length": 18.494, "radius": 2357, "turn": "right" },
+        { "kind": "arc", "id": "c91", "length": 40.073, "radius": 2969, "turn": "left" },
+        { "kind": "arc", "id": "c92", "length": 177.08, "radius": 659, "turn": "left" },
+        { "kind": "arc", "id": "c93", "length": 109.718, "radius": 12636, "turn": "right" },
+        { "kind": "arc", "id": "c94", "length": 29.227, "radius": 407, "turn": "right" },
+        { "kind": "arc", "id": "c95", "length": 104.207, "radius": 218, "turn": "right" },
+        { "kind": "arc", "id": "c96", "length": 23.812, "radius": 72, "turn": "left" },
+        { "kind": "arc", "id": "c97", "length": 59.146, "radius": 67, "turn": "left" },
+        { "kind": "arc", "id": "c98", "length": 35.208, "radius": 60, "turn": "left" },
+        { "kind": "arc", "id": "c99", "length": 19.676, "radius": 78, "turn": "left" },
+        { "kind": "arc", "id": "c100", "length": 145.303, "radius": 148, "turn": "left" },
+        { "kind": "arc", "id": "c101", "length": 23.477, "radius": 1649, "turn": "right" },
+        { "kind": "arc", "id": "c102", "length": 105.084, "radius": 505, "turn": "right" },
+        { "kind": "arc", "id": "c103", "length": 93.098, "radius": 147, "turn": "right" },
+        { "kind": "arc", "id": "c104", "length": 1.756, "radius": 704, "turn": "right" },
+        { "kind": "arc", "id": "c105", "length": 372.161, "radius": 283, "turn": "right" }
+      ],
+      "profile": [
+        {
+          "at": { "joint": "c1", "offset": 0 },
+          "y": 0,
+          "curveLength": 0
+        },
+        {
+          "at": { "joint": "s3", "offset": 75.324 },
+          "y": -4.87,
+          "curveLength": 476.026
+        },
+        {
+          "at": { "joint": "c7", "offset": -10.521 },
+          "y": 47.979,
+          "curveLength": 665.633
+        },
+        {
+          "at": { "joint": "c14", "offset": -46.678 },
+          "y": -12.352,
+          "curveLength": 721.772
+        },
+        {
+          "at": { "joint": "c18", "offset": -12.904 },
+          "y": 85.613,
+          "curveLength": 942.908
+        },
+        {
+          "at": { "joint": "c24", "offset": -30.541 },
+          "y": 7.799,
+          "curveLength": 942.908
+        },
+        {
+          "at": { "joint": "c44", "offset": -31.459 },
+          "y": 27.44,
+          "curveLength": 670.523
+        },
+        {
+          "at": { "joint": "c49", "offset": 115.893 },
+          "y": 118.967,
+          "curveLength": 670.523
+        },
+        {
+          "at": { "joint": "c54", "offset": -67.518 },
+          "y": 103.955,
+          "curveLength": 283.582
+        },
+        {
+          "at": { "joint": "s55", "offset": 8.198 },
+          "y": 78.367,
+          "curveLength": 283.582
+        },
+        {
+          "at": { "joint": "s57", "offset": -44.269 },
+          "y": 93.973,
+          "curveLength": 341.628
+        },
+        {
+          "at": { "joint": "c64", "offset": -96.979 },
+          "y": 31.86,
+          "curveLength": 809.707
+        },
+        {
+          "at": { "joint": "c76", "offset": 58.725 },
+          "y": 79.671,
+          "curveLength": 469.954
+        },
+        {
+          "at": { "joint": "c80", "offset": -79.595 },
+          "y": 62.884,
+          "curveLength": 352.437
+        },
+        {
+          "at": { "joint": "c84", "offset": -13.526 },
+          "y": 86.588,
+          "curveLength": 352.437
+        },
+        {
+          "at": { "joint": "c92", "offset": 3.04 },
+          "y": 69.836,
+          "curveLength": 375.146
+        },
+        {
+          "at": { "joint": "c96", "offset": -41.67 },
+          "y": 98.359,
+          "curveLength": 375.146
+        },
+        {
+          "at": { "joint": "end", "offset": 0 },
+          "y": 84.911,
+          "curveLength": 0
+        }
+      ],
+      "lanes": [
+        { "kind": "lane", "id": "a", "width": 3.6 },
+        { "kind": "lane", "id": "b", "width": 3.6 },
+        { "kind": "lane", "id": "c", "width": 3.6 },
+        { "kind": "lane", "id": "d", "width": 3.6 }
+      ],
+      "centerLane": "b",
+      "centerLateral": -1.8,
+      "boundaries": [],
+      "strips": [
+        {
+          "kind": "strip",
+          "start": { "joint": "c1", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": null,
+          "right": null,
+          "color": 13984,
+          "material": null
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 692,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "c1", "offset": 0 },
+              "end": { "joint": "c1", "offset": 10 },
+              "left": null,
+              "right": null,
+              "color": 12896,
+              "material": null
+            }
+          ]
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c1", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "b", "side": "right", "offset": -14.4 },
+          "right": { "lane": "b", "side": "right", "offset": 14.4 },
+          "color": null,
+          "material": "GRASS"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c1", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "b", "side": "right", "offset": -8.1 },
+          "right": { "lane": "b", "side": "right", "offset": 8.1 },
+          "color": 15855,
+          "material": "ASPHALT"
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 692,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "c1", "offset": 0 },
+              "end": { "joint": "c1", "offset": 10 },
+              "left": { "lane": "b", "side": "right", "offset": -8.1 },
+              "right": { "lane": "b", "side": "right", "offset": 8.1 },
+              "color": 14798,
+              "material": null
+            }
+          ]
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c1", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "b", "side": "right", "offset": -7.15 },
+          "right": { "lane": "b", "side": "right", "offset": -6.95 },
+          "color": 32767,
+          "material": null
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c1", "offset": 0 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "b", "side": "right", "offset": 6.95 },
+          "right": { "lane": "b", "side": "right", "offset": 7.15 },
+          "color": 32767,
+          "material": null
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 693,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "c1", "offset": 0 },
+              "end": { "joint": "c1", "offset": 8 },
+              "left": { "lane": "b", "side": "right", "offset": -3.7 },
+              "right": { "lane": "b", "side": "right", "offset": -3.5 },
+              "color": 32767,
+              "material": null
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 693,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "c1", "offset": 0 },
+              "end": { "joint": "c1", "offset": 8 },
+              "left": { "lane": "b", "side": "right", "offset": -0.1 },
+              "right": { "lane": "b", "side": "right", "offset": 0.1 },
+              "color": 32767,
+              "material": null
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "every": 20,
+          "count": 693,
+          "elements": [
+            {
+              "kind": "strip",
+              "start": { "joint": "c1", "offset": 0 },
+              "end": { "joint": "c1", "offset": 8 },
+              "left": { "lane": "b", "side": "right", "offset": 3.5 },
+              "right": { "lane": "b", "side": "right", "offset": 3.7 },
+              "color": 32767,
+              "material": null
+            }
+          ]
+        }
+      ],
+      "sprites": [],
+      "crossings": [],
+      "environments": [
+        {
+          "at": { "joint": "c1", "offset": 0 },
+          "name": "WAIOEKA GORGE",
+          "background": { "image": "top-speed-product-sky-mountains-small-clouds", "horizonY": 320, "yawOrigin": 0 },
+          "window": null,
+          "transition": 0
+        }
+      ],
+      "weather": [],
+      "gates": [
+        {
+          "kind": "start",
+          "grid": [
+            {
+              "at": { "joint": "c2", "offset": -41.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -47.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -53.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -59.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -65.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -71.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -77.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -83.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -89.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -95.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -101.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -107.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c1", "offset": 102 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c1", "offset": 96 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c1", "offset": 90 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c1", "offset": 84 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            }
+          ],
+          "bikeGrid": [
+            {
+              "at": { "joint": "c2", "offset": -41.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -44.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -47.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -50.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -53.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -56.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -59.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -62.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -65.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -68.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -71.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -74.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -77.823 },
+              "lateral": { "lane": "a", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -80.823 },
+              "lateral": { "lane": "c", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -83.823 },
+              "lateral": { "lane": "b", "side": "center", "offset": 0 }
+            },
+            {
+              "at": { "joint": "c2", "offset": -86.823 },
+              "lateral": { "lane": "d", "side": "center", "offset": 0 }
+            }
+          ]
+        },
+        {
+          "kind": "finish",
+          "id": "goal",
+          "at": { "joint": "c105", "offset": 72.161 }
+        }
+      ],
+      "parting": null,
+      "exit": null
+    }
+  ]
+}

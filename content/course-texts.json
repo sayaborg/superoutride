@@ -303,6 +303,26 @@
       "description": "Los Angeles from the Sunset Strip to the sea by night: twenty-five kilometres of curves through the hills."
     },
     {
+      "id": "waioeka-gorge",
+      "name": "WAIOEKA GORGE",
+      "description": "New Zealand's Highway 2 through the Waioeka Gorge: bend after bend beside the river, under hills of fern and forest. The road alone, for now."
+    },
+    {
+      "id": "desert-road",
+      "name": "DESERT ROAD",
+      "description": "New Zealand's Highway 1 over the high tussock plain beneath Mount Ruapehu, down into its gullies and out again. The road alone, for now."
+    },
+    {
+      "id": "punakaiki",
+      "name": "PUNAKAIKI",
+      "description": "New Zealand's Highway 6 along the wild west coast, between the jungle cliffs and the Tasman Sea. The road alone, for now."
+    },
+    {
+      "id": "milford-road",
+      "name": "MILFORD ROAD",
+      "description": "New Zealand's Highway 94 from below the Homer Tunnel down to Milford Sound, between walls a glacier cut. The road alone, for now."
+    },
+    {
       "id": "tsukuba",
       "name": "TSUKUBA",
       "description": "Tsukuba in 1989, before the 1990 chicane for bikes: a long right at the first corner, the esses, two hairpins, then the back straight into the fast final corner."

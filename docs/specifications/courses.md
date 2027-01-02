@@ -954,6 +954,22 @@ come, with one scene at one hour. Each is one Section driven one way.
 - **The skies**, `california-<road>-sky`, show the real skyline from the road, at its compass bearing, from public elevation
   data. They are provisional until K's drawings of them come.
 
+**New Zealand from north to south** (K, 2027-01-02) is the next four, made as California's are and by the same rules: the
+road and its ground alone for now, under TOP SPEED's sky.
+
+| STAGE | Course                          | The real road                                                      |   Length | Turn per km | Tightest | Grade at most |
+| ----- | ------------------------------- | ------------------------------------------------------------------ | -------: | ----------: | -------: | ------------: |
+| 1     | `waioeka-gorge` (WAIOEKA GORGE) | State Highway 2 up the Waioeka Gorge                               | 13,848 m |        186° |     60 m |        13.6 % |
+| 2     | `desert-road` (DESERT ROAD)     | State Highway 1 over the plain east of Mount Ruapehu               | 13,762 m |        175° |     31 m |        17.2 % |
+| 3     | `punakaiki` (PUNAKAIKI)         | State Highway 6 down the west coast from Punakaiki                 | 13,762 m |        159° |     29 m |        23.4 % |
+| 4     | `milford-road` (MILFORD ROAD)   | State Highway 94 from below the Homer Tunnel down to Milford Sound | 13,845 m |        217° |     56 m |        24.8 % |
+
+- **The tightest bends** of DESERT ROAD and PUNAKAIKI are the real hairpins where the road drops into a gully.
+- **The heights** are twice the real road's, 1.9 times for MILFORD ROAD.
+- **The lanes** are four of 3.6 m, both edge lines white; the real roads have two, and are widened.
+- **Their data** are sourced from Land Information New Zealand (LINZ), CC BY 4.0: its 1 m elevation model, whose paved bench
+  gives the middle and the heights, found from its topographic road lines.
+
 The other courses are the originals', written by the road data tool from their ROMs ([the
 originals](../originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
 scenery, gates and skies. Their pictures are the ROMs', provisionally. A class times one where a series' class runs it
