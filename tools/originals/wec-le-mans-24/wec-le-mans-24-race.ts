@@ -8,7 +8,7 @@ import type { CourseLateralLine, EnvironmentDocument } from '../../../src/course
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { arcPlan, type ArcRecord } from '../shared/arc-plan.js';
-import { stretchColor, type ColorStretch } from '../shared/color-stretches.js';
+import type { ColorStretch } from '../shared/color-stretches.js';
 import { CoursePath } from '../shared/course-path.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
@@ -25,10 +25,10 @@ import { gradeAngle, LAP, LINE, recordLengths, type RoadRecord } from './wec-le-
 /** An arc of its height table laid at this many points along it, its grade straight between them. */
 const ARC_POINTS = 32;
 
-/** The road's colours along it: its cross-section's and, beyond its picture's edges, its ground's. */
+/** The road's colours along it: its cross-section's and, beyond its picture's edges, its ground's, one a stripe. */
 export interface RaceColors {
   readonly crossSection: CrossSection;
-  readonly beyond: number;
+  readonly beyond: readonly number[];
 }
 
 /** What its race is laid from: its tables, its clock and places, its road across and its sky. */
@@ -192,6 +192,17 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     left: micrometre(band.left),
     right: micrometre(band.right),
   }));
+  // Across it: beyond its picture's edges either side its ground, in colour alone, and its bands.
+  const ground = [
+    { left: null, right: micrometre(-crossSection.edge) },
+    { left: micrometre(crossSection.edge), right: null },
+  ].map((side) => ({ ...side, colors: (set: RaceColors) => set.beyond, material: () => null }));
+  const bands = bandParts.map(({ band, left, right }, k) => ({
+    left,
+    right,
+    colors: (set: RaceColors) => set.crossSection.bands[k]!.colors,
+    material: (from: number) => bandMaterial(band, k, bandParts.length, groundAt(limits, k === 0 ? -1 : 1, from)),
+  }));
   // Its laps' stations, from each one's position 0: the original's road position, which its stripes go by, begins again.
   // The road behind GO lies at the end of the lap before.
   const laps = Array.from({ length: Math.floor(end / LAP) + 2 }, (_, k) => ({
@@ -213,7 +224,6 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     checkpoints: gates.map((g) => ({ id: g.id, s: station(g.p) })),
     finish: { id: `${id}-GOAL`, s: station(finish) },
     section: ({ from, to }, positionAt) => {
-      const within = colors.filter((t) => Math.min(to, t.to) - Math.max(from, t.from) > 1e-6);
       // Its sky at its start, then each that comes in within it.
       const environments = [
         { knot: [...inputs.skies].reverse().find((k) => k.s <= from)!, s: from },
@@ -237,30 +247,18 @@ export function wecLeMans24Race(inputs: RaceInputs) {
         centerLateral: micrometre(-half / 2) as CourseLateralLine,
         linkLane: 'a',
         strips: [
-          // Beyond its picture's edges, its ground's colour; then its bands, striped from each lap's start.
-          ...within.flatMap((t) =>
-            [-1, 1].map((side) =>
-              stripElement(
-                positionAt(Math.max(from, t.from)),
-                positionAt(Math.min(to, t.to)),
-                side < 0 ? null : micrometre(crossSection.edge),
-                side < 0 ? micrometre(-crossSection.edge) : null,
-                stretchColor(t, (set) => set.beyond),
-                null,
-              ),
-            ),
-          ),
-          ...bandParts.flatMap(({ band, left, right }, k) =>
+          // Each striped from each lap's start.
+          ...[...ground, ...bands].flatMap(({ left, right, colors: pick, material }) =>
             laps.flatMap((lap) =>
               partedStrips(
                 colors,
-                (set) => set.crossSection.bands[k]!.colors,
+                pick,
                 null,
                 inputs.period * metres,
                 lap.from,
                 Math.max(from, lap.from),
                 Math.min(to, lap.to),
-                bandMaterial(band, k, bandParts.length, groundAt(limits, k === 0 ? -1 : 1, from)),
+                material(from),
                 (a, b, color, m) => stripElement(positionAt(a), positionAt(b), left, right, color, m),
               ),
             ),

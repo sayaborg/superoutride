@@ -234,7 +234,7 @@ function wecLeMans24Course(set: RomSet) {
   // Its road's and ground's colours at a time of day.
   const colourSet = (time: TimeOfDay) => {
     const { crossSection, ground } = picture.colours(time.time);
-    return { time, crossSection, beyond: ground[0]! };
+    return { time, crossSection, beyond: ground };
   };
   const period = stripePeriod(sub);
   const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };

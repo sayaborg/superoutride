@@ -1109,6 +1109,8 @@ Its document is as small as what it draws allows (K, 2026-12-30):
   each, so its rows are repeats where they stood, within 3 cm. An object the original lays twice in one place is laid once.
 - **A Section's stripes are one repeat**, a whole number of them in the Section, 15.08 to 15.20 m apart where the original's
   are 15.17 m: the kerb's black band is painted first and the road over it.
+- **The ground is striped as the road is**, in its original's two colors at each time of day, the darker beside the lighter
+  asphalt: one stripe of the second color over the first, the kerb and the road painted over both.
 - **Its heights are one point an arc**, where the original's table is cut into many along each, within 1 cm of it.
 
 Its rows are brought into line where the original's break their own rule, and nothing leaves its row (K, 2026-12-31): of a lap's objects 10 move one step along the road, 21 move across it to their row's distance, 1.58 m at the most, and 9 fill a gap in a row with the row's own picture. No other kind of object is added.
