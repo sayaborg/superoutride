@@ -618,9 +618,8 @@ not yet scheduled.
   barriers in place of the course limits at the verges; review of the scenery on real devices; signboard walls, which
   today are sprites standing in a row.
 
-- California's remaining work ([Product courses](specifications/courses.md#product-courses)): K's drive of the three roads
-  beside HIGHWAY 17 (driven 2027-01-02: ok), then each STAGE's one scene and hour (giant redwoods in the morning mist, the
-  mountain at noon, the cliffs at sunset, the city at night) and the series that runs them.
+- California's remaining work ([Product courses](specifications/courses.md#product-courses)): K's drive of the four roads
+  with their scenery, the drawn skies in place of the provisional ones, and the series that runs them.
 
 ### Course format follow-ups
 
