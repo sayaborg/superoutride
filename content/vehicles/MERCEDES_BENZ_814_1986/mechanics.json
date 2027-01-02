@@ -1,0 +1,63 @@
+{
+  "format": "superoutride.vehicle-mechanics",
+  "version": 9,
+  "overallLength": 6.85,
+  "overallWidth": 2.44,
+  "overallHeight": 3.3,
+  "frontTrack": 1.88,
+  "rearTrack": 1.7,
+  "mass": 4275,
+  "yawInertia": 18837,
+  "pitchInertia": 20596,
+  "frontAxle": 1.776,
+  "rearAxle": 1.924,
+  "desiredCgHeight": 1.1,
+  "rideFrequency": 1.5,
+  "dampingRatio": 0.4,
+  "qTravel": 0.3,
+  "frontWheelRadius": 0.3835,
+  "rearWheelRadius": 0.3835,
+  "frontWheelInertia": 3.677,
+  "rearWheelInertia": 3.971,
+  "frontDriveTorqueFraction": 0,
+  "frontBrakeTorqueMax": 12250,
+  "rearBrakeTorqueMax": 6600,
+  "quadraticDrag": 2.4457,
+  "powertrain": {
+    "displacementCc": 5958,
+    "cycle": 4,
+    "compressionRatio": 17.25,
+    "idleRpm": 650,
+    "redlineRpm": 3050,
+    "finalDriveRatio": 3.636,
+    "gearRatios": [
+      7.508,
+      3.986,
+      2.302,
+      1.387,
+      1
+    ],
+    "torqueCurve": [
+      {
+        "rpm": 650,
+        "torqueNewtonMeters": 233.16
+      },
+      {
+        "rpm": 1025,
+        "torqueNewtonMeters": 341.7
+      },
+      {
+        "rpm": 1400,
+        "torqueNewtonMeters": 402
+      },
+      {
+        "rpm": 2800,
+        "torqueNewtonMeters": 341.046278
+      },
+      {
+        "rpm": 3050,
+        "torqueNewtonMeters": 279.657948
+      }
+    ]
+  }
+}
